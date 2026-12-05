@@ -1,24 +1,55 @@
-"""FastAPI backend server for RoutineMatch AI (API + static SPA)."""
+"""FastAPI backend server for RoutineMatch AI (persistent workspace, shelf, routine, and assistant)."""
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.ai.agent import RoutineMatchAgent
-from app.catalog import SLOT_METADATA, get_catalog
+from app.ai.agent import RoutineMatchAgent, _build_schedule, _steps_to_refs
+from app.ai.assistant import RoutineAssistant
+from app.ai.optimizer import compute_budget_diff
+from app.ai.retriever import humanize_ingredient
+from app.catalog import (
+    DOMAIN_LABELS_RU,
+    SLOT_METADATA,
+    ProductCatalog,
+    get_catalog,
+    localize_usage_time,
+)
 from app.config import FRONTEND_DIR, settings
-from app.models import OwnedProductInput, RebalanceRequest, RoutineResponse, UserProfile
+from app.currency import (
+    CurrencyCode,
+    DEMO_KZT_PER_USD,
+    FX_DISCLOSURE_RU,
+    format_amount_from_usd,
+    price_source_label,
+)
+from app.models import (
+    ChatApplyRequest,
+    ChatRequest,
+    OwnedProductInput,
+    OwnedResolutionResult,
+    PinStepRequest,
+    RebalanceRequest,
+    ReplaceStepRequest,
+    RoutineResponse,
+    RoutineStep,
+    ShelfItemCreate,
+    ShelfItemUpdate,
+    UserProfile,
+    WorkspaceCurrencyUpdate,
+)
+from app.storage import LocalStore, get_store
 
 
 app = FastAPI(
     title="RoutineMatch AI",
-    description="Personalized Skincare & Haircare Routine Builder on a Budget (Hybrid Semantic RAG + MCKP Optimizer + Tool-Using Agent).",
-    version="0.1.0-mvp",
+    description="Персональный помощник по уходу и косметике в рамках бюджета.",
+    version="0.2.0",
 )
 
 app.add_middleware(
@@ -31,10 +62,207 @@ app.add_middleware(
 
 def _get_agent() -> RoutineMatchAgent:
     if not hasattr(app.state, "agent"):
-        catalog = get_catalog()
-        app.state.agent = RoutineMatchAgent(catalog)
+        app.state.agent = RoutineMatchAgent(get_catalog())
     return app.state.agent
 
+
+def _get_assistant() -> RoutineAssistant:
+    if not hasattr(app.state, "assistant"):
+        app.state.assistant = RoutineAssistant(get_catalog(), _get_agent())
+    return app.state.assistant
+
+
+def _get_store() -> LocalStore:
+    if not hasattr(app.state, "store"):
+        app.state.store = get_store()
+    return app.state.store
+
+
+def _workspace_id(x_workspace_id: Optional[str]) -> str:
+    raw = (x_workspace_id or "default").strip()
+    cleaned = "".join(ch for ch in raw if ch.isalnum() or ch in ("-", "_"))[:48]
+    return cleaned or "default"
+
+
+def _shelf_to_owned_inputs(shelf: list[dict[str, Any]]) -> list[OwnedProductInput]:
+    return [
+        OwnedProductInput(
+            product_id=it.get("product_id"),
+            custom_name=it["name"],
+            domain=it["domain"],
+            category=it["category"],
+            key_ingredients=it.get("key_ingredients", []),
+            ingredients_known=it.get("ingredients_known", False),
+            confirmed_manual=True,
+            usage_time=it.get("usage_time"),
+            price_usd=it.get("price_usd"),
+            shelf_item_id=it["id"],
+        )
+        for it in shelf
+        if it["status"] == "using" and it.get("in_active_routine", True)
+    ]
+
+
+def _enrich_profile_with_workspace(
+    profile: UserProfile,
+    store: LocalStore,
+    ws_id: str,
+    merge_shelf: bool = True,
+) -> UserProfile:
+    shelf = store.list_shelf_items(ws_id)
+    pins = store.get_pinned_slots(ws_id)
+
+    disliked = set(profile.disliked_product_ids)
+    for it in shelf:
+        if it["status"] == "disliked" and it.get("product_id"):
+            disliked.add(it["product_id"])
+
+    merged_pins = {**pins, **profile.pinned_slots}
+    merged_owned = list(profile.owned_products)
+    if merge_shelf and not merged_owned:
+        merged_owned = _shelf_to_owned_inputs(shelf)
+
+    return profile.model_copy(
+        update={
+            "disliked_product_ids": sorted(disliked),
+            "pinned_slots": merged_pins,
+            "owned_products": merged_owned,
+        }
+    )
+
+
+def _build_dynamic_summary_ru(routine: RoutineResponse, currency: CurrencyCode) -> str:
+    rec_count = sum(1 for s in routine.steps if s.status == "recommended")
+    owned_count = sum(1 for s in routine.steps if s.status == "owned")
+    spend_str = format_amount_from_usd(routine.total_new_spend_usd, currency)
+    budget_str = format_amount_from_usd(routine.budget_usd, currency)
+    rem_str = format_amount_from_usd(routine.remaining_budget_usd, currency)
+
+    if not routine.is_complete_routine and routine.missing_slot_labels:
+        lead = (
+            f"Подобран неполный набор ({len(routine.steps)} шагов: докупить {rec_count}, уже есть {owned_count}) "
+            f"на {spend_str} при бюджете {budget_str}. "
+            f"Не хватило бюджета на базовые категории: {', '.join(routine.missing_slot_labels)}."
+        )
+    else:
+        lead = (
+            f"Текущий набор ({len(routine.steps)} шагов: докупить {rec_count}, уже есть {owned_count}) "
+            f"на {spend_str} из {budget_str} (остаток {rem_str})."
+        )
+    parts = [lead]
+    if owned_count > 0:
+        parts.append(
+            f"Средства с вашей полки учтены без повторных трат (ориентировочная экономия {format_amount_from_usd(routine.owned_savings_usd, currency)})."
+        )
+    if routine.synergies:
+        parts.append(f"Удачная связка активов: {routine.synergies[0].title}.")
+    return " ".join(parts)
+
+
+def _reformat_routine_currency(
+    routine_dict: dict[str, Any],
+    currency: CurrencyCode,
+    profile_dict: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+    """Re-format all monetary strings of a saved routine cleanly when switching currency."""
+    routine = RoutineResponse(**routine_dict)
+    src_label = price_source_label(currency)
+    for s in routine.steps:
+        s.display_price = format_amount_from_usd(s.effective_cost_usd, currency)
+        if s.status == "recommended":
+            s.price_source = src_label
+        if s.monthly_cost_usd is not None:
+            s.display_monthly_cost = format_amount_from_usd(s.monthly_cost_usd, currency)
+
+    for d in routine.budget_diff:
+        delta_fmt = format_amount_from_usd(abs(d.price_delta_usd), currency)
+        if abs(d.price_delta_usd) < 0.01:
+            d.display_delta = "0"
+        elif d.price_delta_usd < 0:
+            d.display_delta = f"−{delta_fmt}"
+        else:
+            d.display_delta = f"+{delta_fmt}"
+
+        if d.action == "downgraded":
+            d.reason = f"Заменено на более доступный вариант (экономия {delta_fmt}), чтобы сохранить шаг «{d.slot_label}»."
+        elif d.action == "upgraded":
+            d.reason = f"Подобран более подходящий вариант (+{delta_fmt}) в рамках обновлённого бюджета."
+        elif d.action == "removed":
+            step_kind = "базовый шаг" if SLOT_METADATA.get(d.slot, {}).get("is_core") else "дополнительный шаг"
+            d.reason = f"Временно убран {step_kind} «{d.slot_label}», чтобы уложиться в бюджет {format_amount_from_usd(routine.budget_usd, currency)}."
+        elif d.action == "added":
+            d.reason = f"Добавлен шаг «{d.slot_label}» при бюджете {format_amount_from_usd(routine.budget_usd, currency)}."
+
+    routine.currency = currency
+    routine.fx_disclosure = FX_DISCLOSURE_RU if currency == "KZT" else "Цены указаны ориентировочно в USD по каталогу прототипа."
+    routine.display_budget = format_amount_from_usd(routine.budget_usd, currency)
+    routine.display_total_spend = format_amount_from_usd(routine.total_new_spend_usd, currency)
+    routine.display_remaining = format_amount_from_usd(routine.remaining_budget_usd, currency)
+    routine.display_owned_savings = format_amount_from_usd(routine.owned_savings_usd, currency)
+    routine.display_monthly_cost = format_amount_from_usd(routine.estimated_monthly_cost_usd, currency)
+
+    if profile_dict and routine.missing_slots:
+        prof = UserProfile(**profile_dict).model_copy(update={"currency": currency})
+        routine.budget_solutions = _get_agent()._compute_budget_solutions(prof, routine.missing_slots)
+    routine.warnings = [
+        (
+            f"Неполный набор: бюджета {routine.display_budget} не хватило на базовые категории ({', '.join(routine.missing_slot_labels)})."
+            if w.startswith("Неполный набор:")
+            else w
+        )
+        for w in routine.warnings
+    ]
+    routine.summary = _build_dynamic_summary_ru(routine, currency)
+    return routine.model_dump()
+
+
+def _recalculate_routine_from_steps(
+    routine: RoutineResponse,
+    profile: UserProfile,
+    catalog: ProductCatalog,
+    agent: RoutineMatchAgent,
+    pinned_slots: dict[str, str],
+) -> RoutineResponse:
+    currency = profile.currency
+    src_label = price_source_label(currency)
+    for s in routine.steps:
+        s.is_pinned = pinned_slots.get(s.slot) == s.product_id
+        s.display_price = format_amount_from_usd(s.effective_cost_usd, currency)
+        s.price_source = "уже на вашей полке" if s.status == "owned" else src_label
+        if s.monthly_cost_usd is not None:
+            s.display_monthly_cost = format_amount_from_usd(s.monthly_cost_usd, currency)
+
+    total_spend = round(sum(s.effective_cost_usd for s in routine.steps), 2)
+    remaining = round(max(0.0, profile.budget_usd - total_spend), 2)
+    owned_savings = round(sum(s.price_usd for s in routine.steps if s.status == "owned"), 2)
+    monthly_total = round(sum((s.monthly_cost_usd or 0.0) for s in routine.steps), 2)
+
+    refs = _steps_to_refs(routine.steps, catalog)
+    conflicts, synergies, warnings = agent.compatibility.evaluate_routine(refs)
+    if total_spend > profile.budget_usd + 1e-6:
+        over = format_amount_from_usd(total_spend - profile.budget_usd, currency)
+        warnings.append(
+            f"Текущий набор превышает заданный бюджет на {over} (из-за ручной замены). Вы можете пересчитать бюджет или выбрать более доступный вариант."
+        )
+
+    routine.total_new_spend_usd = total_spend
+    routine.remaining_budget_usd = remaining
+    routine.owned_savings_usd = owned_savings
+    routine.estimated_monthly_cost_usd = monthly_total
+    routine.display_budget = format_amount_from_usd(profile.budget_usd, currency)
+    routine.display_total_spend = format_amount_from_usd(total_spend, currency)
+    routine.display_remaining = format_amount_from_usd(remaining, currency)
+    routine.display_owned_savings = format_amount_from_usd(owned_savings, currency)
+    routine.display_monthly_cost = format_amount_from_usd(monthly_total, currency)
+    routine.schedule = _build_schedule(routine.steps)
+    routine.conflicts = conflicts
+    routine.synergies = synergies
+    routine.warnings = warnings
+    routine.summary = _build_dynamic_summary_ru(routine, currency)
+    return routine
+
+
+# --- Health & Metadata ---
 
 @app.get("/api/health")
 def health() -> dict:
@@ -44,7 +272,9 @@ def health() -> dict:
         "catalog_size": len(catalog.products),
         "llm_configured": settings.llm_configured,
         "ai_mode_config": settings.routinematch_ai_mode,
-        "llm_model": settings.llm_model if settings.llm_configured else "hybrid-tfidf-rag + mckp-dp-v1",
+        "llm_model": settings.llm_model if settings.llm_configured else "local-catalog-optimizer-v2",
+        "demo_kzt_per_usd": DEMO_KZT_PER_USD,
+        "fx_disclosure": FX_DISCLOSURE_RU,
     }
 
 
@@ -52,38 +282,162 @@ def health() -> dict:
 def metadata() -> dict:
     catalog = get_catalog()
     return {
+        "domains": [
+            {"id": "skincare", "label": "Лицо", "hint": "Очищение, увлажнение, SPF и доп. уход"},
+            {"id": "haircare", "label": "Волосы и кожа головы", "hint": "Шампунь, кондиционер, маски"},
+            {"id": "bodycare", "label": "Тело", "hint": "Очищение, увлажнение, дезодорант"},
+            {"id": "hands_lips", "label": "Руки и губы", "hint": "Бальзам для губ и крем для рук"},
+            {"id": "fragrance", "label": "Парфюмерия", "hint": "По желанию — не обязательный шаг ухода"},
+            {"id": "makeup", "label": "Декоративная косметика", "hint": "По желанию — тон, тушь, губы"},
+        ],
         "slots": SLOT_METADATA,
-        "skin_types": ["oily", "dry", "combination", "sensitive", "normal", "acne_prone"],
-        "hair_types": ["straight", "wavy", "curly", "coily"],
-        "hair_traits": ["oily_scalp", "dry_scalp", "fine", "thick", "damaged", "color_treated"],
+        "domain_labels": DOMAIN_LABELS_RU,
+        "complexities": [
+            {"id": "minimal", "label": "Минимальная", "hint": "Только базовые шаги без лишних баночек"},
+            {"id": "standard", "label": "Стандартная", "hint": "База + целевые средства под выбранные задачи"},
+            {"id": "extended", "label": "Расширенная", "hint": "База + дополнительные шаги ухода"},
+        ],
+        "skin_types": [
+            {"id": "unknown", "label": "Не знаю"},
+            {"id": "normal", "label": "Нормальная"},
+            {"id": "dry", "label": "Сухая"},
+            {"id": "oily", "label": "Жирная"},
+            {"id": "combination", "label": "Комбинированная"},
+            {"id": "sensitive", "label": "Чувствительная"},
+            {"id": "acne_prone", "label": "Склонная к высыпаниям"},
+        ],
         "skincare_goals": [
-            "acne_control",
-            "hydration",
-            "barrier_repair",
-            "brightening",
-            "anti_aging",
-            "oil_control",
-            "soothing",
-            "pore_refining",
+            {"id": "hydration", "label": "Увлажнение"},
+            {"id": "barrier_repair", "label": "Поддержка барьера"},
+            {"id": "acne_control", "label": "Уход при высыпаниях"},
+            {"id": "oil_control", "label": "Контроль блеска"},
+            {"id": "pore_refining", "label": "Уход за порами"},
+            {"id": "soothing", "label": "Снижение покраснений"},
+            {"id": "brightening", "label": "Выравнивание тона"},
+            {"id": "anti_aging", "label": "Антивозрастной уход"},
+        ],
+        "hair_types": [
+            {"id": "unknown", "label": "Не знаю"},
+            {"id": "straight", "label": "Прямые"},
+            {"id": "wavy", "label": "Волнистые"},
+            {"id": "curly", "label": "Кудрявые"},
+            {"id": "coily", "label": "Очень кудрявые"},
+        ],
+        "hair_traits": [
+            {"id": "oily_scalp", "label": "Жирная кожа головы"},
+            {"id": "dry_scalp", "label": "Сухая кожа головы"},
+            {"id": "fine", "label": "Тонкие"},
+            {"id": "thick", "label": "Плотные / густые"},
+            {"id": "damaged", "label": "Повреждённые"},
+            {"id": "color_treated", "label": "Окрашенные"},
         ],
         "haircare_goals": [
-            "dandruff_control",
-            "scalp_health",
-            "damage_repair",
-            "frizz_control",
-            "hydration",
-            "volume",
-            "hair_growth",
-            "curl_definition",
+            {"id": "scalp_health", "label": "Комфорт кожи головы"},
+            {"id": "dandruff_control", "label": "Уход при перхоти"},
+            {"id": "damage_repair", "label": "Восстановление длины"},
+            {"id": "frizz_control", "label": "Снижение пушистости"},
+            {"id": "hydration", "label": "Мягкость и увлажнение"},
+            {"id": "volume", "label": "Объём у корней"},
+            {"id": "hair_growth", "label": "Плотность волос"},
+            {"id": "curl_definition", "label": "Поддержка завитков"},
+        ],
+        "body_skin_types": [
+            {"id": "unknown", "label": "Не знаю"},
+            {"id": "normal", "label": "Нормальная"},
+            {"id": "dry", "label": "Сухая"},
+            {"id": "sensitive", "label": "Чувствительная"},
+            {"id": "rough_bumpy", "label": "Неровная текстура / склонна к вросшим"},
+            {"id": "oily", "label": "Склонная к высыпаниям"},
+        ],
+        "bodycare_goals": [
+            {"id": "hydration", "label": "Увлажнение"},
+            {"id": "barrier_repair", "label": "Восстановление сухой кожи"},
+            {"id": "odor_control", "label": "Дезодорант / защита от запаха"},
+            {"id": "rough_texture", "label": "Смягчение неровностей"},
+            {"id": "body_acne", "label": "Уход при высыпаниях на теле"},
+        ],
+        "hands_lips_goals": [
+            {"id": "lip_hydration", "label": "Бальзам для губ"},
+            {"id": "hand_hydration", "label": "Крем для рук"},
+            {"id": "barrier_repair", "label": "Защита от сухости и ветра"},
+        ],
+        "fragrance_families": [
+            {"id": "fresh", "label": "Свежие"},
+            {"id": "citrus", "label": "Цитрусовые"},
+            {"id": "woody", "label": "Древесные"},
+            {"id": "floral", "label": "Цветочные"},
+            {"id": "clean_musk", "label": "Чистый мускус"},
+            {"id": "oriental", "label": "Восточные / пряные"},
+            {"id": "gourmand", "label": "Сладкие / гурманские"},
+        ],
+        "fragrance_intensities": [
+            {"id": "unknown", "label": "Не важно"},
+            {"id": "light", "label": "Лёгкий, близко к коже"},
+            {"id": "moderate", "label": "Умеренный шлейф"},
+            {"id": "strong", "label": "Насыщенный и заметный"},
+        ],
+        "fragrance_occasions": [
+            {"id": "daily_office", "label": "На каждый день / офис"},
+            {"id": "evening", "label": "Вечер / особые случаи"},
+            {"id": "sport_casual", "label": "Прогулки / спорт"},
+            {"id": "all_season", "label": "Универсальный"},
+        ],
+        "makeup_goals": [
+            {"id": "even_tone", "label": "Выровнять тон лица"},
+            {"id": "defined_eyes", "label": "Ресницы и брови"},
+            {"id": "lip_color", "label": "Лёгкий оттенок для губ"},
+            {"id": "natural_look", "label": "Естественный макияж"},
+        ],
+        "makeup_finishes": [
+            {"id": "unknown", "label": "Не знаю"},
+            {"id": "natural", "label": "Естественный"},
+            {"id": "dewy", "label": "Сияющий / влажный"},
+            {"id": "matte", "label": "Матовый"},
+        ],
+        "makeup_coverages": [
+            {"id": "unknown", "label": "Не знаю"},
+            {"id": "sheer", "label": "Лёгкое"},
+            {"id": "medium", "label": "Среднее"},
+            {"id": "buildable", "label": "Наслаиваемое"},
         ],
         "avoidances": [
-            {"id": "fragrance_sensitive", "label": "Fragrance-Free"},
-            {"id": "pregnancy_unsafe", "label": "Pregnancy-Safe (No Retinoids)"},
-            {"id": "sulfate_sensitive", "label": "Sulfate-Free"},
-            {"id": "fungal_acne", "label": "Fungal-Acne Safe"},
-            {"id": "silicone_free", "label": "Silicone-Free"},
-            {"id": "alcohol_sensitive", "label": "Alcohol-Free"},
+            {
+                "id": "fragrance_sensitive",
+                "label": "Без отдушек (по данным каталога)",
+                "scope": "Исключает товары с отметкой наличия отдушек в каталоге.",
+            },
+            {
+                "id": "pregnancy_unsafe",
+                "label": "Без ретиноидов",
+                "scope": "Исключает ретиноиды по базе каталога; при беременности обязательно сверьтесь с врачом.",
+            },
+            {
+                "id": "sulfate_sensitive",
+                "label": "Без жёстких сульфатов",
+                "scope": "Исключает шампуни с пометкой сульфатов в каталоге.",
+            },
+            {
+                "id": "fungal_acne",
+                "label": "Без плотных масел и эфиров",
+                "scope": "Ориентировочный фильтр каталога; не является медицинской проверкой.",
+            },
+            {
+                "id": "silicone_free",
+                "label": "Без силиконов (по каталогу)",
+                "scope": "Исключает позиции с пометкой силиконов.",
+            },
+            {
+                "id": "alcohol_sensitive",
+                "label": "Без денатурированного спирта",
+                "scope": "Исключает средства с пометкой простого спирта.",
+            },
         ],
+        "currency": {
+            "default": "KZT",
+            "supported": ["KZT", "USD"],
+            "demo_kzt_per_usd": DEMO_KZT_PER_USD,
+            "disclosure": FX_DISCLOSURE_RU,
+        },
         "catalog_count": len(catalog.products),
     }
 
@@ -94,42 +448,603 @@ def list_catalog(
     category: Optional[str] = Query(default=None),
     max_price: Optional[float] = Query(default=None, ge=0.0),
     q: Optional[str] = Query(default=None),
+    currency: CurrencyCode = Query(default="KZT"),
 ) -> dict:
     catalog = get_catalog()
     items = catalog.filter_products(domain=domain, category=category, max_price=max_price, query=q)
     return {
         "count": len(items),
-        "products": [p.model_dump() for p in items],
+        "currency": currency,
+        "products": [
+            {
+                **p.model_dump(),
+                "domain_label": DOMAIN_LABELS_RU[p.domain],
+                "category_label": SLOT_METADATA[p.category]["label"],
+                "display_price": format_amount_from_usd(p.price_usd, currency),
+                "usage_time_ru": localize_usage_time(p.usage_time),
+                "key_ingredients_ru": [humanize_ingredient(i) for i in p.key_ingredients],
+            }
+            for p in items
+        ],
     }
 
 
-@app.post("/api/owned/resolve")
-def resolve_owned(item: OwnedProductInput) -> dict:
-    catalog = get_catalog()
-    resolved = catalog.resolve_owned_products([item])
-    if not resolved:
-        raise HTTPException(status_code=400, detail="Unable to resolve owned product.")
-    return resolved[0].model_dump()
+# --- Persistent Workspace ---
 
+@app.get("/api/workspace")
+def get_workspace(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    state = store.get_workspace_state(ws_id)
+    state["llm_configured"] = settings.llm_configured
+    state["fx_disclosure"] = FX_DISCLOSURE_RU
+    state["demo_kzt_per_usd"] = DEMO_KZT_PER_USD
+    return state
+
+
+@app.put("/api/workspace/currency")
+def update_currency(
+    payload: WorkspaceCurrencyUpdate,
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    store.set_currency(ws_id, payload.currency)
+    state = store.get_workspace_state(ws_id)
+    if state["routine"]:
+        updated_routine = _reformat_routine_currency(state["routine"], payload.currency, state["profile"])
+        store.save_routine(ws_id, updated_routine)
+        state["routine"] = updated_routine
+    return state
+
+
+@app.post("/api/workspace/reset")
+def reset_workspace(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    store.reset_workspace(ws_id)
+    return store.get_workspace_state(ws_id)
+
+
+# --- Owned Product Recognition ---
+
+@app.post("/api/owned/resolve", response_model=OwnedResolutionResult)
+def resolve_owned(
+    item: OwnedProductInput,
+    currency: CurrencyCode = Query(default="KZT"),
+) -> OwnedResolutionResult:
+    catalog = get_catalog()
+    return catalog.inspect_owned_input(item, currency=currency)
+
+
+# --- Shelf Management ---
+
+@app.get("/api/shelf")
+def list_shelf(
+    status: Optional[str] = Query(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    items = store.list_shelf_items(ws_id)
+    if status:
+        items = [it for it in items if it["status"] == status]
+    return {"count": len(items), "items": items}
+
+
+@app.post("/api/shelf")
+def create_shelf_item(
+    payload: ShelfItemCreate,
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    catalog = get_catalog()
+
+    record: dict[str, Any]
+    if payload.product_id and payload.product_id in catalog.by_id:
+        p = catalog.by_id[payload.product_id]
+        record = {
+            "product_id": p.id,
+            "name": payload.name or p.name,
+            "brand": payload.brand or p.brand,
+            "domain": p.domain,
+            "category": p.category,
+            "status": payload.status,
+            "in_active_routine": payload.in_active_routine if payload.in_active_routine is not None else (payload.status == "using"),
+            "opened_date": payload.opened_date,
+            "pao_months": payload.pao_months,
+            "notes": payload.notes,
+            "price_usd": payload.price_usd if payload.price_usd is not None else p.price_usd,
+            "estimated_days_supply": p.estimated_days_supply,
+            "ingredients_known": True,
+            "key_ingredients": list(p.key_ingredients),
+            "usage_time": payload.usage_time or localize_usage_time(p.usage_time),
+        }
+    else:
+        if not payload.name or not payload.name.strip():
+            raise HTTPException(status_code=400, detail="Укажите название средства.")
+        if not payload.category or payload.category not in SLOT_METADATA:
+            raise HTTPException(
+                status_code=400,
+                detail="Для средства вне каталога нужно явно выбрать категорию.",
+            )
+        meta = SLOT_METADATA[payload.category]
+        ings = list(dict.fromkeys(payload.key_ingredients or []))
+        ing_known = bool(payload.ingredients_known) if payload.ingredients_known is not None else bool(ings)
+        record = {
+            "product_id": None,
+            "name": payload.name.strip(),
+            "brand": payload.brand.strip() or "Добавлено вручную",
+            "domain": payload.domain or meta["domain"],
+            "category": payload.category,
+            "status": payload.status,
+            "in_active_routine": payload.in_active_routine if payload.in_active_routine is not None else (payload.status == "using"),
+            "opened_date": payload.opened_date,
+            "pao_months": payload.pao_months,
+            "notes": payload.notes,
+            "price_usd": payload.price_usd,
+            "estimated_days_supply": None,
+            "ingredients_known": ing_known,
+            "key_ingredients": ings,
+            "usage_time": payload.usage_time or "По необходимости",
+        }
+
+    saved = store.upsert_shelf_item(ws_id, record)
+
+    # If user marked a currently recommended product as "using" (Купил / Уже есть), update active routine immediately
+    state = store.get_workspace_state(ws_id)
+    updated_routine = None
+    if state["profile"] and state["routine"]:
+        prof = UserProfile(**state["profile"])
+        rout = RoutineResponse(**state["routine"])
+        changed = False
+        if saved["status"] == "using" and saved["in_active_routine"]:
+            for idx, st in enumerate(rout.steps):
+                if (saved["product_id"] and st.product_id == saved["product_id"]) or (
+                    st.slot == saved["category"] and st.status == "recommended"
+                ):
+                    rout.steps[idx] = st.model_copy(
+                        update={
+                            "status": "owned",
+                            "product_id": saved["product_id"] or saved["id"],
+                            "name": saved["name"],
+                            "brand": saved["brand"],
+                            "effective_cost_usd": 0.0,
+                            "monthly_cost_usd": 0.0,
+                            "ingredients_known": saved["ingredients_known"],
+                            "compatibility_verified": saved["ingredients_known"],
+                            "key_ingredients": saved["key_ingredients"],
+                            "shelf_item_id": saved["id"],
+                            "match_reasons": ["Уже есть на вашей полке — исключено из новых расходов"],
+                            "rationale": "Отмечено как уже имеющееся средство (0 новых трат).",
+                        }
+                    )
+                    changed = True
+                    break
+        if changed:
+            rout = _recalculate_routine_from_steps(rout, prof, catalog, _get_agent(), state["pinned_slots"])
+            store.save_routine(ws_id, rout.model_dump())
+            updated_routine = rout.model_dump()
+
+    return {"item": saved, "routine": updated_routine}
+
+
+@app.patch("/api/shelf/{item_id}")
+def update_shelf_item(
+    item_id: str,
+    payload: ShelfItemUpdate,
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    existing = store.get_shelf_item(ws_id, item_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Средство на полке не найдено.")
+
+    updates = payload.model_dump(exclude_unset=True)
+    if "category" in updates and updates["category"] in SLOT_METADATA:
+        updates.setdefault("domain", SLOT_METADATA[updates["category"]]["domain"])
+    merged = {**existing, **updates}
+    saved = store.upsert_shelf_item(ws_id, merged)
+    return {"item": saved}
+
+
+@app.delete("/api/shelf/{item_id}")
+def delete_shelf_item(
+    item_id: str,
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    ok = store.delete_shelf_item(ws_id, item_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Средство на полке не найдено.")
+    return {"deleted": True, "id": item_id}
+
+
+# --- Routine Generation, Rebalance, Replace & Pin ---
 
 @app.post("/api/routine/generate", response_model=RoutineResponse)
-def generate_routine(profile: UserProfile) -> RoutineResponse:
+def generate_routine(
+    profile: UserProfile,
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> RoutineResponse:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
     agent = _get_agent()
-    return agent.build_routine(profile)
+
+    # Save profile & merge persisted shelf/pins/dislikes when workspace header is used
+    use_workspace = x_workspace_id is not None
+    effective_profile = (
+        _enrich_profile_with_workspace(profile, store, ws_id, merge_shelf=True)
+        if use_workspace
+        else profile
+    )
+    response = agent.build_routine(effective_profile)
+
+    if use_workspace:
+        store.save_profile(ws_id, profile.model_dump())
+        store.save_routine(ws_id, response.model_dump())
+    return response
 
 
 @app.post("/api/routine/rebalance", response_model=RoutineResponse)
-def rebalance_routine(req: RebalanceRequest) -> RoutineResponse:
+def rebalance_routine(
+    req: RebalanceRequest,
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> RoutineResponse:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
     agent = _get_agent()
+
+    use_workspace = x_workspace_id is not None
     old_budget = req.profile.budget_usd
     updated_profile = req.profile.model_copy(update={"budget_usd": req.new_budget_usd})
-    # Fast deterministic MCKP re-solve keeps slider interaction instant (<50ms)
-    return agent.build_routine(
-        profile=updated_profile,
+    effective_profile = (
+        _enrich_profile_with_workspace(updated_profile, store, ws_id, merge_shelf=True)
+        if use_workspace
+        else updated_profile
+    )
+
+    response = agent.build_routine(
+        profile=effective_profile,
         previous_steps=req.previous_steps,
         previous_budget_usd=old_budget,
         force_fast_local=True,
     )
+    if use_workspace:
+        store.save_profile(ws_id, updated_profile.model_dump())
+        store.save_routine(ws_id, response.model_dump())
+    return response
+
+
+@app.get("/api/routine/alternatives")
+def get_alternatives(
+    slot: str = Query(...),
+    current_product_id: Optional[str] = Query(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    catalog = get_catalog()
+    agent = _get_agent()
+    state = store.get_workspace_state(ws_id)
+
+    profile = UserProfile(**state["profile"]) if state["profile"] else UserProfile(currency=state["currency"])
+    profile = _enrich_profile_with_workspace(profile, store, ws_id, merge_shelf=True)
+    resolved_owned, _ = catalog.resolve_owned_products(profile.owned_products, currency=profile.currency)
+    current_steps = RoutineResponse(**state["routine"]).steps if state["routine"] else []
+
+    alts = agent.optimizer.get_slot_alternatives(
+        slot=slot,
+        profile=profile,
+        owned_products=resolved_owned,
+        current_product_id=current_product_id,
+        other_steps=current_steps,
+        limit=6,
+    )
+    return {
+        "slot": slot,
+        "slot_label": SLOT_METADATA.get(slot, {}).get("label", slot),
+        "currency": profile.currency,
+        "alternatives": alts,
+    }
+
+
+@app.post("/api/routine/replace-step", response_model=RoutineResponse)
+def replace_single_step(
+    req: ReplaceStepRequest,
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> RoutineResponse:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    catalog = get_catalog()
+    agent = _get_agent()
+    state = store.get_workspace_state(ws_id)
+
+    if not state["routine"] or not state["profile"]:
+        raise HTTPException(status_code=400, detail="Сначала создайте рутину.")
+
+    new_prod = catalog.by_id.get(req.new_product_id)
+    if not new_prod:
+        raise HTTPException(status_code=404, detail="Выбранное средство не найдено в каталоге.")
+    if new_prod.category != req.slot:
+        raise HTTPException(status_code=400, detail="Выбранное средство относится к другой категории.")
+
+    profile = _enrich_profile_with_workspace(UserProfile(**state["profile"]), store, ws_id, merge_shelf=True)
+    routine = RoutineResponse(**state["routine"])
+    prev_steps = [s.model_copy() for s in routine.steps]
+    currency = profile.currency
+
+    # Score candidate to get clear match_reasons & data_limitations
+    resolved_owned, _ = catalog.resolve_owned_products(profile.owned_products, currency=currency)
+    cands = agent.retriever.retrieve(
+        profile=profile,
+        owned_products=resolved_owned,
+        domain=new_prod.domain,
+        category=req.slot,
+        exclude_ids=set(),
+        top_k=30,
+    )
+    matched_cand = next((c for c in cands if c.product.id == new_prod.id), None)
+    monthly = round(new_prod.price_usd * 30.0 / max(1, new_prod.estimated_days_supply), 2)
+    meta = SLOT_METADATA[req.slot]
+
+    new_step = RoutineStep(
+        slot=req.slot,
+        slot_label=meta["label"],
+        domain=meta["domain"],
+        domain_label=DOMAIN_LABELS_RU[meta["domain"]],
+        is_core=meta["is_core"],
+        status="recommended",
+        product_id=new_prod.id,
+        name=new_prod.name,
+        brand=new_prod.brand,
+        price_usd=round(new_prod.price_usd, 2),
+        effective_cost_usd=round(new_prod.price_usd, 2),
+        display_price=format_amount_from_usd(new_prod.price_usd, currency),
+        price_source=price_source_label(currency),
+        usage_time=localize_usage_time(new_prod.usage_time),
+        key_ingredients=list(new_prod.key_ingredients),
+        ingredients_known=True,
+        compatibility_verified=True,
+        requires_shade_match=new_prod.requires_shade_match,
+        is_pinned=req.pin_after_replace,
+        match_score=matched_cand.match_score if matched_cand else 80.0,
+        match_reasons=(["Выбрано вами при замене"] + (matched_cand.match_reasons[:3] if matched_cand else [])),
+        data_limitations=matched_cand.data_limitations if matched_cand else [],
+        rationale=agent.optimizer._build_rationale_ru(matched_cand) if matched_cand else new_prod.description,
+        description=new_prod.description,
+        size_ml=new_prod.size_ml,
+        estimated_days_supply=new_prod.estimated_days_supply,
+        monthly_cost_usd=monthly,
+        display_monthly_cost=format_amount_from_usd(monthly, currency),
+    )
+
+    replaced = False
+    for idx, st in enumerate(routine.steps):
+        if st.slot == req.slot and "(доп." not in st.slot_label:
+            routine.steps[idx] = new_step
+            replaced = True
+            break
+    if not replaced:
+        routine.steps.append(new_step)
+        routine.steps.sort(key=lambda s: SLOT_METADATA.get(s.slot, {"order": 99})["order"])
+
+    pins = dict(state["pinned_slots"])
+    if req.pin_after_replace:
+        pins[req.slot] = new_prod.id
+        store.set_pinned_slots(ws_id, pins)
+
+    routine = _recalculate_routine_from_steps(routine, profile, catalog, agent, pins)
+    routine.budget_diff = compute_budget_diff(prev_steps, routine.steps, profile.budget_usd, profile.budget_usd, currency)
+    store.save_routine(ws_id, routine.model_dump())
+    return routine
+
+
+@app.post("/api/routine/pin")
+def toggle_pin(
+    req: PinStepRequest,
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    pins = store.get_pinned_slots(ws_id)
+    if req.pinned and req.product_id:
+        pins[req.slot] = req.product_id
+    else:
+        pins.pop(req.slot, None)
+    store.set_pinned_slots(ws_id, pins)
+
+    state = store.get_workspace_state(ws_id)
+    if state["routine"]:
+        rout = RoutineResponse(**state["routine"])
+        for s in rout.steps:
+            s.is_pinned = pins.get(s.slot) == s.product_id
+        store.save_routine(ws_id, rout.model_dump())
+        state["routine"] = rout.model_dump()
+    return {"pinned_slots": pins, "routine": state["routine"]}
+
+
+# --- Contextual AI Assistant ---
+
+@app.get("/api/chat")
+def get_chat(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    return {
+        "llm_configured": settings.llm_configured,
+        "llm_model": settings.llm_model if settings.llm_configured else None,
+        "messages": store.list_chat_messages(ws_id),
+    }
+
+
+@app.post("/api/chat")
+def send_chat(
+    req: ChatRequest,
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    assistant = _get_assistant()
+
+    state = store.get_workspace_state(ws_id)
+    history = state["chat"]
+    currency: CurrencyCode = state["currency"]
+    profile = (
+        _enrich_profile_with_workspace(UserProfile(**state["profile"]), store, ws_id, merge_shelf=True)
+        if state["profile"]
+        else None
+    )
+    routine = RoutineResponse(**state["routine"]) if state["routine"] else None
+
+    user_msg = store.add_chat_message(ws_id, role="user", content=req.message.strip(), ai_source="user")
+    reply = assistant.respond(
+        user_text=req.message.strip(),
+        history=history,
+        profile=profile,
+        routine=routine,
+        shelf=state["shelf"],
+        currency=currency,
+    )
+    assistant_msg = store.add_chat_message(
+        ws_id,
+        role="assistant",
+        content=reply["content"],
+        ai_source=reply["ai_source"],
+        proposal=reply["proposal"],
+        proposal_status="pending" if reply["proposal"] else None,
+    )
+    return {
+        "user_message": user_msg,
+        "assistant_message": assistant_msg,
+        "llm_configured": settings.llm_configured,
+    }
+
+
+@app.post("/api/chat/apply")
+def apply_chat_proposal(
+    req: ChatApplyRequest,
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    catalog = get_catalog()
+    agent = _get_agent()
+
+    msg = store.get_chat_message(ws_id, req.message_id)
+    if not msg or not msg.get("proposal"):
+        raise HTTPException(status_code=404, detail="Предложение изменений не найдено.")
+
+    if req.decision == "reject":
+        updated_msg = store.update_chat_proposal_status(ws_id, req.message_id, "rejected")
+        return {"message": updated_msg, "workspace": store.get_workspace_state(ws_id)}
+
+    if msg.get("proposal_status") == "applied":
+        return {"message": msg, "workspace": store.get_workspace_state(ws_id)}
+
+    state = store.get_workspace_state(ws_id)
+    if not state["profile"]:
+        raise HTTPException(status_code=400, detail="Профиль не найден.")
+
+    profile = UserProfile(**state["profile"])
+    routine = RoutineResponse(**state["routine"]) if state["routine"] else None
+    pins = dict(state["pinned_slots"])
+    actions = msg["proposal"].get("actions", [])
+
+    needs_full_rebuild = False
+    single_slot_replacements: list[tuple[str, str]] = []
+
+    for act in actions:
+        atype = act.get("action_type")
+        if atype == "update_budget" and act.get("new_budget_usd") is not None:
+            profile = profile.model_copy(update={"budget_usd": float(act["new_budget_usd"])})
+            needs_full_rebuild = True
+        elif atype == "set_complexity" and act.get("new_complexity"):
+            profile = profile.model_copy(update={"routine_complexity": act["new_complexity"]})
+            needs_full_rebuild = True
+        elif atype == "mark_owned" and act.get("product_id"):
+            pid = act["product_id"]
+            p = catalog.by_id.get(pid)
+            if p:
+                store.upsert_shelf_item(
+                    ws_id,
+                    {
+                        "product_id": p.id,
+                        "name": p.name,
+                        "brand": p.brand,
+                        "domain": p.domain,
+                        "category": p.category,
+                        "status": "using",
+                        "in_active_routine": True,
+                        "price_usd": p.price_usd,
+                        "estimated_days_supply": p.estimated_days_supply,
+                        "ingredients_known": True,
+                        "key_ingredients": list(p.key_ingredients),
+                        "usage_time": localize_usage_time(p.usage_time),
+                        "notes": "Отмечено как имеющееся через ассистента.",
+                    },
+                )
+            needs_full_rebuild = True
+        elif atype == "mark_disliked" and act.get("product_id"):
+            pid = act["product_id"]
+            p = catalog.by_id.get(pid)
+            if p:
+                store.upsert_shelf_item(
+                    ws_id,
+                    {
+                        "product_id": p.id,
+                        "name": p.name,
+                        "brand": p.brand,
+                        "domain": p.domain,
+                        "category": p.category,
+                        "status": "disliked",
+                        "in_active_routine": False,
+                        "price_usd": p.price_usd,
+                        "ingredients_known": True,
+                        "key_ingredients": list(p.key_ingredients),
+                        "notes": "Отмечено как «Не подошёл» через ассистента.",
+                    },
+                )
+            if act.get("slot") and pins.get(act["slot"]) == pid:
+                pins.pop(act["slot"], None)
+                store.set_pinned_slots(ws_id, pins)
+            needs_full_rebuild = True
+        elif atype == "replace_slot" and act.get("slot") and act.get("product_id"):
+            single_slot_replacements.append((act["slot"], act["product_id"]))
+
+    store.save_profile(ws_id, profile.model_dump())
+
+    # Apply targeted single-slot replacements cleanly without disturbing the rest of the routine
+    if single_slot_replacements and not needs_full_rebuild and routine is not None:
+        for slot, pid in single_slot_replacements:
+            replace_single_step(ReplaceStepRequest(slot=slot, new_product_id=pid, pin_after_replace=True), x_workspace_id=ws_id)
+    else:
+        for slot, pid in single_slot_replacements:
+            pins[slot] = pid
+        store.set_pinned_slots(ws_id, pins)
+        enriched = _enrich_profile_with_workspace(profile, store, ws_id, merge_shelf=True)
+        prev_steps = routine.steps if routine else None
+        prev_budget = routine.budget_usd if routine else profile.budget_usd
+        new_rout = agent.build_routine(
+            enriched,
+            previous_steps=prev_steps,
+            previous_budget_usd=prev_budget,
+            force_fast_local=True,
+        )
+        store.save_routine(ws_id, new_rout.model_dump())
+
+    updated_msg = store.update_chat_proposal_status(ws_id, req.message_id, "applied")
+    return {"message": updated_msg, "workspace": store.get_workspace_state(ws_id)}
+
+
+@app.delete("/api/chat")
+def clear_chat(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    store.clear_chat(ws_id)
+    return {"cleared": True}
 
 
 if FRONTEND_DIR.exists():
