@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoutineMatch AI — Personalized Skincare &amp; Haircare on a Budget</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">RM</span>
+        <div>
+          <h1>RoutineMatch <span class="brand-accent">AI</span></h1>
+          <p class="brand-sub">Personalized Skincare &amp; Haircare on a Budget</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="currency-toggle" role="group" aria-label="Currency toggle">
+          <button id="btn-usd" class="currency-btn active" type="button" data-currency="USD">USD $</button>
+          <button id="btn-kzt" class="currency-btn" type="button" data-currency="KZT">KZT ₸</button>
+        </div>
+        <span id="engine-status-pill" class="status-pill">Loading catalog...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT PANEL: Profile, Concerns, Owned Pantry & Budget -->
+    <aside class="builder-panel">
+      <section class="card presets-card">
+        <div class="section-header-row">
+          <h2>Quick Demo Profiles</h2>
+          <span class="muted-tag">1-click scenarios</span>
+        </div>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-preset="student_acne">
+            <strong>Student Tight Budget</strong>
+            <span>Oily acne + dandruff · $45</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="retinol_owner">
+            <strong>Already Owns Retinol</strong>
+            <span>Dry/combo + owned serum · $65</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="sensitive_curls">
+            <strong>Sensitive + Bleached Curls</strong>
+            <span>Fragrance/sulfate-free · $95</span>
+          </button>
+        </div>
+      </section>
+
+      <form id="profile-form" class="card form-card">
+        <h2>1. Your Profile</h2>
+
+        <div class="field-group">
+          <label class="field-label">Routine Scope</label>
+          <div class="segmented" id="domain-selector">
+            <button type="button" class="seg-btn active" data-domains="skincare,haircare">Skincare + Haircare</button>
+            <button type="button" class="seg-btn" data-domains="skincare">Skincare Only</button>
+            <button type="button" class="seg-btn" data-domains="haircare">Haircare Only</button>
+          </div>
+        </div>
+
+        <div id="skincare-section">
+          <div class="field-group">
+            <label class="field-label">Skin Type</label>
+            <div class="chip-grid" id="skin-type-chips"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Skincare Goals</label>
+            <div class="chip-grid" id="skincare-goals-chips"></div>
+          </div>
+        </div>
+
+        <div id="haircare-section">
+          <div class="field-group">
+            <label class="field-label">Hair Texture</label>
+            <div class="chip-grid" id="hair-type-chips"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Scalp &amp; Strand Condition</label>
+            <div class="chip-grid" id="hair-traits-chips"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Haircare Goals</label>
+            <div class="chip-grid" id="haircare-goals-chips"></div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Sensitivities &amp; Avoidances</label>
+          <div class="chip-grid" id="avoidances-chips"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="concerns-input">Describe Specific Concerns (Semantic RAG)</label>
+          <textarea
+            id="concerns-input"
+            rows="2"
+            placeholder="e.g. Red flaky patches around my nose, blackheads on chin, bleached snapping hair ends..."
+          ></textarea>
+        </div>
+
+        <hr class="divider" />
+
+        <h2>2. Products You Already Own <span class="badge-zero">$0 Spend</span></h2>
+        <p class="helper-text">Owned items fill their routine slot at $0 cost and are checked for ingredient conflicts &amp; synergies.</p>
+
+        <div class="owned-adder">
+          <div class="owned-row">
+            <select id="catalog-owned-select" aria-label="Select catalog product you own">
+              <option value="">Pick from 76 catalog products...</option>
+            </select>
+            <button type="button" id="add-catalog-owned-btn" class="btn-secondary">Add</button>
+          </div>
+          <div class="owned-row">
+            <input
+              type="text"
+              id="custom-owned-input"
+              placeholder="Or type any product (e.g. Ordinary Retinol 0.5% Serum)"
+            />
+            <button type="button" id="add-custom-owned-btn" class="btn-secondary">Parse &amp; Add</button>
+          </div>
+        </div>
+
+        <div id="owned-list" class="owned-list"></div>
+
+        <hr class="divider" />
+
+        <h2>3. Starting Budget</h2>
+        <div class="budget-input-row">
+          <input type="number" id="initial-budget-input" min="0" max="500" step="5" value="65" />
+          <span class="budget-unit-label" id="budget-input-hint">USD (~32,500 ₸)</span>
+        </div>
+
+        <button type="submit" id="generate-btn" class="btn-primary">
+          Build Personalized Routine
+        </button>
+      </form>
+    </aside>
+
+    <!-- RIGHT PANEL: Live Budget Slider, Routine Output, Compatibility & Trace -->
+    <section class="workspace-panel">
+      <!-- Empty state before first run -->
+      <div id="empty-state" class="card empty-state">
+        <div class="empty-icon">✦</div>
+        <h2>Your Evidence-Based Routine Awaits</h2>
+        <p>
+          Configure your skin type, hair type, goals, and any products already sitting on your shelf — or pick one of the
+          <strong>Quick Demo Profiles</strong> on the left to test RoutineMatch AI immediately.
+        </p>
+        <div class="feature-pillars">
+          <div class="pillar">
+            <strong>Hybrid Semantic RAG</strong>
+            <span>Matches structured profile + free-text skin &amp; hair concerns across 76 curated items.</span>
+          </div>
+          <div class="pillar">
+            <strong>Conflict-Safe Actives</strong>
+            <span>Detects Retinol + AHA/BHA/BPO clashes &amp; buffers actives with synergies.</span>
+          </div>
+          <div class="pillar">
+            <strong>Exact MCKP Budget Solver</strong>
+            <span>Drag the live budget slider to see instant optimal swaps without breaking core care.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active routine dashboard -->
+      <div id="results-dashboard" class="hidden">
+        <!-- Summary Metrics -->
+        <div class="metrics-strip">
+          <div class="metric-card">
+            <span class="metric-label">New Spend</span>
+            <strong id="metric-spend" class="metric-value">$0</strong>
+            <span id="metric-budget-sub" class="metric-sub">of $0 budget</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Remaining</span>
+            <strong id="metric-remaining" class="metric-value metric-green">$0</strong>
+            <span class="metric-sub">under budget cap</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Saved via Owned</span>
+            <strong id="metric-saved" class="metric-value">$0</strong>
+            <span id="metric-owned-count" class="metric-sub">0 items reused</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Est. Monthly Cost</span>
+            <strong id="metric-monthly" class="metric-value">$0</strong>
+            <span class="metric-sub">amortized by supply</span>
+          </div>
+        </div>
+
+        <!-- Live Dynamic Budget Adjuster -->
+        <div class="card budget-slider-card">
+          <div class="slider-top">
+            <div>
+              <h3>Live Budget Re-Optimizer</h3>
+              <p class="helper-text">Drag to adjust your budget — MCKP re-solves optimal product swaps while keeping owned items at $0.</p>
+            </div>
+            <div class="slider-readout" id="slider-budget-display">$65</div>
+          </div>
+
+          <input type="range" id="live-budget-slider" min="15" max="180" step="5" value="65" />
+
+          <div class="budget-tiers">
+            <button type="button" class="tier-pill" data-budget="30">Tight · $30</button>
+            <button type="button" class="tier-pill" data-budget="50">Student · $50</button>
+            <button type="button" class="tier-pill" data-budget="75">Balanced · $75</button>
+            <button type="button" class="tier-pill" data-budget="115">Complete · $115</button>
+            <button type="button" class="tier-pill" data-budget="160">Premium · $160</button>
+          </div>
+
+          <div class="spend-bar-wrap">
+            <div class="spend-bar-track">
+              <div id="spend-bar-fill" class="spend-bar-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Budget Change Diff -->
+          <div id="budget-diff-panel" class="diff-panel hidden">
+            <div class="diff-header">
+              <strong>What Changed When Budget Shifted</strong>
+              <button type="button" id="clear-diff-btn" class="text-btn">Hide</button>
+            </div>
+            <div id="budget-diff-list" class="diff-list"></div>
+          </div>
+        </div>
+
+        <!-- AI Summary Banner -->
+        <div class="card summary-card">
+          <div class="summary-head">
+            <h3>Routine Strategy</h3>
+            <span id="ai-mode-badge" class="mode-badge">Local Hybrid RAG + MCKP</span>
+          </div>
+          <p id="routine-summary-text"></p>
+          <div id="warnings-box" class="warnings-box hidden"></div>
+        </div>
+
+        <!-- View Tabs -->
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" data-tab="products">Routine &amp; Rationale</button>
+          <button type="button" class="tab-btn" data-tab="schedule">AM / PM / Hair Schedule</button>
+          <button type="button" class="tab-btn" data-tab="interactions">Ingredient Safety &amp; Synergies</button>
+          <button type="button" class="tab-btn" data-tab="catalog">Catalog Explorer</button>
+        </div>
+
+        <!-- Tab 1: Products -->
+        <div id="tab-products" class="tab-content active">
+          <div id="routine-steps-grid" class="steps-grid"></div>
+        </div>
+
+        <!-- Tab 2: Schedule -->
+        <div id="tab-schedule" class="tab-content">
+          <div class="schedule-grid">
+            <div class="card schedule-col">
+              <h4>☀ Morning (AM)</h4>
+              <ol id="schedule-am" class="schedule-list"></ol>
+            </div>
+            <div class="card schedule-col">
+              <h4>☾ Evening (PM)</h4>
+              <ol id="schedule-pm" class="schedule-list"></ol>
+            </div>
+            <div class="card schedule-col">
+              <h4>❖ Hair &amp; Scalp Care</h4>
+              <ol id="schedule-hair" class="schedule-list"></ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Interactions -->
+        <div id="tab-interactions" class="tab-content">
+          <div class="interactions-grid">
+            <div class="card">
+              <h4>Active Synergies Detected</h4>
+              <div id="synergies-list" class="interaction-list"></div>
+            </div>
+            <div class="card">
+              <h4>Conflict &amp; Safety Audit</h4>
+              <div id="conflicts-list" class="interaction-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Catalog Explorer -->
+        <div id="tab-catalog" class="tab-content">
+          <div class="card">
+            <div class="catalog-toolbar">
+              <input type="text" id="catalog-search-input" placeholder="Search brands, ingredients, goals (e.g. ceramides, ketoconazole, SPF)..." />
+              <select id="catalog-domain-filter">
+                <option value="">All Domains</option>
+                <option value="skincare">Skincare</option>
+                <option value="haircare">Haircare</option>
+              </select>
+            </div>
+            <div id="catalog-grid" class="catalog-grid"></div>
+          </div>
+        </div>
+
+        <!-- Inspectable Agent Tool Trace -->
+        <details class="card trace-card">
+          <summary>
+            <span>Inspect AI Agent Tool Execution Trace</span>
+            <span id="trace-count-badge" class="muted-tag">0 tool calls</span>
+          </summary>
+          <div id="tool-trace-list" class="trace-list"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
