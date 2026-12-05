@@ -1,13 +1,17 @@
-"""Pydantic schemas for RoutineMatch AI."""
+"""Pydantic schemas for RoutineMatch AI (6 categories, shelf, persistence, and chat)."""
 
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
+from app.currency import CurrencyCode
 
-DomainType = Literal["skincare", "haircare"]
+
+DomainType = Literal["skincare", "haircare", "bodycare", "hands_lips", "fragrance", "makeup"]
 AIModeOption = Literal["auto", "local", "llm"]
+RoutineComplexity = Literal["minimal", "standard", "extended"]
+ShelfStatus = Literal["using", "wishlist", "finished", "disliked"]
 
 
 class Product(BaseModel):
@@ -23,6 +27,13 @@ class Product(BaseModel):
     usage_time: str
     suitable_skin_types: list[str] = Field(default_factory=list)
     suitable_hair_types: list[str] = Field(default_factory=list)
+    suitable_body_types: list[str] = Field(default_factory=list)
+    fragrance_families: list[str] = Field(default_factory=list)
+    fragrance_intensity: Optional[str] = None
+    fragrance_occasions: list[str] = Field(default_factory=list)
+    makeup_finish: Optional[str] = None
+    makeup_coverage: Optional[str] = None
+    requires_shade_match: bool = False
     target_goals: list[str] = Field(default_factory=list)
     key_ingredients: list[str] = Field(default_factory=list)
     avoid_for: list[str] = Field(default_factory=list)
@@ -35,11 +46,16 @@ class OwnedProductInput(BaseModel):
     domain: Optional[DomainType] = None
     category: Optional[str] = None
     key_ingredients: list[str] = Field(default_factory=list)
+    ingredients_known: Optional[bool] = None
+    confirmed_manual: bool = False
+    usage_time: Optional[str] = None
+    price_usd: Optional[float] = None
+    shelf_item_id: Optional[str] = None
 
     @model_validator(mode="after")
     def validate_identifier(self) -> "OwnedProductInput":
         if not self.product_id and not (self.custom_name and self.custom_name.strip()):
-            raise ValueError("Provide either product_id or custom_name for an owned product.")
+            raise ValueError("Укажите product_id или название средства.")
         return self
 
 
@@ -51,29 +67,86 @@ class ResolvedOwnedProduct(BaseModel):
     domain: DomainType
     category: str
     estimated_value_usd: float = 0.0
-    usage_time: str = "AM/PM"
+    usage_time: str = "По необходимости"
     key_ingredients: list[str] = Field(default_factory=list)
+    ingredients_known: bool = True
+    compatibility_verified: bool = True
     avoid_for: list[str] = Field(default_factory=list)
     notes: str = ""
+    shelf_item_id: Optional[str] = None
+
+
+class OwnedResolutionCandidate(BaseModel):
+    product_id: str
+    name: str
+    brand: str
+    domain: DomainType
+    domain_label: str
+    category: str
+    category_label: str
+    price_usd: float
+    display_price: str
+    score: float
+
+
+class OwnedResolutionResult(BaseModel):
+    status: Literal["exact_match", "ambiguous", "needs_confirmation", "manual_confirmed"]
+    confidence: Literal["high", "medium", "low"]
+    query: str
+    matched_product: Optional[ResolvedOwnedProduct] = None
+    candidates: list[OwnedResolutionCandidate] = Field(default_factory=list)
+    suggested_domain: Optional[DomainType] = None
+    suggested_category: Optional[str] = None
+    ingredients_known: bool = False
+    compatibility_verified: bool = False
+    message: str
 
 
 class UserProfile(BaseModel):
     domains: list[DomainType] = Field(default_factory=lambda: ["skincare", "haircare"])
+    routine_complexity: RoutineComplexity = "standard"
+    currency: CurrencyCode = "KZT"
+
+    # Skincare (face)
     skin_type: Optional[str] = "combination"
+    skincare_goals: list[str] = Field(default_factory=list)
+
+    # Hair & scalp
     hair_type: Optional[str] = "wavy"
     hair_traits: list[str] = Field(default_factory=list)
-    skincare_goals: list[str] = Field(default_factory=list)
     haircare_goals: list[str] = Field(default_factory=list)
+
+    # Bodycare
+    body_skin_type: Optional[str] = None
+    bodycare_goals: list[str] = Field(default_factory=list)
+
+    # Hands & lips
+    hands_lips_goals: list[str] = Field(default_factory=list)
+
+    # Fragrance
+    fragrance_families: list[str] = Field(default_factory=list)
+    fragrance_intensity: Optional[str] = None
+    fragrance_occasions: list[str] = Field(default_factory=list)
+
+    # Makeup
+    makeup_goals: list[str] = Field(default_factory=list)
+    makeup_finish: Optional[str] = None
+    makeup_coverage: Optional[str] = None
+    makeup_shade_note: str = ""
+
+    # General preferences
     avoidances: list[str] = Field(default_factory=list)
     concerns_text: str = ""
-    budget_usd: float = Field(default=65.0, ge=0.0, le=1000.0)
+    budget_usd: float = Field(default=65.0, ge=0.0, le=2000.0)
     owned_products: list[OwnedProductInput] = Field(default_factory=list)
+    disliked_product_ids: list[str] = Field(default_factory=list)
+    pinned_slots: dict[str, str] = Field(default_factory=dict)
     ai_mode: AIModeOption = "auto"
 
     @model_validator(mode="after")
     def ensure_domains_non_empty(self) -> "UserProfile":
         if not self.domains:
-            self.domains = ["skincare", "haircare"]
+            self.domains = ["skincare"]
         return self
 
 
@@ -81,6 +154,7 @@ class RoutineStep(BaseModel):
     slot: str
     slot_label: str
     domain: DomainType
+    domain_label: str = ""
     is_core: bool
     status: Literal["recommended", "owned"]
     product_id: str
@@ -88,12 +162,24 @@ class RoutineStep(BaseModel):
     brand: str
     price_usd: float
     effective_cost_usd: float
+    display_price: str = ""
+    price_source: str = ""
     usage_time: str
     key_ingredients: list[str] = Field(default_factory=list)
+    ingredients_known: bool = True
+    compatibility_verified: bool = True
+    requires_shade_match: bool = False
+    is_pinned: bool = False
     match_score: float = 0.0
+    match_reasons: list[str] = Field(default_factory=list)
+    data_limitations: list[str] = Field(default_factory=list)
     rationale: str = ""
+    description: str = ""
+    size_ml: Optional[int] = None
     estimated_days_supply: Optional[int] = None
     monthly_cost_usd: Optional[float] = None
+    display_monthly_cost: str = ""
+    shelf_item_id: Optional[str] = None
 
 
 class IngredientInteraction(BaseModel):
@@ -116,6 +202,7 @@ class BudgetDiffItem(BaseModel):
     new_product: Optional[str] = None
     new_price_usd: Optional[float] = None
     price_delta_usd: float = 0.0
+    display_delta: str = ""
     reason: str = ""
 
 
@@ -129,7 +216,9 @@ class ToolTraceEntry(BaseModel):
 
 class ScheduleItem(BaseModel):
     order: int
+    slot: str = ""
     slot_label: str
+    product_id: str = ""
     product_name: str
     status: Literal["recommended", "owned"]
     usage_note: str
@@ -139,28 +228,128 @@ class RoutineSchedule(BaseModel):
     am: list[ScheduleItem] = Field(default_factory=list)
     pm: list[ScheduleItem] = Field(default_factory=list)
     haircare: list[ScheduleItem] = Field(default_factory=list)
+    body_hands: list[ScheduleItem] = Field(default_factory=list)
+    optional_extras: list[ScheduleItem] = Field(default_factory=list)
 
 
 class RoutineResponse(BaseModel):
     ai_mode_used: Literal["llm_agent", "local_rag_agent"]
     model_used: str
+    currency: CurrencyCode = "KZT"
+    fx_disclosure: str = ""
     budget_usd: float
     total_new_spend_usd: float
     remaining_budget_usd: float
     owned_savings_usd: float
     estimated_monthly_cost_usd: float
+    display_budget: str = ""
+    display_total_spend: str = ""
+    display_remaining: str = ""
+    display_owned_savings: str = ""
+    display_monthly_cost: str = ""
+    is_complete_routine: bool = True
     steps: list[RoutineStep]
     schedule: RoutineSchedule
     conflicts: list[IngredientInteraction] = Field(default_factory=list)
     synergies: list[IngredientInteraction] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+    budget_solutions: list[str] = Field(default_factory=list)
+    unresolved_owned: list[str] = Field(default_factory=list)
     summary: str
     budget_diff: list[BudgetDiffItem] = Field(default_factory=list)
     tool_trace: list[ToolTraceEntry] = Field(default_factory=list)
     missing_slots: list[str] = Field(default_factory=list)
+    missing_slot_labels: list[str] = Field(default_factory=list)
 
 
 class RebalanceRequest(BaseModel):
     profile: UserProfile
-    new_budget_usd: float = Field(ge=0.0, le=1000.0)
+    new_budget_usd: float = Field(ge=0.0, le=2000.0)
     previous_steps: list[RoutineStep] = Field(default_factory=list)
+
+
+class ReplaceStepRequest(BaseModel):
+    slot: str
+    new_product_id: str
+    pin_after_replace: bool = True
+
+
+class PinStepRequest(BaseModel):
+    slot: str
+    product_id: Optional[str] = None
+    pinned: bool = True
+
+
+class ShelfItemCreate(BaseModel):
+    product_id: Optional[str] = None
+    name: Optional[str] = None
+    brand: str = ""
+    domain: Optional[DomainType] = None
+    category: Optional[str] = None
+    status: ShelfStatus = "using"
+    in_active_routine: Optional[bool] = None
+    opened_date: Optional[str] = None
+    pao_months: Optional[int] = Field(default=None, ge=1, le=60)
+    notes: str = ""
+    price_usd: Optional[float] = Field(default=None, ge=0.0)
+    ingredients_known: Optional[bool] = None
+    key_ingredients: list[str] = Field(default_factory=list)
+    usage_time: Optional[str] = None
+
+
+class ShelfItemUpdate(BaseModel):
+    name: Optional[str] = None
+    brand: Optional[str] = None
+    domain: Optional[DomainType] = None
+    category: Optional[str] = None
+    status: Optional[ShelfStatus] = None
+    in_active_routine: Optional[bool] = None
+    opened_date: Optional[str] = None
+    pao_months: Optional[int] = Field(default=None, ge=1, le=60)
+    notes: Optional[str] = None
+    key_ingredients: Optional[list[str]] = None
+    ingredients_known: Optional[bool] = None
+
+
+class ProposalAction(BaseModel):
+    action_type: Literal[
+        "replace_slot",
+        "update_budget",
+        "set_complexity",
+        "mark_owned",
+        "mark_disliked",
+        "remove_slot",
+        "add_wishlist",
+    ]
+    slot: Optional[str] = None
+    product_id: Optional[str] = None
+    product_name: Optional[str] = None
+    old_product_name: Optional[str] = None
+    new_budget_usd: Optional[float] = None
+    new_complexity: Optional[RoutineComplexity] = None
+    price_delta_usd: float = 0.0
+    display_delta: str = ""
+    reason: str = ""
+
+
+class ChatProposal(BaseModel):
+    title: str
+    summary: str
+    actions: list[ProposalAction] = Field(default_factory=list)
+    total_price_delta_usd: float = 0.0
+    display_total_delta: str = ""
+    projected_spend_usd: Optional[float] = None
+    display_projected_spend: str = ""
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+
+
+class ChatApplyRequest(BaseModel):
+    message_id: str
+    decision: Literal["apply", "reject"] = "apply"
+
+
+class WorkspaceCurrencyUpdate(BaseModel):
+    currency: CurrencyCode
