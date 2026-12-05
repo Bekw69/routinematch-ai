@@ -52,3 +52,16 @@ This log records key technical decisions made during the development of **Routin
   1. Expanded the curated catalog from 72 to 76 products by adding real fragrance-free hair repair/frizz options (`SEEN Fragrance-Free Shampoo`, `The Ordinary Behentrimonium Chloride 2% Conditioner`, `Curlsmith Fragrance-Free Shine Cream`) and a budget acne cleanser (`Neutrogena Oil-Free Acne Wash 2% SA`).
   2. Added a conflict-safe, budget-preserving set-cover refinement pass (`_improve_goal_coverage`) in `optimizer.py` so uncovered user goals are filled whenever an eligible candidate fits the remaining budget.
   3. Updated `eval/run_eval.py` to credit inferred active ingredients of custom owned products toward goal recall.
+
+## Decision 7: UX Simplification, Strict Product Recognition, SQLite Persistence & 6-Category Expansion (v0.2)
+- **Date**: 2026-12-05 (Product Refinement)
+- **Problems Identified in v0.1 MVP**:
+  1. Unrecognized or cross-category owned items like `"Dior Sauvage Eau de Parfum"` and `"My Unknown Soap ZZZ123"` silently fell through into `skincare / serum_treatment`, corrupting routines and implying false compatibility checks.
+  2. Reloading the page wiped user profile, shelf, and routine state.
+  3. Currency formatting leaked USD inside KZT summaries/diffs, and default currency wasn't KZT.
+  4. Technical labels (`Local RAG`, `MCKP`, `Quick Demo Profiles`, tool traces) cluttered the main screen.
+- **Decisions Implemented**:
+  1. Added `DESIGN.md` with shared CSS tokens and rebuilt the UI in Russian with 4 calm tabs (`Моя рутина`, `Моя полка`, `ИИ-ассистент`, `Профиль`), a 4-step guided wizard with complexity levels (`minimal` / `standard` / `extended`), and a hidden Demo & Diagnostics modal.
+  2. Replaced fallback guessing with explicit `exact_match` / `ambiguous` / `needs_confirmation` / `manual_confirmed` recognition requiring at least one distinctive brand/product token match, never guessing unknown categories or ingredients, and explicitly flagging unverified compositions.
+  3. Expanded the curated verifiable catalog to 109 products across 6 domains (`skincare`, `haircare`, `bodycare`, `hands_lips`, `fragrance`, `makeup`), with explicit shade-selection disclaimers for makeup and intensity/occasion matching for fragrance.
+  4. Added lightweight workspace-isolated SQLite persistence (`app/storage.py`), unified KZT-default formatting (`app/currency.py`), single-slot replacement with pinning, and a contextual chat assistant (`app/ai/assistant.py`) using an explicit preview-and-apply confirmation pattern with honest LLM availability reporting.

@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RoutineMatch AI — Personalized Skincare &amp; Haircare on a Budget</title>
+  <title>RoutineMatch AI — Помощник по уходу и косметике</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23255243'/><text x='50%25' y='56%25' text-anchor='middle' fill='white' font-family='Georgia,serif' font-size='28' font-weight='700'>RM</text></svg>" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -12,307 +13,483 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">RM</span>
         <div>
-          <h1>RoutineMatch <span class="brand-accent">AI</span></h1>
-          <p class="brand-sub">Personalized Skincare &amp; Haircare on a Budget</p>
+          <h1 class="brand-title">RoutineMatch <span class="brand-accent">AI</span></h1>
+          <p class="brand-sub">Уход, полка и подбор в рамках бюджета</p>
         </div>
       </div>
 
-      <div class="topbar-controls">
-        <div class="currency-toggle" role="group" aria-label="Currency toggle">
-          <button id="btn-usd" class="currency-btn active" type="button" data-currency="USD">USD $</button>
-          <button id="btn-kzt" class="currency-btn" type="button" data-currency="KZT">KZT ₸</button>
+      <div class="topbar-right">
+        <div class="currency-toggle" role="group" aria-label="Выбор валюты">
+          <button type="button" class="currency-btn active" data-currency="KZT" aria-pressed="true">₸ KZT</button>
+          <button type="button" class="currency-btn" data-currency="USD" aria-pressed="false">$ USD</button>
         </div>
-        <span id="engine-status-pill" class="status-pill">Loading catalog...</span>
       </div>
     </div>
+
+    <nav class="main-nav" role="tablist" aria-label="Основные разделы">
+      <div class="main-nav-inner">
+        <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-view="routine">
+          Моя рутина
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="shelf">
+          Моя полка <span id="nav-shelf-badge" class="nav-badge hidden">0</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="chat">
+          ИИ-ассистент
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="profile">
+          Профиль
+        </button>
+      </div>
+    </nav>
   </header>
 
-  <main class="layout">
-    <!-- LEFT PANEL: Profile, Concerns, Owned Pantry & Budget -->
-    <aside class="builder-panel">
-      <section class="card presets-card">
-        <div class="section-header-row">
-          <h2>Quick Demo Profiles</h2>
-          <span class="muted-tag">1-click scenarios</span>
-        </div>
-        <div class="preset-grid">
-          <button type="button" class="preset-btn" data-preset="student_acne">
-            <strong>Student Tight Budget</strong>
-            <span>Oily acne + dandruff · $45</span>
-          </button>
-          <button type="button" class="preset-btn" data-preset="retinol_owner">
-            <strong>Already Owns Retinol</strong>
-            <span>Dry/combo + owned serum · $65</span>
-          </button>
-          <button type="button" class="preset-btn" data-preset="sensitive_curls">
-            <strong>Sensitive + Bleached Curls</strong>
-            <span>Fragrance/sulfate-free · $95</span>
-          </button>
-        </div>
-      </section>
+  <main class="container">
+    <div id="global-toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-      <form id="profile-form" class="card form-card">
-        <h2>1. Your Profile</h2>
-
-        <div class="field-group">
-          <label class="field-label">Routine Scope</label>
-          <div class="segmented" id="domain-selector">
-            <button type="button" class="seg-btn active" data-domains="skincare,haircare">Skincare + Haircare</button>
-            <button type="button" class="seg-btn" data-domains="skincare">Skincare Only</button>
-            <button type="button" class="seg-btn" data-domains="haircare">Haircare Only</button>
+    <!-- ==================== VIEW 1: МОЯ РУТИНА ==================== -->
+    <section id="view-routine" class="view active" aria-label="Моя рутина">
+      <!-- 4-Step Guided Onboarding Wizard -->
+      <div id="wizard-container" class="card wizard-card hidden">
+        <div class="wizard-header">
+          <div>
+            <span id="wizard-step-label" class="eyebrow">Шаг 1 из 4</span>
+            <h2 id="wizard-title">Какие категории вам интересны?</h2>
+            <p id="wizard-subtitle" class="muted">Выберите только то, что сейчас актуально. Остальное можно добавить позже.</p>
           </div>
+          <button type="button" id="wizard-cancel-btn" class="btn-ghost hidden">Вернуться к рутине</button>
         </div>
 
-        <div id="skincare-section">
-          <div class="field-group">
-            <label class="field-label">Skin Type</label>
-            <div class="chip-grid" id="skin-type-chips"></div>
+        <div class="wizard-progress" aria-hidden="true">
+          <div id="wizard-progress-bar" class="wizard-progress-fill" style="width: 25%;"></div>
+        </div>
+
+        <!-- Step 1: Categories -->
+        <div id="wizard-step-1" class="wizard-step">
+          <div id="wiz-domains-grid" class="domain-cards-grid"></div>
+        </div>
+
+        <!-- Step 2: Needs & Goals (Dynamic per selected categories) -->
+        <div id="wizard-step-2" class="wizard-step hidden">
+          <div id="wiz-dynamic-questions" class="stack-lg"></div>
+
+          <div class="subcard">
+            <h3>Ограничения и фильтры</h3>
+            <p class="muted small">Необязательно — можно пропустить, если ограничений нет.</p>
+            <div id="wiz-avoidances-chips" class="chip-grid"></div>
+            <p id="wiz-avoidance-note" class="helper-note hidden"></p>
           </div>
 
-          <div class="field-group">
-            <label class="field-label">Skincare Goals</label>
-            <div class="chip-grid" id="skincare-goals-chips"></div>
+          <div class="field-block">
+            <label for="wiz-concerns" class="field-label">Особые пожелания (необязательно)</label>
+            <textarea id="wiz-concerns" rows="2" placeholder="Например: шелушение у носа, хочется лёгкий свежий аромат на день, без лишних баночек..."></textarea>
           </div>
         </div>
 
-        <div id="haircare-section">
-          <div class="field-group">
-            <label class="field-label">Hair Texture</label>
-            <div class="chip-grid" id="hair-type-chips"></div>
+        <!-- Step 3: Owned Products -->
+        <div id="wizard-step-3" class="wizard-step hidden">
+          <p class="muted">Добавьте средства, которые уже есть дома — мы учтём их в рутине и не будем закладывать на них бюджет. Этот шаг можно пропустить.</p>
+
+          <div class="inline-actions">
+            <button type="button" id="wiz-open-add-modal-btn" class="btn-secondary">+ Добавить средство</button>
           </div>
 
-          <div class="field-group">
-            <label class="field-label">Scalp &amp; Strand Condition</label>
-            <div class="chip-grid" id="hair-traits-chips"></div>
+          <div id="wiz-owned-list" class="stack-sm"></div>
+        </div>
+
+        <!-- Step 4: Budget & Complexity -->
+        <div id="wizard-step-4" class="wizard-step hidden">
+          <div class="field-block">
+            <span class="field-label">Сложность рутины</span>
+            <p class="muted small">Дополнительные шаги не добавляются автоматически, если вы выбрали минимальный уход.</p>
+            <div id="wiz-complexity-grid" class="complexity-grid"></div>
           </div>
 
-          <div class="field-group">
-            <label class="field-label">Haircare Goals</label>
-            <div class="chip-grid" id="haircare-goals-chips"></div>
+          <div class="field-block">
+            <label for="wiz-budget-input" class="field-label">Ориентировочный бюджет на докупку (<span class="currency-unit-text">₸</span>)</label>
+            <div class="budget-row">
+              <input type="number" id="wiz-budget-input" min="0" step="500" value="30000" />
+              <div id="wiz-budget-presets" class="chip-grid"></div>
+            </div>
+            <p id="wiz-fx-note" class="helper-note"></p>
           </div>
         </div>
 
-        <div class="field-group">
-          <label class="field-label">Sensitivities &amp; Avoidances</label>
-          <div class="chip-grid" id="avoidances-chips"></div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="concerns-input">Describe Specific Concerns (Semantic RAG)</label>
-          <textarea
-            id="concerns-input"
-            rows="2"
-            placeholder="e.g. Red flaky patches around my nose, blackheads on chin, bleached snapping hair ends..."
-          ></textarea>
-        </div>
-
-        <hr class="divider" />
-
-        <h2>2. Products You Already Own <span class="badge-zero">$0 Spend</span></h2>
-        <p class="helper-text">Owned items fill their routine slot at $0 cost and are checked for ingredient conflicts &amp; synergies.</p>
-
-        <div class="owned-adder">
-          <div class="owned-row">
-            <select id="catalog-owned-select" aria-label="Select catalog product you own">
-              <option value="">Pick from 76 catalog products...</option>
-            </select>
-            <button type="button" id="add-catalog-owned-btn" class="btn-secondary">Add</button>
-          </div>
-          <div class="owned-row">
-            <input
-              type="text"
-              id="custom-owned-input"
-              placeholder="Or type any product (e.g. Ordinary Retinol 0.5% Serum)"
-            />
-            <button type="button" id="add-custom-owned-btn" class="btn-secondary">Parse &amp; Add</button>
-          </div>
-        </div>
-
-        <div id="owned-list" class="owned-list"></div>
-
-        <hr class="divider" />
-
-        <h2>3. Starting Budget</h2>
-        <div class="budget-input-row">
-          <input type="number" id="initial-budget-input" min="0" max="500" step="5" value="65" />
-          <span class="budget-unit-label" id="budget-input-hint">USD (~32,500 ₸)</span>
-        </div>
-
-        <button type="submit" id="generate-btn" class="btn-primary">
-          Build Personalized Routine
-        </button>
-      </form>
-    </aside>
-
-    <!-- RIGHT PANEL: Live Budget Slider, Routine Output, Compatibility & Trace -->
-    <section class="workspace-panel">
-      <!-- Empty state before first run -->
-      <div id="empty-state" class="card empty-state">
-        <div class="empty-icon">✦</div>
-        <h2>Your Evidence-Based Routine Awaits</h2>
-        <p>
-          Configure your skin type, hair type, goals, and any products already sitting on your shelf — or pick one of the
-          <strong>Quick Demo Profiles</strong> on the left to test RoutineMatch AI immediately.
-        </p>
-        <div class="feature-pillars">
-          <div class="pillar">
-            <strong>Hybrid Semantic RAG</strong>
-            <span>Matches structured profile + free-text skin &amp; hair concerns across 76 curated items.</span>
-          </div>
-          <div class="pillar">
-            <strong>Conflict-Safe Actives</strong>
-            <span>Detects Retinol + AHA/BHA/BPO clashes &amp; buffers actives with synergies.</span>
-          </div>
-          <div class="pillar">
-            <strong>Exact MCKP Budget Solver</strong>
-            <span>Drag the live budget slider to see instant optimal swaps without breaking core care.</span>
+        <div class="wizard-footer">
+          <button type="button" id="wizard-back-btn" class="btn-secondary">Назад</button>
+          <div class="wizard-footer-right">
+            <button type="button" id="wizard-skip-btn" class="btn-ghost hidden">Пропустить</button>
+            <button type="button" id="wizard-next-btn" class="btn-primary">Далее</button>
           </div>
         </div>
       </div>
 
-      <!-- Active routine dashboard -->
-      <div id="results-dashboard" class="hidden">
-        <!-- Summary Metrics -->
-        <div class="metrics-strip">
-          <div class="metric-card">
-            <span class="metric-label">New Spend</span>
-            <strong id="metric-spend" class="metric-value">$0</strong>
-            <span id="metric-budget-sub" class="metric-sub">of $0 budget</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Remaining</span>
-            <strong id="metric-remaining" class="metric-value metric-green">$0</strong>
-            <span class="metric-sub">under budget cap</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Saved via Owned</span>
-            <strong id="metric-saved" class="metric-value">$0</strong>
-            <span id="metric-owned-count" class="metric-sub">0 items reused</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Est. Monthly Cost</span>
-            <strong id="metric-monthly" class="metric-value">$0</strong>
-            <span class="metric-sub">amortized by supply</span>
-          </div>
+      <!-- Active Routine Dashboard -->
+      <div id="routine-dashboard" class="stack-lg hidden">
+        <!-- Incomplete Routine Alert (only when budget is insufficient) -->
+        <div id="incomplete-alert" class="alert alert-warning hidden" role="alert">
+          <div class="alert-title">Неполный набор — бюджета недостаточно для всех базовых шагов</div>
+          <p id="incomplete-missing-text"></p>
+          <ul id="incomplete-solutions-list" class="clean-list"></ul>
         </div>
 
-        <!-- Live Dynamic Budget Adjuster -->
-        <div class="card budget-slider-card">
-          <div class="slider-top">
+        <!-- Strategy & 3 Core Questions Summary -->
+        <div class="card">
+          <div class="card-head-row">
             <div>
-              <h3>Live Budget Re-Optimizer</h3>
-              <p class="helper-text">Drag to adjust your budget — MCKP re-solves optimal product swaps while keeping owned items at $0.</p>
+              <h2>Ваш план ухода</h2>
+              <p id="routine-summary-text" class="strategy-text"></p>
             </div>
-            <div class="slider-readout" id="slider-budget-display">$65</div>
+            <button type="button" id="edit-wizard-btn" class="btn-secondary">Изменить анкету</button>
           </div>
 
-          <input type="range" id="live-budget-slider" min="15" max="180" step="5" value="65" />
-
-          <div class="budget-tiers">
-            <button type="button" class="tier-pill" data-budget="30">Tight · $30</button>
-            <button type="button" class="tier-pill" data-budget="50">Student · $50</button>
-            <button type="button" class="tier-pill" data-budget="75">Balanced · $75</button>
-            <button type="button" class="tier-pill" data-budget="115">Complete · $115</button>
-            <button type="button" class="tier-pill" data-budget="160">Premium · $160</button>
-          </div>
-
-          <div class="spend-bar-wrap">
-            <div class="spend-bar-track">
-              <div id="spend-bar-fill" class="spend-bar-fill" style="width: 0%;"></div>
+          <div class="answer-grid">
+            <div class="answer-box">
+              <span class="answer-label">Что нужно докупить</span>
+              <strong id="sum-buy-cost" class="answer-value">0 ₸</strong>
+              <span id="sum-buy-sub" class="answer-sub">разовая покупка</span>
+            </div>
+            <div class="answer-box">
+              <span class="answer-label">Что уже есть</span>
+              <strong id="sum-owned-count" class="answer-value answer-green">0 средств</strong>
+              <span id="sum-owned-sub" class="answer-sub">исключено из новых трат</span>
+            </div>
+            <div class="answer-box">
+              <span class="answer-label">Ориентир бюджета</span>
+              <strong id="sum-budget-cap" class="answer-value">0 ₸</strong>
+              <span id="sum-monthly-sub" class="answer-sub">~0 ₸ / мес (приблизительно)</span>
             </div>
           </div>
 
-          <!-- Budget Change Diff -->
-          <div id="budget-diff-panel" class="diff-panel hidden">
-            <div class="diff-header">
-              <strong>What Changed When Budget Shifted</strong>
-              <button type="button" id="clear-diff-btn" class="text-btn">Hide</button>
+          <!-- Calm inline budget adjustment -->
+          <div class="rebalance-bar">
+            <div class="rebalance-top">
+              <label for="live-budget-input" class="field-label" style="margin:0;">Скорректировать бюджет (<span class="currency-unit-text">₸</span>)</label>
+              <span id="fx-disclosure-inline" class="helper-note" style="margin:0;"></span>
             </div>
-            <div id="budget-diff-list" class="diff-list"></div>
-          </div>
-        </div>
-
-        <!-- AI Summary Banner -->
-        <div class="card summary-card">
-          <div class="summary-head">
-            <h3>Routine Strategy</h3>
-            <span id="ai-mode-badge" class="mode-badge">Local Hybrid RAG + MCKP</span>
-          </div>
-          <p id="routine-summary-text"></p>
-          <div id="warnings-box" class="warnings-box hidden"></div>
-        </div>
-
-        <!-- View Tabs -->
-        <div class="tabs-bar">
-          <button type="button" class="tab-btn active" data-tab="products">Routine &amp; Rationale</button>
-          <button type="button" class="tab-btn" data-tab="schedule">AM / PM / Hair Schedule</button>
-          <button type="button" class="tab-btn" data-tab="interactions">Ingredient Safety &amp; Synergies</button>
-          <button type="button" class="tab-btn" data-tab="catalog">Catalog Explorer</button>
-        </div>
-
-        <!-- Tab 1: Products -->
-        <div id="tab-products" class="tab-content active">
-          <div id="routine-steps-grid" class="steps-grid"></div>
-        </div>
-
-        <!-- Tab 2: Schedule -->
-        <div id="tab-schedule" class="tab-content">
-          <div class="schedule-grid">
-            <div class="card schedule-col">
-              <h4>☀ Morning (AM)</h4>
-              <ol id="schedule-am" class="schedule-list"></ol>
+            <div class="rebalance-controls">
+              <input type="number" id="live-budget-input" min="0" step="500" aria-label="Новый бюджет" />
+              <button type="button" id="rebalance-btn" class="btn-secondary">Пересчитать</button>
             </div>
-            <div class="card schedule-col">
-              <h4>☾ Evening (PM)</h4>
-              <ol id="schedule-pm" class="schedule-list"></ol>
-            </div>
-            <div class="card schedule-col">
-              <h4>❖ Hair &amp; Scalp Care</h4>
-              <ol id="schedule-hair" class="schedule-list"></ol>
+            <div id="budget-diff-box" class="diff-box hidden">
+              <div class="diff-box-head">
+                <strong>Что изменилось после перерасчёта</strong>
+                <button type="button" id="hide-diff-btn" class="btn-link">Скрыть</button>
+              </div>
+              <div id="budget-diff-list" class="stack-xs"></div>
             </div>
           </div>
         </div>
 
-        <!-- Tab 3: Interactions -->
-        <div id="tab-interactions" class="tab-content">
-          <div class="interactions-grid">
-            <div class="card">
-              <h4>Active Synergies Detected</h4>
-              <div id="synergies-list" class="interaction-list"></div>
-            </div>
-            <div class="card">
-              <h4>Conflict &amp; Safety Audit</h4>
-              <div id="conflicts-list" class="interaction-list"></div>
-            </div>
-          </div>
+        <!-- Unresolved owned items warning -->
+        <div id="unresolved-owned-alert" class="alert alert-warning hidden">
+          <div class="alert-title">Средства, требующие подтверждения категории</div>
+          <ul id="unresolved-owned-list" class="clean-list"></ul>
         </div>
 
-        <!-- Tab 4: Catalog Explorer -->
-        <div id="tab-catalog" class="tab-content">
-          <div class="card">
-            <div class="catalog-toolbar">
-              <input type="text" id="catalog-search-input" placeholder="Search brands, ingredients, goals (e.g. ceramides, ketoconazole, SPF)..." />
-              <select id="catalog-domain-filter">
-                <option value="">All Domains</option>
-                <option value="skincare">Skincare</option>
-                <option value="haircare">Haircare</option>
-              </select>
-            </div>
-            <div id="catalog-grid" class="catalog-grid"></div>
+        <!-- Daily Sequence -->
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Порядок использования</h3>
+            <span class="muted small">Что и когда применять</span>
           </div>
+          <div id="schedule-sections" class="schedule-grid"></div>
         </div>
 
-        <!-- Inspectable Agent Tool Trace -->
-        <details class="card trace-card">
-          <summary>
-            <span>Inspect AI Agent Tool Execution Trace</span>
-            <span id="trace-count-badge" class="muted-tag">0 tool calls</span>
-          </summary>
-          <div id="tool-trace-list" class="trace-list"></div>
-        </details>
+        <!-- Routine Cards -->
+        <div class="stack-md">
+          <div class="card-head-row">
+            <h3>Средства в вашей рутине</h3>
+            <div class="filter-pills" id="routine-filter-pills">
+              <button type="button" class="pill active" data-rfilter="all">Все</button>
+              <button type="button" class="pill" data-rfilter="recommended">Нужно купить</button>
+              <button type="button" class="pill" data-rfilter="owned">Уже есть</button>
+            </div>
+          </div>
+          <div id="routine-cards-grid" class="routine-grid"></div>
+        </div>
+
+        <!-- Interactions & Notices (only shown if relevant) -->
+        <div id="compatibility-card" class="card hidden">
+          <h3>Совместимость и важные заметки</h3>
+          <div id="compatibility-content" class="stack-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: МОЯ ПОЛКА ==================== -->
+    <section id="view-shelf" class="view hidden" aria-label="Моя полка">
+      <div class="card">
+        <div class="card-head-row">
+          <div>
+            <h2>Моя полка</h2>
+            <p class="muted">Средства со статусом «Использую» учитываются в рутине без повторных расходов, а «Не подошёл» исключаются из новых рекомендаций.</p>
+          </div>
+          <button type="button" id="shelf-add-btn" class="btn-primary">+ Добавить средство</button>
+        </div>
+
+        <div class="filter-pills" id="shelf-filter-pills" role="tablist" aria-label="Фильтр полки">
+          <button type="button" class="pill active" data-sfilter="using">Уже есть</button>
+          <button type="button" class="pill" data-sfilter="wishlist">Хочу купить</button>
+          <button type="button" class="pill" data-sfilter="finished">Закончился</button>
+          <button type="button" class="pill" data-sfilter="disliked">Не подошёл</button>
+          <button type="button" class="pill" data-sfilter="all">Вся история</button>
+        </div>
+
+        <div id="shelf-items-list" class="stack-md" style="margin-top: 16px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ИИ-АССИСТЕНТ ==================== -->
+    <section id="view-chat" class="view hidden" aria-label="ИИ-ассистент">
+      <div class="card chat-shell">
+        <div class="chat-header">
+          <div>
+            <h2>Ассистент по рутине</h2>
+            <p id="chat-status-banner" class="muted small">Проверка состояния модели...</p>
+          </div>
+          <button type="button" id="chat-clear-btn" class="btn-ghost">Очистить диалог</button>
+        </div>
+
+        <div id="chat-quick-prompts" class="chip-grid chat-prompts">
+          <button type="button" class="chip" data-prompt="Сделай дешевле">Сделай дешевле</button>
+          <button type="button" class="chip" data-prompt="Хочу меньше шагов">Хочу меньше шагов</button>
+          <button type="button" class="chip" data-prompt="Почему ты выбрал этот шампунь?">Почему этот шампунь?</button>
+          <button type="button" class="chip" data-prompt="У меня уже есть этот крем">У меня уже есть этот крем</button>
+          <button type="button" class="chip" data-prompt="Замени аромат на менее интенсивный">Менее интенсивный аромат</button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+        <div id="chat-error-bar" class="alert alert-danger hidden" role="alert">
+          <span id="chat-error-text"></span>
+          <button type="button" id="chat-retry-btn" class="btn-secondary">Повторить</button>
+        </div>
+
+        <form id="chat-form" class="chat-composer">
+          <label for="chat-input" class="sr-only">Сообщение ассистенту</label>
+          <textarea
+            id="chat-input"
+            rows="1"
+            placeholder="Например: «Сделай дешевле», «Это средство мне не подошло»..."
+          ></textarea>
+          <button type="submit" id="chat-send-btn" class="btn-primary">Отправить</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ПРОФИЛЬ ==================== -->
+    <section id="view-profile" class="view hidden" aria-label="Профиль">
+      <div class="card stack-lg">
+        <div class="card-head-row">
+          <div>
+            <h2>Ваш профиль</h2>
+            <p class="muted">Сохранённые предпочтения автоматически восстанавливаются после перезагрузки страницы.</p>
+          </div>
+          <button type="button" id="profile-edit-wizard-btn" class="btn-primary">Редактировать анкету</button>
+        </div>
+
+        <div id="profile-summary-body" class="stack-md"></div>
+
+        <div class="profile-actions-row">
+          <button type="button" id="profile-rebuild-btn" class="btn-secondary">Пересобрать рутину по профилю</button>
+          <button type="button" id="profile-reset-btn" class="btn-ghost danger-text">Сбросить все локальные данные</button>
+        </div>
       </div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span id="footer-fx-note" class="muted small"></span>
+      <button type="button" id="open-demo-modal-btn" class="btn-link">Режим демонстрации и диагностики</button>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: ADD / RECOGNIZE PRODUCT ==================== -->
+  <div id="add-product-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="modal-backdrop" data-close-modal="add-product-modal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="add-modal-title">Добавить средство на полку</h3>
+        <button type="button" class="icon-close" data-close-modal="add-product-modal" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <div class="modal-body stack-md">
+        <div class="field-block">
+          <label for="add-search-input" class="field-label">Название или бренд</label>
+          <div class="inline-form">
+            <input type="text" id="add-search-input" placeholder="Например: CeraVe, Dior Sauvage Eau de Parfum или своё название" />
+            <button type="button" id="add-check-btn" class="btn-secondary">Найти</button>
+          </div>
+        </div>
+
+        <!-- Recognition status & disambiguation -->
+        <div id="add-resolution-box" class="hidden stack-sm"></div>
+
+        <!-- Manual confirmation / details form -->
+        <div id="add-manual-form" class="subcard hidden stack-sm">
+          <h4>Подтвердите категорию и данные средства</h4>
+          <p class="muted small">Мы не угадываем категорию и состав автоматически — укажите категорию вручную.</p>
+
+          <div class="field-block">
+            <label for="manual-name-input" class="field-label">Название</label>
+            <input type="text" id="manual-name-input" />
+          </div>
+
+          <div class="field-block">
+            <label for="manual-category-select" class="field-label">Категория *</label>
+            <select id="manual-category-select"></select>
+          </div>
+
+          <div class="two-col">
+            <div class="field-block">
+              <label for="manual-status-select" class="field-label">Статус</label>
+              <select id="manual-status-select">
+                <option value="using">Уже есть (использую)</option>
+                <option value="wishlist">Хочу купить</option>
+                <option value="finished">Закончился</option>
+                <option value="disliked">Не подошёл</option>
+              </select>
+            </div>
+            <div class="field-block">
+              <label for="manual-opened-input" class="field-label">Дата открытия (если известна)</label>
+              <input type="date" id="manual-opened-input" />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field-block">
+              <label for="manual-pao-input" class="field-label">Срок после открытия, мес. (PAO)</label>
+              <input type="number" id="manual-pao-input" min="1" max="60" placeholder="Например, 12" />
+            </div>
+            <div class="field-block">
+              <label for="manual-notes-input" class="field-label">Заметка о впечатлениях</label>
+              <input type="text" id="manual-notes-input" placeholder="Необязательно" />
+            </div>
+          </div>
+
+          <button type="button" id="manual-save-btn" class="btn-primary">Сохранить на полку</button>
+        </div>
+
+        <!-- Contextual catalog browse list -->
+        <div class="stack-sm">
+          <div class="card-head-row">
+            <span class="field-label" style="margin:0;">Или выберите из каталога</span>
+            <select id="add-catalog-domain-filter" aria-label="Фильтр по категории" style="width:auto;"></select>
+          </div>
+          <div id="add-catalog-list" class="catalog-pick-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REPLACE SINGLE STEP ==================== -->
+  <div id="replace-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="replace-modal-title">
+    <div class="modal-backdrop" data-close-modal="replace-modal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="replace-modal-title">Заменить средство</h3>
+        <button type="button" class="icon-close" data-close-modal="replace-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="modal-body stack-md">
+        <p id="replace-modal-sub" class="muted small">Заменится только этот шаг — остальные средства рутины останутся на месте.</p>
+        <div id="replace-alternatives-list" class="stack-sm"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT SHELF ITEM ==================== -->
+  <div id="edit-shelf-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-shelf-title">
+    <div class="modal-backdrop" data-close-modal="edit-shelf-modal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="edit-shelf-title">Редактировать средство</h3>
+        <button type="button" class="icon-close" data-close-modal="edit-shelf-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <form id="edit-shelf-form" class="modal-body stack-sm">
+        <input type="hidden" id="edit-shelf-id" />
+        <div class="field-block">
+          <label for="edit-shelf-name" class="field-label">Название</label>
+          <input type="text" id="edit-shelf-name" required />
+        </div>
+        <div class="field-block">
+          <label for="edit-shelf-category" class="field-label">Категория</label>
+          <select id="edit-shelf-category"></select>
+        </div>
+        <div class="two-col">
+          <div class="field-block">
+            <label for="edit-shelf-status" class="field-label">Статус</label>
+            <select id="edit-shelf-status">
+              <option value="using">Использую</option>
+              <option value="wishlist">Хочу купить</option>
+              <option value="finished">Закончился</option>
+              <option value="disliked">Не подошёл</option>
+            </select>
+          </div>
+          <div class="field-block">
+            <label class="field-label">Участие в рутине</label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="edit-shelf-active" />
+              <span>Учитывать в активной рутине</span>
+            </label>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field-block">
+            <label for="edit-shelf-opened" class="field-label">Дата открытия</label>
+            <input type="date" id="edit-shelf-opened" />
+          </div>
+          <div class="field-block">
+            <label for="edit-shelf-pao" class="field-label">Срок после открытия (мес.)</label>
+            <input type="number" id="edit-shelf-pao" min="1" max="60" placeholder="Например, 12" />
+          </div>
+        </div>
+        <div class="field-block">
+          <label for="edit-shelf-notes" class="field-label">Заметка</label>
+          <textarea id="edit-shelf-notes" rows="2"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="edit-shelf-modal">Отмена</button>
+          <button type="submit" class="btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DEMO & DEVELOPER DIAGNOSTICS ==================== -->
+  <div id="demo-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+    <div class="modal-backdrop" data-close-modal="demo-modal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="demo-modal-title">Режим демонстрации и диагностики</h3>
+        <button type="button" class="icon-close" data-close-modal="demo-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="modal-body stack-md">
+        <div class="subcard stack-sm">
+          <h4>Готовые демо-сценарии (для презентации)</h4>
+          <p class="muted small">Загружают готовый профиль и набор, заменяя текущую локальную сессию.</p>
+          <div class="stack-xs">
+            <button type="button" class="btn-secondary demo-preset-btn" data-preset="student_acne">
+              Студент: лицо + волосы на ограниченном бюджете (22 500 ₸)
+            </button>
+            <button type="button" class="btn-secondary demo-preset-btn" data-preset="retinol_owner">
+              С полкой: уже есть ретинол и очищение + уход за телом (32 500 ₸)
+            </button>
+            <button type="button" class="btn-secondary demo-preset-btn" data-preset="fragrance_makeup">
+              Лицо + парфюмерия + лёгкий макияж (55 000 ₸)
+            </button>
+          </div>
+        </div>
+
+        <div class="subcard stack-sm">
+          <h4>Техническая диагностика последнего подбора</h4>
+          <p id="diag-engine-info" class="muted small"></p>
+          <div id="diag-trace-list" class="trace-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="/static/app.js"></script>
 </body>

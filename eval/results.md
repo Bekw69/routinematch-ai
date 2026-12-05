@@ -7,7 +7,7 @@ Evaluated on **20 benchmark profiles** (`eval/test_cases.json`), including owned
 | Budget Compliance Rate | 100.0% | **100.0%** | +0.0% |
 | Catalog Grounding Rate | 100.0% | **100.0%** | +0.0% |
 | Profile & Avoidance Precision | 85.0% | **100.0%** | +15.0% |
-| Goal Coverage Recall | 63.3% | **99.0%** | +35.7% |
+| Goal Coverage Recall | 63.3% | **100.0%** | +36.7% |
 | Ingredient Safety Rate (0 High Conflicts) | 90.0% | **100.0%** | +10.0% |
 | Owned-Product Integration Rate ($0 Reuse) | 0.0% | **100.0%** | +100.0% |
 | Budget-Shift Adaptation Rate | 100.0% | **100.0%** | +0.0% |
@@ -34,5 +34,5 @@ Evaluated on **20 benchmark profiles** (`eval/test_cases.json`), including owned
 | `case-16` Owned Glycolic Acid Toner — prevent Retinol stacking conflict | PASS | 100% | 100% | PASS | 100% | — |
 | `case-17` Free-text semantic RAG only (minimal explicit goals) | PASS | 100% | 100% | PASS | — | — |
 | `case-18` Silicone-free curly moisture & hydration | PASS | 100% | 100% | PASS | — | PASS |
-| `case-19` Owned Moisturizer + Conditioner mid-budget boost | PASS | 100% | 80% | PASS | 100% | — |
+| `case-19` Owned Moisturizer + Conditioner mid-budget boost | PASS | 100% | 100% | PASS | 100% | — |
 | `case-20` Zero-budget with owned essentials sanity check | PASS | 100% | 100% | PASS | 100% | — |

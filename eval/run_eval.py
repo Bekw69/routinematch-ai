@@ -168,7 +168,7 @@ def evaluate_steps(
         goal_coverage_recall = 1.0
 
     # 5. Ingredient safety (zero unresolved high-severity conflicts, including against owned products!)
-    resolved_owned = catalog.resolve_owned_products(profile.owned_products)
+    resolved_owned, _ = catalog.resolve_owned_products(profile.owned_products, currency=profile.currency)
     refs: list[RoutineItemRef] = []
     seen_ids: set[str] = set()
     for s in steps:
