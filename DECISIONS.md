@@ -42,3 +42,13 @@ This log records key technical decisions made during the development of **Routin
 - **Date**: 2026-12-05 (MVP Bootstrap)
 - **Issue**: Initial optimizer design picked the top-scoring item per slot independently inside DP, which could occasionally pair a Retinol serum with a Glycolic Acid exfoliant in the same PM routine when both scored high for `anti_aging` + `brightening`.
 - **How we noticed & fixed it**: We explicitly added post-DP conflict repair and penalty-aware candidate pruning in `optimizer.py` plus dedicated regression test cases (`test_retinol_aha_conflict_avoided` and evaluation cases with owned Retinol) so high-severity conflicts are resolved automatically either by swapping to a compatible active or separating AM/PM / alternating-night schedules with explicit safety warnings.
+
+## Decision 6: Evaluation-Driven Catalog Expansion & Set-Cover Goal Refinement
+- **Date**: 2026-12-05 (MVP Verification)
+- **Issue**: Running our first 20-case evaluation (`eval/run_eval.py`) flagged two real gaps:
+  1. `case-04` (dry skin + damaged hair + `fragrance_sensitive`) dropped to 40% goal recall because our initial 72-product catalog lacked fragrance-free haircare repair/frizz products, and the evaluator didn't credit custom owned products' parsed active ingredients (`retinol` -> `anti_aging`).
+  2. `case-05` (`pregnancy_unsafe`, goals `anti_aging`, `brightening`, `hydration`) stacked multiple hydrating products while leaving `brightening` uncovered because per-slot DP scores each slot independently without checking routine-wide goal diversity.
+- **How we fixed it**:
+  1. Expanded the curated catalog from 72 to 76 products by adding real fragrance-free hair repair/frizz options (`SEEN Fragrance-Free Shampoo`, `The Ordinary Behentrimonium Chloride 2% Conditioner`, `Curlsmith Fragrance-Free Shine Cream`) and a budget acne cleanser (`Neutrogena Oil-Free Acne Wash 2% SA`).
+  2. Added a conflict-safe, budget-preserving set-cover refinement pass (`_improve_goal_coverage`) in `optimizer.py` so uncovered user goals are filled whenever an eligible candidate fits the remaining budget.
+  3. Updated `eval/run_eval.py` to credit inferred active ingredients of custom owned products toward goal recall.
