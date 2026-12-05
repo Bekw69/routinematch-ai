@@ -1,0 +1,134 @@
+{
+  "conflicts": [
+    {
+      "id": "retinol_aha",
+      "ingredients": ["retinol", "aha_glycolic"],
+      "severity": "high",
+      "same_window_only": false,
+      "title": "Retinol + Glycolic Acid (AHA) Irritation Risk",
+      "explanation": "Combining retinol with glycolic acid raises the risk of redness, peeling, and skin barrier damage.",
+      "resolution": "Swap the AHA exfoliant for a soothing/hydrating toner, or alternate nights strictly with a ceramide moisturizer."
+    },
+    {
+      "id": "retinol_bha",
+      "ingredients": ["retinol", "salicylic_acid"],
+      "severity": "high",
+      "same_window_only": true,
+      "title": "Retinol + Salicylic Acid (BHA) Over-Exfoliation",
+      "explanation": "Layering salicylic acid and retinol in the same PM session can strip the skin barrier and trigger rebound irritation.",
+      "resolution": "Move salicylic acid to AM (cleanser) or alternate evenings, and pair PM retinol with ceramides."
+    },
+    {
+      "id": "retinol_bpo",
+      "ingredients": ["retinol", "benzoyl_peroxide"],
+      "severity": "high",
+      "same_window_only": true,
+      "title": "Retinol + Benzoyl Peroxide Oxidation Conflict",
+      "explanation": "Benzoyl peroxide can oxidize standard retinol on contact, reducing efficacy while amplifying dryness.",
+      "resolution": "Use benzoyl peroxide wash in the morning (AM) and apply retinol exclusively at night (PM)."
+    },
+    {
+      "id": "vitc_bpo",
+      "ingredients": ["vitamin_c", "benzoyl_peroxide"],
+      "severity": "high",
+      "same_window_only": true,
+      "title": "Vitamin C + Benzoyl Peroxide Deactivation",
+      "explanation": "Benzoyl peroxide oxidizes L-ascorbic acid, neutralizing its brightening and antioxidant benefits.",
+      "resolution": "Use benzoyl peroxide in the evening or replace Vitamin C with Niacinamide or Azelaic Acid."
+    },
+    {
+      "id": "aha_bha_stack",
+      "ingredients": ["aha_glycolic", "salicylic_acid"],
+      "severity": "medium",
+      "same_window_only": true,
+      "title": "Dual Chemical Exfoliant Stacking (AHA + BHA)",
+      "explanation": "Stacking separate AHA and BHA leave-on products in the same routine often causes barrier sensitivity.",
+      "resolution": "Use only one leave-on acid per routine or alternate mornings and evenings."
+    },
+    {
+      "id": "vitc_aha",
+      "ingredients": ["vitamin_c", "aha_glycolic"],
+      "severity": "medium",
+      "same_window_only": true,
+      "title": "Vitamin C + AHA Low-pH Irritation",
+      "explanation": "Layering low-pH Vitamin C with glycolic acid in the same window may cause stinging, especially on dry or sensitive skin.",
+      "resolution": "Keep Vitamin C in the AM routine (under SPF) and use AHA exfoliation in the PM only."
+    },
+    {
+      "id": "vitc_retinol",
+      "ingredients": ["vitamin_c", "retinol"],
+      "severity": "medium",
+      "same_window_only": true,
+      "title": "Vitamin C + Retinol Same-Window Sensitivity",
+      "explanation": "Using both Vitamin C and Retinol in the same time slot increases irritation risk without added benefit.",
+      "resolution": "Apply Vitamin C in AM before sunscreen and Retinol in PM before moisturizer."
+    },
+    {
+      "id": "sulfates_keratin",
+      "ingredients": ["sulfates", "keratin"],
+      "severity": "medium",
+      "same_window_only": false,
+      "title": "Sulfates Strip Keratin & Color Treatments",
+      "explanation": "Strong sulfate surfactants wash away keratin smoothing deposits and fade hair dye faster.",
+      "resolution": "Switch to a sulfate-free shampoo when using keratin repair treatments or maintaining dyed/curly hair."
+    }
+  ],
+  "synergies": [
+    {
+      "id": "vitc_spf",
+      "ingredients": ["vitamin_c", "uv_filters"],
+      "title": "Vitamin C + Broad-Spectrum SPF Photoprotection",
+      "explanation": "Antioxidant Vitamin C neutralizes UV-induced free radicals and boosts daytime sunscreen defense against dark spots."
+    },
+    {
+      "id": "retinol_ceramides",
+      "ingredients": ["retinol", "ceramides"],
+      "title": "Retinol + Ceramides Barrier Buffering",
+      "explanation": "Ceramides replenish stratum corneum lipids, minimizing retinoid dryness and flaking."
+    },
+    {
+      "id": "bha_niacinamide",
+      "ingredients": ["salicylic_acid", "niacinamide"],
+      "title": "Salicylic Acid + Niacinamide Pore & Oil Control",
+      "explanation": "BHA unclogs oil inside pores while niacinamide regulates sebum production and calms post-blemish redness."
+    },
+    {
+      "id": "ha_ceramides",
+      "ingredients": ["hyaluronic_acid", "ceramides"],
+      "title": "Hyaluronic Acid + Ceramides Hydration Seal",
+      "explanation": "Hyaluronic acid attracts water into the epidermis while ceramides lock moisture in to prevent transepidermal water loss."
+    },
+    {
+      "id": "azelaic_niacinamide",
+      "ingredients": ["azelaic_acid", "niacinamide"],
+      "title": "Azelaic Acid + Niacinamide Gentle Brightening",
+      "explanation": "Targets redness, blemishes, and hyperpigmentation gently without retinoid irritation — also pregnancy-safe."
+    },
+    {
+      "id": "centella_panthenol",
+      "ingredients": ["centella_asiatica", "panthenol"],
+      "title": "Centella Asiatica + Panthenol Soothing Complex",
+      "explanation": "Calms reactive, redness-prone skin and speeds up barrier recovery."
+    },
+    {
+      "id": "bond_argan",
+      "ingredients": ["bond_repair", "argan_oil"],
+      "title": "Bond Repair + Argan Oil Cuticle Seal",
+      "explanation": "Internal bond builders restore bleached or heat-damaged hair elasticity while lightweight oils smooth frizz."
+    },
+    {
+      "id": "ketoconazole_zinc",
+      "ingredients": ["ketoconazole", "niacinamide"],
+      "title": "Antifungal Scalp Care + Soothing Barrier Support",
+      "explanation": "Controls dandruff-causing yeast while calming scalp irritation."
+    }
+  ],
+  "avoidance_ingredient_map": {
+    "fragrance_sensitive": ["fragrance"],
+    "sulfate_sensitive": ["sulfates"],
+    "pregnancy_unsafe": ["retinol", "salicylic_acid_high"],
+    "fungal_acne": ["heavy_oils", "fatty_esters"],
+    "silicone_free": ["silicones"],
+    "alcohol_sensitive": ["denatured_alcohol"]
+  }
+}
