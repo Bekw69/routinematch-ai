@@ -1,39 +1,58 @@
-"""Exact Dynamic Programming MCKP Budget Optimizer & Budget-Change Diff Engine."""
+"""Exact Dynamic Programming MCKP Budget Optimizer with complexity levels, pins, disliked exclusion,
+single-slot alternatives, and unified currency formatting."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Optional
 
-from app.ai.compatibility import CompatibilityEngine, RoutineItemRef, owned_to_ref, product_to_ref
-from app.ai.retriever import HybridRetriever, ScoredCandidate
-from app.catalog import HAIRCARE_SLOTS, SKINCARE_SLOTS, SLOT_METADATA, ProductCatalog
-from app.models import BudgetDiffItem, ResolvedOwnedProduct, RoutineStep, UserProfile
+from app.ai.compatibility import CompatibilityEngine, owned_to_ref, product_to_ref
+from app.ai.retriever import HybridRetriever, ScoredCandidate, humanize_ingredient
+from app.catalog import (
+    DOMAIN_LABELS_RU,
+    SLOT_METADATA,
+    ProductCatalog,
+    localize_usage_time,
+)
+from app.currency import CurrencyCode, format_amount_from_usd, price_source_label
+from app.models import BudgetDiffItem, Product, ResolvedOwnedProduct, RoutineStep, UserProfile
 
 
-# Quantize dollars to $0.50 increments so prices like $6.50, $8.50, $9.50 are exact in DP
 PRICE_UNITS_PER_DOLLAR = 2
 
-# Priority bonuses ensure core essentials are filled before optional upgrades
 CORE_SLOT_PRIORITY_BONUS: dict[str, float] = {
-    "cleanser": 220.0,
-    "moisturizer": 215.0,
-    "sunscreen": 205.0,
-    "shampoo": 200.0,
-    "conditioner": 185.0,
+    "cleanser": 225.0,
+    "moisturizer": 220.0,
+    "sunscreen": 210.0,
+    "shampoo": 205.0,
+    "conditioner": 190.0,
+    "body_cleanser": 185.0,
+    "body_moisturizer": 180.0,
+    "lip_balm": 165.0,
+    "hand_cream": 165.0,
+    "fragrance": 175.0,
 }
 
 OPTIONAL_SLOT_BASE_BONUS: dict[str, float] = {
-    "serum_treatment": 65.0,
-    "hair_treatment": 55.0,
-    "toner_exfoliant": 42.0,
+    "serum_treatment": 68.0,
+    "hair_treatment": 58.0,
+    "toner_exfoliant": 44.0,
+    "deodorant": 95.0,
+    "body_treatment": 52.0,
+    "base_makeup": 110.0,
+    "brow_lash": 100.0,
+    "lip_makeup": 95.0,
 }
 
-# Goals that strongly justify allocating budget to optional targeted treatments
 GOAL_SLOT_BOOST: dict[str, set[str]] = {
     "serum_treatment": {"acne_control", "anti_aging", "brightening", "pore_refining", "soothing", "hydration"},
     "toner_exfoliant": {"pore_refining", "brightening", "soothing", "hydration"},
     "hair_treatment": {"damage_repair", "hair_growth", "curl_definition", "frizz_control", "dandruff_control"},
+    "deodorant": {"odor_control"},
+    "body_treatment": {"rough_texture", "body_acne"},
+    "base_makeup": {"even_tone", "matte_finish", "dewy_glow", "natural_look"},
+    "brow_lash": {"defined_eyes", "natural_look"},
+    "lip_makeup": {"lip_color", "dewy_glow"},
 }
 
 
@@ -48,7 +67,7 @@ class OptimizationResult:
 
 
 class BudgetOptimizer:
-    """Solves conflict-aware routine construction under exact budget constraints via MCKP DP."""
+    """Conflict-aware routine optimizer respecting routine complexity, pinned items, and exact budget."""
 
     def __init__(
         self,
@@ -60,21 +79,106 @@ class BudgetOptimizer:
         self.retriever = retriever
         self.compatibility = compatibility
 
-    def _requested_slots(self, profile: UserProfile) -> list[str]:
+    def _requested_slots(
+        self,
+        profile: UserProfile,
+        owned_slots: Optional[set[str]] = None,
+    ) -> list[str]:
+        """Select ONLY slots appropriate for chosen domains, routine_complexity, and goals.
+        Optional steps are never forced just because the budget allows them.
+        """
+        owned_s = owned_slots or set()
+        complexity = profile.routine_complexity
         slots: list[str] = []
+
         if "skincare" in profile.domains:
-            slots.extend(SKINCARE_SLOTS)
+            slots.extend(["cleanser", "moisturizer", "sunscreen"])
+            skin_goals = set(profile.skincare_goals)
+            if complexity == "standard":
+                if skin_goals.intersection(GOAL_SLOT_BOOST["serum_treatment"]) or "serum_treatment" in owned_s:
+                    slots.insert(1, "serum_treatment")
+                if "toner_exfoliant" in owned_s:
+                    slots.insert(1, "toner_exfoliant")
+            elif complexity == "extended":
+                slots.insert(1, "serum_treatment")
+                slots.insert(1, "toner_exfoliant")
+            else:  # minimal
+                # Keep already-owned optional skincare items integrated at $0 without buying new ones
+                if "serum_treatment" in owned_s:
+                    slots.insert(1, "serum_treatment")
+                if "toner_exfoliant" in owned_s:
+                    slots.insert(1, "toner_exfoliant")
+
         if "haircare" in profile.domains:
-            slots.extend(HAIRCARE_SLOTS)
-        return slots
+            slots.extend(["shampoo", "conditioner"])
+            hair_goals = set(profile.haircare_goals)
+            if complexity == "extended":
+                slots.append("hair_treatment")
+            elif complexity == "standard":
+                if hair_goals.intersection(GOAL_SLOT_BOOST["hair_treatment"]) or "hair_treatment" in owned_s:
+                    slots.append("hair_treatment")
+            elif "hair_treatment" in owned_s:
+                slots.append("hair_treatment")
+
+        if "bodycare" in profile.domains:
+            slots.extend(["body_cleanser", "body_moisturizer"])
+            body_goals = set(profile.bodycare_goals)
+            if "odor_control" in body_goals or complexity in ("standard", "extended") or "deodorant" in owned_s:
+                if complexity != "minimal" or "odor_control" in body_goals or "deodorant" in owned_s:
+                    slots.append("deodorant")
+            if (
+                (complexity == "extended" and body_goals.intersection({"rough_texture", "body_acne"}))
+                or (complexity == "standard" and body_goals.intersection({"rough_texture", "body_acne"}))
+                or "body_treatment" in owned_s
+            ):
+                slots.append("body_treatment")
+
+        if "hands_lips" in profile.domains:
+            hl_goals = set(profile.hands_lips_goals)
+            if not hl_goals:
+                slots.extend(["lip_balm", "hand_cream"])
+            else:
+                if "lip_hydration" in hl_goals or "lip_balm" in owned_s or "barrier_repair" in hl_goals:
+                    slots.append("lip_balm")
+                if "hand_hydration" in hl_goals or "hand_cream" in owned_s or "barrier_repair" in hl_goals:
+                    slots.append("hand_cream")
+                if not any(s in slots for s in ("lip_balm", "hand_cream")):
+                    slots.extend(["lip_balm", "hand_cream"])
+
+        if "fragrance" in profile.domains:
+            slots.append("fragrance")
+
+        if "makeup" in profile.domains:
+            mk_goals = set(profile.makeup_goals)
+            added_mk: list[str] = []
+            if mk_goals.intersection({"even_tone", "matte_finish", "dewy_glow"}) or "base_makeup" in owned_s:
+                added_mk.append("base_makeup")
+            if mk_goals.intersection({"defined_eyes", "natural_look"}) or "brow_lash" in owned_s:
+                added_mk.append("brow_lash")
+            if mk_goals.intersection({"lip_color"}) or "lip_makeup" in owned_s:
+                added_mk.append("lip_makeup")
+            if not added_mk:
+                # Default calm minimal makeup starter when user selected makeup without specific goals
+                added_mk = ["brow_lash", "lip_makeup"] if complexity != "extended" else ["base_makeup", "brow_lash", "lip_makeup"]
+            slots.extend(added_mk)
+
+        # Preserve canonical display order and deduplicate
+        unique_slots = list(dict.fromkeys(slots))
+        unique_slots.sort(key=lambda s: SLOT_METADATA[s]["order"])
+        return unique_slots
 
     def _slot_utility_bonus(self, slot: str, profile: UserProfile) -> float:
         if slot in CORE_SLOT_PRIORITY_BONUS:
             return CORE_SLOT_PRIORITY_BONUS[slot]
-        bonus = OPTIONAL_SLOT_BASE_BONUS.get(slot, 35.0)
-        all_goals = set(profile.skincare_goals + profile.haircare_goals)
+        bonus = OPTIONAL_SLOT_BASE_BONUS.get(slot, 40.0)
+        all_goals = set(
+            profile.skincare_goals
+            + profile.haircare_goals
+            + profile.bodycare_goals
+            + profile.makeup_goals
+        )
         if all_goals.intersection(GOAL_SLOT_BOOST.get(slot, set())):
-            bonus += 18.0
+            bonus += 20.0
         return bonus
 
     def _build_candidates_by_slot(
@@ -89,27 +193,61 @@ class BudgetOptimizer:
 
         for slot in slots_to_buy:
             meta = SLOT_METADATA[slot]
+            # If user pinned a specific catalog product for this slot, keep ONLY that pinned product (if within budget)
+            pinned_pid = profile.pinned_slots.get(slot)
+            if pinned_pid and pinned_pid in self.catalog.by_id:
+                pinned_prod = self.catalog.by_id[pinned_pid]
+                if pinned_prod.category == slot and pinned_prod.price_usd <= profile.budget_usd + 1e-6:
+                    # Score it via retriever to obtain match_reasons & limitations
+                    scored_list = self.retriever.retrieve(
+                        profile=profile,
+                        owned_products=owned_products,
+                        domain=meta["domain"],
+                        category=slot,
+                        max_price=profile.budget_usd,
+                        exclude_ids=set(),
+                        top_k=25,
+                    )
+                    pinned_cand = next((c for c in scored_list if c.product.id == pinned_pid), None)
+                    if pinned_cand is None:
+                        pinned_cand = ScoredCandidate(
+                            product=pinned_prod,
+                            match_score=85.0,
+                            semantic_score=0.5,
+                            type_fit_score=0.8,
+                            goal_fit_score=0.8,
+                            synergy_bonus=0.0,
+                            match_reasons=["Закреплено вами для этого шага"],
+                            data_limitations=(
+                                ["Оттенок не указан — перед покупкой подберите оттенок и подтон."]
+                                if pinned_prod.requires_shade_match and not profile.makeup_shade_note
+                                else []
+                            ),
+                        )
+                    else:
+                        pinned_cand.match_reasons = ["Закреплено вами"] + pinned_cand.match_reasons[:3]
+                    candidates_by_slot[slot] = [pinned_cand]
+                    continue
+
             ranked = self.retriever.retrieve(
                 profile=profile,
                 owned_products=owned_products,
                 domain=meta["domain"],
                 category=slot,
                 max_price=profile.budget_usd,
-                top_k=12,
+                top_k=14,
             )
             if restricted_ids is not None:
                 filtered_by_ids = [c for c in ranked if c.product.id in restricted_ids]
                 if filtered_by_ids:
                     ranked = filtered_by_ids
 
-            # Filter out candidates that have a HIGH-severity conflict with any already-owned item
             safe_ranked: list[ScoredCandidate] = []
             for cand in ranked:
                 ref = product_to_ref(cand.product)
                 if not self.compatibility.has_high_conflict_with_any(ref, owned_refs):
                     safe_ranked.append(cand)
 
-            # Keep top 8 safe candidates (fallback to unfiltered only if every single candidate conflicted)
             candidates_by_slot[slot] = (safe_ranked or ranked)[:8]
 
         return candidates_by_slot
@@ -121,32 +259,29 @@ class BudgetOptimizer:
         profile: UserProfile,
         budget_usd: float,
     ) -> dict[str, ScoredCandidate]:
-        """Exact Dynamic Programming solver for Multiple-Choice Knapsack over routine slots."""
         max_units = max(0, int(round(budget_usd * PRICE_UNITS_PER_DOLLAR)))
         if max_units == 0 or not slots_to_buy:
             return {}
 
-        # dp[cost_units] = (best_utility, chosen_mapping)
-        # Keep only reachable states in a dict for speed and clarity
         dp: dict[int, tuple[float, dict[str, ScoredCandidate]]] = {0: (0.0, {})}
 
         for slot in slots_to_buy:
             cands = candidates_by_slot.get(slot, [])
-            slot_bonus = self._slot_utility_bonus(slot, profile)
+            is_pinned = slot in profile.pinned_slots
+            slot_bonus = self._slot_utility_bonus(slot, profile) + (120.0 if is_pinned else 0.0)
             next_dp: dict[int, tuple[float, dict[str, ScoredCandidate]]] = {}
 
-            # Option 0: skip this slot (allows tight budgets to stay feasible and drop optional slots first)
+            # Option 0: skip slot if budget is insufficient
             for cost, (util, choice_map) in dp.items():
                 if cost not in next_dp or util > next_dp[cost][0]:
                     next_dp[cost] = (util, choice_map)
 
-            # Option 1..k: pick candidate c for this slot
             for cand in cands:
                 c_units = int(round(cand.product.price_usd * PRICE_UNITS_PER_DOLLAR))
                 if c_units > max_units:
                     continue
-                # Slight value-efficiency tiebreaker so equal match_score favors better price/supply
-                value_tiebreak = max(0.0, 2.5 - 0.04 * cand.product.price_usd)
+                # Gentle cost-efficiency preference so optimizer doesn't waste budget on pricier near-ties
+                value_tiebreak = max(0.0, 4.0 - 0.06 * cand.product.price_usd)
                 item_utility = slot_bonus + cand.match_score + value_tiebreak
 
                 for prev_cost, (prev_util, prev_map) in dp.items():
@@ -160,7 +295,6 @@ class BudgetOptimizer:
                         new_map[slot] = cand
                         next_dp[new_cost] = (new_util, new_map)
 
-            # Prune strictly dominated states (higher cost with <= utility)
             pruned: dict[int, tuple[float, dict[str, ScoredCandidate]]] = {}
             best_so_far = -1.0
             for cost in sorted(next_dp.keys()):
@@ -179,13 +313,12 @@ class BudgetOptimizer:
         owned_products: list[ResolvedOwnedProduct],
         candidates_by_slot: dict[str, list[ScoredCandidate]],
         budget_usd: float,
+        pinned_slots: dict[str, str],
     ) -> tuple[dict[str, ScoredCandidate], list[str]]:
-        """Resolve any remaining pairwise HIGH-severity conflicts across chosen + owned items."""
         notes: list[str] = []
         owned_refs = [owned_to_ref(o) for o in owned_products]
         result = dict(chosen)
 
-        # Priority order for keeping items (core > serum > hair_treatment > toner_exfoliant)
         slot_keep_priority = {
             "cleanser": 6,
             "moisturizer": 6,
@@ -205,14 +338,14 @@ class BudgetOptimizer:
                 break
 
             target_conflict = high_conflicts[0]
-            # Find which chosen slots participate in this conflict
             involved_slots = [
-                slot for slot, cand in result.items() if cand.product.name in target_conflict.products
+                slot
+                for slot, cand in result.items()
+                if cand.product.name in target_conflict.products and slot not in pinned_slots
             ]
             if not involved_slots:
                 break
 
-            # Replace the lower-priority slot (e.g., swap exfoliating toner before retinol serum or cleanser)
             involved_slots.sort(key=lambda s: (slot_keep_priority.get(s, 1), result[s].match_score))
             slot_to_fix = involved_slots[0]
             old_cand = result[slot_to_fix]
@@ -225,9 +358,7 @@ class BudgetOptimizer:
 
             replacement: Optional[ScoredCandidate] = None
             for alt in candidates_by_slot.get(slot_to_fix, []):
-                if alt.product.id == old_cand.product.id:
-                    continue
-                if alt.product.price_usd > max_allowed_price:
+                if alt.product.id == old_cand.product.id or alt.product.price_usd > max_allowed_price:
                     continue
                 if not self.compatibility.has_high_conflict_with_any(product_to_ref(alt.product), other_refs):
                     replacement = alt
@@ -236,14 +367,13 @@ class BudgetOptimizer:
             if replacement:
                 result[slot_to_fix] = replacement
                 notes.append(
-                    f"Auto-resolved '{target_conflict.title}' by swapping {old_cand.product.name} -> {replacement.product.name}."
+                    f"Снижен риск конфликта активов: вместо {old_cand.product.name} подобрано {replacement.product.name}."
                 )
             else:
-                # If optional slot has no safe replacement, drop it rather than risking barrier injury
                 if not SLOT_METADATA[slot_to_fix]["is_core"]:
                     del result[slot_to_fix]
                     notes.append(
-                        f"Auto-resolved '{target_conflict.title}' by removing optional {old_cand.product.name} to protect your skin barrier."
+                        f"Убран дополнительный шаг ({old_cand.product.name}), чтобы избежать конфликта активов."
                     )
                 else:
                     break
@@ -257,9 +387,12 @@ class BudgetOptimizer:
         candidates_by_slot: dict[str, list[ScoredCandidate]],
         profile: UserProfile,
     ) -> dict[str, ScoredCandidate]:
-        """Set-cover refinement: if any requested user goal is still uncovered, swap in a
-        conflict-free, budget-feasible candidate that closes the gap without breaking core quality."""
-        requested = set(profile.skincare_goals + profile.haircare_goals)
+        requested = set(
+            profile.skincare_goals
+            + profile.haircare_goals
+            + profile.bodycare_goals
+            + profile.makeup_goals
+        )
         if not requested or not chosen:
             return chosen
 
@@ -284,6 +417,8 @@ class BudgetOptimizer:
             current_spend = sum(c.product.price_usd for c in result.values())
 
             for slot, old_cand in result.items():
+                if slot in profile.pinned_slots:
+                    continue
                 other_goals = set()
                 for s2, c2 in result.items():
                     if s2 != slot:
@@ -292,7 +427,6 @@ class BudgetOptimizer:
                     if o.product_id in self.catalog.by_id:
                         other_goals.update(self.catalog.by_id[o.product_id].target_goals)
 
-                # Goals uniquely provided by old_cand
                 lost_goals = (set(old_cand.product.target_goals) & requested) - other_goals
                 other_refs = list(owned_refs) + [
                     product_to_ref(c.product) for s2, c in result.items() if s2 != slot
@@ -308,7 +442,6 @@ class BudgetOptimizer:
                     net_gain = len(gained) - len(still_lost)
                     if net_gain <= 0:
                         continue
-                    # Preserve strong match quality (avoid extreme degradation)
                     if alt.match_score < old_cand.match_score - 14.0:
                         continue
                     if self.compatibility.has_high_conflict_with_any(product_to_ref(alt.product), other_refs):
@@ -325,26 +458,102 @@ class BudgetOptimizer:
         return result
 
     @staticmethod
-    def _build_rationale(cand: ScoredCandidate, profile: UserProfile) -> str:
-        p = cand.product
-        parts: list[str] = []
-        if cand.matched_traits:
-            traits_fmt = ", ".join(t.replace("_", " ") for t in cand.matched_traits)
-            parts.append(f"Formulated for {traits_fmt}")
-        elif p.domain == "skincare" and profile.skin_type:
-            parts.append(f"Compatible with {profile.skin_type.replace('_', ' ')} skin")
+    def _build_rationale_ru(cand: ScoredCandidate) -> str:
+        if cand.match_reasons:
+            base = ". ".join(cand.match_reasons[:3]) + "."
+        else:
+            p = cand.product
+            if p.key_ingredients:
+                ings = ", ".join(humanize_ingredient(i) for i in p.key_ingredients[:3])
+                base = f"Базовое средство для категории «{SLOT_METADATA[p.category]['label']}» (ключевые компоненты: {ings})."
+            else:
+                base = f"Подобрано для категории «{SLOT_METADATA[p.category]['label']}» с учётом вашего бюджета."
+        return base
 
-        if cand.matched_goals:
-            goals_fmt = ", ".join(g.replace("_", " ") for g in cand.matched_goals[:3])
-            parts.append(f"targets {goals_fmt}")
+    def get_slot_alternatives(
+        self,
+        slot: str,
+        profile: UserProfile,
+        owned_products: list[ResolvedOwnedProduct],
+        current_product_id: Optional[str] = None,
+        other_steps: Optional[list[RoutineStep]] = None,
+        limit: int = 5,
+    ) -> list[dict]:
+        """Return conflict-safe single-slot alternatives with clear Russian difference notes."""
+        if slot not in SLOT_METADATA:
+            return []
+        meta = SLOT_METADATA[slot]
+        currency = profile.currency
+        current_prod = self.catalog.by_id.get(current_product_id or "")
 
-        if p.key_ingredients:
-            ings_fmt = ", ".join(i.replace("_", " ") for i in p.key_ingredients[:3])
-            parts.append(f"key actives: {ings_fmt}")
+        cands = self.retriever.retrieve(
+            profile=profile,
+            owned_products=owned_products,
+            domain=meta["domain"],
+            category=slot,
+            max_price=None,
+            exclude_ids={current_product_id} if current_product_id else set(),
+            top_k=15,
+        )
 
-        if not parts:
-            return p.description
-        return "; ".join(parts).capitalize() + "."
+        other_refs = [owned_to_ref(o) for o in owned_products]
+        for s in other_steps or []:
+            if s.slot != slot and s.product_id in self.catalog.by_id:
+                other_refs.append(product_to_ref(self.catalog.by_id[s.product_id]))
+
+        results: list[dict] = []
+        for cand in cands:
+            p = cand.product
+            if self.compatibility.has_high_conflict_with_any(product_to_ref(p), other_refs):
+                continue
+            delta_usd = round(p.price_usd - (current_prod.price_usd if current_prod else 0.0), 2)
+            diffs: list[str] = []
+            if current_prod:
+                if delta_usd < -0.5:
+                    diffs.append(f"Дешевле на {format_amount_from_usd(abs(delta_usd), currency)}")
+                elif delta_usd > 0.5:
+                    diffs.append(f"Дороже на {format_amount_from_usd(delta_usd, currency)}")
+                else:
+                    diffs.append("Сопоставимая цена")
+            if p.domain == "fragrance" and p.fragrance_intensity:
+                intensity_map = {"light": "лёгкий шлейф", "moderate": "умеренный шлейф", "strong": "насыщенный шлейф"}
+                diffs.append(intensity_map.get(p.fragrance_intensity, p.fragrance_intensity))
+            if p.domain == "makeup" and p.makeup_finish:
+                finish_map = {"natural": "естественный финиш", "dewy": "сияющий финиш", "matte": "матовый финиш"}
+                diffs.append(finish_map.get(p.makeup_finish, p.makeup_finish))
+            if p.key_ingredients:
+                new_ings = (
+                    set(p.key_ingredients) - set(current_prod.key_ingredients)
+                    if current_prod
+                    else set(p.key_ingredients)
+                )
+                if new_ings:
+                    diffs.append("Акцент: " + ", ".join(humanize_ingredient(i) for i in list(new_ings)[:2]))
+
+            sign = "+" if delta_usd > 0 else ("−" if delta_usd < 0 else "")
+            display_delta = (
+                f"{sign}{format_amount_from_usd(abs(delta_usd), currency)}" if abs(delta_usd) > 0.01 else "без разницы"
+            )
+            results.append(
+                {
+                    "product_id": p.id,
+                    "name": p.name,
+                    "brand": p.brand,
+                    "price_usd": p.price_usd,
+                    "display_price": format_amount_from_usd(p.price_usd, currency),
+                    "price_delta_usd": delta_usd,
+                    "display_delta": display_delta,
+                    "usage_time": localize_usage_time(p.usage_time),
+                    "key_ingredients": [humanize_ingredient(i) for i in p.key_ingredients],
+                    "differences": diffs[:3],
+                    "match_reasons": cand.match_reasons[:3],
+                    "data_limitations": cand.data_limitations,
+                    "requires_shade_match": p.requires_shade_match,
+                }
+            )
+            if len(results) >= limit:
+                break
+        return results
 
     def optimize(
         self,
@@ -352,9 +561,10 @@ class BudgetOptimizer:
         owned_products: list[ResolvedOwnedProduct],
         restricted_ids: Optional[set[str]] = None,
     ) -> OptimizationResult:
-        requested_slots = self._requested_slots(profile)
+        currency = profile.currency
+        owned_slots_in_domains = {o.category for o in owned_products if o.domain in profile.domains}
+        requested_slots = self._requested_slots(profile, owned_slots=owned_slots_in_domains)
 
-        # Map owned products to their slots (only for active domains)
         owned_by_slot: dict[str, ResolvedOwnedProduct] = {}
         extra_owned: list[ResolvedOwnedProduct] = []
         for item in owned_products:
@@ -386,6 +596,7 @@ class BudgetOptimizer:
             owned_products=owned_products,
             candidates_by_slot=candidates_by_slot,
             budget_usd=profile.budget_usd,
+            pinned_slots=profile.pinned_slots,
         )
 
         chosen = self._improve_goal_coverage(
@@ -395,19 +606,25 @@ class BudgetOptimizer:
             profile=profile,
         )
 
-        # Assemble ordered RoutineStep list
         steps: list[RoutineStep] = []
         missing_slots: list[str] = []
+        src_label = price_source_label(currency)
 
         for slot in requested_slots:
             meta = SLOT_METADATA[slot]
             if slot in owned_by_slot:
                 o = owned_by_slot[slot]
+                limitations = (
+                    []
+                    if o.ingredients_known
+                    else ["Состав не указан — проверка совместимости активов для этого средства не выполнялась."]
+                )
                 steps.append(
                     RoutineStep(
                         slot=slot,
                         slot_label=meta["label"],
                         domain=meta["domain"],
+                        domain_label=DOMAIN_LABELS_RU[meta["domain"]],
                         is_core=meta["is_core"],
                         status="owned",
                         product_id=o.product_id,
@@ -415,12 +632,23 @@ class BudgetOptimizer:
                         brand=o.brand,
                         price_usd=round(o.estimated_value_usd, 2),
                         effective_cost_usd=0.0,
-                        usage_time=o.usage_time,
+                        display_price=format_amount_from_usd(0.0, currency),
+                        price_source="уже на вашей полке",
+                        usage_time=localize_usage_time(o.usage_time),
                         key_ingredients=list(o.key_ingredients),
+                        ingredients_known=o.ingredients_known,
+                        compatibility_verified=o.compatibility_verified,
+                        requires_shade_match=False,
+                        is_pinned=(slot in profile.pinned_slots),
                         match_score=100.0,
-                        rationale=f"Already owned — kept in your routine at $0 new spend so budget goes toward missing steps. {o.notes}".strip(),
+                        match_reasons=["Уже есть у вас — исключено из новых расходов"],
+                        data_limitations=limitations,
+                        rationale=f"Уже на вашей полке — используется в этом шаге без повторной покупки. {o.notes}".strip(),
+                        description=o.notes,
                         estimated_days_supply=None,
                         monthly_cost_usd=0.0,
+                        display_monthly_cost=format_amount_from_usd(0.0, currency),
+                        shelf_item_id=o.shelf_item_id,
                     )
                 )
             elif slot in chosen:
@@ -432,6 +660,7 @@ class BudgetOptimizer:
                         slot=slot,
                         slot_label=meta["label"],
                         domain=meta["domain"],
+                        domain_label=DOMAIN_LABELS_RU[meta["domain"]],
                         is_core=meta["is_core"],
                         status="recommended",
                         product_id=p.id,
@@ -439,26 +668,37 @@ class BudgetOptimizer:
                         brand=p.brand,
                         price_usd=round(p.price_usd, 2),
                         effective_cost_usd=round(p.price_usd, 2),
-                        usage_time=p.usage_time,
+                        display_price=format_amount_from_usd(p.price_usd, currency),
+                        price_source=src_label,
+                        usage_time=localize_usage_time(p.usage_time),
                         key_ingredients=list(p.key_ingredients),
+                        ingredients_known=True,
+                        compatibility_verified=True,
+                        requires_shade_match=p.requires_shade_match,
+                        is_pinned=(profile.pinned_slots.get(slot) == p.id),
                         match_score=cand.match_score,
-                        rationale=self._build_rationale(cand, profile),
+                        match_reasons=cand.match_reasons,
+                        data_limitations=cand.data_limitations,
+                        rationale=self._build_rationale_ru(cand),
+                        description=p.description,
+                        size_ml=p.size_ml,
                         estimated_days_supply=p.estimated_days_supply,
                         monthly_cost_usd=monthly,
+                        display_monthly_cost=format_amount_from_usd(monthly, currency),
                     )
                 )
             else:
                 if meta["is_core"]:
                     missing_slots.append(slot)
 
-        # Include any extra owned products (e.g., user owns two serums) so they stay visible and tracked
         for o in extra_owned:
             meta = SLOT_METADATA.get(o.category, {"label": o.category, "domain": o.domain, "is_core": False})
             steps.append(
                 RoutineStep(
                     slot=o.category,
-                    slot_label=f"{meta['label']} (Additional Owned)",
+                    slot_label=f"{meta['label']} (доп. с полки)",
                     domain=o.domain,
+                    domain_label=DOMAIN_LABELS_RU.get(o.domain, o.domain),
                     is_core=False,
                     status="owned",
                     product_id=o.product_id,
@@ -466,12 +706,25 @@ class BudgetOptimizer:
                     brand=o.brand,
                     price_usd=round(o.estimated_value_usd, 2),
                     effective_cost_usd=0.0,
-                    usage_time=o.usage_time,
+                    display_price=format_amount_from_usd(0.0, currency),
+                    price_source="уже на вашей полке",
+                    usage_time=localize_usage_time(o.usage_time),
                     key_ingredients=list(o.key_ingredients),
+                    ingredients_known=o.ingredients_known,
+                    compatibility_verified=o.compatibility_verified,
+                    is_pinned=False,
                     match_score=100.0,
-                    rationale=f"Additional owned product integrated at $0 cost. {o.notes}".strip(),
-                    estimated_days_supply=None,
+                    match_reasons=["Дополнительное средство с вашей полки"],
+                    data_limitations=(
+                        []
+                        if o.ingredients_known
+                        else ["Состав не указан — проверка совместимости активов не выполнялась."]
+                    ),
+                    rationale=f"Дополнительное средство с полки (0 новых расходов). {o.notes}".strip(),
+                    description=o.notes,
                     monthly_cost_usd=0.0,
+                    display_monthly_cost=format_amount_from_usd(0.0, currency),
+                    shelf_item_id=o.shelf_item_id,
                 )
             )
 
@@ -494,20 +747,19 @@ def compute_budget_diff(
     new_steps: list[RoutineStep],
     old_budget: float,
     new_budget: float,
+    currency: CurrencyCode = "KZT",
 ) -> list[BudgetDiffItem]:
-    """Generate human-readable slot-by-slot diff after budget rebalancing."""
     if not previous_steps:
         return []
 
-    prev_map = {s.slot: s for s in previous_steps if not s.slot_label.endswith("(Additional Owned)")}
-    new_map = {s.slot: s for s in new_steps if not s.slot_label.endswith("(Additional Owned)")}
+    prev_map = {s.slot: s for s in previous_steps if "(доп." not in s.slot_label and "(Additional Owned)" not in s.slot_label}
+    new_map = {s.slot: s for s in new_steps if "(доп." not in s.slot_label and "(Additional Owned)" not in s.slot_label}
     all_slots = sorted(
         set(prev_map.keys()).union(new_map.keys()),
         key=lambda sl: SLOT_METADATA.get(sl, {"order": 99})["order"],
     )
 
     diffs: list[BudgetDiffItem] = []
-    direction = "tighter" if new_budget < old_budget else "higher"
 
     for slot in all_slots:
         label = SLOT_METADATA.get(slot, {"label": slot})["label"]
@@ -526,20 +778,27 @@ def compute_budget_diff(
                         new_product=new_s.name,
                         new_price_usd=new_s.effective_cost_usd,
                         price_delta_usd=0.0,
-                        reason="Already optimal for the updated budget."
-                        if new_s.status == "recommended"
-                        else "Owned product stays integrated at $0.",
+                        display_delta="0",
+                        reason=(
+                            "Уже есть у вас (без расходов)."
+                            if new_s.status == "owned"
+                            else ("Закреплено вами." if new_s.is_pinned else "Оставлено без изменений.")
+                        ),
                     )
                 )
             else:
                 delta = round(new_s.effective_cost_usd - old_s.effective_cost_usd, 2)
                 action = "downgraded" if delta < 0 else ("upgraded" if delta > 0 else "swapped")
+                delta_fmt = format_amount_from_usd(abs(delta), currency)
                 if delta < 0:
-                    reason = f"Swapped to a budget-friendly match to save ${abs(delta):.2f} while preserving your {label.lower()} step."
+                    display_delta = f"−{delta_fmt}"
+                    reason = f"Заменено на более доступный вариант (экономия {delta_fmt}), чтобы сохранить шаг «{label}»."
                 elif delta > 0:
-                    reason = f"Upgraded with your {direction} budget (+${delta:.2f}) for stronger ingredient/goal fit."
+                    display_delta = f"+{delta_fmt}"
+                    reason = f"Подобран более подходящий вариант (+{delta_fmt}) в рамках обновлённого бюджета."
                 else:
-                    reason = "Re-selected for optimal overall routine synergy."
+                    display_delta = "0"
+                    reason = "Переподобрано для лучшего баланса набора."
                 diffs.append(
                     BudgetDiffItem(
                         slot=slot,
@@ -550,10 +809,13 @@ def compute_budget_diff(
                         new_product=new_s.name,
                         new_price_usd=new_s.effective_cost_usd,
                         price_delta_usd=delta,
+                        display_delta=display_delta,
                         reason=reason,
                     )
                 )
         elif old_s and not new_s:
+            delta_fmt = format_amount_from_usd(old_s.effective_cost_usd, currency)
+            step_kind = "базовый шаг" if SLOT_METADATA.get(slot, {}).get("is_core") else "дополнительный шаг"
             diffs.append(
                 BudgetDiffItem(
                     slot=slot,
@@ -564,10 +826,12 @@ def compute_budget_diff(
                     new_product=None,
                     new_price_usd=0.0,
                     price_delta_usd=round(-old_s.effective_cost_usd, 2),
-                    reason=f"Trimmed optional {label.lower()} to protect essential core steps under the ${new_budget:.0f} budget.",
+                    display_delta=f"−{delta_fmt}",
+                    reason=f"Временно убран {step_kind} «{label}», чтобы уложиться в бюджет {format_amount_from_usd(new_budget, currency)}.",
                 )
             )
         elif new_s and not old_s:
+            delta_fmt = format_amount_from_usd(new_s.effective_cost_usd, currency)
             diffs.append(
                 BudgetDiffItem(
                     slot=slot,
@@ -578,7 +842,8 @@ def compute_budget_diff(
                     new_product=new_s.name,
                     new_price_usd=new_s.effective_cost_usd,
                     price_delta_usd=round(new_s.effective_cost_usd, 2),
-                    reason=f"Unlocked {label.lower()} with the expanded ${new_budget:.0f} budget.",
+                    display_delta=f"+{delta_fmt}",
+                    reason=f"Добавлен шаг «{label}» при бюджете {format_amount_from_usd(new_budget, currency)}.",
                 )
             )
 

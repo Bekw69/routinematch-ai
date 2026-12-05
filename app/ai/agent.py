@@ -1,4 +1,4 @@
-"""Tool-Using RoutineMatch AI Agent Loop (OpenAI-compatible LLM + Local Hybrid RAG Fallback)."""
+"""Tool-Using RoutineMatch AI Agent Loop (unified currency, 6 domains, Russian summaries)."""
 
 from __future__ import annotations
 
@@ -8,11 +8,12 @@ from typing import Any, Optional
 
 import httpx
 
-from app.ai.compatibility import CompatibilityEngine, RoutineItemRef, owned_to_ref, product_to_ref
+from app.ai.compatibility import CompatibilityEngine, RoutineItemRef, product_to_ref
 from app.ai.optimizer import BudgetOptimizer, OptimizationResult, compute_budget_diff
 from app.ai.retriever import HybridRetriever
-from app.catalog import SLOT_METADATA, ProductCatalog
+from app.catalog import DOMAIN_LABELS_RU, SLOT_METADATA, ProductCatalog
 from app.config import settings
+from app.currency import FX_DISCLOSURE_RU, format_amount_from_usd
 from app.models import (
     BudgetDiffItem,
     IngredientInteraction,
@@ -31,7 +32,7 @@ AGENT_TOOL_SCHEMAS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "analyze_owned_products",
-            "description": "Resolve the user's already-owned products (catalog IDs or custom names) into routine slots and active ingredients so they are reused at $0 cost and checked for conflicts.",
+            "description": "Resolve the user's already-owned products into verified routine slots and known ingredients without inventing unknown compositions.",
             "parameters": {"type": "object", "properties": {}, "required": []},
         },
     },
@@ -39,11 +40,14 @@ AGENT_TOOL_SCHEMAS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "search_catalog",
-            "description": "Run Hybrid Semantic RAG search over the verified skincare & haircare catalog for a given domain, category, and optional natural-language concern query.",
+            "description": "Search the verified skincare, haircare, bodycare, hands/lips, fragrance, and makeup catalog.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "domain": {"type": "string", "enum": ["skincare", "haircare"]},
+                    "domain": {
+                        "type": "string",
+                        "enum": ["skincare", "haircare", "bodycare", "hands_lips", "fragrance", "makeup"],
+                    },
                     "category": {"type": "string"},
                     "query": {"type": "string"},
                     "max_price": {"type": "number"},
@@ -57,7 +61,7 @@ AGENT_TOOL_SCHEMAS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "optimize_routine_budget",
-            "description": "Run the exact Dynamic Programming MCKP solver to assemble a conflict-free routine strictly within the user's remaining budget while keeping owned products at $0.",
+            "description": "Run the exact budget solver to assemble a routine strictly within the user's budget while keeping owned products at zero cost and respecting complexity and pinned items.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -71,26 +75,29 @@ AGENT_TOOL_SCHEMAS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "check_ingredient_interactions",
-            "description": "Inspect the selected routine (recommended + owned products) for dermatological/trichological conflicts, synergies, and clinical usage guidance.",
+            "description": "Audit the routine for known active-ingredient conflicts, synergies, and unknown-composition limitations.",
             "parameters": {"type": "object", "properties": {}, "required": []},
         },
     },
 ]
 
-SYSTEM_PROMPT = """You are RoutineMatch AI, an evidence-based dermatology & trichology routine architect.
-You MUST use the provided tools to:
-1. Call `analyze_owned_products` to account for items the user already owns ($0 spend).
-2. Call `search_catalog` as needed to inspect matching skincare/haircare candidates.
-3. Call `optimize_routine_budget` to compute the verified, budget-compliant routine.
-4. Call `check_ingredient_interactions` to audit conflicts and synergies.
+SYSTEM_PROMPT = """Ты — RoutineMatch AI, персональный помощник по подбору ухода, парфюмерии и косметики в рамках бюджета.
+Обязательно вызови инструменты:
+1. `analyze_owned_products` — учесть средства с полки без повторных расходов.
+2. `search_catalog` — посмотреть подходящие позиции каталога.
+3. `optimize_routine_budget` — собрать проверенный набор в рамках бюджета и сложности.
+4. `check_ingredient_interactions` — проверить известные взаимодействия активов.
 
-STRICT RULES:
-- Never invent product names, IDs, or prices outside tool outputs.
-- After calling `optimize_routine_budget` and `check_ingredient_interactions`, reply ONLY with valid JSON:
+СТРОГИЕ ПРАВИЛА:
+- Никогда не выдумывай товары, цены или составы вне результатов инструментов.
+- Не давай медицинских диагнозов и категоричных обещаний («полностью безопасно», «лечит», «точно подойдёт»).
+- Пиши на русском языке, сохраняя оригинальные названия брендов и средств.
+- Все суммы указывай только в валюте профиля пользователя.
+- В финальном ответе верни ТОЛЬКО валидный JSON:
   {
-    "summary": "2-3 concise sentences explaining the routine strategy, budget usage, owned items, and key actives.",
+    "summary": "2–3 понятных предложения о стратегии набора, расходах, учтённых средствах с полки и ограничениях.",
     "rationales": {
-      "<product_id>": "1 concise sentence explaining why this product fits this user's profile and routine."
+      "<product_id>": "1 конкретное предложение на русском, зачем средство включено именно этому пользователю."
     }
   }
 """
@@ -100,19 +107,25 @@ def _build_schedule(steps: list[RoutineStep]) -> RoutineSchedule:
     am_steps: list[ScheduleItem] = []
     pm_steps: list[ScheduleItem] = []
     hair_steps: list[ScheduleItem] = []
+    body_hands_steps: list[ScheduleItem] = []
+    optional_steps: list[ScheduleItem] = []
 
     skincare_order = {"cleanser": 1, "toner_exfoliant": 2, "serum_treatment": 3, "moisturizer": 4, "sunscreen": 5}
     hair_order = {"shampoo": 1, "conditioner": 2, "hair_treatment": 3}
+    body_order = {"body_cleanser": 1, "body_moisturizer": 2, "deodorant": 3, "body_treatment": 4, "lip_balm": 5, "hand_cream": 6}
+    opt_order = {"fragrance": 1, "base_makeup": 2, "brow_lash": 3, "lip_makeup": 4}
 
     skincare = sorted([s for s in steps if s.domain == "skincare"], key=lambda s: skincare_order.get(s.slot, 9))
     haircare = sorted([s for s in steps if s.domain == "haircare"], key=lambda s: hair_order.get(s.slot, 9))
+    body_hands = sorted([s for s in steps if s.domain in ("bodycare", "hands_lips")], key=lambda s: body_order.get(s.slot, 9))
+    optional = sorted([s for s in steps if s.domain in ("fragrance", "makeup")], key=lambda s: opt_order.get(s.slot, 9))
 
     am_idx = 1
     pm_idx = 1
     for s in skincare:
         u = s.usage_time.upper()
-        in_am = "AM" in u or s.slot == "sunscreen"
-        in_pm = "PM" in u and s.slot != "sunscreen"
+        in_am = "AM" in u or "УТР" in u or s.slot == "sunscreen"
+        in_pm = ("PM" in u or "ВЕЧЕР" in u or "НОЧ" in u) and s.slot != "sunscreen"
         if not in_am and not in_pm:
             in_am = True
             in_pm = True
@@ -121,7 +134,9 @@ def _build_schedule(steps: list[RoutineStep]) -> RoutineSchedule:
             am_steps.append(
                 ScheduleItem(
                     order=am_idx,
+                    slot=s.slot,
                     slot_label=s.slot_label,
+                    product_id=s.product_id,
                     product_name=s.name,
                     status=s.status,
                     usage_note=s.usage_time,
@@ -132,7 +147,9 @@ def _build_schedule(steps: list[RoutineStep]) -> RoutineSchedule:
             pm_steps.append(
                 ScheduleItem(
                     order=pm_idx,
+                    slot=s.slot,
                     slot_label=s.slot_label,
+                    product_id=s.product_id,
                     product_name=s.name,
                     status=s.status,
                     usage_note=s.usage_time,
@@ -144,14 +161,48 @@ def _build_schedule(steps: list[RoutineStep]) -> RoutineSchedule:
         hair_steps.append(
             ScheduleItem(
                 order=idx,
+                slot=s.slot,
                 slot_label=s.slot_label,
+                product_id=s.product_id,
                 product_name=s.name,
                 status=s.status,
                 usage_note=s.usage_time,
             )
         )
 
-    return RoutineSchedule(am=am_steps, pm=pm_steps, haircare=hair_steps)
+    for idx, s in enumerate(body_hands, start=1):
+        body_hands_steps.append(
+            ScheduleItem(
+                order=idx,
+                slot=s.slot,
+                slot_label=s.slot_label,
+                product_id=s.product_id,
+                product_name=s.name,
+                status=s.status,
+                usage_note=s.usage_time,
+            )
+        )
+
+    for idx, s in enumerate(optional, start=1):
+        optional_steps.append(
+            ScheduleItem(
+                order=idx,
+                slot=s.slot,
+                slot_label=s.slot_label,
+                product_id=s.product_id,
+                product_name=s.name,
+                status=s.status,
+                usage_note=s.usage_time,
+            )
+        )
+
+    return RoutineSchedule(
+        am=am_steps,
+        pm=pm_steps,
+        haircare=hair_steps,
+        body_hands=body_hands_steps,
+        optional_extras=optional_steps,
+    )
 
 
 def _steps_to_refs(steps: list[RoutineStep], catalog: ProductCatalog) -> list[RoutineItemRef]:
@@ -169,13 +220,14 @@ def _steps_to_refs(steps: list[RoutineStep], catalog: ProductCatalog) -> list[Ro
                     usage_time=s.usage_time,
                     key_ingredients=list(s.key_ingredients),
                     is_owned=(s.status == "owned"),
+                    ingredients_known=s.ingredients_known,
                 )
             )
     return refs
 
 
 class RoutineMatchAgent:
-    """Orchestrates Hybrid RAG, Ingredient Compatibility, and MCKP Budget Optimization."""
+    """Orchestrates catalog search, compatibility audit, and exact budget optimization."""
 
     def __init__(self, catalog: ProductCatalog):
         self.catalog = catalog
@@ -187,11 +239,35 @@ class RoutineMatchAgent:
         mode = profile.ai_mode if profile.ai_mode != "auto" else settings.routinematch_ai_mode
         if mode == "local":
             return False
-        if mode == "llm":
-            return settings.llm_configured
         return settings.llm_configured
 
-    def _build_local_summary(
+    def _compute_budget_solutions(self, profile: UserProfile, missing_slots: list[str]) -> list[str]:
+        if not missing_slots:
+            return []
+        currency = profile.currency
+        min_extra_usd = 0.0
+        for slot in missing_slots:
+            pool = self.catalog.filter_products(
+                category=slot,
+                avoidances=profile.avoidances,
+                exclude_ids=set(profile.disliked_product_ids),
+            )
+            if pool:
+                min_extra_usd += min(p.price_usd for p in pool)
+
+        solutions: list[str] = []
+        if min_extra_usd > 0:
+            solutions.append(
+                f"Увеличьте бюджет примерно на {format_amount_from_usd(min_extra_usd, currency)}, чтобы покрыть недостающие базовые шаги."
+            )
+        solutions.append("Отметьте на «Моей полке» средства, которые у вас уже есть — они закроют свои шаги без затрат.")
+        if len(profile.domains) > 1:
+            solutions.append("Или оставьте пока 1–2 приоритетные категории в профиле, а остальные докупите позже.")
+        elif profile.routine_complexity != "minimal":
+            solutions.append("Переключите сложность на «Минимальную рутину», чтобы оставить только базовые шаги.")
+        return solutions
+
+    def _build_local_summary_ru(
         self,
         profile: UserProfile,
         opt: OptimizationResult,
@@ -199,27 +275,44 @@ class RoutineMatchAgent:
         conflicts: list[IngredientInteraction],
         budget_diff: list[BudgetDiffItem],
     ) -> str:
+        currency = profile.currency
         rec_count = sum(1 for s in opt.steps if s.status == "recommended")
         owned_count = sum(1 for s in opt.steps if s.status == "owned")
-        domains_str = " & ".join(profile.domains)
+        complexity_ru = {
+            "minimal": "минимальный",
+            "standard": "стандартный",
+            "extended": "расширенный",
+        }.get(profile.routine_complexity, "стандартный")
 
-        parts: list[str] = [
-            f"Built a {len(opt.steps)}-step {domains_str} routine ({rec_count} new, {owned_count} owned) for ${opt.total_new_spend_usd:.2f} out of your ${profile.budget_usd:.2f} budget (${opt.remaining_budget_usd:.2f} remaining)."
-        ]
-        if owned_count > 0:
-            parts.append(f"Reusing your owned items saved an estimated ${opt.owned_savings_usd:.2f} and directed funds to missing slots.")
-        if synergies:
-            top_syn = synergies[0].title
-            parts.append(f"Includes key ingredient synergy: {top_syn}.")
-        if conflicts:
-            parts.append(f"Flagged {len(conflicts)} ingredient interaction notice(s) — check schedule tips below.")
+        spend_str = format_amount_from_usd(opt.total_new_spend_usd, currency)
+        budget_str = format_amount_from_usd(profile.budget_usd, currency)
+        rem_str = format_amount_from_usd(opt.remaining_budget_usd, currency)
+
         if opt.missing_slots:
             missing_labels = ", ".join(SLOT_METADATA[s]["label"] for s in opt.missing_slots if s in SLOT_METADATA)
-            parts.append(f"Under this tight budget, essential slot(s) still open: {missing_labels}.")
+            lead = (
+                f"Подобран неполный набор ({len(opt.steps)} шагов: докупить {rec_count}, уже есть {owned_count}) "
+                f"на {spend_str} при бюджете {budget_str}. "
+                f"Не хватило бюджета на базовые категории: {missing_labels}."
+            )
+        else:
+            lead = (
+                f"Собран {complexity_ru} набор ({len(opt.steps)} шагов: докупить {rec_count}, уже есть {owned_count}) "
+                f"на {spend_str} из {budget_str} (остаток {rem_str})."
+            )
+
+        parts = [lead]
+        if owned_count > 0:
+            saved_str = format_amount_from_usd(opt.owned_savings_usd, currency)
+            parts.append(f"Средства с вашей полки учтены без повторных трат (ориентировочная экономия {saved_str}).")
+        if synergies:
+            parts.append(f"Удачная связка активов: {synergies[0].title}.")
+        if conflicts:
+            parts.append(f"Обнаружено замечаний по сочетаемости: {len(conflicts)} — проверьте подсказки ниже.")
         if budget_diff:
             changed = sum(1 for d in budget_diff if d.action != "kept")
             if changed:
-                parts.append(f"Rebalanced {changed} routine slot(s) smoothly for the updated budget.")
+                parts.append(f"После изменения бюджета обновлено позиций: {changed}.")
         return " ".join(parts)
 
     def _execute_tool(
@@ -233,13 +326,20 @@ class RoutineMatchAgent:
         t0 = time.perf_counter()
 
         if tool_name == "analyze_owned_products":
-            resolved: list[ResolvedOwnedProduct] = self.catalog.resolve_owned_products(profile.owned_products)
+            resolved, unresolved = self.catalog.resolve_owned_products(
+                profile.owned_products,
+                currency=profile.currency,
+            )
             state["owned"] = resolved
+            state["unresolved_owned"] = unresolved
             result = {
                 "count": len(resolved),
                 "owned_products": [o.model_dump() for o in resolved],
+                "unresolved": unresolved,
             }
-            summary = f"Resolved {len(resolved)} owned product(s) across {len({o.category for o in resolved})} slot(s)."
+            summary = f"Учтено {len(resolved)} средств с полки" + (
+                f"; требуют подтверждения: {len(unresolved)}" if unresolved else "."
+            )
 
         elif tool_name == "search_catalog":
             owned = state.get("owned", [])
@@ -264,58 +364,64 @@ class RoutineMatchAgent:
                         "name": c.product.name,
                         "category": c.product.category,
                         "price_usd": c.product.price_usd,
-                        "match_score": c.match_score,
+                        "display_price": format_amount_from_usd(c.product.price_usd, profile.currency),
+                        "match_reasons": c.match_reasons,
                         "key_ingredients": c.product.key_ingredients,
-                        "matched_goals": c.matched_goals,
                     }
                     for c in cands
                 ]
             }
-            top_name = cands[0].product.name if cands else "none"
-            summary = f"Retrieved {len(cands)} candidates for {domain}/{category or 'all'} (top: {top_name})."
+            top_name = cands[0].product.name if cands else "нет"
+            summary = f"Поиск в «{DOMAIN_LABELS_RU.get(domain or '', domain or 'все')}»: найдено {len(cands)} (лидер: {top_name})."
 
         elif tool_name == "optimize_routine_budget":
-            owned = state.get("owned")
-            if owned is None:
-                owned = self.catalog.resolve_owned_products(profile.owned_products)
-                state["owned"] = owned
+            if "owned" not in state:
+                resolved, unresolved = self.catalog.resolve_owned_products(
+                    profile.owned_products,
+                    currency=profile.currency,
+                )
+                state["owned"] = resolved
+                state["unresolved_owned"] = unresolved
             effective_profile = profile
             if "budget_usd" in args and args["budget_usd"] is not None:
                 effective_profile = profile.model_copy(update={"budget_usd": float(args["budget_usd"])})
-            opt = self.optimizer.optimize(effective_profile, owned)
+            opt = self.optimizer.optimize(effective_profile, state["owned"])
             state["opt"] = opt
             result = {
+                "currency": effective_profile.currency,
                 "budget_usd": effective_profile.budget_usd,
                 "total_new_spend_usd": opt.total_new_spend_usd,
-                "remaining_budget_usd": opt.remaining_budget_usd,
-                "owned_savings_usd": opt.owned_savings_usd,
+                "display_spend": format_amount_from_usd(opt.total_new_spend_usd, effective_profile.currency),
+                "display_budget": format_amount_from_usd(effective_profile.budget_usd, effective_profile.currency),
                 "missing_slots": opt.missing_slots,
-                "repair_notes": opt.repair_notes,
                 "steps": [
                     {
                         "slot": s.slot,
                         "status": s.status,
                         "product_id": s.product_id,
                         "name": s.name,
-                        "effective_cost_usd": s.effective_cost_usd,
-                        "match_score": s.match_score,
-                        "key_ingredients": s.key_ingredients,
+                        "display_price": s.display_price,
+                        "match_reasons": s.match_reasons,
                     }
                     for s in opt.steps
                 ],
             }
             summary = (
-                f"MCKP solved {len(opt.steps)} steps spending ${opt.total_new_spend_usd:.2f} / ${effective_profile.budget_usd:.2f}"
-                + (f" ({len(opt.repair_notes)} conflict repair(s))" if opt.repair_notes else "")
-                + "."
+                f"Подобрано {len(opt.steps)} шагов на {format_amount_from_usd(opt.total_new_spend_usd, effective_profile.currency)} "
+                f"из {format_amount_from_usd(effective_profile.budget_usd, effective_profile.currency)}."
             )
 
         elif tool_name == "check_ingredient_interactions":
             opt = state.get("opt")
             if opt is None:
-                owned = state.get("owned") or self.catalog.resolve_owned_products(profile.owned_products)
-                state["owned"] = owned
-                opt = self.optimizer.optimize(profile, owned)
+                if "owned" not in state:
+                    resolved, unresolved = self.catalog.resolve_owned_products(
+                        profile.owned_products,
+                        currency=profile.currency,
+                    )
+                    state["owned"] = resolved
+                    state["unresolved_owned"] = unresolved
+                opt = self.optimizer.optimize(profile, state["owned"])
                 state["opt"] = opt
             refs = _steps_to_refs(opt.steps, self.catalog)
             conflicts, synergies, warnings = self.compatibility.evaluate_routine(refs)
@@ -327,11 +433,11 @@ class RoutineMatchAgent:
                 "synergies": [s.model_dump() for s in synergies],
                 "warnings": warnings,
             }
-            summary = f"Audited {len(refs)} items: {len(conflicts)} conflict(s), {len(synergies)} synergy pair(s)."
+            summary = f"Проверено {len(refs)} позиций: конфликтов {len(conflicts)}, синергий {len(synergies)}."
 
         else:
             result = {"error": f"Unknown tool: {tool_name}"}
-            summary = f"Rejected unknown tool '{tool_name}'."
+            summary = f"Неизвестный инструмент '{tool_name}'."
 
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         trace.append(
@@ -351,7 +457,6 @@ class RoutineMatchAgent:
         state: dict[str, Any],
         trace: list[ToolTraceEntry],
     ) -> Optional[dict[str, Any]]:
-        """Execute multi-turn OpenAI-compatible tool-calling loop."""
         url = settings.llm_base_url.rstrip("/") + "/chat/completions"
         headers = {
             "Authorization": f"Bearer {settings.llm_api_key}",
@@ -361,7 +466,7 @@ class RoutineMatchAgent:
             {"role": "system", "content": SYSTEM_PROMPT},
             {
                 "role": "user",
-                "content": f"Build a personalized routine for this user profile:\n{profile.model_dump_json(indent=2)}",
+                "content": f"Подбери персональный набор для профиля:\n{profile.model_dump_json(indent=2)}",
             },
         ]
 
@@ -402,7 +507,7 @@ class RoutineMatchAgent:
                         {
                             "role": "tool",
                             "tool_call_id": tc["id"],
-                            "content": json.dumps(tool_result),
+                            "content": json.dumps(tool_result, ensure_ascii=False),
                         }
                     )
         return None
@@ -421,7 +526,7 @@ class RoutineMatchAgent:
         use_llm = (not force_fast_local) and self._should_use_llm(profile)
         llm_enrichment: Optional[dict[str, Any]] = None
         ai_mode_used = "local_rag_agent"
-        model_used = "hybrid-tfidf-rag + mckp-dp-v1"
+        model_used = "local-catalog-optimizer-v2"
 
         if use_llm:
             try:
@@ -430,10 +535,9 @@ class RoutineMatchAgent:
                 model_used = settings.llm_model
             except Exception as exc:
                 extra_warnings.append(
-                    f"Remote LLM call unavailable ({type(exc).__name__}); seamlessly completed with Local Hybrid RAG + MCKP Agent."
+                    f"Внешняя модель недоступна ({type(exc).__name__}); набор собран локально по каталогу."
                 )
 
-        # Guarantee all 4 grounding & safety tools ran even if LLM skipped one or fell back
         if "owned" not in state:
             self._execute_tool("analyze_owned_products", {}, state, profile, trace)
         if not any(t.tool_name == "search_catalog" for t in trace):
@@ -453,15 +557,16 @@ class RoutineMatchAgent:
         opt: OptimizationResult = state["opt"]
         conflicts: list[IngredientInteraction] = state["conflicts"]
         synergies: list[IngredientInteraction] = state["synergies"]
+        unresolved_owned: list[str] = state.get("unresolved_owned", [])
         warnings: list[str] = list(state.get("warnings", [])) + opt.repair_notes + extra_warnings
 
+        missing_labels = [SLOT_METADATA[s]["label"] for s in opt.missing_slots if s in SLOT_METADATA]
+        budget_solutions = self._compute_budget_solutions(profile, opt.missing_slots)
         if opt.missing_slots:
-            missing_names = ", ".join(SLOT_METADATA[s]["label"] for s in opt.missing_slots if s in SLOT_METADATA)
             warnings.append(
-                f"Budget of ${profile.budget_usd:.2f} could not cover all core slots ({missing_names}). Try increasing budget or adding items you already own."
+                f"Неполный набор: бюджета {format_amount_from_usd(profile.budget_usd, profile.currency)} не хватило на базовые категории ({', '.join(missing_labels)})."
             )
 
-        # Apply LLM-written rationales ONLY to verified grounded steps (never alter IDs or prices!)
         steps = opt.steps
         if llm_enrichment and isinstance(llm_enrichment.get("rationales"), dict):
             rat_map = llm_enrichment["rationales"]
@@ -476,6 +581,7 @@ class RoutineMatchAgent:
                 new_steps=steps,
                 old_budget=previous_budget_usd if previous_budget_usd is not None else profile.budget_usd,
                 new_budget=profile.budget_usd,
+                currency=profile.currency,
             )
             if previous_steps
             else []
@@ -483,28 +589,44 @@ class RoutineMatchAgent:
 
         schedule = _build_schedule(steps)
         monthly_total = round(sum((s.monthly_cost_usd or 0.0) for s in steps), 2)
+        currency = profile.currency
 
         summary = (
             llm_enrichment["summary"].strip()
-            if (llm_enrichment and isinstance(llm_enrichment.get("summary"), str) and len(llm_enrichment["summary"].strip()) > 20)
-            else self._build_local_summary(profile, opt, synergies, conflicts, budget_diff)
+            if (
+                llm_enrichment
+                and isinstance(llm_enrichment.get("summary"), str)
+                and len(llm_enrichment["summary"].strip()) > 20
+            )
+            else self._build_local_summary_ru(profile, opt, synergies, conflicts, budget_diff)
         )
 
         return RoutineResponse(
             ai_mode_used=ai_mode_used,  # type: ignore[arg-type]
             model_used=model_used,
+            currency=currency,
+            fx_disclosure=FX_DISCLOSURE_RU if currency == "KZT" else "Цены указаны ориентировочно в USD по каталогу прототипа.",
             budget_usd=round(profile.budget_usd, 2),
             total_new_spend_usd=opt.total_new_spend_usd,
             remaining_budget_usd=opt.remaining_budget_usd,
             owned_savings_usd=opt.owned_savings_usd,
             estimated_monthly_cost_usd=monthly_total,
+            display_budget=format_amount_from_usd(profile.budget_usd, currency),
+            display_total_spend=format_amount_from_usd(opt.total_new_spend_usd, currency),
+            display_remaining=format_amount_from_usd(opt.remaining_budget_usd, currency),
+            display_owned_savings=format_amount_from_usd(opt.owned_savings_usd, currency),
+            display_monthly_cost=format_amount_from_usd(monthly_total, currency),
+            is_complete_routine=(len(opt.missing_slots) == 0),
             steps=steps,
             schedule=schedule,
             conflicts=conflicts,
             synergies=synergies,
             warnings=warnings,
+            budget_solutions=budget_solutions,
+            unresolved_owned=unresolved_owned,
             summary=summary,
             budget_diff=budget_diff,
             tool_trace=trace,
             missing_slots=opt.missing_slots,
+            missing_slot_labels=missing_labels,
         )

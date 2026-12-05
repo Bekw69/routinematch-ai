@@ -1,4 +1,4 @@
-"""Dermatological & trichological ingredient interaction engine (conflicts + synergies)."""
+"""Ingredient interaction engine (conflicts, synergies, and explicit unknown-composition notices)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,85 @@ from typing import Iterable, Sequence
 
 from app.catalog import ProductCatalog
 from app.models import IngredientInteraction, Product, ResolvedOwnedProduct
+
+
+CONFLICT_RU: dict[str, dict[str, str]] = {
+    "retinol_aha": {
+        "title": "Ретинол + гликолевая кислота (AHA): риск раздражения",
+        "explanation": "Совместное нанесение ретинола и AHA повышает риск сухости, шелушения и ослабления барьера кожи.",
+        "resolution": "Замените кислотный тонер на мягкий увлажняющий или разведите активы по разным вечерам с базовым кремом.",
+    },
+    "retinol_bha": {
+        "title": "Ретинол + салициловая кислота (BHA) в один приём",
+        "explanation": "Сочетание BHA и ретинола в одном вечернем слое часто усиливает сухость и раздражение.",
+        "resolution": "Перенесите BHA на утро (в очищении) или чередуйте по вечерам, добавив базовый крем с церамидами.",
+    },
+    "retinol_bpo": {
+        "title": "Ретинол + бензоилпероксид в одном слое",
+        "explanation": "Бензоилпероксид может окислять стандартный ретинол при одновременном нанесении и усиливать сухость.",
+        "resolution": "Используйте очищение с бензоилпероксидом утром, а ретинол — отдельно вечером.",
+    },
+    "vitc_bpo": {
+        "title": "Витамин C + бензоилпероксид в один приём",
+        "explanation": "Бензоилпероксид способен окислять L-аскорбиновую кислоту, снижая эффект антиоксиданта.",
+        "resolution": "Разведите средства по времени (утро/вечер) или выберите ниацинамид / азелаиновую кислоту.",
+    },
+    "aha_bha_stack": {
+        "title": "Два кислотных эксфолианта (AHA + BHA) одновременно",
+        "explanation": "Наслоение отдельных кислотных средств в одном шаге повышает риск гиперчувствительности кожи.",
+        "resolution": "Оставьте один эксфолиант или чередуйте их через день.",
+    },
+    "vitc_aha": {
+        "title": "Витамин C + AHA в одном приёме",
+        "explanation": "Сочетание двух кислых формул подряд может вызывать пощипывание, особенно на чувствительной коже.",
+        "resolution": "Оставьте витамин C на утро (под SPF), а AHA — только на вечер.",
+    },
+    "vitc_retinol": {
+        "title": "Витамин C + ретинол в один приём",
+        "explanation": "Одновременное нанесение двух выраженных активов увеличивает нагрузку на кожу.",
+        "resolution": "Наносите витамин C утром перед SPF, а ретинол — вечером перед увлажняющим кремом.",
+    },
+    "sulfates_keratin": {
+        "title": "Сульфаты + кератиновый/восстанавливающий уход",
+        "explanation": "Жёсткие сульфатные ПАВ быстрее смывают разглаживающий эффект и оттенок окрашенных волос.",
+        "resolution": "Выберите бессульфатный шампунь для более мягкого очищения.",
+    },
+}
+
+SYNERGY_RU: dict[str, dict[str, str]] = {
+    "vitc_spf": {
+        "title": "Витамин C + SPF утром",
+        "explanation": "Антиоксидант дополняет дневную фотозащиту от свободных радикалов.",
+    },
+    "retinol_ceramides": {
+        "title": "Ретинол + церамиды",
+        "explanation": "Крем с церамидами смягчает сухость и помогает коже комфортнее адаптироваться к ретинолу.",
+    },
+    "bha_niacinamide": {
+        "title": "Салициловая кислота + ниацинамид",
+        "explanation": "BHA работает в порах, а ниацинамид помогает регулировать блеск и уменьшать покраснения.",
+    },
+    "ha_ceramides": {
+        "title": "Гиалуроновая кислота + церамиды",
+        "explanation": "Увлажнитель притягивает влагу, а липиды помогают удерживать её в коже.",
+    },
+    "azelaic_niacinamide": {
+        "title": "Азелаиновая кислота + ниацинамид",
+        "explanation": "Мягкая связка для выравнивания тона и ухода при покраснениях без ретиноидов.",
+    },
+    "centella_panthenol": {
+        "title": "Центелла + пантенол",
+        "explanation": "Спокойная восстанавливающая пара для чувствительной или перегруженной кожи.",
+    },
+    "bond_argan": {
+        "title": "Восстановление связей + аргановое масло",
+        "explanation": "Укрепляющий уход работает по длине, а лёгкое масло сглаживает кутикулу и пушистость.",
+    },
+    "ketoconazole_zinc": {
+        "title": "Кетоконазол + ниацинамид для кожи головы",
+        "explanation": "Сочетание против шелушения и для комфорта кожи головы.",
+    },
+}
 
 
 @dataclass
@@ -18,6 +97,7 @@ class RoutineItemRef:
     usage_time: str
     key_ingredients: list[str]
     is_owned: bool = False
+    ingredients_known: bool = True
 
 
 def product_to_ref(p: Product) -> RoutineItemRef:
@@ -29,6 +109,7 @@ def product_to_ref(p: Product) -> RoutineItemRef:
         usage_time=p.usage_time,
         key_ingredients=list(p.key_ingredients),
         is_owned=False,
+        ingredients_known=True,
     )
 
 
@@ -41,15 +122,16 @@ def owned_to_ref(o: ResolvedOwnedProduct) -> RoutineItemRef:
         usage_time=o.usage_time,
         key_ingredients=list(o.key_ingredients),
         is_owned=True,
+        ingredients_known=o.ingredients_known,
     )
 
 
 def _extract_windows(usage_time: str) -> set[str]:
     u = usage_time.upper()
     windows: set[str] = set()
-    if "AM" in u:
+    if "AM" in u or "УТР" in u:
         windows.add("AM")
-    if "PM" in u:
+    if "PM" in u or "ВЕЧЕР" in u or "НОЧ" in u:
         windows.add("PM")
     if not windows:
         windows.add("ANY")
@@ -67,7 +149,7 @@ def _shares_time_window(item_a: RoutineItemRef, item_b: RoutineItemRef) -> bool:
 
 
 class CompatibilityEngine:
-    """Checks ingredient conflicts, synergies, and clinical safety guidelines across a routine."""
+    """Checks ingredient conflicts, synergies, and reports unknown compositions honestly."""
 
     def __init__(self, catalog: ProductCatalog):
         self.catalog = catalog
@@ -79,8 +161,9 @@ class CompatibilityEngine:
         item_a: RoutineItemRef,
         item_b: RoutineItemRef,
     ) -> list[IngredientInteraction]:
-        """Return any conflicts between two distinct items."""
         if item_a.product_id == item_b.product_id or item_a.domain != item_b.domain:
+            return []
+        if not item_a.ingredients_known or not item_b.ingredients_known:
             return []
 
         ing_a = set(item_a.key_ingredients)
@@ -98,16 +181,17 @@ class CompatibilityEngine:
                 continue
             if rule.get("same_window_only", False) and not same_window:
                 continue
+            loc = CONFLICT_RU.get(rule["id"], {})
             found.append(
                 IngredientInteraction(
                     rule_id=rule["id"],
                     kind="conflict",
                     severity=rule.get("severity", "medium"),
-                    title=rule["title"],
+                    title=loc.get("title", rule["title"]),
                     products=[item_a.name, item_b.name],
                     ingredients=[x, y],
-                    explanation=rule["explanation"],
-                    resolution=rule.get("resolution"),
+                    explanation=loc.get("explanation", rule["explanation"]),
+                    resolution=loc.get("resolution", rule.get("resolution")),
                 )
             )
         return found
@@ -128,7 +212,6 @@ class CompatibilityEngine:
         self,
         items: Sequence[RoutineItemRef],
     ) -> tuple[list[IngredientInteraction], list[IngredientInteraction], list[str]]:
-        """Inspect full routine (owned + recommended) for conflicts, synergies, and clinical advice."""
         conflicts: list[IngredientInteraction] = []
         synergies: list[IngredientInteraction] = []
         seen_conflict_keys: set[tuple[str, tuple[str, ...]]] = set()
@@ -138,7 +221,7 @@ class CompatibilityEngine:
         for i in range(n):
             for j in range(i + 1, n):
                 a, b = items[i], items[j]
-                if a.domain != b.domain:
+                if a.domain != b.domain or not a.ingredients_known or not b.ingredients_known:
                     continue
 
                 for c in self.check_pair_conflict(a, b):
@@ -153,45 +236,54 @@ class CompatibilityEngine:
                     x, y = rule["ingredients"]
                     if ((x in ing_a and y in ing_b) or (y in ing_a and x in ing_b)) and rule["id"] not in seen_synergy_rules:
                         seen_synergy_rules.add(rule["id"])
+                        loc = SYNERGY_RU.get(rule["id"], {})
                         synergies.append(
                             IngredientInteraction(
                                 rule_id=rule["id"],
                                 kind="synergy",
                                 severity="info",
-                                title=rule["title"],
+                                title=loc.get("title", rule["title"]),
                                 products=[a.name, b.name],
                                 ingredients=[x, y],
-                                explanation=rule["explanation"],
+                                explanation=loc.get("explanation", rule["explanation"]),
                                 resolution=None,
                             )
                         )
 
-        # Clinical coaching & safety tips based on active ingredients present
         all_skincare_ings: set[str] = set()
         has_sunscreen = False
+        unknown_items: list[str] = []
         for item in items:
+            if not item.ingredients_known:
+                unknown_items.append(item.name)
             if item.domain == "skincare":
-                all_skincare_ings.update(item.key_ingredients)
+                if item.ingredients_known:
+                    all_skincare_ings.update(item.key_ingredients)
                 if item.category == "sunscreen":
                     has_sunscreen = True
 
         warnings: list[str] = []
+        if unknown_items:
+            names = ", ".join(unknown_items)
+            warnings.append(
+                f"Состав средств без привязки к каталогу ({names}) не указан — совместимость активов для них не проверялась."
+            )
         if "retinol" in all_skincare_ings:
             if not has_sunscreen:
                 warnings.append(
-                    "Your routine includes Retinol without a sunscreen slot — daily broad-spectrum SPF 30+ is strongly recommended to prevent UV irritation."
+                    "В рутине есть ретинол без солнцезащитного средства — при использовании ретиноидов важно добавить дневной SPF 30+."
                 )
             else:
                 warnings.append(
-                    "Retinol guidance: start 2–3 evenings per week over moisturizer, and apply your morning SPF daily."
+                    "Рекомендация по ретинолу: вводите постепенно 2–3 вечера в неделю и наносите SPF утром."
                 )
         if "aha_glycolic" in all_skincare_ings and not has_sunscreen:
             warnings.append(
-                "Glycolic acid (AHA) increases sun sensitivity — add a daily sunscreen whenever budget allows."
+                "Гликолевая кислота (AHA) повышает чувствительность к солнцу — при возможности добавьте дневной SPF."
             )
         if "benzoyl_peroxide" in all_skincare_ings:
             warnings.append(
-                "Benzoyl peroxide can bleach colored towels and pillowcases — rinse thoroughly and use white linens."
+                "Бензоилпероксид может обесцвечивать цветные полотенца и наволочки — тщательно смывайте средство."
             )
 
         return conflicts, synergies, warnings
