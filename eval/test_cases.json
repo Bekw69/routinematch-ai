@@ -60,7 +60,7 @@
       "concerns_text": "Want smooth skin barrier and repair heat damaged hair",
       "budget_usd": 70.0,
       "owned_products": [
-        { "custom_name": "La Roche-Posay Retinol B3 Night Serum" },
+        { "custom_name": "La Roche-Posay Retinol B3 Night Serum", "category": "serum_treatment", "key_ingredients": ["retinol"], "ingredients_known": true, "confirmed_manual": true },
         { "custom_name": "CeraVe Hydrating Facial Cleanser" }
       ]
     },

@@ -1,33 +1,34 @@
-# RoutineMatch AI — Personalized Skincare & Haircare on a Budget
+# RoutineMatch AI — Персональный помощник по уходу и косметике в рамках бюджета
 
-People often struggle to find skincare and haircare products that genuinely suit their skin/hair needs, layer safely together, and fit a realistic budget. **RoutineMatch AI** searches a curated 76-product catalog, accounts for products you already own (`$0` spend + cross-ingredient checks), avoids conflicting actives, and dynamically re-optimizes your personalized AM / PM / Hair routine whenever your budget changes.
+**RoutineMatch AI** помогает подобрать понятную рутину по уходу и косметике в рамках выбранного бюджета, учитывает уже имеющиеся средства на «Моей полке» (без повторных трат), позволяет точечно заменять отдельные позиции, обсуждать изменения с ассистентом и сохранять всё состояние локально между перезапусками.
 
-> **Narxoz University — Final Project (MVP)**  
+> **Narxoz University — Final Project**  
 > **Team**: Kadylbek Beknazar (`S23070076`) · Bektassuly Daulet (`S23070511`) · Togyzbay Rauan
 
 ---
 
-## Core Features
+## Основные возможности
 
-1. **Hybrid Semantic RAG Search (`app/ai/retriever.py`)**
-   - Combines Word (1–2 gram) and Character (3–5 gram) TF-IDF semantic cosine similarity with dermatological/trichological symptom expansion (e.g., *"red flaky patches near nose"*, *"bleached snapping curls"*) and structured skin/hair/goal scoring.
-   - Strictly enforces explicit and text-inferred avoidances (`fragrance_sensitive`, `pregnancy_unsafe`, `sulfate_sensitive`, `fungal_acne`, `silicone_free`, `alcohol_sensitive`).
+1. **Пошаговая анкета и 6 категорий (`data/products.json` — 109 позиций)**
+   - **Лицо** (очищение, увлажнение, SPF, сыворотки/тонеры), **Волосы и кожа головы**, **Тело**, **Руки и губы**, а также необязательные категории **Парфюмерия** (семейства, интенсивность, повод) и **Декоративная косметика** (финиш, покрытие, без угадывания оттенка).
+   - Три уровня сложности: **минимальная**, **стандартная** и **расширенная** рутина; вопросы показываются только по выбранным категориям с опциями «Не знаю» и «Пропустить».
 
-2. **Ingredient Conflict & Synergy Engine (`app/ai/compatibility.py`)**
-   - Audits both newly recommended and already-owned products using `data/ingredient_rules.json`.
-   - Detects high-risk clashes (Retinol + Glycolic/Salicylic Acid, Retinol + Benzoyl Peroxide, Vitamin C + Benzoyl Peroxide, Sulfates + Keratin) while respecting AM vs. PM separation and rewarding beneficial synergies (Vitamin C + SPF, Retinol + Ceramides, BHA + Niacinamide).
+2. **Точное распознавание средств и полноценная «Моя полка» (`app/catalog.py`, `app/storage.py`)**
+   - Точное совпадение, выбор из кандидатов при неоднозначности и ручное подтверждение категории для неизвестных средств (без автоподстановки в сыворотки и без выдумывания состава).
+   - Статусы полки: `Уже есть (использую)`, `Хочу купить`, `Закончился`, `Не подошёл` (исключается из повторных рекомендаций), даты открытия, PAO, заметки и локальное сохранение в SQLite (`data/routinematch.db`, изолировано по `X-Workspace-Id`).
 
-3. **Exact Dynamic Programming Budget Optimizer (`app/ai/optimizer.py`)**
-   - Models routine assembly as a **Multiple-Choice Knapsack Problem (MCKP)** quantized in `$0.50` increments so `total_new_spend <= budget_usd` is guaranteed.
-   - Protects core daily essentials before optional add-ons, repairs pairwise ingredient conflicts, refines routine-wide goal coverage, and produces slot-by-slot **Budget Change Diffs** whenever the user adjusts the live budget slider.
+3. **Подбор с учётом бюджета, совместимости и точечных замен (`app/ai/`)**
+   - Гибридный семантический поиск (`retriever.py`), граф конфликтов и синергий активов (`compatibility.py`) с явной пометкой, когда состав средства не указан, и точный DP-оптимизатор бюджета (`optimizer.py`) с поддержкой закреплённых средств (`pinned_slots`) и одиночной замены без перестройки всего набора.
+   - Единая валюта во всём приложении (`₸ KZT` по умолчанию и `$ USD`) с явным раскрытием ориентировочного демо-курса (`app/currency.py`) и честным отображением неполного набора при нехватке бюджета.
 
-4. **Already-Owned Pantry Integration (`app/catalog.py`)**
-   - Supports picking products from the 76-item catalog OR typing any custom product name (e.g., `"La Roche-Posay Retinol B3 Night Serum"`).
-   - Infers routine slot and active ingredients automatically, reuses owned slots at `$0`, directs remaining budget toward missing gaps, and prevents recommending actives that clash with what you already own.
+4. **Контекстный ассистент с подтверждением изменений (`app/ai/assistant.py`)**
+   - Учитывает профиль, полку, отметки «Не подошёл», текущую рутину и историю чата.
+   - Показывает предлагаемые замены и изменение стоимости отдельной карточкой и применяет их только после нажатия **«Применить»**.
+   - Честно отображает статус внешней LLM (если ключ не задан или модель недоступна по таймауту, диалог сохраняется и предлагается локальный расчёт по каталогу).
 
-5. **Tool-Using Agent Loop + Inspectable Trace (`app/ai/agent.py`)**
-   - Orchestrates 4 explicit tools (`analyze_owned_products`, `search_catalog`, `optimize_routine_budget`, `check_ingredient_interactions`) with full execution trace timing visible in the UI.
-   - Works **out-of-the-box with zero API keys** in Local Hybrid RAG + MCKP Mode, and seamlessly upgrades to live OpenAI-compatible LLM tool-calling (OpenRouter, OpenAI, Gemini, Groq, or Ollama) when `LLM_API_KEY` is configured in `.env`.
+5. **Спокойный дизайн и режим демонстрации (`DESIGN.md`)**
+   - Основной экран содержит только 4 раздела (**Моя рутина**, **Моя полка**, **ИИ-ассистент**, **Профиль**) и адаптирован для ширины `375–390 px`.
+   - Готовые демо-сценарии и техническая диагностика вынесены в отдельное окно «Режим демонстрации и диагностики» в подвале страницы.
 
 ---
 

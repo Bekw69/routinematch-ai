@@ -1,4 +1,5 @@
-"""Unit tests for MCKP budget optimizer, owned-product $0 reuse, conflict repair, and rebalancing."""
+"""Unit tests for optimizer: budget invariants, complexity levels, pinned/disliked items,
+expanded domains, unified currency, and incomplete budget handling."""
 
 from app.ai.agent import RoutineMatchAgent
 from app.catalog import get_catalog
@@ -21,7 +22,6 @@ def test_budget_invariant_across_tight_to_high_budgets():
         res = agent.build_routine(profile)
         assert res.total_new_spend_usd <= budget + 1e-6
         assert round(res.total_new_spend_usd + res.remaining_budget_usd, 2) == round(budget, 2)
-        # All recommended items must exist in the real catalog
         catalog = get_catalog()
         for step in res.steps:
             if step.status == "recommended":
@@ -29,58 +29,108 @@ def test_budget_invariant_across_tight_to_high_budgets():
                 assert step.effective_cost_usd == catalog.by_id[step.product_id].price_usd
 
 
-def test_owned_products_cost_zero_and_avoid_retinol_aha_conflict():
-    agent = RoutineMatchAgent(get_catalog())
-    profile = UserProfile(
-        domains=["skincare"],
-        skin_type="combination",
-        skincare_goals=["anti_aging", "brightening", "hydration"],
-        budget_usd=55.0,
-        owned_products=[
-            OwnedProductInput(custom_name="CeraVe Resurfacing Retinol Serum"),
-            OwnedProductInput(product_id="sk-cln-01"),
-        ],
-        ai_mode="local",
-    )
-    res = agent.build_routine(profile)
-    assert res.total_new_spend_usd <= 55.0
-
-    owned_steps = [s for s in res.steps if s.status == "owned"]
-    assert len(owned_steps) == 2
-    assert all(s.effective_cost_usd == 0.0 for s in owned_steps)
-    assert res.owned_savings_usd > 0
-
-    # Must NOT have high-severity Retinol + AHA conflict
-    assert not any(c.severity == "high" for c in res.conflicts)
-    # Must not buy a duplicate cleanser or serum
-    slots = [s.slot for s in res.steps]
-    assert slots.count("cleanser") == 1
-    assert slots.count("serum_treatment") == 1
-
-
-def test_dynamic_budget_rebalancing_produces_valid_diff():
+def test_minimal_complexity_does_not_add_optional_steps_even_with_large_budget():
     agent = RoutineMatchAgent(get_catalog())
     profile = UserProfile(
         domains=["skincare", "haircare"],
-        skin_type="dry",
-        hair_type="curly",
-        hair_traits=["damaged", "color_treated"],
-        skincare_goals=["hydration", "barrier_repair", "brightening"],
+        routine_complexity="minimal",
+        skin_type="combination",
+        hair_type="wavy",
+        skincare_goals=["hydration", "brightening", "anti_aging"],
         haircare_goals=["damage_repair", "frizz_control"],
-        budget_usd=130.0,
+        budget_usd=300.0,
         ai_mode="local",
     )
-    high_res = agent.build_routine(profile)
-    assert high_res.total_new_spend_usd <= 130.0
+    res = agent.build_routine(profile)
+    slots = {s.slot for s in res.steps}
+    assert slots == {"cleanser", "moisturizer", "sunscreen", "shampoo", "conditioner"}
+    assert "serum_treatment" not in slots
+    assert "toner_exfoliant" not in slots
+    assert "hair_treatment" not in slots
 
-    tight_profile = profile.model_copy(update={"budget_usd": 50.0})
-    tight_res = agent.build_routine(
-        tight_profile,
-        previous_steps=high_res.steps,
-        previous_budget_usd=130.0,
-        force_fast_local=True,
+
+def test_unified_kzt_currency_has_no_dollar_leaks_in_output():
+    agent = RoutineMatchAgent(get_catalog())
+    profile = UserProfile(
+        domains=["skincare", "bodycare"],
+        currency="KZT",
+        skin_type="dry",
+        body_skin_type="dry",
+        skincare_goals=["hydration"],
+        bodycare_goals=["hydration", "odor_control"],
+        budget_usd=70.0,
+        ai_mode="local",
     )
-    assert tight_res.total_new_spend_usd <= 50.0
-    assert tight_res.total_new_spend_usd < high_res.total_new_spend_usd
-    assert len(tight_res.budget_diff) > 0
-    assert any(d.action in ("downgraded", "removed", "swapped") for d in tight_res.budget_diff)
+    res = agent.build_routine(profile)
+    assert res.currency == "KZT"
+    assert "₸" in res.display_total_spend and "$" not in res.display_total_spend
+    assert "₸" in res.summary and "$" not in res.summary
+    for step in res.steps:
+        assert "₸" in step.display_price and "$" not in step.display_price
+
+
+def test_insufficient_budget_marks_routine_incomplete_with_solutions():
+    agent = RoutineMatchAgent(get_catalog())
+    profile = UserProfile(
+        domains=["skincare", "haircare", "bodycare"],
+        currency="KZT",
+        budget_usd=18.0,  # ~9 000 KZT — not enough for 7 core products
+        ai_mode="local",
+    )
+    res = agent.build_routine(profile)
+    assert res.total_new_spend_usd <= 18.0
+    assert res.is_complete_routine is False
+    assert len(res.missing_slots) >= 2
+    assert len(res.budget_solutions) >= 2
+    assert "неполный набор" in res.summary.lower()
+
+
+def test_pinned_and_disliked_items_are_respected_during_rebalance():
+    agent = RoutineMatchAgent(get_catalog())
+    profile = UserProfile(
+        domains=["skincare"],
+        routine_complexity="minimal",
+        skin_type="dry",
+        skincare_goals=["hydration", "barrier_repair"],
+        budget_usd=90.0,
+        pinned_slots={"moisturizer": "sk-moi-05"},  # Illiyoon Cream pinned
+        disliked_product_ids=["sk-cln-02", "sk-cln-08"],
+        ai_mode="local",
+    )
+    res = agent.build_routine(profile)
+    ids = {s.product_id for s in res.steps}
+    assert "sk-moi-05" in ids
+    assert "sk-cln-02" not in ids
+    assert "sk-cln-08" not in ids
+
+    # Rebalance to tighter budget: pinned item must stay as long as feasible
+    tight = profile.model_copy(update={"budget_usd": 48.0})
+    tight_res = agent.build_routine(tight, previous_steps=res.steps, previous_budget_usd=90.0)
+    assert tight_res.total_new_spend_usd <= 48.0
+    assert any(s.slot == "moisturizer" and s.product_id == "sk-moi-05" and s.is_pinned for s in tight_res.steps)
+
+
+def test_fragrance_and_makeup_domains_respect_intensity_and_shade_honesty():
+    agent = RoutineMatchAgent(get_catalog())
+    profile = UserProfile(
+        domains=["fragrance", "makeup", "hands_lips"],
+        fragrance_families=["fresh", "citrus"],
+        fragrance_intensity="light",
+        fragrance_occasions=["daily_office"],
+        makeup_goals=["even_tone", "defined_eyes"],
+        makeup_finish="natural",
+        makeup_shade_note="",  # Explicitly empty -> must NOT guess shade
+        hands_lips_goals=["lip_hydration", "hand_hydration"],
+        budget_usd=120.0,
+        ai_mode="local",
+    )
+    res = agent.build_routine(profile)
+    frag = next(s for s in res.steps if s.slot == "fragrance")
+    frag_prod = get_catalog().by_id[frag.product_id]
+    assert frag_prod.fragrance_intensity == "light"
+
+    base = next(s for s in res.steps if s.slot == "base_makeup")
+    assert base.requires_shade_match is True
+    assert any("оттенок" in lim.lower() for lim in base.data_limitations)
+    assert any(s.slot == "lip_balm" for s in res.steps)
+    assert any(s.slot == "hand_cream" for s in res.steps)

@@ -1,14 +1,17 @@
-"""Unit tests for product catalog integrity and owned-product resolution."""
+"""Unit tests for expanded 6-domain catalog integrity and safe owned-product recognition."""
 
 from app.catalog import SLOT_METADATA, get_catalog
 from app.models import OwnedProductInput
 
 
-def test_catalog_loaded_and_valid():
+def test_catalog_loaded_across_all_six_domains():
     catalog = get_catalog()
-    assert len(catalog.products) >= 70
+    assert len(catalog.products) >= 100
     ids = [p.id for p in catalog.products]
     assert len(ids) == len(set(ids)), "Duplicate product IDs found"
+
+    domains_present = {p.domain for p in catalog.products}
+    assert domains_present == {"skincare", "haircare", "bodycare", "hands_lips", "fragrance", "makeup"}
 
     for p in catalog.products:
         assert p.price_usd > 0
@@ -17,41 +20,65 @@ def test_catalog_loaded_and_valid():
         assert p.estimated_days_supply >= 30
 
 
-def test_resolve_owned_catalog_id_and_fuzzy_name():
+def test_dior_sauvage_is_fragrance_never_serum():
     catalog = get_catalog()
-    resolved = catalog.resolve_owned_products(
-        [
-            OwnedProductInput(product_id="sk-ser-03"),
-            OwnedProductInput(custom_name="CeraVe Foaming Facial Cleanser"),
-        ]
-    )
-    assert len(resolved) == 2
-    assert resolved[0].source == "catalog"
-    assert resolved[0].product_id == "sk-ser-03"
-    assert "retinol" in resolved[0].key_ingredients
-
-    assert resolved[1].source == "catalog"
-    assert resolved[1].category == "cleanser"
-    assert resolved[1].product_id == "sk-cln-01"
+    res = catalog.inspect_owned_input(OwnedProductInput(custom_name="Dior Sauvage Eau de Parfum"))
+    assert res.status == "exact_match"
+    assert res.matched_product is not None
+    assert res.matched_product.domain == "fragrance"
+    assert res.matched_product.category == "fragrance"
+    assert res.matched_product.category != "serum_treatment"
 
 
-def test_resolve_custom_unlisted_owned_products():
+def test_unlisted_perfume_suggests_fragrance_and_asks_confirmation():
     catalog = get_catalog()
-    resolved = catalog.resolve_owned_products(
-        [
-            OwnedProductInput(custom_name="La Roche-Posay Retinol B3 Anti-Aging Serum"),
-            OwnedProductInput(custom_name="My Custom Glycolic Acid 10% Toning Solution"),
-            OwnedProductInput(custom_name="Kerastase Sulfate-Free Bond Repair Hair Mask"),
-        ]
+    res = catalog.inspect_owned_input(OwnedProductInput(custom_name="Creed Aventus Eau de Parfum"))
+    assert res.status == "needs_confirmation"
+    assert res.matched_product is None
+    assert res.suggested_domain == "fragrance"
+    assert res.suggested_category == "fragrance"
+    assert res.ingredients_known is False
+    assert res.compatibility_verified is False
+
+
+def test_unknown_product_never_defaults_to_serum_or_auto_enters_routine():
+    catalog = get_catalog()
+    res = catalog.inspect_owned_input(OwnedProductInput(custom_name="My Unknown Soap ZZZ123"))
+    assert res.status == "needs_confirmation"
+    assert res.matched_product is None
+    assert res.suggested_domain is None
+    assert res.suggested_category is None
+    assert res.ingredients_known is False
+    assert res.compatibility_verified is False
+
+    # Must NOT be silently inserted into routine
+    resolved, unresolved = catalog.resolve_owned_products([OwnedProductInput(custom_name="My Unknown Soap ZZZ123")])
+    assert len(resolved) == 0
+    assert len(unresolved) == 1
+
+
+def test_ambiguous_query_returns_candidates():
+    catalog = get_catalog()
+    res = catalog.inspect_owned_input(OwnedProductInput(custom_name="CeraVe Cleanser"))
+    assert res.status == "ambiguous"
+    assert res.matched_product is None
+    assert len(res.candidates) >= 2
+    assert all("CeraVe" in c.name for c in res.candidates)
+
+
+def test_manual_confirmed_entry_keeps_unknown_ingredients_honest():
+    catalog = get_catalog()
+    res = catalog.inspect_owned_input(
+        OwnedProductInput(
+            custom_name="My Unknown Soap ZZZ123",
+            category="body_cleanser",
+            confirmed_manual=True,
+        )
     )
-    assert resolved[0].source == "custom"
-    assert resolved[0].category == "serum_treatment"
-    assert "retinol" in resolved[0].key_ingredients
-    assert resolved[0].usage_time == "PM"
-
-    assert resolved[1].category == "toner_exfoliant"
-    assert "aha_glycolic" in resolved[1].key_ingredients
-
-    assert resolved[2].domain == "haircare"
-    assert resolved[2].category == "hair_treatment"
-    assert "bond_repair" in resolved[2].key_ingredients
+    assert res.status == "manual_confirmed"
+    assert res.matched_product is not None
+    assert res.matched_product.domain == "bodycare"
+    assert res.matched_product.category == "body_cleanser"
+    assert res.matched_product.ingredients_known is False
+    assert res.matched_product.compatibility_verified is False
+    assert res.matched_product.key_ingredients == []
