@@ -1,0 +1,319 @@
+[
+  {
+    "id": "case-01",
+    "name": "Student oily acne + dandruff tight budget",
+    "profile": {
+      "domains": ["skincare", "haircare"],
+      "skin_type": "acne_prone",
+      "hair_type": "straight",
+      "hair_traits": ["oily_scalp", "fine"],
+      "skincare_goals": ["acne_control", "oil_control"],
+      "haircare_goals": ["dandruff_control", "scalp_health"],
+      "avoidances": [],
+      "concerns_text": "Active breakouts on chin, shiny T-zone, itchy flaky dandruff scalp",
+      "budget_usd": 45.0,
+      "owned_products": []
+    },
+    "shift_budget_usd": 28.0
+  },
+  {
+    "id": "case-02",
+    "name": "Dry sensitive fragrance-free complete skincare",
+    "profile": {
+      "domains": ["skincare"],
+      "skin_type": "sensitive",
+      "skincare_goals": ["hydration", "barrier_repair", "soothing"],
+      "avoidances": ["fragrance_sensitive"],
+      "concerns_text": "Red flaky patches around nose, tight stinging cheeks in winter",
+      "budget_usd": 65.0,
+      "owned_products": []
+    },
+    "shift_budget_usd": 35.0
+  },
+  {
+    "id": "case-03",
+    "name": "Owned catalog Retinol + anti-aging/brightening conflict test",
+    "profile": {
+      "domains": ["skincare"],
+      "skin_type": "combination",
+      "skincare_goals": ["anti_aging", "brightening", "hydration"],
+      "avoidances": [],
+      "concerns_text": "Already own retinol serum, want brightening and barrier protection without irritation",
+      "budget_usd": 60.0,
+      "owned_products": [
+        { "product_id": "sk-ser-03" }
+      ]
+    },
+    "shift_budget_usd": 35.0
+  },
+  {
+    "id": "case-04",
+    "name": "Owned custom free-text Retinol + Cleanser",
+    "profile": {
+      "domains": ["skincare", "haircare"],
+      "skin_type": "dry",
+      "hair_type": "wavy",
+      "hair_traits": ["damaged"],
+      "skincare_goals": ["anti_aging", "barrier_repair", "brightening"],
+      "haircare_goals": ["damage_repair", "frizz_control"],
+      "avoidances": ["fragrance_sensitive"],
+      "concerns_text": "Want smooth skin barrier and repair heat damaged hair",
+      "budget_usd": 70.0,
+      "owned_products": [
+        { "custom_name": "La Roche-Posay Retinol B3 Night Serum" },
+        { "custom_name": "CeraVe Hydrating Facial Cleanser" }
+      ]
+    },
+    "shift_budget_usd": 40.0
+  },
+  {
+    "id": "case-05",
+    "name": "Pregnancy-safe brightening & anti-aging (explicit flag)",
+    "profile": {
+      "domains": ["skincare"],
+      "skin_type": "dry",
+      "skincare_goals": ["anti_aging", "brightening", "hydration"],
+      "avoidances": ["pregnancy_unsafe", "fragrance_sensitive"],
+      "concerns_text": "Melasma dark spots and fine lines, strictly pregnancy safe",
+      "budget_usd": 80.0,
+      "owned_products": []
+    }
+  },
+  {
+    "id": "case-06",
+    "name": "Pregnancy-safe inferred purely from free-text concerns",
+    "profile": {
+      "domains": ["skincare"],
+      "skin_type": "combination",
+      "skincare_goals": ["anti_aging", "brightening"],
+      "avoidances": [],
+      "concerns_text": "I am pregnant and need safe brightening and fine line support with no fragrance",
+      "budget_usd": 75.0,
+      "owned_products": []
+    }
+  },
+  {
+    "id": "case-07",
+    "name": "Bleached color-treated curly hair sulfate-free",
+    "profile": {
+      "domains": ["haircare"],
+      "hair_type": "curly",
+      "hair_traits": ["damaged", "color_treated", "dry_scalp"],
+      "haircare_goals": ["damage_repair", "frizz_control", "curl_definition"],
+      "avoidances": ["sulfate_sensitive"],
+      "concerns_text": "Bleached snapping curls that frizz badly in humidity",
+      "budget_usd": 60.0,
+      "owned_products": []
+    },
+    "shift_budget_usd": 28.0
+  },
+  {
+    "id": "case-08",
+    "name": "Fungal-acne safe oily skincare routine",
+    "profile": {
+      "domains": ["skincare"],
+      "skin_type": "oily",
+      "skincare_goals": ["acne_control", "oil_control", "soothing"],
+      "avoidances": ["fungal_acne", "fragrance_sensitive"],
+      "concerns_text": "Small fungal acne bumps on forehead and oily nose",
+      "budget_usd": 55.0,
+      "owned_products": []
+    }
+  },
+  {
+    "id": "case-09",
+    "name": "Fine thinning hair volume + hair growth",
+    "profile": {
+      "domains": ["haircare"],
+      "hair_type": "straight",
+      "hair_traits": ["fine", "oily_scalp"],
+      "haircare_goals": ["hair_growth", "volume", "scalp_health"],
+      "avoidances": [],
+      "concerns_text": "Limp flat roots and noticeable hair thinning at crown",
+      "budget_usd": 50.0,
+      "owned_products": []
+    },
+    "shift_budget_usd": 22.0
+  },
+  {
+    "id": "case-10",
+    "name": "Alcohol-free oily combination skincare with SPF",
+    "profile": {
+      "domains": ["skincare"],
+      "skin_type": "combination",
+      "skincare_goals": ["pore_refining", "oil_control", "hydration"],
+      "avoidances": ["alcohol_sensitive", "fragrance_sensitive"],
+      "concerns_text": "Enlarged pores, blackheads, alcohol stings my eyes",
+      "budget_usd": 65.0,
+      "owned_products": []
+    }
+  },
+  {
+    "id": "case-11",
+    "name": "Ultra-tight combined budget ($25) stress test",
+    "profile": {
+      "domains": ["skincare", "haircare"],
+      "skin_type": "normal",
+      "hair_type": "wavy",
+      "hair_traits": ["oily_scalp"],
+      "skincare_goals": ["hydration"],
+      "haircare_goals": ["volume", "scalp_health"],
+      "avoidances": [],
+      "concerns_text": "Absolute bare essentials on a $25 student allowance",
+      "budget_usd": 25.0,
+      "owned_products": []
+    }
+  },
+  {
+    "id": "case-12",
+    "name": "Owned Sunscreen + Shampoo frees budget for treatments",
+    "profile": {
+      "domains": ["skincare", "haircare"],
+      "skin_type": "oily",
+      "hair_type": "curly",
+      "hair_traits": ["thick", "damaged"],
+      "skincare_goals": ["acne_control", "brightening", "pore_refining"],
+      "haircare_goals": ["damage_repair", "curl_definition"],
+      "avoidances": [],
+      "concerns_text": "Post-acne dark spots and dry frizzy thick curls",
+      "budget_usd": 50.0,
+      "owned_products": [
+        { "product_id": "sk-spf-02" },
+        { "product_id": "hr-shp-04" }
+      ]
+    },
+    "shift_budget_usd": 30.0
+  },
+  {
+    "id": "case-13",
+    "name": "Owned Benzoyl Peroxide Wash — avoid Retinol & Vit C same-window clash",
+    "profile": {
+      "domains": ["skincare"],
+      "skin_type": "acne_prone",
+      "skincare_goals": ["acne_control", "brightening", "oil_control"],
+      "avoidances": [],
+      "concerns_text": "Stubborn inflammatory pimples and dark marks",
+      "budget_usd": 65.0,
+      "owned_products": [
+        { "product_id": "sk-cln-07" }
+      ]
+    }
+  },
+  {
+    "id": "case-14",
+    "name": "Premium generous budget ($150) full skincare + haircare",
+    "profile": {
+      "domains": ["skincare", "haircare"],
+      "skin_type": "dry",
+      "hair_type": "wavy",
+      "hair_traits": ["color_treated", "damaged"],
+      "skincare_goals": ["anti_aging", "hydration", "brightening", "barrier_repair"],
+      "haircare_goals": ["damage_repair", "frizz_control"],
+      "avoidances": ["sulfate_sensitive"],
+      "concerns_text": "Want high-efficacy anti-aging and salon-grade bond repair",
+      "budget_usd": 150.0,
+      "owned_products": []
+    },
+    "shift_budget_usd": 65.0
+  },
+  {
+    "id": "case-15",
+    "name": "Sensitive eczema-prone minimalist skin + scalp",
+    "profile": {
+      "domains": ["skincare", "haircare"],
+      "skin_type": "sensitive",
+      "hair_type": "straight",
+      "hair_traits": ["dry_scalp"],
+      "skincare_goals": ["soothing", "barrier_repair"],
+      "haircare_goals": ["soothing", "scalp_health"],
+      "avoidances": ["fragrance_sensitive", "sulfate_sensitive"],
+      "concerns_text": "Hyper-reactive skin and itchy dry scalp triggered by perfume",
+      "budget_usd": 75.0,
+      "owned_products": []
+    }
+  },
+  {
+    "id": "case-16",
+    "name": "Owned Glycolic Acid Toner — prevent Retinol stacking conflict",
+    "profile": {
+      "domains": ["skincare"],
+      "skin_type": "normal",
+      "skincare_goals": ["anti_aging", "brightening", "hydration"],
+      "avoidances": [],
+      "concerns_text": "I already use a glycolic acid toner and want firmer brighter skin",
+      "budget_usd": 70.0,
+      "owned_products": [
+        { "custom_name": "The Ordinary Glycolic Acid 7% Exfoliating Toner" }
+      ]
+    }
+  },
+  {
+    "id": "case-17",
+    "name": "Free-text semantic RAG only (minimal explicit goals)",
+    "profile": {
+      "domains": ["skincare", "haircare"],
+      "skin_type": "combination",
+      "hair_type": "curly",
+      "hair_traits": [],
+      "skincare_goals": [],
+      "haircare_goals": [],
+      "avoidances": [],
+      "concerns_text": "Blackheads and shiny forehead, plus dandruff flakes and frizzy curls",
+      "budget_usd": 85.0,
+      "owned_products": []
+    }
+  },
+  {
+    "id": "case-18",
+    "name": "Silicone-free curly moisture & hydration",
+    "profile": {
+      "domains": ["skincare", "haircare"],
+      "skin_type": "dry",
+      "hair_type": "coily",
+      "hair_traits": ["thick", "dry_scalp"],
+      "skincare_goals": ["hydration", "barrier_repair"],
+      "haircare_goals": ["hydration", "curl_definition", "frizz_control"],
+      "avoidances": ["silicone_free", "sulfate_sensitive"],
+      "concerns_text": "Very dry tight skin and parched coils needing moisture without silicones",
+      "budget_usd": 80.0,
+      "owned_products": []
+    },
+    "shift_budget_usd": 45.0
+  },
+  {
+    "id": "case-19",
+    "name": "Owned Moisturizer + Conditioner mid-budget boost",
+    "profile": {
+      "domains": ["skincare", "haircare"],
+      "skin_type": "oily",
+      "hair_type": "wavy",
+      "hair_traits": ["oily_scalp"],
+      "skincare_goals": ["oil_control", "pore_refining", "brightening"],
+      "haircare_goals": ["dandruff_control", "volume"],
+      "avoidances": [],
+      "concerns_text": "Greasy roots and dull congested pores",
+      "budget_usd": 55.0,
+      "owned_products": [
+        { "product_id": "sk-moi-06" },
+        { "product_id": "hr-cnd-04" }
+      ]
+    }
+  },
+  {
+    "id": "case-20",
+    "name": "Zero-budget with owned essentials sanity check",
+    "profile": {
+      "domains": ["skincare"],
+      "skin_type": "normal",
+      "skincare_goals": ["hydration"],
+      "avoidances": [],
+      "concerns_text": "Checking my current shelf with $0 new spend",
+      "budget_usd": 0.0,
+      "owned_products": [
+        { "product_id": "sk-cln-01" },
+        { "product_id": "sk-moi-01" },
+        { "product_id": "sk-spf-01" }
+      ]
+    }
+  }
+]
