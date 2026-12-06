@@ -1,4 +1,4 @@
-"""Hybrid Semantic RAG Retriever supporting all 6 product domains & Russian/English queries."""
+"""Hybrid Semantic RAG Retriever supporting all 7 product domains, soft gender relevance, & RU/EN queries."""
 
 from __future__ import annotations
 
@@ -80,6 +80,23 @@ CONCERN_EXPANSION_MAP: dict[str, list[str]] = {
     "цитрус": ["citrus", "fresh"],
     "офис": ["daily_office", "light"],
     "вечер": ["evening", "strong"],
+    "брить": ["shaving_comfort", "aftershave_soothing", "soothing", "chamomile", "aloe_vera"],
+    "раздражен": ["aftershave_soothing", "soothing", "panthenol", "bisabolol", "chamomile"],
+    "бород": ["beard_softening", "beard_styling", "cedarwood_oil", "jojoba_oil", "avocado_oil"],
+    "щетин": ["shaving_comfort", "beard_softening", "soothing"],
+    "термозащит": ["heat_protection", "damage_repair", "antioxidants"],
+    "фен": ["heat_protection", "hair_styling", "frizz_control"],
+    "утюж": ["heat_protection", "damage_repair"],
+    "укладк": ["hair_styling", "styling_polymers", "beeswax", "volume"],
+    "стайлинг": ["hair_styling", "styling_polymers"],
+    "стоп": ["foot_care", "urea", "hydration", "barrier_repair"],
+    "пятк": ["foot_care", "urea", "salicylic_acid", "barrier_repair"],
+    "ног": ["foot_care", "urea", "hydration"],
+    "демакияж": ["makeup_removal", "micelles", "soothing"],
+    "снять макияж": ["makeup_removal", "micelles", "jojoba_oil"],
+    "снятие макияж": ["makeup_removal", "micelles", "jojoba_oil"],
+    "мицелляр": ["makeup_removal", "micelles"],
+    "гидрофильн": ["makeup_removal", "jojoba_oil", "squalane"],
 }
 
 GOAL_LABELS_RU: dict[str, str] = {
@@ -120,6 +137,14 @@ GOAL_LABELS_RU: dict[str, str] = {
     "oriental": "восточный аромат",
     "gourmand": "сладкий / гурманский аромат",
     "clean_musk": "чистый мускус",
+    "shaving_comfort": "комфортное бритьё",
+    "aftershave_soothing": "успокоение кожи после бритья",
+    "beard_softening": "смягчение бороды и щетины",
+    "beard_styling": "форма и аккуратность бороды",
+    "heat_protection": "термозащита при сушке/укладке",
+    "hair_styling": "фиксация и укладка волос",
+    "foot_care": "уход за кожей стоп и пяток",
+    "makeup_removal": "снятие макияжа и SPF",
 }
 
 TRAIT_LABELS_RU: dict[str, str] = {
@@ -227,6 +252,29 @@ INGREDIENT_LABELS_RU: dict[str, str] = {
     "praline": "пралине",
     "kaolin": "каолин",
     "ginseng": "женьшень",
+    "chamomile": "ромашка",
+    "cedarwood_oil": "масло кедра",
+    "macadamia_oil": "масло макадамии",
+    "avocado_oil": "масло авокадо",
+    "jojoba_oil": "масло жожоба",
+    "olive_oil": "оливковое масло",
+    "beeswax": "пчелиный воск",
+    "lanolin": "ланолин",
+    "micelles": "мицеллы",
+    "cucumber_extract": "экстракт огурца",
+    "styling_polymers": "фиксирующие полимеры",
+    "antioxidants": "антиоксиданты",
+    "biolipids": "биолипиды",
+    "carnauba_wax": "карнаубский воск",
+    "castor_oil": "касторовое масло",
+    "stearic_acid": "стеариновая кислота",
+    "bamboo_extract": "экстракт бамбука",
+    "aluminum_chlorohydrate": "хлоргидрат алюминия",
+    "aluminum_zirconium": "цирконий алюминия",
+    "ambrette": "амбретта",
+    "lemon": "лимон",
+    "mint": "мята",
+    "orange_blossom": "флёрдоранж",
 }
 
 
@@ -320,6 +368,7 @@ class HybridRetriever:
             + profile.haircare_goals
             + profile.bodycare_goals
             + profile.hands_lips_goals
+            + profile.grooming_goals
             + profile.fragrance_families
             + profile.fragrance_occasions
             + profile.makeup_goals
@@ -404,18 +453,30 @@ class HybridRetriever:
 
         inferred_skin_goals = set(profile.skincare_goals).union(
             expanded_tokens.intersection(
-                {"acne_control", "hydration", "barrier_repair", "brightening", "anti_aging", "oil_control", "soothing", "pore_refining"}
+                {"acne_control", "hydration", "barrier_repair", "brightening", "anti_aging", "oil_control", "soothing", "pore_refining", "makeup_removal"}
             )
         )
+        if profile.uses_makeup in ("sometimes", "daily"):
+            inferred_skin_goals.add("makeup_removal")
+
         inferred_hair_goals = set(profile.haircare_goals).union(
             expanded_tokens.intersection(
-                {"dandruff_control", "volume", "frizz_control", "damage_repair", "scalp_health", "hair_growth", "curl_definition", "hydration"}
+                {"dandruff_control", "volume", "frizz_control", "damage_repair", "scalp_health", "hair_growth", "curl_definition", "hydration", "heat_protection", "hair_styling"}
             )
         )
         inferred_body_goals = set(profile.bodycare_goals).union(
             expanded_tokens.intersection({"hydration", "barrier_repair", "soothing", "odor_control", "rough_texture", "body_acne"})
         )
-        inferred_hands_goals = set(profile.hands_lips_goals) or {"lip_hydration", "hand_hydration", "barrier_repair"}
+        inferred_hands_goals = set(profile.hands_lips_goals).union(
+            expanded_tokens.intersection({"lip_hydration", "hand_hydration", "foot_care", "barrier_repair"})
+        ) or {"lip_hydration", "hand_hydration", "barrier_repair"}
+        inferred_grooming_goals = set(profile.grooming_goals).union(
+            expanded_tokens.intersection({"shaving_comfort", "aftershave_soothing", "beard_softening", "beard_styling", "soothing"})
+        )
+        if profile.shaving_habit in ("face", "body", "both"):
+            inferred_grooming_goals.update({"shaving_comfort", "aftershave_soothing"})
+        if profile.has_beard in ("stubble", "beard"):
+            inferred_grooming_goals.add("beard_softening")
         inferred_makeup_goals = set(profile.makeup_goals)
 
         scored: list[ScoredCandidate] = []
@@ -483,6 +544,21 @@ class HybridRetriever:
                 body_type = profile.body_skin_type if profile.body_skin_type and profile.body_skin_type != "unknown" else None
                 type_fit = 0.9 if (not body_type or body_type in p.suitable_body_types) else 0.6
                 target_goals = inferred_hands_goals
+
+            elif p.domain == "grooming":
+                skin_type = profile.skin_type if profile.skin_type and profile.skin_type != "unknown" else None
+                if skin_type and p.suitable_skin_types:
+                    if skin_type in p.suitable_skin_types:
+                        type_fit = 1.0
+                        matched_traits.append(skin_type)
+                        reasons.append(f"Подходит для: {TRAIT_LABELS_RU.get(skin_type, skin_type)}")
+                    else:
+                        type_fit = 0.55
+                else:
+                    type_fit = 0.85
+                if skin_type == "sensitive" and "fragrance_sensitive" in p.avoid_for:
+                    type_fit = max(0.3, type_fit - 0.15)
+                target_goals = inferred_grooming_goals
 
             elif p.domain == "fragrance":
                 fam_prefs = set(profile.fragrance_families)
@@ -591,12 +667,28 @@ class HybridRetriever:
 
             rating_norm = np.clip((p.rating - 4.0) / 1.0, 0.0, 1.0)
 
+            # Soft gender relevance: NEVER exclude unisex products; only gently weight gender-focused items
+            # alongside concrete needs (most noticeable in fragrance & grooming).
+            gender_adj = 0.0
+            if profile.gender in ("male", "female") and p.gender_focus != "unisex":
+                desired_focus = "masculine" if profile.gender == "male" else "feminine"
+                if p.gender_focus == desired_focus:
+                    gender_adj = 0.04 if p.domain in ("fragrance", "grooming", "haircare") else 0.02
+                else:
+                    if p.domain == "fragrance":
+                        # Only down-rank opposite gender-targeted perfume if user did not explicitly pick its family
+                        explicit_fam_hit = bool(set(profile.fragrance_families).intersection(p.fragrance_families))
+                        gender_adj = -0.04 if explicit_fam_hit else -0.14
+                    elif p.domain == "haircare":
+                        gender_adj = -0.05
+
             composite = 100.0 * (
                 0.26 * sem_score
                 + 0.32 * type_fit
                 + 0.27 * goal_fit
                 + 0.08 * synergy_bonus
                 + 0.07 * float(rating_norm)
+                + gender_adj
             )
             scored.append(
                 ScoredCandidate(

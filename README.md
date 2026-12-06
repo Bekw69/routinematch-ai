@@ -9,24 +9,29 @@
 
 ## Основные возможности
 
-1. **Пошаговая анкета и 6 категорий (`data/products.json` — 109 позиций)**
-   - **Лицо** (очищение, увлажнение, SPF, сыворотки/тонеры), **Волосы и кожа головы**, **Тело**, **Руки и губы**, а также необязательные категории **Парфюмерия** (семейства, интенсивность, повод) и **Декоративная косметика** (финиш, покрытие, без угадывания оттенка).
+1. **Пошаговая анкета, гендер без жёстких исключений и 7 категорий (`data/products.json` — 131 позиция, 25 подкатегорий)**
+   - **Лицо** (включая снятие макияжа), **Волосы и кожа головы** (включая термозащиту и укладку), **Тело**, **Руки, губы и ноги**, **Бритьё и борода** (средство для бритья, после бритья, уход за бородой), а также необязательные категории **Парфюмерия** и **Декоративная косметика**.
+   - **Гендер** (`Не указывать` по умолчанию) и отдельные вопросы про бритьё, бороду, ароматы и использование макияжа учитываются мягко вместе с задачами — универсальные (`unisex`) средства никогда не исключаются автоматически.
    - Три уровня сложности: **минимальная**, **стандартная** и **расширенная** рутина; вопросы показываются только по выбранным категориям с опциями «Не знаю» и «Пропустить».
 
-2. **Точное распознавание средств и полноценная «Моя полка» (`app/catalog.py`, `app/storage.py`)**
+2. **Полноценные карточки товаров и визуальный каталог (`GET /api/catalog`)**
+   - Каждая карточка показывает проверенное фото упаковки (67 строго выверенных фото из Open Beauty Facts с честной заглушкой «Фото уточняется» для остальных), вариант/объём, цену, магазин и кнопку **«Посмотреть товар ↗»** (40 прямых карточек `Золотое Яблоко`/`Kaspi.kz`) или **«Найти в Kaspi.kz ↗»**.
+   - Визуальный каталог с сеткой карточек, поиском, фильтрами по категории, бренду и максимальной цене, счётчиком найденных позиций и пагинацией **«Показать ещё»**.
+
+3. **Точное распознавание средств, «Моя полка» и профиль с аватаром (`app/catalog.py`, `app/storage.py`)**
    - Точное совпадение, выбор из кандидатов при неоднозначности и ручное подтверждение категории для неизвестных средств (без автоподстановки в сыворотки и без выдумывания состава).
    - Статусы полки: `Уже есть (использую)`, `Хочу купить`, `Закончился`, `Не подошёл` (исключается из повторных рекомендаций), даты открытия, PAO, заметки и локальное сохранение в SQLite (`data/routinematch.db`, изолировано по `X-Workspace-Id`).
+   - Персональный профиль с именем и загрузкой фото с интерактивной 1:1 обрезкой (перетаскивание, зум), заменой и удалением (по умолчанию — инициалы), а также узнаваемый аватар ассистента в чате.
 
-3. **Подбор с учётом бюджета, совместимости и точечных замен (`app/ai/`)**
+4. **Подбор с учётом бюджета, совместимости и точечных замен (`app/ai/`)**
    - Гибридный семантический поиск (`retriever.py`), граф конфликтов и синергий активов (`compatibility.py`) с явной пометкой, когда состав средства не указан, и точный DP-оптимизатор бюджета (`optimizer.py`) с поддержкой закреплённых средств (`pinned_slots`) и одиночной замены без перестройки всего набора.
    - Единая валюта во всём приложении (`₸ KZT` по умолчанию и `$ USD`) с явным раскрытием ориентировочного демо-курса (`app/currency.py`) и честным отображением неполного набора при нехватке бюджета.
 
-4. **Контекстный ассистент с подтверждением изменений (`app/ai/assistant.py`)**
-   - Учитывает профиль, полку, отметки «Не подошёл», текущую рутину и историю чата.
+5. **Живая ИИ-модель в чате с подтверждением изменений (`app/ai/assistant.py`)**
+   - Поддерживает как облачные OpenAI-совместимые модели (`.env`), так и автоопределяемую локальную модель **Ollama (`qwen2.5:3b`)** с опорой на профиль, текущую рутину, полку и каталог.
    - Показывает предлагаемые замены и изменение стоимости отдельной карточкой и применяет их только после нажатия **«Применить»**.
-   - Честно отображает статус внешней LLM (если ключ не задан или модель недоступна по таймауту, диалог сохраняется и предлагается локальный расчёт по каталогу).
 
-5. **Спокойный дизайн и режим демонстрации (`DESIGN.md`)**
+6. **Спокойный дизайн и режим демонстрации (`DESIGN.md`)**
    - Основной экран содержит только 4 раздела (**Моя рутина**, **Моя полка**, **ИИ-ассистент**, **Профиль**) и адаптирован для ширины `375–390 px`.
    - Готовые демо-сценарии и техническая диагностика вынесены в отдельное окно «Режим демонстрации и диагностики» в подвале страницы.
 
@@ -53,8 +58,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Optional: Enable Live LLM Tool-Calling
-RoutineMatch AI runs completely offline by default (`Local Hybrid RAG + MCKP`). To enable live LLM tool-calling via OpenRouter, OpenAI, Gemini, Groq, or Ollama:
+### 2. Optional: Live LLM Chat (Local Ollama or Cloud API)
+- **Local Ollama (zero API keys)**: Install [Ollama](https://ollama.com/) and run `ollama pull qwen2.5:3b` — RoutineMatch AI automatically detects `http://127.0.0.1:11434` and uses `qwen2.5:3b` for grounded conversational chat.
+- **Cloud OpenAI-compatible API** (OpenRouter, OpenAI, Gemini, Groq):
 ```bash
 cp .env.example .env
 # Edit .env and set LLM_BASE_URL, LLM_API_KEY, and LLM_MODEL
@@ -66,16 +72,14 @@ cp .env.example .env
 python run.py
 ```
 Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser.
-- Try the **1-click Quick Demo Profiles** on the left sidebar.
-- Toggle currency between **USD ($)** and **KZT (₸)** in the top bar.
-- Drag the **Live Budget Re-Optimizer** slider to inspect instant MCKP swaps and diffs.
-- Open **Inspect AI Agent Tool Execution Trace** at the bottom to view every tool invocation.
+- Complete the 4-step wizard or open **«Режим демонстрации и диагностики»** in the footer for 1-click demo profiles.
+- Browse the visual filterable **«Каталог»**, add items to **«Моя полка»**, set your name and cropped avatar in **«Профиль»**, and chat with the live assistant in **«ИИ-ассистент»**.
 
 ---
 
 ## Tests & AI Evaluation Benchmark
 
-Run the automated test suite (14 unit & API integration tests):
+Run the automated test suite (29 unit & API integration tests):
 ```bash
 pytest -v
 ```
@@ -91,8 +95,8 @@ python -m eval.run_eval
 |---|---:|---:|---:|
 | Budget Compliance Rate | 100.0% | **100.0%** | +0.0% |
 | Catalog Grounding Rate | 100.0% | **100.0%** | +0.0% |
-| Profile & Avoidance Precision | 85.0% | **100.0%** | **+15.0%** |
-| Goal Coverage Recall | 63.3% | **99.0%** | **+35.7%** |
+| Profile & Avoidance Precision | 89.4% | **100.0%** | **+10.6%** |
+| Goal Coverage Recall | 56.0% | **100.0%** | **+44.0%** |
 | Ingredient Safety Rate (0 High Conflicts) | 90.0% | **100.0%** | **+10.0%** |
 | Owned-Product Integration Rate ($0 Reuse) | 0.0% | **100.0%** | **+100.0%** |
 | Budget-Shift Adaptation Rate | 100.0% | **100.0%** | +0.0% |
@@ -109,19 +113,24 @@ routinematch-ai/
 ├── REFLECTION.md        # Agentic development reflection (WIP for v1.0)
 ├── agent-logs/          # Key coding-agent session logs
 ├── data/
-│   ├── products.json          # Curated catalog of 76 skincare & haircare products
+│   ├── products.json          # Curated catalog of 131 products across 7 domains & 25 categories
 │   └── ingredient_rules.json  # Ingredient conflict, synergy & avoidance knowledge graph
 ├── app/
-│   ├── config.py        # Environment-variable settings (zero hardcoded secrets)
+│   ├── config.py        # Environment-variable settings (cloud LLM + auto-detected local Ollama)
+│   ├── currency.py      # Unified KZT / USD formatting & FX disclosure
+│   ├── storage.py       # Workspace-isolated SQLite store (profile, identity/avatar, shelf, chat)
 │   ├── models.py        # Pydantic request/response schemas
-│   ├── catalog.py       # Catalog loader & catalog/custom owned-product resolver
+│   ├── catalog.py       # Catalog loader, brand/price/category filters & safe product recognition
 │   ├── main.py          # FastAPI REST API + static SPA hosting
 │   └── ai/
-│       ├── retriever.py       # Hybrid TF-IDF Semantic RAG + structured scoring
+│       ├── retriever.py       # Hybrid TF-IDF Semantic RAG + soft gender & structured scoring
 │       ├── compatibility.py   # Ingredient conflict & synergy engine
 │       ├── optimizer.py       # Exact DP MCKP budget solver & budget-diff generator
-│       └── agent.py           # 4-tool agent orchestrator (LLM tool loop + local fallback)
-├── frontend/            # Dependency-free responsive SPA (HTML5, CSS3, ES6)
+│       ├── agent.py           # 4-tool agent orchestrator (LLM tool loop + local fallback)
+│       └── assistant.py       # Grounded LLM chat assistant (Ollama/cloud) with apply-before-mutate
+├── frontend/
+│   ├── index.html, styles.css, app.js  # Dependency-free responsive SPA (HTML5, CSS3, ES6)
+│   └── images/products/                # 67 audited real packaging photos (Open Beauty Facts)
 ├── tests/               # pytest unit & end-to-end API tests
 ├── eval/                # 20-case benchmark dataset, runner & markdown report
 ├── requirements.txt     # Pinned Python dependencies

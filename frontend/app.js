@@ -38,6 +38,8 @@ const state = {
   kztRate: 500,
   fxDisclosure: "",
   llmConfigured: false,
+  llmProvider: "none",
+  llmModel: null,
 
   activeView: "routine",
   wizardOpen: false,
@@ -46,12 +48,31 @@ const state = {
   shelfFilter: "using",
 
   // Persisted workspace data
+  displayName: "",
+  avatarDataUrl: null,
   profile: null,
   routine: null,
   shelf: [],
   pinnedSlots: {},
   chat: [],
+  chatSending: false,
   lastFailedChatMessage: "",
+
+  // Visual catalog browser pagination & filters
+  catalogQuery: {
+    q: "",
+    catValue: "",
+    brand: "",
+    maxPrice: "",
+    sort: "default",
+    offset: 0,
+    limit: 12,
+    totalCount: 0,
+    hasMore: false,
+    items: [],
+    brands: [],
+    loading: false,
+  },
 
   // Draft profile during wizard
   draft: null,
@@ -59,6 +80,8 @@ const state = {
 
 function defaultDraft() {
   return {
+    display_name: state.displayName || "",
+    gender: "unspecified",
     domains: ["skincare", "haircare"],
     routine_complexity: "standard",
     currency: state.currency,
@@ -70,9 +93,13 @@ function defaultDraft() {
     body_skin_type: "unknown",
     bodycare_goals: [],
     hands_lips_goals: [],
+    shaving_habit: "unknown",
+    has_beard: "unknown",
+    grooming_goals: [],
     fragrance_families: [],
     fragrance_intensity: "unknown",
     fragrance_occasions: [],
+    uses_makeup: "unknown",
     makeup_goals: [],
     makeup_finish: "unknown",
     makeup_coverage: "unknown",
@@ -141,6 +168,82 @@ const STATUS_LABELS_RU = {
   disliked: "Не подошёл",
 };
 
+const ASSISTANT_AVATAR_SVG = `
+  <span class="assistant-avatar avatar-sm" aria-hidden="true">
+    <svg viewBox="0 0 40 40" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="20" fill="#255243"/>
+      <path d="M20 9C15.5 14 13 18.2 13 22.2C13 26.2 16.1 29.2 20 29.2C23.9 29.2 27 26.2 27 22.2C27 18.2 24.5 14 20 9Z" fill="#E8F1ED"/>
+      <path d="M20 13.5V27.5" stroke="#255243" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M20 20.5L23.5 17.5" stroke="#255243" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="28.5" cy="12" r="3.2" fill="#C26643"/>
+    </svg>
+  </span>
+`;
+
+const BOTTLE_PLACEHOLDER_SVG = `
+  <svg viewBox="0 0 48 48" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="18" y="6" width="12" height="6" rx="2" stroke="#9B9387" stroke-width="2"/>
+    <path d="M15 15C15 13.343 16.343 12 18 12H30C31.657 12 33 13.343 33 15V39C33 40.657 31.657 42 30 42H18C16.343 42 15 40.657 15 39V15Z" stroke="#9B9387" stroke-width="2" fill="#F8F5EF"/>
+    <line x1="19" y1="22" x2="29" y2="22" stroke="#CFC6B7" stroke-width="2" stroke-linecap="round"/>
+    <line x1="21" y1="27" x2="27" y2="27" stroke="#CFC6B7" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+`;
+
+function getUserInitials(name) {
+  const cleaned = (name || "").trim();
+  if (!cleaned) return "Я";
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return cleaned.slice(0, 2).toUpperCase();
+}
+
+function renderAvatarInner(avatarUrl, name) {
+  if (avatarUrl) {
+    return `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name || "Аватар")}" />`;
+  }
+  return escapeHtml(getUserInitials(name));
+}
+
+function renderUserAvatarHtml(sizeClass = "avatar-sm") {
+  return `<span class="avatar ${sizeClass}" aria-hidden="true">${renderAvatarInner(state.avatarDataUrl, state.displayName)}</span>`;
+}
+
+function renderVariantLine(item) {
+  if (item.variant_label) return item.variant_label;
+  if (item.size_ml) return `${item.size_ml} мл`;
+  return "";
+}
+
+function renderProductThumbHtml(item, sizeClass = "", eager = false) {
+  const cls = ["product-thumb", sizeClass, item.image_url ? "" : "no-photo"].filter(Boolean).join(" ");
+  const loadAttr = eager ? "" : ' loading="lazy"';
+  const imgTag = item.image_url
+    ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}"${loadAttr} onerror="this.parentElement.classList.add('img-fallback')" />`
+    : "";
+  return `
+    <div class="${cls}">
+      ${imgTag}
+      <div class="thumb-fallback">
+        ${BOTTLE_PLACEHOLDER_SVG}
+        <span>Фото уточняется</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderStoreLinkHtml(item) {
+  if (!item.product_url) return "";
+  const store = item.store_name || "магазине";
+  const label = item.link_type === "direct_product" ? "Посмотреть товар ↗" : `Найти в ${store} ↗`;
+  const title =
+    item.link_type === "direct_product"
+      ? `Открыть страницу этого товара в ${store}`
+      : `Поиск этой версии товара в ${store}`;
+  return `<a href="${escapeHtml(item.product_url)}" target="_blank" rel="noopener noreferrer" class="btn-store" title="${escapeHtml(title)}">${escapeHtml(label)}</a>`;
+}
+
 const DEMO_PRESETS = {
   student_acne: {
     profile: {
@@ -176,19 +279,40 @@ const DEMO_PRESETS = {
   },
   fragrance_makeup: {
     profile: {
+      gender: "female",
       domains: ["skincare", "fragrance", "makeup"],
       routine_complexity: "minimal",
       skin_type: "combination",
-      skincare_goals: ["hydration", "oil_control"],
-      fragrance_families: ["woody", "fresh"],
-      fragrance_intensity: "strong",
-      fragrance_occasions: ["evening", "all_season"],
+      skincare_goals: ["hydration", "oil_control", "makeup_removal"],
+      uses_makeup: "daily",
+      fragrance_families: ["floral", "fresh"],
+      fragrance_intensity: "moderate",
+      fragrance_occasions: ["daily_office", "all_season"],
       makeup_goals: ["defined_eyes", "lip_color"],
       makeup_finish: "natural",
       makeup_coverage: "sheer",
       avoidances: [],
       concerns_text: "",
       budget_usd: 165,
+    },
+    shelf: [],
+  },
+  grooming_daily: {
+    profile: {
+      gender: "male",
+      domains: ["skincare", "grooming", "haircare"],
+      routine_complexity: "standard",
+      skin_type: "sensitive",
+      skincare_goals: ["hydration", "soothing"],
+      hair_type: "straight",
+      hair_traits: ["fine"],
+      haircare_goals: ["heat_protection", "hair_styling"],
+      shaving_habit: "face",
+      has_beard: "stubble",
+      grooming_goals: ["shaving_comfort", "aftershave_soothing", "beard_softening"],
+      avoidances: [],
+      concerns_text: "Раздражение после бритья, пользуюсь феном",
+      budget_usd: 75,
     },
     shelf: [],
   },
@@ -223,6 +347,8 @@ async function init() {
 
 function applyWorkspaceState(ws) {
   state.currency = ws.currency || "KZT";
+  state.displayName = ws.display_name || ws.profile?.display_name || "";
+  state.avatarDataUrl = ws.avatar_data_url || null;
   state.profile = ws.profile || null;
   state.routine = ws.routine || null;
   state.shelf = ws.shelf || [];
@@ -231,7 +357,28 @@ function applyWorkspaceState(ws) {
   if (typeof ws.llm_configured === "boolean") {
     state.llmConfigured = ws.llm_configured;
   }
+  if (ws.llm_provider) state.llmProvider = ws.llm_provider;
+  if ("llm_model" in ws) state.llmModel = ws.llm_model;
   updateCurrencyUI();
+  renderIdentityUI();
+}
+
+function renderIdentityUI() {
+  const topAvatar = document.getElementById("topbar-user-avatar");
+  const topName = document.getElementById("topbar-user-name");
+  if (topAvatar) topAvatar.innerHTML = renderAvatarInner(state.avatarDataUrl, state.displayName);
+  if (topName) topName.textContent = state.displayName || "Профиль";
+
+  const profAvatar = document.getElementById("profile-avatar-preview");
+  const profInput = document.getElementById("profile-name-input");
+  const uploadBtn = document.getElementById("avatar-upload-btn");
+  const delBtn = document.getElementById("avatar-delete-btn");
+  if (profAvatar) profAvatar.innerHTML = renderAvatarInner(state.avatarDataUrl, state.displayName);
+  if (profInput && document.activeElement !== profInput) {
+    profInput.value = state.displayName || "";
+  }
+  if (uploadBtn) uploadBtn.textContent = state.avatarDataUrl ? "Заменить фото" : "Загрузить фото";
+  if (delBtn) delBtn.classList.toggle("hidden", !state.avatarDataUrl);
 }
 
 function updateCurrencyUI() {
@@ -370,6 +517,67 @@ function renderWizardStep2() {
   const host = document.getElementById("wiz-dynamic-questions");
   host.innerHTML = "";
 
+  // General personalization (optional): gender + independent shaving, beard & makeup habits
+  const personalBox = document.createElement("div");
+  personalBox.className = "subcard stack-sm";
+  personalBox.innerHTML = `
+    <h3>Персонализация и привычки</h3>
+    <p class="muted small">Все пункты необязательны. Универсальные средства никогда не исключаются из подбора.</p>
+  `;
+  personalBox.appendChild(
+    buildChipSection(
+      "Гендер (по желанию)",
+      m.genders || [],
+      (id) => (d.gender || "unspecified") === id,
+      (id) => {
+        d.gender = id;
+      }
+    )
+  );
+  personalBox.appendChild(
+    buildChipSection(
+      "Бритьё",
+      m.shaving_habits || [],
+      (id) => (d.shaving_habit || "unknown") === id,
+      (id) => {
+        d.shaving_habit = id;
+        if (["face", "body", "both"].includes(id) && !d.domains.includes("grooming")) {
+          d.domains.push("grooming");
+        }
+      }
+    )
+  );
+  personalBox.appendChild(
+    buildChipSection(
+      "Борода и щетина",
+      m.beard_options || [],
+      (id) => (d.has_beard || "unknown") === id,
+      (id) => {
+        d.has_beard = id;
+        if (["stubble", "beard"].includes(id) && !d.domains.includes("grooming")) {
+          d.domains.push("grooming");
+        }
+      }
+    )
+  );
+  personalBox.appendChild(
+    buildChipSection(
+      "Использование макияжа",
+      m.makeup_usage_options || [],
+      (id) => (d.uses_makeup || "unknown") === id,
+      (id) => {
+        d.uses_makeup = id;
+      }
+    )
+  );
+  if (["sometimes", "daily"].includes(d.uses_makeup)) {
+    const mkNote = document.createElement("p");
+    mkNote.className = "helper-note";
+    mkNote.textContent = "Если выбрано лицо, в вечерний уход добавится шаг снятия макияжа.";
+    personalBox.appendChild(mkNote);
+  }
+  host.appendChild(personalBox);
+
   if (d.domains.includes("skincare")) {
     const box = document.createElement("div");
     box.className = "subcard stack-sm";
@@ -401,15 +609,33 @@ function renderWizardStep2() {
   if (d.domains.includes("hands_lips")) {
     const box = document.createElement("div");
     box.className = "subcard stack-sm";
-    box.innerHTML = "<h3>Руки и губы</h3>";
+    box.innerHTML = "<h3>Руки, губы и ноги</h3>";
     box.appendChild(buildChipSection("Что подобрать", m.hands_lips_goals, (id) => d.hands_lips_goals.includes(id), (id) => toggleInArray(d.hands_lips_goals, id)));
+    host.appendChild(box);
+  }
+
+  if (d.domains.includes("grooming")) {
+    const box = document.createElement("div");
+    box.className = "subcard stack-sm";
+    box.innerHTML = "<h3>Бритьё и борода</h3>";
+    box.appendChild(
+      buildChipSection(
+        "Задачи ухода при бритье и для бороды",
+        m.grooming_goals || [],
+        (id) => (d.grooming_goals || []).includes(id),
+        (id) => {
+          d.grooming_goals = d.grooming_goals || [];
+          toggleInArray(d.grooming_goals, id);
+        }
+      )
+    );
     host.appendChild(box);
   }
 
   if (d.domains.includes("fragrance")) {
     const box = document.createElement("div");
     box.className = "subcard stack-sm";
-    box.innerHTML = "<h3>Парфюмерия</h3>";
+    box.innerHTML = "<h3>Парфюмерия и ароматы</h3>";
     box.appendChild(buildChipSection("Предпочитаемые направления аромата", m.fragrance_families, (id) => d.fragrance_families.includes(id), (id) => toggleInArray(d.fragrance_families, id)));
     box.appendChild(buildChipSection("Интенсивность", m.fragrance_intensities, (id) => d.fragrance_intensity === id, (id) => { d.fragrance_intensity = id; }));
     box.appendChild(buildChipSection("Ситуация использования", m.fragrance_occasions, (id) => d.fragrance_occasions.includes(id), (id) => toggleInArray(d.fragrance_occasions, id)));
@@ -647,8 +873,9 @@ function renderRoutineView() {
   const blocks = [
     ["Утро", r.schedule?.am],
     ["Вечер", r.schedule?.pm],
-    ["Волосы и кожа головы", r.schedule?.haircare],
-    ["Тело, руки и губы", r.schedule?.body_hands],
+    ["Волосы и укладка", r.schedule?.haircare],
+    ["Бритьё и борода", r.schedule?.grooming],
+    ["Тело, руки, губы и ноги", r.schedule?.body_hands],
     ["По желанию (аромат и макияж)", r.schedule?.optional_extras],
   ].filter(([, items]) => items && items.length > 0);
 
@@ -693,12 +920,16 @@ function renderRoutineView() {
         const pinBadge = s.is_pinned ? ' <span class="status-badge badge-pinned">Закреплено</span>' : "";
         const priceHtml = isOwned
           ? `<span class="price-strong">${formatMoneyFromUsd(0)}</span><span class="muted small">уже на полке</span>`
-          : `<span class="price-strong">${formatMoneyFromUsd(s.effective_cost_usd)}</span><span class="muted small">${escapeHtml(s.price_source || "")}</span>`;
+          : `<span class="price-strong">${formatMoneyFromUsd(s.effective_cost_usd)}</span>`;
 
         const reasons = (s.match_reasons && s.match_reasons.length ? s.match_reasons : [s.rationale]).slice(0, 3);
         const limitationsHtml = (s.data_limitations || [])
           .map((lim) => `<div class="limitation-note">${escapeHtml(lim)}</div>`)
           .join("");
+
+        const variantLine = renderVariantLine(s);
+        const storeBadge = s.store_name ? `<span class="store-pill">${escapeHtml(s.store_name)}</span>` : "";
+        const storeLink = renderStoreLinkHtml(s);
 
         return `
           <article class="product-card ${isOwned ? "owned-card" : ""}">
@@ -707,9 +938,15 @@ function renderRoutineView() {
               <div>${statusBadge}${pinBadge}</div>
             </div>
 
-            <div class="product-name">${escapeHtml(s.name)}</div>
-
-            <div class="product-price-line">${priceHtml}</div>
+            <div class="product-main-row">
+              ${renderProductThumbHtml(s, "", true)}
+              <div class="product-meta-col">
+                <span class="product-brand">${escapeHtml(s.brand)}</span>
+                <div class="product-name">${escapeHtml(s.name)}</div>
+                ${variantLine ? `<div class="product-variant">${escapeHtml(variantLine)}</div>` : ""}
+                <div class="product-price-line">${priceHtml} ${storeBadge}</div>
+              </div>
+            </div>
 
             <div class="muted small">Когда использовать: ${escapeHtml(s.usage_time)}</div>
 
@@ -721,7 +958,9 @@ function renderRoutineView() {
 
             <div class="product-details-drawer hidden" id="details-${escapeHtml(s.slot)}-${escapeHtml(s.product_id)}">
               <div><strong>Бренд:</strong> ${escapeHtml(s.brand)}</div>
-              ${s.size_ml ? `<div><strong>Объём:</strong> ${s.size_ml} мл · ориентировочно на ~${s.estimated_days_supply} дн.</div>` : ""}
+              ${variantLine ? `<div><strong>Вариант / объём:</strong> ${escapeHtml(variantLine)}</div>` : ""}
+              ${s.size_ml && s.estimated_days_supply ? `<div><strong>Расход:</strong> ${s.size_ml} мл · ориентировочно на ~${s.estimated_days_supply} дн.</div>` : ""}
+              ${s.store_name ? `<div><strong>Магазин:</strong> ${escapeHtml(s.store_name)}</div>` : ""}
               <div><strong>Ключевые компоненты:</strong> ${
                 s.ingredients_known
                   ? escapeHtml((s.key_ingredients || []).join(", ") || "не указаны")
@@ -731,6 +970,7 @@ function renderRoutineView() {
             </div>
 
             <div class="card-actions">
+              ${storeLink}
               <button type="button" class="btn-secondary btn-sm" data-action="replace" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить</button>
               ${
                 !isOwned
@@ -886,14 +1126,26 @@ async function openReplaceModal(slot, currentPid) {
       .map(
         (a) => `
         <div class="alt-card">
-          <div class="stack-xs">
-            <strong>${escapeHtml(a.name)}</strong>
-            <div class="muted small">${escapeHtml(a.display_price)} (${escapeHtml(a.display_delta)}) · ${escapeHtml(a.usage_time)}</div>
-            <div class="small">${(a.differences || []).map(escapeHtml).join(" · ")}</div>
-            ${a.match_reasons?.length ? `<div class="muted small">${a.match_reasons.map(escapeHtml).join(". ")}</div>` : ""}
-            ${a.data_limitations?.length ? `<div class="limitation-note">${escapeHtml(a.data_limitations[0])}</div>` : ""}
+          <div class="product-main-row" style="flex:1;min-width:0;">
+            ${renderProductThumbHtml(a, "product-thumb-sm")}
+            <div class="stack-xs" style="min-width:0;flex:1;">
+              <div>
+                <span class="product-brand">${escapeHtml(a.brand)}</span>
+                <strong style="display:block;">${escapeHtml(a.name)}</strong>
+                ${renderVariantLine(a) ? `<span class="product-variant">${escapeHtml(renderVariantLine(a))}</span>` : ""}
+              </div>
+              <div class="muted small">${escapeHtml(a.display_price)} (${escapeHtml(a.display_delta)}) · ${escapeHtml(a.usage_time)}${
+          a.store_name ? ` · ${escapeHtml(a.store_name)}` : ""
+        }</div>
+              <div class="small">${(a.differences || []).map(escapeHtml).join(" · ")}</div>
+              ${a.match_reasons?.length ? `<div class="muted small">${a.match_reasons.map(escapeHtml).join(". ")}</div>` : ""}
+              ${a.data_limitations?.length ? `<div class="limitation-note">${escapeHtml(a.data_limitations[0])}</div>` : ""}
+            </div>
           </div>
-          <button type="button" class="btn-primary btn-sm" data-choose-alt="${escapeHtml(a.product_id)}">Выбрать</button>
+          <div class="inline-actions" style="flex-shrink:0;">
+            ${renderStoreLinkHtml(a)}
+            <button type="button" class="btn-primary btn-sm" data-choose-alt="${escapeHtml(a.product_id)}">Выбрать</button>
+          </div>
         </div>
       `
       )
@@ -974,11 +1226,15 @@ function renderShelfView() {
       return `
         <div class="shelf-card">
           <div class="shelf-card-head">
-            <div>
-              <strong>${escapeHtml(it.name)}</strong>
-              <div class="muted small">${escapeHtml(domainLabel(it.domain))} · ${escapeHtml(slotLabel(it.category))}${
+            <div class="product-main-row" style="flex:1;min-width:0;">
+              ${it.product_id ? renderProductThumbHtml(it, "product-thumb-sm") : ""}
+              <div style="min-width:0;flex:1;">
+                <strong>${escapeHtml(it.name)}</strong>
+                <div class="muted small">${escapeHtml(domainLabel(it.domain))} · ${escapeHtml(slotLabel(it.category))}${
         it.brand ? ` · ${escapeHtml(it.brand)}` : ""
       }</div>
+                ${renderVariantLine(it) ? `<div class="product-variant">${escapeHtml(renderVariantLine(it))}</div>` : ""}
+              </div>
             </div>
             <div>
               <span class="status-badge ${badgeClass}">${escapeHtml(STATUS_LABELS_RU[it.status] || it.status)}</span>
@@ -992,6 +1248,7 @@ function renderShelfView() {
 
           <div class="shelf-meta-row">
             ${it.price_usd != null ? `<span>Ориентир цены: ${formatMoneyFromUsd(it.price_usd)}</span>` : ""}
+            ${it.store_name ? `<span class="store-pill">${escapeHtml(it.store_name)}</span>` : ""}
             ${paoStr ? `<span>${escapeHtml(paoStr)}</span>` : ""}
             ${supplyStr ? `<span>${escapeHtml(supplyStr)}</span>` : ""}
           </div>
@@ -1004,6 +1261,7 @@ function renderShelfView() {
           ${it.notes ? `<p class="small">Заметка: ${escapeHtml(it.notes)}</p>` : ""}
 
           <div class="card-actions">
+            ${renderStoreLinkHtml(it)}
             ${
               it.status !== "using"
                 ? `<button type="button" class="btn-secondary btn-sm" data-shelf-status="using" data-id="${it.id}">Использую</button>`
@@ -1066,50 +1324,160 @@ function renderShelfView() {
   });
 }
 
-/* ==================== SMART ADD-TO-SHELF MODAL ==================== */
-function openAddProductModal() {
+/* ==================== VISUAL CATALOG & ADD-TO-SHELF MODAL ==================== */
+function openAddProductModal(initialCategoryValue = "") {
+  const catVal = typeof initialCategoryValue === "string" ? initialCategoryValue : "";
   document.getElementById("add-search-input").value = "";
   document.getElementById("add-resolution-box").classList.add("hidden");
   document.getElementById("add-resolution-box").innerHTML = "";
   document.getElementById("add-manual-form").classList.add("hidden");
-  renderAddCatalogList();
+
+  const cq = state.catalogQuery;
+  cq.q = "";
+  cq.catValue = catVal;
+  cq.brand = "";
+  cq.maxPrice = "";
+  cq.sort = "default";
+  cq.offset = 0;
+
+  document.getElementById("add-catalog-domain-filter").value = cq.catValue;
+  document.getElementById("cat-brand-filter").value = "";
+  document.getElementById("cat-price-filter").value = "";
+  document.getElementById("cat-sort-filter").value = "default";
+
   openModal("add-product-modal");
+  loadCatalogPage(false);
   document.getElementById("add-search-input").focus();
 }
 
+let _catalogDebounceTimer = null;
+function scheduleCatalogReload() {
+  clearTimeout(_catalogDebounceTimer);
+  _catalogDebounceTimer = setTimeout(() => loadCatalogPage(false), 180);
+}
+
+async function loadCatalogPage(append = false) {
+  const cq = state.catalogQuery;
+  cq.q = (document.getElementById("add-search-input")?.value || "").trim();
+  cq.catValue = document.getElementById("add-catalog-domain-filter")?.value || "";
+  cq.brand = document.getElementById("cat-brand-filter")?.value || "";
+  cq.maxPrice = (document.getElementById("cat-price-filter")?.value || "").trim();
+  cq.sort = document.getElementById("cat-sort-filter")?.value || "default";
+
+  if (!append) {
+    cq.offset = 0;
+    cq.items = [];
+  }
+
+  const params = new URLSearchParams();
+  params.set("currency", state.currency);
+  params.set("limit", String(cq.limit));
+  params.set("offset", String(cq.offset));
+  if (cq.sort && cq.sort !== "default") params.set("sort", cq.sort);
+  if (cq.q) params.set("q", cq.q);
+  if (cq.catValue.startsWith("domain:")) {
+    params.set("domain", cq.catValue.slice("domain:".length));
+  } else if (cq.catValue.startsWith("cat:")) {
+    params.set("category", cq.catValue.slice("cat:".length));
+  }
+  if (cq.brand) params.set("brand", cq.brand);
+  if (cq.maxPrice !== "" && Number(cq.maxPrice) >= 0) {
+    params.set("max_price_display", String(Number(cq.maxPrice)));
+  }
+
+  const listEl = document.getElementById("add-catalog-list");
+  const loadMoreBtn = document.getElementById("cat-load-more-btn");
+  if (!append) {
+    listEl.innerHTML = '<p class="muted small">Загружаем каталог...</p>';
+  } else {
+    loadMoreBtn.disabled = true;
+    loadMoreBtn.textContent = "Загружаем...";
+  }
+
+  try {
+    const res = await api(`/api/catalog?${params.toString()}`);
+    cq.totalCount = res.total_count ?? res.count ?? 0;
+    cq.hasMore = Boolean(res.has_more);
+    cq.brands = res.brands || [];
+    const newItems = res.products || [];
+    cq.items = append ? cq.items.concat(newItems) : newItems;
+    cq.offset = cq.items.length;
+
+    syncBrandFilterOptions(cq.brands, cq.brand);
+    renderAddCatalogList();
+  } catch (err) {
+    listEl.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
+  } finally {
+    loadMoreBtn.disabled = false;
+  }
+}
+
+function syncBrandFilterOptions(brands, selectedBrand) {
+  const sel = document.getElementById("cat-brand-filter");
+  if (!sel) return;
+  const opts = ['<option value="">Все бренды</option>']
+    .concat(brands.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`))
+    .join("");
+  sel.innerHTML = opts;
+  if (selectedBrand && brands.includes(selectedBrand)) {
+    sel.value = selectedBrand;
+  } else {
+    sel.value = "";
+  }
+}
+
 function renderAddCatalogList() {
-  const q = (document.getElementById("add-search-input").value || "").trim().toLowerCase();
-  const dom = document.getElementById("add-catalog-domain-filter").value || "";
+  const cq = state.catalogQuery;
   const list = document.getElementById("add-catalog-list");
+  const countEl = document.getElementById("cat-results-count");
+  const resetBtn = document.getElementById("cat-reset-filters-btn");
+  const loadMoreBtn = document.getElementById("cat-load-more-btn");
 
-  const filtered = state.catalog
-    .filter((p) => {
-      if (dom && p.domain !== dom) return false;
-      if (q) {
-        const hay = `${p.brand} ${p.name} ${p.domain_label} ${p.category_label}`.toLowerCase();
-        return hay.includes(q);
-      }
-      return true;
-    })
-    .slice(0, 25);
+  const hasFilters = Boolean(cq.q || cq.catValue || cq.brand || cq.maxPrice !== "" || cq.sort !== "default");
+  if (resetBtn) resetBtn.classList.toggle("hidden", !hasFilters);
 
-  if (!filtered.length) {
-    list.innerHTML = '<p class="muted small">В каталоге ничего не найдено — нажмите «Найти» выше, чтобы добавить средство вручную с выбором категории.</p>';
+  if (countEl) {
+    countEl.textContent =
+      cq.totalCount > 0
+        ? `Найдено товаров: ${cq.totalCount} (показано ${cq.items.length})`
+        : "Найдено товаров: 0";
+  }
+
+  if (!cq.items.length) {
+    list.innerHTML =
+      '<p class="muted small" style="grid-column:1/-1;">По выбранным фильтрам ничего не найдено. Сбросьте фильтры или нажмите «Проверить / Своё», чтобы добавить средство вручную.</p>';
+    loadMoreBtn.classList.add("hidden");
     return;
   }
 
-  list.innerHTML = filtered
-    .map(
-      (p) => `
-      <div class="pick-row">
-        <div class="pick-row-info">
-          <strong>${escapeHtml(p.name)}</strong>
-          <span>${escapeHtml(p.domain_label)} · ${escapeHtml(p.category_label)} · ${formatMoneyFromUsd(p.price_usd)}</span>
-        </div>
-        <button type="button" class="btn-secondary btn-sm" data-quick-add="${escapeHtml(p.id)}">Добавить</button>
-      </div>
-    `
-    )
+  const shelfUsingIds = new Set(state.shelf.filter((s) => s.status === "using" && s.product_id).map((s) => s.product_id));
+
+  list.innerHTML = cq.items
+    .map((p) => {
+      const onShelf = shelfUsingIds.has(p.id);
+      const variant = renderVariantLine(p);
+      return `
+        <article class="catalog-card">
+          ${renderProductThumbHtml(p, "product-thumb-lg")}
+          <span class="category-tag">${escapeHtml(p.domain_label)} · ${escapeHtml(p.category_label)}</span>
+          <span class="product-brand">${escapeHtml(p.brand)}</span>
+          <div class="catalog-card-title">${escapeHtml(p.name)}</div>
+          ${variant ? `<div class="product-variant">${escapeHtml(variant)}</div>` : ""}
+          <div class="product-price-line">
+            <span class="price-strong">${escapeHtml(p.display_price || formatMoneyFromUsd(p.price_usd))}</span>
+            ${p.store_name ? `<span class="store-pill">${escapeHtml(p.store_name)}</span>` : ""}
+          </div>
+          <div class="catalog-card-actions">
+            ${
+              onShelf
+                ? '<span class="status-badge badge-owned">Уже на полке</span>'
+                : `<button type="button" class="btn-primary btn-sm" data-quick-add="${escapeHtml(p.id)}">+ На полку</button>`
+            }
+            ${renderStoreLinkHtml(p)}
+          </div>
+        </article>
+      `;
+    })
     .join("");
 
   list.querySelectorAll("[data-quick-add]").forEach((btn) => {
@@ -1117,6 +1485,14 @@ function renderAddCatalogList() {
       await addCatalogProductToShelf(btn.dataset.quickAdd);
     });
   });
+
+  if (cq.hasMore) {
+    const remaining = Math.max(0, cq.totalCount - cq.items.length);
+    loadMoreBtn.textContent = `Показать ещё (осталось ${remaining})`;
+    loadMoreBtn.classList.remove("hidden");
+  } else {
+    loadMoreBtn.classList.add("hidden");
+  }
 }
 
 async function addCatalogProductToShelf(productId, status = "using") {
@@ -1270,31 +1646,45 @@ function openEditShelfModal(itemId) {
 /* ==================== CHAT VIEW ==================== */
 function renderChatView() {
   const banner = document.getElementById("chat-status-banner");
-  banner.textContent = state.llmConfigured
-    ? "Внешняя ИИ-модель подключена · рекомендации привязаны к каталогу и вашей полке."
-    : "Внешняя ИИ-модель не подключена — работает локальный помощник по каталогу (без генеративного ИИ). Изменения применяются только после подтверждения.";
+  if (state.llmConfigured && state.llmProvider === "ollama") {
+    banner.textContent = `Подключена локальная ИИ-модель (${state.llmModel || "Ollama"}) · ответы опираются на вашу рутину и каталог; изменения только после «Применить».`;
+  } else if (state.llmConfigured) {
+    banner.textContent = `Подключена ИИ-модель (${state.llmModel || "LLM"}) · ответы опираются на вашу рутину и каталог; изменения только после «Применить».`;
+  } else {
+    banner.textContent = "ИИ-модель не подключена — работает локальный помощник по каталогу. Изменения применяются только после подтверждения.";
+  }
 
   const box = document.getElementById("chat-messages");
-  if (!state.chat.length) {
+  if (!state.chat.length && !state.chatSending) {
     box.innerHTML = `
-      <div class="chat-bubble assistant">
-        <span class="chat-source-tag">${state.llmConfigured ? "Ассистент" : "Локальный помощник по каталогу"}</span>
-        Спросите о текущей рутине или попросите что-то изменить: например, снизить бюджет, убрать лишние шаги, заменить аромат на менее интенсивный или отметить средство как уже купленное.
+      <div class="chat-row assistant">
+        ${ASSISTANT_AVATAR_SVG}
+        <div class="chat-bubble assistant">
+          <span class="chat-source-tag">${state.llmConfigured ? `RoutineMatch AI · ${escapeHtml(state.llmModel || "LLM")}` : "Локальный помощник по каталогу"}</span>
+          Спросите о текущей рутине, подборе новых средств или попросите что-то изменить: например, снизить бюджет, убрать лишние шаги, добавить термозащиту, заменить аромат или отметить средство как уже купленное.
+        </div>
       </div>
     `;
     return;
   }
 
-  box.innerHTML = state.chat
+  const rowsHtml = state.chat
     .map((m) => {
       if (m.role === "user") {
-        return `<div class="chat-bubble user"><div class="chat-msg-text">${escapeHtml(m.content)}</div></div>`;
+        return `
+          <div class="chat-row user">
+            <div class="chat-bubble user"><div class="chat-msg-text">${escapeHtml(m.content)}</div></div>
+            ${renderUserAvatarHtml("avatar-sm")}
+          </div>
+        `;
       }
       const sourceLabel =
-        m.ai_source === "llm"
-          ? "ИИ-ассистент"
+        m.ai_source === "llm_ollama"
+          ? `RoutineMatch AI · ${state.llmModel || "Ollama"}`
+          : m.ai_source === "llm"
+          ? `RoutineMatch AI · ${state.llmModel || "ИИ"}`
           : m.ai_source === "llm_unavailable"
-          ? "Внешняя модель недоступна · локальный расчёт"
+          ? "Модель недоступна · локальный расчёт"
           : "Локальный помощник по каталогу";
 
       let proposalHtml = "";
@@ -1340,14 +1730,30 @@ function renderChatView() {
       }
 
       return `
-        <div class="chat-bubble assistant">
-          <span class="chat-source-tag">${escapeHtml(sourceLabel)}</span>
-          <div class="chat-msg-text">${escapeHtml(m.content)}</div>
-          ${proposalHtml}
+        <div class="chat-row assistant">
+          ${ASSISTANT_AVATAR_SVG}
+          <div class="chat-bubble assistant">
+            <span class="chat-source-tag">${escapeHtml(sourceLabel)}</span>
+            <div class="chat-msg-text">${escapeHtml(m.content)}</div>
+            ${proposalHtml}
+          </div>
         </div>
       `;
     })
     .join("");
+
+  const typingHtml = state.chatSending
+    ? `
+      <div class="chat-row assistant">
+        ${ASSISTANT_AVATAR_SVG}
+        <div class="chat-bubble assistant typing">
+          Ассистент анализирует рутину и каталог...
+        </div>
+      </div>
+    `
+    : "";
+
+  box.innerHTML = rowsHtml + typingHtml;
 
   box.querySelectorAll("[data-apply-proposal]").forEach((btn) => {
     btn.addEventListener("click", async () => {
@@ -1379,13 +1785,21 @@ function scrollChatToBottom() {
 
 async function sendChatMessage(text) {
   const trimmed = text.trim();
-  if (!trimmed) return;
+  if (!trimmed || state.chatSending) return;
 
   const sendBtn = document.getElementById("chat-send-btn");
   const errBar = document.getElementById("chat-error-bar");
+  const inputEl = document.getElementById("chat-input");
   errBar.classList.add("hidden");
   sendBtn.disabled = true;
+  state.chatSending = true;
   state.lastFailedChatMessage = "";
+
+  // Optimistically display user message + typing bubble while waiting for real LLM
+  const tempUserMsg = { id: "temp-user", role: "user", content: trimmed, ai_source: "user" };
+  state.chat.push(tempUserMsg);
+  inputEl.value = "";
+  renderChatView();
 
   try {
     const res = await api("/api/chat", {
@@ -1393,20 +1807,32 @@ async function sendChatMessage(text) {
       body: JSON.stringify({ message: trimmed }),
     });
     state.llmConfigured = Boolean(res.llm_configured);
+    if (res.llm_provider) state.llmProvider = res.llm_provider;
+    if ("llm_model" in res) state.llmModel = res.llm_model;
+
+    // Replace optimistic message with persisted pair
+    state.chat = state.chat.filter((m) => m.id !== "temp-user");
     state.chat.push(res.user_message, res.assistant_message);
-    document.getElementById("chat-input").value = "";
-    renderChatView();
   } catch (err) {
+    state.chat = state.chat.filter((m) => m.id !== "temp-user");
     state.lastFailedChatMessage = trimmed;
     document.getElementById("chat-error-text").textContent = `Не удалось отправить сообщение: ${err.message}. Диалог сохранён.`;
     errBar.classList.remove("hidden");
   } finally {
+    state.chatSending = false;
     sendBtn.disabled = false;
+    renderChatView();
   }
 }
 
-/* ==================== PROFILE VIEW ==================== */
+/* ==================== PROFILE VIEW & AVATAR CROPPER ==================== */
+function lookupMetaLabel(listKey, id, fallback = "Не указано") {
+  if (!id || id === "unknown" || id === "unspecified") return fallback;
+  return state.metadata?.[listKey]?.find((x) => x.id === id)?.label || id;
+}
+
 function renderProfileView() {
+  renderIdentityUI();
   const host = document.getElementById("profile-summary-body");
   if (!state.profile) {
     host.innerHTML = '<p class="muted">Анкета ещё не заполнена. Нажмите «Редактировать анкету», чтобы начать.</p>';
@@ -1418,6 +1844,10 @@ function renderProfileView() {
   const avLabels = (p.avoidances || [])
     .map((id) => state.metadata.avoidances.find((a) => a.id === id)?.label || id)
     .join(", ");
+  const genderLabel = lookupMetaLabel("genders", p.gender, "Не указан");
+  const shavingLabel = lookupMetaLabel("shaving_habits", p.shaving_habit, "Не указано");
+  const beardLabel = lookupMetaLabel("beard_options", p.has_beard, "Не указано");
+  const makeupLabel = lookupMetaLabel("makeup_usage_options", p.uses_makeup, "Не указано");
 
   host.innerHTML = `
     <div class="profile-kv-grid">
@@ -1434,12 +1864,143 @@ function renderProfileView() {
         <strong>${formatMoneyFromUsd(p.budget_usd)} (${escapeHtml(state.currency)})</strong>
       </div>
       <div class="subcard">
+        <div class="field-label">Гендер (мягкий учёт)</div>
+        <strong>${escapeHtml(genderLabel)}</strong>
+      </div>
+      <div class="subcard">
+        <div class="field-label">Бритьё и борода</div>
+        <strong>${escapeHtml(shavingLabel)} · ${escapeHtml(beardLabel)}</strong>
+      </div>
+      <div class="subcard">
+        <div class="field-label">Использование макияжа</div>
+        <strong>${escapeHtml(makeupLabel)}</strong>
+      </div>
+      <div class="subcard">
         <div class="field-label">Фильтры ограничений</div>
         <strong>${escapeHtml(avLabels || "Не заданы")}</strong>
       </div>
     </div>
     ${p.concerns_text ? `<div class="subcard"><div class="field-label">Комментарий</div><p>${escapeHtml(p.concerns_text)}</p></div>` : ""}
   `;
+}
+
+const cropper = {
+  img: null,
+  zoom: 1,
+  offsetX: 0,
+  offsetY: 0,
+  dragging: false,
+  lastX: 0,
+  lastY: 0,
+};
+
+function drawCropCanvas() {
+  const canvas = document.getElementById("avatar-crop-canvas");
+  if (!canvas || !cropper.img) return;
+  const ctx = canvas.getContext("2d");
+  const size = canvas.width;
+  const img = cropper.img;
+
+  const baseScale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+  const scale = baseScale * cropper.zoom;
+  const drawW = img.naturalWidth * scale;
+  const drawH = img.naturalHeight * scale;
+
+  const maxOffX = Math.max(0, (drawW - size) / 2);
+  const maxOffY = Math.max(0, (drawH - size) / 2);
+  cropper.offsetX = Math.max(-maxOffX, Math.min(maxOffX, cropper.offsetX));
+  cropper.offsetY = Math.max(-maxOffY, Math.min(maxOffY, cropper.offsetY));
+
+  const x = (size - drawW) / 2 + cropper.offsetX;
+  const y = (size - drawH) / 2 + cropper.offsetY;
+
+  ctx.clearRect(0, 0, size, size);
+  ctx.fillStyle = "#f2ede4";
+  ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(img, x, y, drawW, drawH);
+}
+
+function openAvatarCropper(file) {
+  if (!file) return;
+  if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+    showToast("Выберите изображение в формате JPG, PNG или WebP");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      cropper.img = img;
+      cropper.zoom = 1;
+      cropper.offsetX = 0;
+      cropper.offsetY = 0;
+      const slider = document.getElementById("avatar-crop-zoom");
+      slider.value = "1";
+      document.getElementById("avatar-crop-zoom-val").textContent = "100%";
+      openModal("avatar-crop-modal");
+      drawCropCanvas();
+    };
+    img.onerror = () => showToast("Не удалось прочитать изображение");
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveCroppedAvatar() {
+  const canvas = document.getElementById("avatar-crop-canvas");
+  if (!canvas || !cropper.img) return;
+  drawCropCanvas();
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+  const btn = document.getElementById("avatar-crop-save-btn");
+  btn.disabled = true;
+  try {
+    const res = await api("/api/workspace/identity", {
+      method: "PUT",
+      body: JSON.stringify({ avatar_data_url: dataUrl }),
+    });
+    state.avatarDataUrl = res.avatar_data_url;
+    closeModal("avatar-crop-modal");
+    renderIdentityUI();
+    renderChatView();
+    showToast("Фотография профиля сохранена");
+  } catch (err) {
+    showToast(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function saveProfileName() {
+  const input = document.getElementById("profile-name-input");
+  const name = (input?.value || "").trim().slice(0, 60);
+  try {
+    const res = await api("/api/workspace/identity", {
+      method: "PUT",
+      body: JSON.stringify({ display_name: name }),
+    });
+    state.displayName = res.display_name || "";
+    if (state.profile) state.profile.display_name = state.displayName;
+    renderIdentityUI();
+    renderChatView();
+    showToast(state.displayName ? `Имя сохранено: ${state.displayName}` : "Имя очищено");
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function deleteProfileAvatar() {
+  try {
+    await api("/api/workspace/identity", {
+      method: "PUT",
+      body: JSON.stringify({ remove_avatar: true }),
+    });
+    state.avatarDataUrl = null;
+    renderIdentityUI();
+    renderChatView();
+    showToast("Фотография удалена — показаны инициалы");
+  } catch (err) {
+    showToast(err.message);
+  }
 }
 
 /* ==================== DEMO & DIAGNOSTICS MODAL ==================== */
@@ -1515,9 +2076,16 @@ function populateCategorySelects() {
   document.getElementById("edit-shelf-category").innerHTML = optionsHtml;
 
   const domSel = document.getElementById("add-catalog-domain-filter");
+  const domGroup = state.metadata.domains
+    .map((d) => `<option value="domain:${d.id}">${escapeHtml(d.label)} (все)</option>`)
+    .join("");
+  const slotGroup = slotEntries
+    .map(([k, meta]) => `<option value="cat:${k}">${escapeHtml(meta.label)}</option>`)
+    .join("");
   domSel.innerHTML =
     '<option value="">Все категории</option>' +
-    state.metadata.domains.map((d) => `<option value="${d.id}">${escapeHtml(d.label)}</option>`).join("");
+    `<optgroup label="По разделам">${domGroup}</optgroup>` +
+    `<optgroup label="По типу средства">${slotGroup}</optgroup>`;
 }
 
 async function reloadWorkspace() {
@@ -1528,6 +2096,12 @@ async function reloadWorkspace() {
 
 /* ==================== EVENT BINDINGS ==================== */
 function bindEvents() {
+  // Topbar user chip -> Profile
+  document.getElementById("topbar-user-btn")?.addEventListener("click", () => switchView("profile"));
+
+  // Open catalog button on Routine dashboard
+  document.getElementById("open-catalog-btn")?.addEventListener("click", () => openAddProductModal());
+
   // Main 4-tab navigation
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
@@ -1644,17 +2218,75 @@ function bindEvents() {
     });
   });
 
-  // Add Product modal controls
-  document.getElementById("add-search-input").addEventListener("input", renderAddCatalogList);
+  // Add Product & Visual Catalog modal controls
+  document.getElementById("add-search-input").addEventListener("input", scheduleCatalogReload);
   document.getElementById("add-search-input").addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
       checkTypedProduct();
     }
   });
-  document.getElementById("add-catalog-domain-filter").addEventListener("change", renderAddCatalogList);
+  document.getElementById("add-catalog-domain-filter").addEventListener("change", () => loadCatalogPage(false));
+  document.getElementById("cat-brand-filter").addEventListener("change", () => loadCatalogPage(false));
+  document.getElementById("cat-price-filter").addEventListener("input", scheduleCatalogReload);
+  document.getElementById("cat-sort-filter").addEventListener("change", () => loadCatalogPage(false));
+  document.getElementById("cat-load-more-btn").addEventListener("click", () => loadCatalogPage(true));
+  document.getElementById("cat-reset-filters-btn").addEventListener("click", () => {
+    document.getElementById("add-search-input").value = "";
+    document.getElementById("add-catalog-domain-filter").value = "";
+    document.getElementById("cat-brand-filter").value = "";
+    document.getElementById("cat-price-filter").value = "";
+    document.getElementById("cat-sort-filter").value = "default";
+    loadCatalogPage(false);
+  });
   document.getElementById("add-check-btn").addEventListener("click", checkTypedProduct);
   document.getElementById("manual-save-btn").addEventListener("click", saveManualShelfItem);
+
+  // Profile Identity & Avatar Cropper bindings
+  document.getElementById("profile-save-name-btn")?.addEventListener("click", saveProfileName);
+  document.getElementById("profile-name-input")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      saveProfileName();
+    }
+  });
+  document.getElementById("avatar-upload-btn")?.addEventListener("click", () => {
+    const fileInput = document.getElementById("avatar-file-input");
+    fileInput.value = "";
+    fileInput.click();
+  });
+  document.getElementById("avatar-file-input")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) openAvatarCropper(file);
+  });
+  document.getElementById("avatar-delete-btn")?.addEventListener("click", deleteProfileAvatar);
+  document.getElementById("avatar-crop-save-btn")?.addEventListener("click", saveCroppedAvatar);
+  document.getElementById("avatar-crop-zoom")?.addEventListener("input", (e) => {
+    cropper.zoom = Number(e.target.value) || 1;
+    document.getElementById("avatar-crop-zoom-val").textContent = `${Math.round(cropper.zoom * 100)}%`;
+    drawCropCanvas();
+  });
+
+  const cropStage = document.querySelector(".cropper-stage");
+  if (cropStage) {
+    cropStage.addEventListener("pointerdown", (e) => {
+      cropper.dragging = true;
+      cropper.lastX = e.clientX;
+      cropper.lastY = e.clientY;
+      cropStage.setPointerCapture?.(e.pointerId);
+    });
+    cropStage.addEventListener("pointermove", (e) => {
+      if (!cropper.dragging) return;
+      cropper.offsetX += e.clientX - cropper.lastX;
+      cropper.offsetY += e.clientY - cropper.lastY;
+      cropper.lastX = e.clientX;
+      cropper.lastY = e.clientY;
+      drawCropCanvas();
+    });
+    const endDrag = () => { cropper.dragging = false; };
+    cropStage.addEventListener("pointerup", endDrag);
+    cropStage.addEventListener("pointercancel", endDrag);
+  }
 
   // Edit Shelf modal submit
   document.getElementById("edit-shelf-form").addEventListener("submit", async (e) => {
