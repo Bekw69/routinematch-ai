@@ -1,4 +1,4 @@
-"""Tool-Using RoutineMatch AI Agent Loop (unified currency, 6 domains, Russian summaries)."""
+"""Tool-Using RoutineMatch AI Agent Loop (unified currency, 7 domains, Russian summaries)."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ AGENT_TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "properties": {
                     "domain": {
                         "type": "string",
-                        "enum": ["skincare", "haircare", "bodycare", "hands_lips", "fragrance", "makeup"],
+                        "enum": ["skincare", "haircare", "bodycare", "hands_lips", "grooming", "fragrance", "makeup"],
                     },
                     "category": {"type": "string"},
                     "query": {"type": "string"},
@@ -108,27 +108,34 @@ def _build_schedule(steps: list[RoutineStep]) -> RoutineSchedule:
     pm_steps: list[ScheduleItem] = []
     hair_steps: list[ScheduleItem] = []
     body_hands_steps: list[ScheduleItem] = []
+    grooming_steps: list[ScheduleItem] = []
     optional_steps: list[ScheduleItem] = []
 
-    skincare_order = {"cleanser": 1, "toner_exfoliant": 2, "serum_treatment": 3, "moisturizer": 4, "sunscreen": 5}
-    hair_order = {"shampoo": 1, "conditioner": 2, "hair_treatment": 3}
-    body_order = {"body_cleanser": 1, "body_moisturizer": 2, "deodorant": 3, "body_treatment": 4, "lip_balm": 5, "hand_cream": 6}
+    skincare_order = {"makeup_remover": 0, "cleanser": 1, "toner_exfoliant": 2, "serum_treatment": 3, "moisturizer": 4, "sunscreen": 5}
+    hair_order = {"shampoo": 1, "conditioner": 2, "hair_treatment": 3, "heat_protectant": 4, "hair_styling": 5}
+    body_order = {"body_cleanser": 1, "body_moisturizer": 2, "deodorant": 3, "body_treatment": 4, "lip_balm": 5, "hand_cream": 6, "foot_care": 7}
+    grooming_order = {"shaving_prep": 1, "aftershave": 2, "beard_care": 3}
     opt_order = {"fragrance": 1, "base_makeup": 2, "brow_lash": 3, "lip_makeup": 4}
 
     skincare = sorted([s for s in steps if s.domain == "skincare"], key=lambda s: skincare_order.get(s.slot, 9))
     haircare = sorted([s for s in steps if s.domain == "haircare"], key=lambda s: hair_order.get(s.slot, 9))
     body_hands = sorted([s for s in steps if s.domain in ("bodycare", "hands_lips")], key=lambda s: body_order.get(s.slot, 9))
+    grooming = sorted([s for s in steps if s.domain == "grooming"], key=lambda s: grooming_order.get(s.slot, 9))
     optional = sorted([s for s in steps if s.domain in ("fragrance", "makeup")], key=lambda s: opt_order.get(s.slot, 9))
 
     am_idx = 1
     pm_idx = 1
     for s in skincare:
         u = s.usage_time.upper()
-        in_am = "AM" in u or "УТР" in u or s.slot == "sunscreen"
-        in_pm = ("PM" in u or "ВЕЧЕР" in u or "НОЧ" in u) and s.slot != "sunscreen"
-        if not in_am and not in_pm:
-            in_am = True
+        if s.slot == "makeup_remover":
+            in_am = False
             in_pm = True
+        else:
+            in_am = "AM" in u or "УТР" in u or s.slot == "sunscreen"
+            in_pm = ("PM" in u or "ВЕЧЕР" in u or "НОЧ" in u) and s.slot != "sunscreen"
+            if not in_am and not in_pm:
+                in_am = True
+                in_pm = True
 
         if in_am:
             am_steps.append(
@@ -183,6 +190,19 @@ def _build_schedule(steps: list[RoutineStep]) -> RoutineSchedule:
             )
         )
 
+    for idx, s in enumerate(grooming, start=1):
+        grooming_steps.append(
+            ScheduleItem(
+                order=idx,
+                slot=s.slot,
+                slot_label=s.slot_label,
+                product_id=s.product_id,
+                product_name=s.name,
+                status=s.status,
+                usage_note=s.usage_time,
+            )
+        )
+
     for idx, s in enumerate(optional, start=1):
         optional_steps.append(
             ScheduleItem(
@@ -201,6 +221,7 @@ def _build_schedule(steps: list[RoutineStep]) -> RoutineSchedule:
         pm=pm_steps,
         haircare=hair_steps,
         body_hands=body_hands_steps,
+        grooming=grooming_steps,
         optional_extras=optional_steps,
     )
 
@@ -239,7 +260,10 @@ class RoutineMatchAgent:
         mode = profile.ai_mode if profile.ai_mode != "auto" else settings.routinematch_ai_mode
         if mode == "local":
             return False
-        return settings.llm_configured
+        # Keep fast deterministic routine assembly unless cloud LLM is configured or user explicitly requested "llm"
+        if mode == "llm":
+            return settings.cloud_llm_configured
+        return settings.cloud_llm_configured
 
     def _compute_budget_solutions(self, profile: UserProfile, missing_slots: list[str]) -> list[str]:
         if not missing_slots:

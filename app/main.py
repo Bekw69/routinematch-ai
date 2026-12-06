@@ -25,6 +25,7 @@ from app.currency import (
     CurrencyCode,
     DEMO_KZT_PER_USD,
     FX_DISCLOSURE_RU,
+    currency_to_usd,
     format_amount_from_usd,
     price_source_label,
 )
@@ -42,6 +43,7 @@ from app.models import (
     ShelfItemUpdate,
     UserProfile,
     WorkspaceCurrencyUpdate,
+    WorkspaceIdentityUpdate,
 )
 from app.storage import LocalStore, get_store
 
@@ -49,7 +51,7 @@ from app.storage import LocalStore, get_store
 app = FastAPI(
     title="RoutineMatch AI",
     description="Персональный помощник по уходу и косметике в рамках бюджета.",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 app.add_middleware(
@@ -262,17 +264,57 @@ def _recalculate_routine_from_steps(
     return routine
 
 
+def _enrich_shelf_items(items: list[dict[str, Any]], catalog: ProductCatalog) -> list[dict[str, Any]]:
+    enriched: list[dict[str, Any]] = []
+    for it in items:
+        prod = catalog.by_id.get(it.get("product_id") or "")
+        enriched.append(
+            {
+                **it,
+                "variant_label": prod.variant_label if prod else "",
+                "size_ml": prod.size_ml if prod else None,
+                "image_url": prod.image_url if prod else None,
+                "image_source": prod.image_source if prod else None,
+                "store_name": prod.store_name if prod else "",
+                "product_url": prod.product_url if prod else None,
+                "link_type": prod.link_type if prod else None,
+            }
+        )
+    return enriched
+
+
+def _enrich_routine_steps_from_catalog(routine_dict: Optional[dict[str, Any]], catalog: ProductCatalog) -> Optional[dict[str, Any]]:
+    """Keep photo/variant/store metadata on saved routine steps synced with the live catalog."""
+    if not routine_dict or not isinstance(routine_dict.get("steps"), list):
+        return routine_dict
+    for st in routine_dict["steps"]:
+        pid = st.get("product_id")
+        prod = catalog.by_id.get(pid or "")
+        if prod:
+            st["variant_label"] = prod.variant_label
+            st["gender_focus"] = prod.gender_focus
+            st["image_url"] = prod.image_url
+            st["image_source"] = prod.image_source
+            st["store_name"] = prod.store_name
+            st["product_url"] = prod.product_url
+            st["link_type"] = prod.link_type
+            st["size_ml"] = prod.size_ml
+    return routine_dict
+
+
 # --- Health & Metadata ---
 
 @app.get("/api/health")
 def health() -> dict:
     catalog = get_catalog()
+    llm_cfg = settings.resolve_chat_llm()
     return {
         "status": "ok",
         "catalog_size": len(catalog.products),
-        "llm_configured": settings.llm_configured,
+        "llm_configured": llm_cfg["configured"],
+        "llm_provider": llm_cfg["provider"],
         "ai_mode_config": settings.routinematch_ai_mode,
-        "llm_model": settings.llm_model if settings.llm_configured else "local-catalog-optimizer-v2",
+        "llm_model": llm_cfg["model"] if llm_cfg["configured"] else "local-catalog-optimizer-v2",
         "demo_kzt_per_usd": DEMO_KZT_PER_USD,
         "fx_disclosure": FX_DISCLOSURE_RU,
     }
@@ -283,15 +325,47 @@ def metadata() -> dict:
     catalog = get_catalog()
     return {
         "domains": [
-            {"id": "skincare", "label": "Лицо", "hint": "Очищение, увлажнение, SPF и доп. уход"},
-            {"id": "haircare", "label": "Волосы и кожа головы", "hint": "Шампунь, кондиционер, маски"},
+            {"id": "skincare", "label": "Лицо", "hint": "Очищение, снятие макияжа, увлажнение, SPF"},
+            {"id": "haircare", "label": "Волосы и кожа головы", "hint": "Шампунь, кондиционер, маски, термозащита, укладка"},
             {"id": "bodycare", "label": "Тело", "hint": "Очищение, увлажнение, дезодорант"},
-            {"id": "hands_lips", "label": "Руки и губы", "hint": "Бальзам для губ и крем для рук"},
+            {"id": "hands_lips", "label": "Руки, губы и ноги", "hint": "Бальзам для губ, крем для рук и уход за стопами"},
+            {"id": "grooming", "label": "Бритьё и борода", "hint": "Средства для и после бритья, уход за бородой"},
             {"id": "fragrance", "label": "Парфюмерия", "hint": "По желанию — не обязательный шаг ухода"},
             {"id": "makeup", "label": "Декоративная косметика", "hint": "По желанию — тон, тушь, губы"},
         ],
         "slots": SLOT_METADATA,
         "domain_labels": DOMAIN_LABELS_RU,
+        "genders": [
+            {"id": "unspecified", "label": "Не указывать"},
+            {"id": "female", "label": "Женский"},
+            {"id": "male", "label": "Мужской"},
+            {"id": "other", "label": "Другой"},
+        ],
+        "shaving_habits": [
+            {"id": "unknown", "label": "Пропустить"},
+            {"id": "none", "label": "Не бреюсь"},
+            {"id": "face", "label": "Брею лицо"},
+            {"id": "body", "label": "Брею тело"},
+            {"id": "both", "label": "Лицо и тело"},
+        ],
+        "beard_options": [
+            {"id": "unknown", "label": "Пропустить"},
+            {"id": "no", "label": "Нет бороды"},
+            {"id": "stubble", "label": "Щетина"},
+            {"id": "beard", "label": "Борода"},
+        ],
+        "grooming_goals": [
+            {"id": "shaving_comfort", "label": "Мягкое бритьё без порезов"},
+            {"id": "aftershave_soothing", "label": "Успокоение после бритья"},
+            {"id": "beard_softening", "label": "Смягчение бороды / щетины"},
+            {"id": "beard_styling", "label": "Аккуратная форма бороды"},
+        ],
+        "makeup_usage_options": [
+            {"id": "unknown", "label": "Пропустить"},
+            {"id": "no", "label": "Не использую"},
+            {"id": "sometimes", "label": "Иногда"},
+            {"id": "daily", "label": "Почти каждый день"},
+        ],
         "complexities": [
             {"id": "minimal", "label": "Минимальная", "hint": "Только базовые шаги без лишних баночек"},
             {"id": "standard", "label": "Стандартная", "hint": "База + целевые средства под выбранные задачи"},
@@ -315,6 +389,7 @@ def metadata() -> dict:
             {"id": "soothing", "label": "Снижение покраснений"},
             {"id": "brightening", "label": "Выравнивание тона"},
             {"id": "anti_aging", "label": "Антивозрастной уход"},
+            {"id": "makeup_removal", "label": "Снятие макияжа / SPF"},
         ],
         "hair_types": [
             {"id": "unknown", "label": "Не знаю"},
@@ -340,6 +415,8 @@ def metadata() -> dict:
             {"id": "volume", "label": "Объём у корней"},
             {"id": "hair_growth", "label": "Плотность волос"},
             {"id": "curl_definition", "label": "Поддержка завитков"},
+            {"id": "heat_protection", "label": "Термозащита (фен/утюжок)"},
+            {"id": "hair_styling", "label": "Укладка и фиксация"},
         ],
         "body_skin_types": [
             {"id": "unknown", "label": "Не знаю"},
@@ -359,6 +436,7 @@ def metadata() -> dict:
         "hands_lips_goals": [
             {"id": "lip_hydration", "label": "Бальзам для губ"},
             {"id": "hand_hydration", "label": "Крем для рук"},
+            {"id": "foot_care", "label": "Уход за ногами и пятками"},
             {"id": "barrier_repair", "label": "Защита от сухости и ветра"},
         ],
         "fragrance_families": [
@@ -446,14 +524,52 @@ def metadata() -> dict:
 def list_catalog(
     domain: Optional[str] = Query(default=None),
     category: Optional[str] = Query(default=None),
+    brand: Optional[str] = Query(default=None),
+    min_price: Optional[float] = Query(default=None, ge=0.0),
     max_price: Optional[float] = Query(default=None, ge=0.0),
+    max_price_display: Optional[float] = Query(default=None, ge=0.0),
     q: Optional[str] = Query(default=None),
+    sort: Optional[str] = Query(default="default"),
+    offset: int = Query(default=0, ge=0),
+    limit: Optional[int] = Query(default=None, ge=1, le=200),
     currency: CurrencyCode = Query(default="KZT"),
 ) -> dict:
     catalog = get_catalog()
-    items = catalog.filter_products(domain=domain, category=category, max_price=max_price, query=q)
+    effective_max_usd = max_price
+    if max_price_display is not None:
+        conv = currency_to_usd(max_price_display, currency)
+        effective_max_usd = min(effective_max_usd, conv) if effective_max_usd is not None else conv
+
+    items = catalog.filter_products(
+        domain=domain,
+        category=category,
+        brand=brand,
+        min_price=min_price,
+        max_price=effective_max_usd,
+        query=q,
+    )
+    if sort == "price_asc":
+        items.sort(key=lambda p: (p.price_usd, p.name))
+    elif sort == "price_desc":
+        items.sort(key=lambda p: (-p.price_usd, p.name))
+    elif sort == "name":
+        items.sort(key=lambda p: p.name.lower())
+    else:
+        # Prioritize products with verified photos & direct store links slightly while keeping clean domain order
+        items.sort(key=lambda p: (SLOT_METADATA.get(p.category, {"order": 99})["order"], 0 if p.image_url else 1, p.price_usd))
+
+    total_count = len(items)
+    sliced = items[offset : offset + limit] if limit is not None else items[offset:]
+    has_more = (offset + len(sliced)) < total_count
+    brands = catalog.list_brands(domain=domain, category=category)
+
     return {
-        "count": len(items),
+        "count": len(sliced),
+        "total_count": total_count,
+        "offset": offset,
+        "limit": limit,
+        "has_more": has_more,
+        "brands": brands,
         "currency": currency,
         "products": [
             {
@@ -464,22 +580,51 @@ def list_catalog(
                 "usage_time_ru": localize_usage_time(p.usage_time),
                 "key_ingredients_ru": [humanize_ingredient(i) for i in p.key_ingredients],
             }
-            for p in items
+            for p in sliced
         ],
     }
 
 
 # --- Persistent Workspace ---
 
-@app.get("/api/workspace")
-def get_workspace(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
-    store = _get_store()
+def _build_workspace_payload(store: LocalStore, ws_id: str) -> dict[str, Any]:
+    catalog = get_catalog()
     state = store.get_workspace_state(ws_id)
-    state["llm_configured"] = settings.llm_configured
+    state["shelf"] = _enrich_shelf_items(state["shelf"], catalog)
+    state["routine"] = _enrich_routine_steps_from_catalog(state["routine"], catalog)
+    llm_cfg = settings.resolve_chat_llm()
+    state["llm_configured"] = llm_cfg["configured"]
+    state["llm_provider"] = llm_cfg["provider"]
+    state["llm_model"] = llm_cfg["model"]
     state["fx_disclosure"] = FX_DISCLOSURE_RU
     state["demo_kzt_per_usd"] = DEMO_KZT_PER_USD
     return state
+
+
+@app.get("/api/workspace")
+def get_workspace(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    return _build_workspace_payload(_get_store(), ws_id)
+
+
+@app.put("/api/workspace/identity")
+def update_identity(
+    payload: WorkspaceIdentityUpdate,
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    ws_id = _workspace_id(x_workspace_id)
+    store = _get_store()
+    ident = store.update_identity(
+        ws_id,
+        display_name=payload.display_name,
+        avatar_data_url=payload.avatar_data_url,
+        remove_avatar=payload.remove_avatar,
+    )
+    return {
+        "workspace_id": ws_id,
+        "display_name": ident["display_name"],
+        "avatar_data_url": ident["avatar_data_url"],
+    }
 
 
 @app.put("/api/workspace/currency")
@@ -494,8 +639,7 @@ def update_currency(
     if state["routine"]:
         updated_routine = _reformat_routine_currency(state["routine"], payload.currency, state["profile"])
         store.save_routine(ws_id, updated_routine)
-        state["routine"] = updated_routine
-    return state
+    return _build_workspace_payload(store, ws_id)
 
 
 @app.post("/api/workspace/reset")
@@ -503,7 +647,7 @@ def reset_workspace(x_workspace_id: Optional[str] = Header(default=None)) -> dic
     ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
     store.reset_workspace(ws_id)
-    return store.get_workspace_state(ws_id)
+    return _build_workspace_payload(store, ws_id)
 
 
 # --- Owned Product Recognition ---
@@ -526,7 +670,8 @@ def list_shelf(
 ) -> dict:
     ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
-    items = store.list_shelf_items(ws_id)
+    catalog = get_catalog()
+    items = _enrich_shelf_items(store.list_shelf_items(ws_id), catalog)
     if status:
         items = [it for it in items if it["status"] == status]
     return {"count": len(items), "items": items}
@@ -591,6 +736,7 @@ def create_shelf_item(
         }
 
     saved = store.upsert_shelf_item(ws_id, record)
+    enriched_saved = _enrich_shelf_items([saved], catalog)[0]
 
     # If user marked a currently recommended product as "using" (Купил / Уже есть), update active routine immediately
     state = store.get_workspace_state(ws_id)
@@ -610,6 +756,13 @@ def create_shelf_item(
                             "product_id": saved["product_id"] or saved["id"],
                             "name": saved["name"],
                             "brand": saved["brand"],
+                            "variant_label": enriched_saved.get("variant_label", ""),
+                            "size_ml": enriched_saved.get("size_ml"),
+                            "image_url": enriched_saved.get("image_url"),
+                            "image_source": enriched_saved.get("image_source"),
+                            "store_name": enriched_saved.get("store_name", ""),
+                            "product_url": enriched_saved.get("product_url"),
+                            "link_type": enriched_saved.get("link_type"),
                             "effective_cost_usd": 0.0,
                             "monthly_cost_usd": 0.0,
                             "ingredients_known": saved["ingredients_known"],
@@ -627,7 +780,7 @@ def create_shelf_item(
             store.save_routine(ws_id, rout.model_dump())
             updated_routine = rout.model_dump()
 
-    return {"item": saved, "routine": updated_routine}
+    return {"item": enriched_saved, "routine": updated_routine}
 
 
 @app.patch("/api/shelf/{item_id}")
@@ -817,6 +970,13 @@ def replace_single_step(
         rationale=agent.optimizer._build_rationale_ru(matched_cand) if matched_cand else new_prod.description,
         description=new_prod.description,
         size_ml=new_prod.size_ml,
+        variant_label=new_prod.variant_label,
+        gender_focus=new_prod.gender_focus,
+        image_url=new_prod.image_url,
+        image_source=new_prod.image_source,
+        store_name=new_prod.store_name,
+        product_url=new_prod.product_url,
+        link_type=new_prod.link_type,
         estimated_days_supply=new_prod.estimated_days_supply,
         monthly_cost_usd=monthly,
         display_monthly_cost=format_amount_from_usd(monthly, currency),
@@ -873,9 +1033,11 @@ def toggle_pin(
 def get_chat(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
     ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    llm_cfg = settings.resolve_chat_llm()
     return {
-        "llm_configured": settings.llm_configured,
-        "llm_model": settings.llm_model if settings.llm_configured else None,
+        "llm_configured": llm_cfg["configured"],
+        "llm_provider": llm_cfg["provider"],
+        "llm_model": llm_cfg["model"],
         "messages": store.list_chat_messages(ws_id),
     }
 
@@ -888,6 +1050,7 @@ def send_chat(
     ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
     assistant = _get_assistant()
+    llm_cfg = settings.resolve_chat_llm()
 
     state = store.get_workspace_state(ws_id)
     history = state["chat"]
@@ -919,7 +1082,9 @@ def send_chat(
     return {
         "user_message": user_msg,
         "assistant_message": assistant_msg,
-        "llm_configured": settings.llm_configured,
+        "llm_configured": llm_cfg["configured"],
+        "llm_provider": llm_cfg["provider"],
+        "llm_model": reply.get("model_used") or llm_cfg["model"],
     }
 
 
@@ -939,10 +1104,10 @@ def apply_chat_proposal(
 
     if req.decision == "reject":
         updated_msg = store.update_chat_proposal_status(ws_id, req.message_id, "rejected")
-        return {"message": updated_msg, "workspace": store.get_workspace_state(ws_id)}
+        return {"message": updated_msg, "workspace": _build_workspace_payload(store, ws_id)}
 
     if msg.get("proposal_status") == "applied":
-        return {"message": msg, "workspace": store.get_workspace_state(ws_id)}
+        return {"message": msg, "workspace": _build_workspace_payload(store, ws_id)}
 
     state = store.get_workspace_state(ws_id)
     if not state["profile"]:
@@ -1036,7 +1201,7 @@ def apply_chat_proposal(
         store.save_routine(ws_id, new_rout.model_dump())
 
     updated_msg = store.update_chat_proposal_status(ws_id, req.message_id, "applied")
-    return {"message": updated_msg, "workspace": store.get_workspace_state(ws_id)}
+    return {"message": updated_msg, "workspace": _build_workspace_payload(store, ws_id)}
 
 
 @app.delete("/api/chat")

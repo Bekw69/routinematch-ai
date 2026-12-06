@@ -10,12 +10,33 @@
     "estimated_days_supply": 90,
     "rating": 4.7,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["oily", "combination", "normal", "acne_prone"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["oil_control", "acne_control", "barrier_repair"],
-    "key_ingredients": ["ceramides", "niacinamide", "hyaluronic_acid"],
+    "target_goals": [
+      "oil_control",
+      "acne_control",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "niacinamide",
+      "hyaluronic_acid"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free gel foaming cleanser with three essential ceramides and niacinamide that removes excess sebum and shine without disrupting the protective skin barrier."
+    "description": "Fragrance-free gel foaming cleanser with three essential ceramides and niacinamide that removes excess sebum and shine without disrupting the protective skin barrier.",
+    "variant_label": "236 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-cln-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3606000537750",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/89810300001-foaming-cleanser",
+    "link_type": "direct_product"
   },
   {
     "id": "sk-cln-02",
@@ -28,12 +49,34 @@
     "estimated_days_supply": 90,
     "rating": 4.7,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["dry", "normal", "sensitive"],
+    "suitable_skin_types": [
+      "dry",
+      "normal",
+      "sensitive"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "barrier_repair", "soothing"],
-    "key_ingredients": ["ceramides", "hyaluronic_acid", "glycerin"],
-    "avoid_for": ["fungal_acne"],
-    "description": "Non-foaming lotion cleanser developed with dermatologists to gently wash dry, flaky, and tight skin while restoring moisture with ceramides and hyaluronic acid."
+    "target_goals": [
+      "hydration",
+      "barrier_repair",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "hyaluronic_acid",
+      "glycerin"
+    ],
+    "avoid_for": [
+      "fungal_acne"
+    ],
+    "description": "Non-foaming lotion cleanser developed with dermatologists to gently wash dry, flaky, and tight skin while restoring moisture with ceramides and hyaluronic acid.",
+    "variant_label": "236 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-cln-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3606000537675",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/89810200001-hydrating-cleanser",
+    "link_type": "direct_product"
   },
   {
     "id": "sk-cln-03",
@@ -46,12 +89,32 @@
     "estimated_days_supply": 85,
     "rating": 4.6,
     "usage_time": "AM",
-    "suitable_skin_types": ["oily", "combination", "acne_prone"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["acne_control", "oil_control", "pore_refining"],
-    "key_ingredients": ["salicylic_acid", "niacinamide", "ceramides"],
+    "target_goals": [
+      "acne_control",
+      "oil_control",
+      "pore_refining"
+    ],
+    "key_ingredients": [
+      "salicylic_acid",
+      "niacinamide",
+      "ceramides"
+    ],
     "avoid_for": [],
-    "description": "Gentle fragrance-free salicylic acid exfoliating wash that clears clogged pores, blackheads, and bumpy texture while keeping the barrier calm with ceramides."
+    "description": "Gentle fragrance-free salicylic acid exfoliating wash that clears clogged pores, blackheads, and bumpy texture while keeping the barrier calm with ceramides.",
+    "variant_label": "237 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-cln-03.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0090443156556",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Renewing+SA+Cleanser+237",
+    "link_type": "store_search"
   },
   {
     "id": "sk-cln-04",
@@ -64,12 +127,32 @@
     "estimated_days_supply": 75,
     "rating": 4.5,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["normal", "combination", "sensitive", "oily"],
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "sensitive",
+      "oily"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["soothing", "hydration", "oil_control"],
-    "key_ingredients": ["panthenol", "glycerin"],
+    "target_goals": [
+      "soothing",
+      "hydration",
+      "oil_control"
+    ],
+    "key_ingredients": [
+      "panthenol",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Ultra-budget 100% soap-free and fragrance-free gel face wash with pro-vitamin B5 that cleanses sensitive skin gently with zero tightness."
+    "description": "Ultra-budget 100% soap-free and fragrance-free gel face wash with pro-vitamin B5 that cleanses sensitive skin gently with zero tightness.",
+    "variant_label": "150 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-cln-04.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8901030954115",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Simple+Refreshing+Facial+Wash+150",
+    "link_type": "store_search"
   },
   {
     "id": "sk-cln-05",
@@ -82,12 +165,32 @@
     "estimated_days_supply": 90,
     "rating": 4.6,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["dry", "sensitive", "normal"],
+    "suitable_skin_types": [
+      "dry",
+      "sensitive",
+      "normal"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["soothing", "hydration", "barrier_repair"],
-    "key_ingredients": ["niacinamide", "panthenol", "glycerin"],
+    "target_goals": [
+      "soothing",
+      "hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "panthenol",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Mild creamy cleanser fortified with niacinamide and panthenol designed for reactive, redness-prone, and dehydrated skin on a budget."
+    "description": "Mild creamy cleanser fortified with niacinamide and panthenol designed for reactive, redness-prone, and dehydrated skin on a budget.",
+    "variant_label": "237 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-cln-05.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8906005274106",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Cetaphil+Gentle+Skin+Cleanser+237",
+    "link_type": "store_search"
   },
   {
     "id": "sk-cln-06",
@@ -100,12 +203,33 @@
     "estimated_days_supply": 75,
     "rating": 4.6,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["oily", "combination", "acne_prone"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["oil_control", "acne_control", "pore_refining"],
-    "key_ingredients": ["salicylic_acid", "tea_tree"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Mildly acidic Korean gel cleanser with botanical purifying extracts and gentle BHA to refresh oily T-zones and keep breakouts under control."
+    "target_goals": [
+      "oil_control",
+      "acne_control",
+      "pore_refining"
+    ],
+    "key_ingredients": [
+      "salicylic_acid",
+      "tea_tree"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Mildly acidic Korean gel cleanser with botanical purifying extracts and gentle BHA to refresh oily T-zones and keep breakouts under control.",
+    "variant_label": "150 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-cln-06.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8809416470511",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/97560200022-low-ph-good-morning-gel-cleanser",
+    "link_type": "direct_product"
   },
   {
     "id": "sk-cln-07",
@@ -118,12 +242,29 @@
     "estimated_days_supply": 70,
     "rating": 4.6,
     "usage_time": "AM",
-    "suitable_skin_types": ["oily", "acne_prone", "combination"],
+    "suitable_skin_types": [
+      "oily",
+      "acne_prone",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["acne_control", "oil_control"],
-    "key_ingredients": ["benzoyl_peroxide", "glycerin"],
+    "target_goals": [
+      "acne_control",
+      "oil_control"
+    ],
+    "key_ingredients": [
+      "benzoyl_peroxide",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Dermatologist-recommended 4% benzoyl peroxide antibacterial wash that targets active inflammatory acne and pimples while moisturizing humectants buffer dryness."
+    "description": "Dermatologist-recommended 4% benzoyl peroxide antibacterial wash that targets active inflammatory acne and pimples while moisturizing humectants buffer dryness.",
+    "variant_label": "170 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=PanOxyl+4%25+Benzoyl+Peroxide+Creamy+Wash+170",
+    "link_type": "store_search"
   },
   {
     "id": "sk-cln-08",
@@ -136,12 +277,33 @@
     "estimated_days_supply": 140,
     "rating": 4.8,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["dry", "sensitive", "normal", "combination"],
+    "suitable_skin_types": [
+      "dry",
+      "sensitive",
+      "normal",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["barrier_repair", "hydration", "soothing"],
-    "key_ingredients": ["ceramides", "niacinamide", "panthenol"],
+    "target_goals": [
+      "barrier_repair",
+      "hydration",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "niacinamide",
+      "panthenol"
+    ],
     "avoid_for": [],
-    "description": "Large-value fragrance-free milky cleanser with prebiotic thermal water, ceramide-3, and niacinamide for compromised, flushed, or dry skin barriers."
+    "description": "Large-value fragrance-free milky cleanser with prebiotic thermal water, ceramide-3, and niacinamide for compromised, flushed, or dry skin barriers.",
+    "variant_label": "400 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-cln-08.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3337875545778",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=La+Roche-Posay+Toleriane+Hydrating+Gentle+Cleanser+400",
+    "link_type": "store_search"
   },
   {
     "id": "sk-cln-09",
@@ -154,12 +316,32 @@
     "estimated_days_supply": 85,
     "rating": 4.7,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["sensitive", "combination", "normal", "dry"],
+    "suitable_skin_types": [
+      "sensitive",
+      "combination",
+      "normal",
+      "dry"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["soothing", "hydration", "barrier_repair"],
-    "key_ingredients": ["glycerin", "coco_glucoside"],
+    "target_goals": [
+      "soothing",
+      "hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "glycerin",
+      "coco_glucoside"
+    ],
     "avoid_for": [],
-    "description": "Soap-free, fragrance-free micellar foaming gel formulated specifically for sensitive, redness-prone skin around the nose and cheeks."
+    "description": "Soap-free, fragrance-free micellar foaming gel formulated specifically for sensitive, redness-prone skin around the nose and cheeks.",
+    "variant_label": "200 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-cln-09.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3401381507565",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/89270300016-sensibio-mild-cleansing-foaming-gel",
+    "link_type": "direct_product"
   },
   {
     "id": "sk-cln-10",
@@ -172,12 +354,32 @@
     "estimated_days_supply": 95,
     "rating": 4.8,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["sensitive", "dry", "combination", "normal", "acne_prone"],
+    "suitable_skin_types": [
+      "sensitive",
+      "dry",
+      "combination",
+      "normal",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["soothing", "barrier_repair", "hydration"],
-    "key_ingredients": ["glycerin", "panthenol"],
+    "target_goals": [
+      "soothing",
+      "barrier_repair",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "glycerin",
+      "panthenol"
+    ],
     "avoid_for": [],
-    "description": "Minimalist cleanser formulated without dyes, fragrance, parabens, sulfates, or heavy oils — suited for reactive and easily irritated skin."
+    "description": "Minimalist cleanser formulated without dyes, fragrance, parabens, sulfates, or heavy oils — suited for reactive and easily irritated skin.",
+    "variant_label": "237 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Vanicream+Gentle+Facial+Cleanser+237",
+    "link_type": "store_search"
   },
   {
     "id": "sk-cln-11",
@@ -190,12 +392,32 @@
     "estimated_days_supply": 80,
     "rating": 4.5,
     "usage_time": "AM",
-    "suitable_skin_types": ["oily", "acne_prone", "combination"],
+    "suitable_skin_types": [
+      "oily",
+      "acne_prone",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["acne_control", "oil_control", "pore_refining"],
-    "key_ingredients": ["salicylic_acid"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Budget dermatologist staple 2% salicylic acid gel cleanser that unclogs pores, reduces active breakouts, and controls shine."
+    "target_goals": [
+      "acne_control",
+      "oil_control",
+      "pore_refining"
+    ],
+    "key_ingredients": [
+      "salicylic_acid"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Budget dermatologist staple 2% salicylic acid gel cleanser that unclogs pores, reduces active breakouts, and controls shine.",
+    "variant_label": "177 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-cln-11.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0887777111111",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Neutrogena+Oil-Free+Acne+Wash+%282%25+Salicylic+Acid%29+177",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ton-01",
@@ -208,12 +430,31 @@
     "estimated_days_supply": 150,
     "rating": 4.7,
     "usage_time": "PM (2-3x/week)",
-    "suitable_skin_types": ["oily", "combination", "normal"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["brightening", "anti_aging", "pore_refining"],
-    "key_ingredients": ["aha_glycolic", "aloe_vera"],
+    "target_goals": [
+      "brightening",
+      "anti_aging",
+      "pore_refining"
+    ],
+    "key_ingredients": [
+      "aha_glycolic",
+      "aloe_vera"
+    ],
     "avoid_for": [],
-    "description": "Potent 7% glycolic acid AHA resurfacer that smooths dull uneven texture, fades dark spots, and boosts radiance on non-sensitive skin."
+    "description": "Potent 7% glycolic acid AHA resurfacer that smooths dull uneven texture, fades dark spots, and boosts radiance on non-sensitive skin.",
+    "variant_label": "240 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-ton-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0769915190977",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/the-ordinary-tonik-the-ordinary-glycolic-acid-7-exfoliating-toner-240ml-240-ml-128785921/",
+    "link_type": "direct_product"
   },
   {
     "id": "sk-ton-02",
@@ -226,12 +467,31 @@
     "estimated_days_supply": 60,
     "rating": 4.8,
     "usage_time": "PM (3x/week)",
-    "suitable_skin_types": ["oily", "combination", "acne_prone"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["acne_control", "pore_refining", "oil_control"],
-    "key_ingredients": ["salicylic_acid", "green_tea"],
+    "target_goals": [
+      "acne_control",
+      "pore_refining",
+      "oil_control"
+    ],
+    "key_ingredients": [
+      "salicylic_acid",
+      "green_tea"
+    ],
     "avoid_for": [],
-    "description": "Cult-favorite leave-on 2% salicylic acid exfoliant that penetrates deep inside congested pores to dissolve blackheads, sebaceous filaments, and stubborn blemishes."
+    "description": "Cult-favorite leave-on 2% salicylic acid exfoliant that penetrates deep inside congested pores to dissolve blackheads, sebaceous filaments, and stubborn blemishes.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-ton-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0655439005913",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Paula%27s+Choice+2%25+BHA+Liquid+Exfoliant+%28Travel%29+30",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ton-03",
@@ -244,12 +504,31 @@
     "estimated_days_supply": 90,
     "rating": 4.5,
     "usage_time": "PM",
-    "suitable_skin_types": ["oily", "combination", "acne_prone", "normal"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "acne_prone",
+      "normal"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["pore_refining", "oil_control", "acne_control"],
-    "key_ingredients": ["salicylic_acid", "panthenol"],
+    "target_goals": [
+      "pore_refining",
+      "oil_control",
+      "acne_control"
+    ],
+    "key_ingredients": [
+      "salicylic_acid",
+      "panthenol"
+    ],
     "avoid_for": [],
-    "description": "Mild daily willow-bark and low-strength acid spray toner that keeps pores clear and smooths flaky texture without stinging."
+    "description": "Mild daily willow-bark and low-strength acid spray toner that keeps pores clear and smooths flaky texture without stinging.",
+    "variant_label": "150 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=COSRX+AHA%2FBHA+Clarifying+Treatment+Toner+150",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ton-04",
@@ -262,12 +541,34 @@
     "estimated_days_supply": 120,
     "rating": 4.7,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["sensitive", "acne_prone", "combination", "dry", "oily"],
+    "suitable_skin_types": [
+      "sensitive",
+      "acne_prone",
+      "combination",
+      "dry",
+      "oily"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["soothing", "hydration", "barrier_repair"],
-    "key_ingredients": ["centella_asiatica", "panthenol", "glycerin"],
+    "target_goals": [
+      "soothing",
+      "hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "centella_asiatica",
+      "panthenol",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Watery fragrance-free calming toner rich in Houttuynia cordata extract and panthenol that rapidly reduces redness, irritation, and reactive breakouts."
+    "description": "Watery fragrance-free calming toner rich in Houttuynia cordata extract and panthenol that rapidly reduces redness, irritation, and reactive breakouts.",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-ton-04.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8809640736025",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Anua+Heartleaf+77%25+Soothing+Toner+250",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ton-05",
@@ -280,12 +581,33 @@
     "estimated_days_supply": 110,
     "rating": 4.8,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["dry", "sensitive", "normal", "combination"],
+    "suitable_skin_types": [
+      "dry",
+      "sensitive",
+      "normal",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "soothing", "barrier_repair"],
-    "key_ingredients": ["panthenol", "hyaluronic_acid", "glycerin"],
+    "target_goals": [
+      "hydration",
+      "soothing",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "panthenol",
+      "hyaluronic_acid",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Mineral-rich deep sea water hydrating toner with gentle protease exfoliation and panthenol that softens dry patches around the nose and forehead."
+    "description": "Mineral-rich deep sea water hydrating toner with gentle protease exfoliation and panthenol that softens dry patches around the nose and forehead.",
+    "variant_label": "200 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-ton-05.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8809657114731",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Round+Lab+1025+Dokdo+Toner+200",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ton-06",
@@ -298,12 +620,31 @@
     "estimated_days_supply": 120,
     "rating": 4.8,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["dry", "normal", "sensitive", "combination"],
+    "suitable_skin_types": [
+      "dry",
+      "normal",
+      "sensitive",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "anti_aging", "barrier_repair"],
-    "key_ingredients": ["hyaluronic_acid", "glycerin"],
+    "target_goals": [
+      "hydration",
+      "anti_aging",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Japanese multi-molecular hyaluronic acid hydrating toner that floods dehydrated skin with weightless bounce and plumps fine dehydration lines."
+    "description": "Japanese multi-molecular hyaluronic acid hydrating toner that floods dehydrated skin with weightless bounce and plumps fine dehydration lines.",
+    "variant_label": "170 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Hada+Labo+Gokujyun+Hydrating+Lotion+170",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ton-07",
@@ -316,12 +657,33 @@
     "estimated_days_supply": 75,
     "rating": 4.5,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["sensitive", "dry", "combination", "normal", "oily"],
+    "suitable_skin_types": [
+      "sensitive",
+      "dry",
+      "combination",
+      "normal",
+      "oily"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["barrier_repair", "soothing", "hydration"],
-    "key_ingredients": ["ceramides", "centella_asiatica", "niacinamide"],
+    "target_goals": [
+      "barrier_repair",
+      "soothing",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "centella_asiatica",
+      "niacinamide"
+    ],
     "avoid_for": [],
-    "description": "Budget-friendly tri-ceramide complex mist that calms stressed skin, balances pH after cleansing, and layers effortlessly under retinol or acids."
+    "description": "Budget-friendly tri-ceramide complex mist that calms stressed skin, balances pH after cleansing, and layers effortlessly under retinol or acids.",
+    "variant_label": "100 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Byoma+Balancing+Face+Mist+Toner+100",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ton-08",
@@ -334,12 +696,32 @@
     "estimated_days_supply": 70,
     "rating": 4.5,
     "usage_time": "PM (3x/week)",
-    "suitable_skin_types": ["sensitive", "dry", "combination", "normal"],
+    "suitable_skin_types": [
+      "sensitive",
+      "dry",
+      "combination",
+      "normal"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["brightening", "pore_refining", "hydration"],
-    "key_ingredients": ["pha", "niacinamide", "aloe_vera"],
+    "target_goals": [
+      "brightening",
+      "pore_refining",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "pha",
+      "niacinamide",
+      "aloe_vera"
+    ],
     "avoid_for": [],
-    "description": "Alcohol-free 3% polyhydroxy acid toner with niacinamide that gently buffs away dry flakes and dullness without triggering irritation on sensitive skin."
+    "description": "Alcohol-free 3% polyhydroxy acid toner with niacinamide that gently buffs away dry flakes and dullness without triggering irritation on sensitive skin.",
+    "variant_label": "100 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=The+Inkey+List+PHA+Gentle+Exfoliating+Toner+100",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ton-09",
@@ -352,12 +734,33 @@
     "estimated_days_supply": 90,
     "rating": 4.7,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["normal", "combination", "oily", "dry", "sensitive"],
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "oily",
+      "dry",
+      "sensitive"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["brightening", "pore_refining", "hydration"],
-    "key_ingredients": ["niacinamide", "arbutin", "licorice_root"],
+    "target_goals": [
+      "brightening",
+      "pore_refining",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "arbutin",
+      "licorice_root"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free brightening toner combining 3% niacinamide, arbutin, and licorice root extract to fade uneven tone and post-acne marks safely alongside other actives."
+    "description": "Fragrance-free brightening toner combining 3% niacinamide, arbutin, and licorice root extract to fade uneven tone and post-acne marks safely alongside other actives.",
+    "variant_label": "120 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Good+Molecules+Niacinamide+Brightening+Toner+120",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ser-01",
@@ -370,12 +773,31 @@
     "estimated_days_supply": 60,
     "rating": 4.6,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["oily", "combination", "acne_prone"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["oil_control", "acne_control", "pore_refining", "brightening"],
-    "key_ingredients": ["niacinamide", "zinc_pca"],
+    "target_goals": [
+      "oil_control",
+      "acne_control",
+      "pore_refining",
+      "brightening"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "zinc_pca"
+    ],
     "avoid_for": [],
-    "description": "High-strength budget serum that balances excess sebum, minimizes visible enlarged pores, and fades post-blemish hyperpigmentation."
+    "description": "High-strength budget serum that balances excess sebum, minimizes visible enlarged pores, and fades post-blemish hyperpigmentation.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=The+Ordinary+Niacinamide+10%25+%2B+Zinc+1%25+30",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ser-02",
@@ -388,12 +810,34 @@
     "estimated_days_supply": 65,
     "rating": 4.6,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["dry", "sensitive", "normal", "combination", "oily"],
+    "suitable_skin_types": [
+      "dry",
+      "sensitive",
+      "normal",
+      "combination",
+      "oily"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "barrier_repair", "soothing"],
-    "key_ingredients": ["hyaluronic_acid", "panthenol", "ceramides"],
+    "target_goals": [
+      "hydration",
+      "barrier_repair",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "panthenol",
+      "ceramides"
+    ],
     "avoid_for": [],
-    "description": "Affordable multi-weight hyaluronic acid and ceramide hydration booster that relieves tightness and plumps dehydrated skin."
+    "description": "Affordable multi-weight hyaluronic acid and ceramide hydration booster that relieves tightness and plumps dehydrated skin.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-ser-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0769915190199",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/the-ordinary-syvorotka-hyaluronic-acid-2-b5-dlja-litsa-30-ml-115050139/",
+    "link_type": "direct_product"
   },
   {
     "id": "sk-ser-03",
@@ -406,12 +850,36 @@
     "estimated_days_supply": 75,
     "rating": 4.7,
     "usage_time": "PM",
-    "suitable_skin_types": ["oily", "combination", "normal", "acne_prone"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["anti_aging", "acne_control", "brightening", "pore_refining"],
-    "key_ingredients": ["retinol", "ceramides", "niacinamide", "licorice_root"],
-    "avoid_for": ["pregnancy_unsafe"],
-    "description": "Encapsulated beginner-friendly retinol serum buffered with ceramides and niacinamide to smooth fine lines, refine pores, and fade post-acne marks."
+    "target_goals": [
+      "anti_aging",
+      "acne_control",
+      "brightening",
+      "pore_refining"
+    ],
+    "key_ingredients": [
+      "retinol",
+      "ceramides",
+      "niacinamide",
+      "licorice_root"
+    ],
+    "avoid_for": [
+      "pregnancy_unsafe"
+    ],
+    "description": "Encapsulated beginner-friendly retinol serum buffered with ceramides and niacinamide to smooth fine lines, refine pores, and fade post-acne marks.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Resurfacing+Retinol+Serum+30",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ser-04",
@@ -424,12 +892,31 @@
     "estimated_days_supply": 80,
     "rating": 4.5,
     "usage_time": "PM",
-    "suitable_skin_types": ["normal", "dry", "combination"],
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["anti_aging", "brightening"],
-    "key_ingredients": ["retinol", "squalane"],
-    "avoid_for": ["pregnancy_unsafe"],
-    "description": "Water-free budget 0.5% retinol suspended in moisturizing plant squalane to target wrinkles, loss of firmness, and sun damage."
+    "target_goals": [
+      "anti_aging",
+      "brightening"
+    ],
+    "key_ingredients": [
+      "retinol",
+      "squalane"
+    ],
+    "avoid_for": [
+      "pregnancy_unsafe"
+    ],
+    "description": "Water-free budget 0.5% retinol suspended in moisturizing plant squalane to target wrinkles, loss of firmness, and sun damage.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=The+Ordinary+Retinol+0.5%25+in+Squalane+30",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ser-05",
@@ -442,12 +929,31 @@
     "estimated_days_supply": 65,
     "rating": 4.7,
     "usage_time": "AM",
-    "suitable_skin_types": ["normal", "combination", "oily", "dry"],
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "oily",
+      "dry"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["brightening", "anti_aging"],
-    "key_ingredients": ["vitamin_c", "ferulic_acid", "vitamin_e"],
+    "target_goals": [
+      "brightening",
+      "anti_aging"
+    ],
+    "key_ingredients": [
+      "vitamin_c",
+      "ferulic_acid",
+      "vitamin_e"
+    ],
     "avoid_for": [],
-    "description": "Potent fragrance-free 20% L-ascorbic acid antioxidant serum stabilized with Vitamin E and ferulic acid for dullness, dark spots, and collagen support."
+    "description": "Potent fragrance-free 20% L-ascorbic acid antioxidant serum stabilized with Vitamin E and ferulic acid for dullness, dark spots, and collagen support.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Timeless+20%25+Vitamin+C+%2B+E+Ferulic+Acid+Serum+30",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ser-06",
@@ -460,12 +966,32 @@
     "estimated_days_supply": 60,
     "rating": 4.4,
     "usage_time": "AM",
-    "suitable_skin_types": ["normal", "combination", "oily"],
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "oily"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["brightening", "oil_control"],
-    "key_ingredients": ["vitamin_c", "niacinamide", "salicylic_acid"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Accessible drugstore vitamin C + niacinamide glow serum that visibly brightens dull complexion and dark spots in two weeks."
+    "target_goals": [
+      "brightening",
+      "oil_control"
+    ],
+    "key_ingredients": [
+      "vitamin_c",
+      "niacinamide",
+      "salicylic_acid"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Accessible drugstore vitamin C + niacinamide glow serum that visibly brightens dull complexion and dark spots in two weeks.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Garnier+Green+Labs+Vitamin+C+3.5%25+Brightening+Serum+30",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ser-07",
@@ -478,12 +1004,34 @@
     "estimated_days_supply": 65,
     "rating": 4.6,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["sensitive", "acne_prone", "combination", "oily", "dry"],
+    "suitable_skin_types": [
+      "sensitive",
+      "acne_prone",
+      "combination",
+      "oily",
+      "dry"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["acne_control", "brightening", "soothing"],
-    "key_ingredients": ["azelaic_acid"],
-    "avoid_for": ["silicone_free"],
-    "description": "Pregnancy-safe, fragrance-free 10% azelaic acid cream-gel that calms rosacea-like redness, fights stubborn breakouts, and fades dark spots gently."
+    "target_goals": [
+      "acne_control",
+      "brightening",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "azelaic_acid"
+    ],
+    "avoid_for": [
+      "silicone_free"
+    ],
+    "description": "Pregnancy-safe, fragrance-free 10% azelaic acid cream-gel that calms rosacea-like redness, fights stubborn breakouts, and fades dark spots gently.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-ser-07.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0769915190588",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=The+Ordinary+Azelaic+Acid+Suspension+10%25+30",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ser-08",
@@ -496,12 +1044,32 @@
     "estimated_days_supply": 90,
     "rating": 4.8,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["sensitive", "dry", "acne_prone", "combination", "oily"],
+    "suitable_skin_types": [
+      "sensitive",
+      "dry",
+      "acne_prone",
+      "combination",
+      "oily"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["soothing", "barrier_repair", "hydration"],
-    "key_ingredients": ["centella_asiatica"],
+    "target_goals": [
+      "soothing",
+      "barrier_repair",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "centella_asiatica"
+    ],
     "avoid_for": [],
-    "description": "100% Madagascar Centella asiatica soothing ampoule designed to calm visible redness and support barrier comfort without fragrance or heavy oils."
+    "description": "100% Madagascar Centella asiatica soothing ampoule designed to calm visible redness and support barrier comfort without fragrance or heavy oils.",
+    "variant_label": "55 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-ser-08.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8809576260601",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=SKIN1004+Madagascar+Centella+Ampoule+55",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ser-09",
@@ -514,12 +1082,34 @@
     "estimated_days_supply": 65,
     "rating": 4.7,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["dry", "sensitive", "normal"],
+    "suitable_skin_types": [
+      "dry",
+      "sensitive",
+      "normal"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "anti_aging", "barrier_repair"],
-    "key_ingredients": ["hyaluronic_acid", "panthenol", "centella_asiatica"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Rich dermatological plumping serum pairing dual-weight hyaluronic acid, Vitamin B5, and madecassoside to deeply repair dry aging skin."
+    "target_goals": [
+      "hydration",
+      "anti_aging",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "panthenol",
+      "centella_asiatica"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Rich dermatological plumping serum pairing dual-weight hyaluronic acid, Vitamin B5, and madecassoside to deeply repair dry aging skin.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-ser-09.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3337875583657",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=La+Roche-Posay+Hyalu+B5+Pure+Hyaluronic+Acid+Serum+30",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ser-10",
@@ -532,12 +1122,32 @@
     "estimated_days_supply": 70,
     "rating": 4.6,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["dry", "normal", "sensitive", "combination"],
+    "suitable_skin_types": [
+      "dry",
+      "normal",
+      "sensitive",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["anti_aging", "hydration", "barrier_repair"],
-    "key_ingredients": ["peptides", "hyaluronic_acid"],
+    "target_goals": [
+      "anti_aging",
+      "hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "peptides",
+      "hyaluronic_acid"
+    ],
     "avoid_for": [],
-    "description": "Pregnancy-safe, fragrance-free peptide cocktail targeting crow's feet, firmness, and elasticity without the irritation of retinoids."
+    "description": "Pregnancy-safe, fragrance-free peptide cocktail targeting crow's feet, firmness, and elasticity without the irritation of retinoids.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=The+Ordinary+Multi-Peptide+%2B+HA+Serum+30",
+    "link_type": "store_search"
   },
   {
     "id": "sk-ser-11",
@@ -550,12 +1160,32 @@
     "estimated_days_supply": 65,
     "rating": 4.7,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["normal", "combination", "oily", "dry", "sensitive", "acne_prone"],
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "oily",
+      "dry",
+      "sensitive",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["brightening", "acne_control"],
-    "key_ingredients": ["tranexamic_acid", "niacinamide"],
+    "target_goals": [
+      "brightening",
+      "acne_control"
+    ],
+    "key_ingredients": [
+      "tranexamic_acid",
+      "niacinamide"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free 3% tranexamic acid and 4% niacinamide serum engineered to fade stubborn melasma, sun spots, and post-acne hyperpigmentation safely for sensitive skin."
+    "description": "Fragrance-free 3% tranexamic acid and 4% niacinamide serum engineered to fade stubborn melasma, sun spots, and post-acne hyperpigmentation safely for sensitive skin.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Good+Molecules+Discoloration+Correcting+Serum+30",
+    "link_type": "store_search"
   },
   {
     "id": "sk-moi-01",
@@ -568,12 +1198,33 @@
     "estimated_days_supply": 150,
     "rating": 4.8,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["normal", "dry", "combination", "sensitive"],
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "sensitive"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "barrier_repair", "soothing"],
-    "key_ingredients": ["ceramides", "hyaluronic_acid", "glycerin"],
+    "target_goals": [
+      "hydration",
+      "barrier_repair",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "hyaluronic_acid",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Lightweight oil-free, fragrance-free lotion packed with three essential ceramides and MVE slow-release hydration for unbeatable value."
+    "description": "Lightweight oil-free, fragrance-free lotion packed with three essential ceramides and MVE slow-release hydration for unbeatable value.",
+    "variant_label": "355 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-moi-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3606000537743",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Daily+Moisturizing+Lotion+355",
+    "link_type": "store_search"
   },
   {
     "id": "sk-moi-02",
@@ -586,12 +1237,34 @@
     "estimated_days_supply": 160,
     "rating": 4.8,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["dry", "sensitive", "normal"],
+    "suitable_skin_types": [
+      "dry",
+      "sensitive",
+      "normal"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["barrier_repair", "hydration", "soothing"],
-    "key_ingredients": ["ceramides", "hyaluronic_acid", "petrolatum"],
-    "avoid_for": ["fungal_acne"],
-    "description": "Rich, non-greasy barrier cream with ceramides that seals moisture into severely dry, flaky, winter-chapped, or retinoid-sensitized skin."
+    "target_goals": [
+      "barrier_repair",
+      "hydration",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "hyaluronic_acid",
+      "petrolatum"
+    ],
+    "avoid_for": [
+      "fungal_acne"
+    ],
+    "description": "Rich, non-greasy barrier cream with ceramides that seals moisture into severely dry, flaky, winter-chapped, or retinoid-sensitized skin.",
+    "variant_label": "340 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-moi-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3606000537330",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Moisturizing+Cream+340",
+    "link_type": "store_search"
   },
   {
     "id": "sk-moi-03",
@@ -604,12 +1277,33 @@
     "estimated_days_supply": 60,
     "rating": 4.7,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["oily", "combination", "acne_prone", "sensitive"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "acne_prone",
+      "sensitive"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "oil_control"],
-    "key_ingredients": ["hyaluronic_acid", "glycerin"],
-    "avoid_for": ["silicone_free"],
-    "description": "Cooling oil-free gel moisturizer that delivers burst hydration to oily and acne-prone skin with a weightless matte finish."
+    "target_goals": [
+      "hydration",
+      "oil_control"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "glycerin"
+    ],
+    "avoid_for": [
+      "silicone_free"
+    ],
+    "description": "Cooling oil-free gel moisturizer that delivers burst hydration to oily and acne-prone skin with a weightless matte finish.",
+    "variant_label": "50 мл · без отдушек",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-moi-03.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/7891010882983",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Neutrogena+Hydro+Boost+Water+Gel+%28Fragrance-Free%29+50",
+    "link_type": "store_search"
   },
   {
     "id": "sk-moi-04",
@@ -622,12 +1316,32 @@
     "estimated_days_supply": 55,
     "rating": 4.5,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["normal", "combination", "dry", "sensitive"],
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "dry",
+      "sensitive"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "barrier_repair"],
-    "key_ingredients": ["hyaluronic_acid", "ceramides", "amino_acids"],
+    "target_goals": [
+      "hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "ceramides",
+      "amino_acids"
+    ],
     "avoid_for": [],
-    "description": "No-frills budget fragrance-free cream loaded with skin-identical amino acids, fatty acids, and hyaluronic acid to support daily hydration."
+    "description": "No-frills budget fragrance-free cream loaded with skin-identical amino acids, fatty acids, and hyaluronic acid to support daily hydration.",
+    "variant_label": "30 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-moi-04.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0769915190731",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=The+Ordinary+Natural+Moisturizing+Factors+%2B+HA+30",
+    "link_type": "store_search"
   },
   {
     "id": "sk-moi-05",
@@ -640,12 +1354,33 @@
     "estimated_days_supply": 140,
     "rating": 4.9,
     "usage_time": "PM",
-    "suitable_skin_types": ["dry", "sensitive", "normal", "combination"],
+    "suitable_skin_types": [
+      "dry",
+      "sensitive",
+      "normal",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["barrier_repair", "soothing", "hydration"],
-    "key_ingredients": ["ceramides", "panthenol", "squalane"],
+    "target_goals": [
+      "barrier_repair",
+      "soothing",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "panthenol",
+      "squalane"
+    ],
     "avoid_for": [],
-    "description": "Korean dermatologist-favorite encapsulated ceramide barrier cream that heals flaky skin, redness, and retinol irritation without fragrance."
+    "description": "Korean dermatologist-favorite encapsulated ceramide barrier cream that heals flaky skin, redness, and retinol irritation without fragrance.",
+    "variant_label": "200 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-moi-05.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8809925134911",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Illiyoon+Ceramide+Ato+Concentrate+Cream+200",
+    "link_type": "store_search"
   },
   {
     "id": "sk-moi-06",
@@ -658,12 +1393,33 @@
     "estimated_days_supply": 80,
     "rating": 4.7,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["oily", "acne_prone", "sensitive", "combination"],
+    "suitable_skin_types": [
+      "oily",
+      "acne_prone",
+      "sensitive",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["soothing", "hydration", "oil_control", "barrier_repair"],
-    "key_ingredients": ["oat_extract", "panthenol", "squalane"],
+    "target_goals": [
+      "soothing",
+      "hydration",
+      "oil_control",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "oat_extract",
+      "panthenol",
+      "squalane"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free soothing gel cream made with 77% oat seed water and panthenol without heavy oils, suited for oily, congested, and reactive skin."
+    "description": "Fragrance-free soothing gel cream made with 77% oat seed water and panthenol without heavy oils, suited for oily, congested, and reactive skin.",
+    "variant_label": "100 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Purito+Oat-In+Calming+Gel+Cream+100",
+    "link_type": "store_search"
   },
   {
     "id": "sk-moi-07",
@@ -676,12 +1432,33 @@
     "estimated_days_supply": 60,
     "rating": 4.8,
     "usage_time": "PM",
-    "suitable_skin_types": ["dry", "sensitive"],
+    "suitable_skin_types": [
+      "dry",
+      "sensitive"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["barrier_repair", "soothing", "hydration"],
-    "key_ingredients": ["panthenol", "centella_asiatica", "zinc_gluconate"],
-    "avoid_for": ["fungal_acne"],
-    "description": "Intensive 5% panthenol and madecassoside recovery balm that rescues chapped, flaking, stinging, and severely irritated skin barriers overnight."
+    "target_goals": [
+      "barrier_repair",
+      "soothing",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "panthenol",
+      "centella_asiatica",
+      "zinc_gluconate"
+    ],
+    "avoid_for": [
+      "fungal_acne"
+    ],
+    "description": "Intensive 5% panthenol and madecassoside recovery balm that rescues chapped, flaking, stinging, and severely irritated skin barriers overnight.",
+    "variant_label": "40 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-moi-07.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3337872413018",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=La+Roche-Posay+Cicaplast+Baume+B5%2B+40",
+    "link_type": "store_search"
   },
   {
     "id": "sk-moi-08",
@@ -694,12 +1471,33 @@
     "estimated_days_supply": 85,
     "rating": 4.5,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["oily", "combination", "normal", "sensitive"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal",
+      "sensitive"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "soothing", "oil_control"],
-    "key_ingredients": ["niacinamide", "panthenol", "glycerin"],
+    "target_goals": [
+      "hydration",
+      "soothing",
+      "oil_control"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "panthenol",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Ultra-affordable fragrance-free light lotion with vitamin B5 and niacinamide that absorbs instantly without clogging pores."
+    "description": "Ultra-affordable fragrance-free light lotion with vitamin B5 and niacinamide that absorbs instantly without clogging pores.",
+    "variant_label": "125 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-moi-08.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/50052790",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Simple+Hydrating+Light+Moisturiser+125",
+    "link_type": "store_search"
   },
   {
     "id": "sk-moi-09",
@@ -712,12 +1510,33 @@
     "estimated_days_supply": 75,
     "rating": 4.8,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["dry", "normal", "combination", "sensitive"],
+    "suitable_skin_types": [
+      "dry",
+      "normal",
+      "combination",
+      "sensitive"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "barrier_repair", "anti_aging"],
-    "key_ingredients": ["squalane", "ceramides", "glycerin"],
+    "target_goals": [
+      "hydration",
+      "barrier_repair",
+      "anti_aging"
+    ],
+    "key_ingredients": [
+      "squalane",
+      "ceramides",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Premium 24-hour glacial glycoprotein and squalane daily moisturizer delivering plush hydration in harsh cold or dry climates."
+    "description": "Premium 24-hour glacial glycoprotein and squalane daily moisturizer delivering plush hydration in harsh cold or dry climates.",
+    "variant_label": "50 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-moi-09.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3605975028799",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Kiehl%27s+Ultra+Facial+Cream+50",
+    "link_type": "store_search"
   },
   {
     "id": "sk-moi-10",
@@ -730,12 +1549,33 @@
     "estimated_days_supply": 85,
     "rating": 4.6,
     "usage_time": "AM/PM",
-    "suitable_skin_types": ["oily", "combination", "acne_prone"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "oil_control", "soothing"],
-    "key_ingredients": ["birch_sap", "panthenol", "hyaluronic_acid"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Featherlight birch-sap emulsion that calms acne-prone skin and hydrates greasy T-zones with zero heaviness."
+    "target_goals": [
+      "hydration",
+      "oil_control",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "birch_sap",
+      "panthenol",
+      "hyaluronic_acid"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Featherlight birch-sap emulsion that calms acne-prone skin and hydrates greasy T-zones with zero heaviness.",
+    "variant_label": "100 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=COSRX+Oil-Free+Ultra-Moisturizing+Lotion+100",
+    "link_type": "store_search"
   },
   {
     "id": "sk-spf-01",
@@ -748,12 +1588,34 @@
     "estimated_days_supply": 60,
     "rating": 4.9,
     "usage_time": "AM",
-    "suitable_skin_types": ["dry", "normal", "sensitive", "combination"],
+    "suitable_skin_types": [
+      "dry",
+      "normal",
+      "sensitive",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "brightening", "anti_aging", "soothing"],
-    "key_ingredients": ["uv_filters", "niacinamide", "rice_extract"],
+    "target_goals": [
+      "hydration",
+      "brightening",
+      "anti_aging",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "uv_filters",
+      "niacinamide",
+      "rice_extract"
+    ],
     "avoid_for": [],
-    "description": "Beloved fragrance-free Korean SPF50+ PA++++ cream with 30% rice extract and niacinamide that melts in like moisturizer with zero white cast."
+    "description": "Beloved fragrance-free Korean SPF50+ PA++++ cream with 30% rice extract and niacinamide that melts in like moisturizer with zero white cast.",
+    "variant_label": "50 мл · SPF 50+",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000225153-relief-sun-rice-probiotics",
+    "link_type": "direct_product"
   },
   {
     "id": "sk-spf-02",
@@ -766,12 +1628,36 @@
     "estimated_days_supply": 60,
     "rating": 4.8,
     "usage_time": "AM",
-    "suitable_skin_types": ["oily", "combination", "acne_prone", "sensitive", "normal"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "acne_prone",
+      "sensitive",
+      "normal"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "soothing", "oil_control", "anti_aging"],
-    "key_ingredients": ["uv_filters", "hyaluronic_acid", "centella_asiatica", "niacinamide"],
+    "target_goals": [
+      "hydration",
+      "soothing",
+      "oil_control",
+      "anti_aging"
+    ],
+    "key_ingredients": [
+      "uv_filters",
+      "hyaluronic_acid",
+      "centella_asiatica",
+      "niacinamide"
+    ],
     "avoid_for": [],
-    "description": "Weightless, non-comedogenic fragrance-free sun serum enriched with centella and hyaluronic acid for oily, acne-prone, and sensitive complexions."
+    "description": "Weightless, non-comedogenic fragrance-free sun serum enriched with centella and hyaluronic acid for oily, acne-prone, and sensitive complexions.",
+    "variant_label": "50 мл · SPF 50+",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-spf-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8809913830450",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=SKIN1004+Hyalu-Cica+Water-Fit+Sun+Serum+SPF50%2B+50",
+    "link_type": "store_search"
   },
   {
     "id": "sk-spf-03",
@@ -784,12 +1670,35 @@
     "estimated_days_supply": 60,
     "rating": 4.8,
     "usage_time": "AM",
-    "suitable_skin_types": ["oily", "combination", "sensitive", "normal", "acne_prone"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "sensitive",
+      "normal",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["anti_aging", "oil_control", "brightening"],
-    "key_ingredients": ["uv_filters", "vitamin_e"],
-    "avoid_for": ["alcohol_sensitive"],
-    "description": "High-UVA dermatological fluid sunscreen with invisible dry-touch finish, strong photostability, and sweat resistance."
+    "target_goals": [
+      "anti_aging",
+      "oil_control",
+      "brightening"
+    ],
+    "key_ingredients": [
+      "uv_filters",
+      "vitamin_e"
+    ],
+    "avoid_for": [
+      "alcohol_sensitive"
+    ],
+    "description": "High-UVA dermatological fluid sunscreen with invisible dry-touch finish, strong photostability, and sweat resistance.",
+    "variant_label": "50 мл · SPF 50+",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=La+Roche-Posay+Anthelios+Invisible+Fluid+SPF50%2B+50",
+    "link_type": "store_search"
   },
   {
     "id": "sk-spf-04",
@@ -802,12 +1711,33 @@
     "estimated_days_supply": 60,
     "rating": 4.8,
     "usage_time": "AM",
-    "suitable_skin_types": ["oily", "acne_prone", "combination"],
+    "suitable_skin_types": [
+      "oily",
+      "acne_prone",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["oil_control", "acne_control", "anti_aging"],
-    "key_ingredients": ["uv_filters", "l_carnitine"],
-    "avoid_for": ["alcohol_sensitive"],
-    "description": "Fragrance-free anti-shine SPF50+ gel-cream with L-carnitine sebum-regulating technology giving an 8-hour matte finish for shiny, breakout-prone skin."
+    "target_goals": [
+      "oil_control",
+      "acne_control",
+      "anti_aging"
+    ],
+    "key_ingredients": [
+      "uv_filters",
+      "l_carnitine"
+    ],
+    "avoid_for": [
+      "alcohol_sensitive"
+    ],
+    "description": "Fragrance-free anti-shine SPF50+ gel-cream with L-carnitine sebum-regulating technology giving an 8-hour matte finish for shiny, breakout-prone skin.",
+    "variant_label": "50 мл · SPF 50+",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-spf-04.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/4005900140906",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Eucerin+Oil+Control+Sun+Gel-Cream+SPF50%2B+50",
+    "link_type": "store_search"
   },
   {
     "id": "sk-spf-05",
@@ -820,12 +1750,34 @@
     "estimated_days_supply": 80,
     "rating": 4.5,
     "usage_time": "AM",
-    "suitable_skin_types": ["normal", "dry", "combination", "sensitive"],
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "sensitive"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["barrier_repair", "hydration", "anti_aging"],
-    "key_ingredients": ["uv_filters", "ceramides", "niacinamide", "hyaluronic_acid"],
+    "target_goals": [
+      "barrier_repair",
+      "hydration",
+      "anti_aging"
+    ],
+    "key_ingredients": [
+      "uv_filters",
+      "ceramides",
+      "niacinamide",
+      "hyaluronic_acid"
+    ],
     "avoid_for": [],
-    "description": "Budget-friendly daily SPF30 lotion combining broad-spectrum protection with ceramides and niacinamide to streamline morning routines."
+    "description": "Budget-friendly daily SPF30 lotion combining broad-spectrum protection with ceramides and niacinamide to streamline morning routines.",
+    "variant_label": "89 мл · SPF 30",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-spf-05.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0793379245584",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+AM+Facial+Moisturizing+Lotion+SPF30+89",
+    "link_type": "store_search"
   },
   {
     "id": "sk-spf-06",
@@ -838,12 +1790,35 @@
     "estimated_days_supply": 55,
     "rating": 4.7,
     "usage_time": "AM",
-    "suitable_skin_types": ["oily", "combination", "normal", "acne_prone"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["oil_control", "anti_aging", "brightening"],
-    "key_ingredients": ["uv_filters", "hyaluronic_acid", "vitamin_e"],
-    "avoid_for": ["alcohol_sensitive"],
-    "description": "Affordable fragrance-free dupe for luxury European fluid SPFs — invisible finish, high UVA protection, zero greasiness."
+    "target_goals": [
+      "oil_control",
+      "anti_aging",
+      "brightening"
+    ],
+    "key_ingredients": [
+      "uv_filters",
+      "hyaluronic_acid",
+      "vitamin_e"
+    ],
+    "avoid_for": [
+      "alcohol_sensitive"
+    ],
+    "description": "Affordable fragrance-free dupe for luxury European fluid SPFs — invisible finish, high UVA protection, zero greasiness.",
+    "variant_label": "40 мл · SPF 50+",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Garnier+Ambre+Solaire+Super+UV+Fluid+SPF50%2B+40",
+    "link_type": "store_search"
   },
   {
     "id": "sk-spf-07",
@@ -856,12 +1831,32 @@
     "estimated_days_supply": 60,
     "rating": 4.4,
     "usage_time": "AM",
-    "suitable_skin_types": ["sensitive", "dry", "normal", "acne_prone"],
+    "suitable_skin_types": [
+      "sensitive",
+      "dry",
+      "normal",
+      "acne_prone"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["soothing", "barrier_repair", "anti_aging"],
-    "key_ingredients": ["uv_filters", "zinc_oxide", "vitamin_e"],
+    "target_goals": [
+      "soothing",
+      "barrier_repair",
+      "anti_aging"
+    ],
+    "key_ingredients": [
+      "uv_filters",
+      "zinc_oxide",
+      "vitamin_e"
+    ],
     "avoid_for": [],
-    "description": "100% mineral zinc-oxide fragrance-free sunscreen crafted for hyper-sensitive, rosacea-prone, or pregnancy-safe routines."
+    "description": "100% mineral zinc-oxide fragrance-free sunscreen crafted for hyper-sensitive, rosacea-prone, or pregnancy-safe routines.",
+    "variant_label": "50 мл · SPF 50+",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Cetaphil+Sheer+Mineral+Liquid+Sunscreen+SPF50+50",
+    "link_type": "store_search"
   },
   {
     "id": "sk-spf-08",
@@ -874,12 +1869,33 @@
     "estimated_days_supply": 60,
     "rating": 4.6,
     "usage_time": "AM",
-    "suitable_skin_types": ["dry", "normal", "combination"],
+    "suitable_skin_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
     "suitable_hair_types": [],
-    "target_goals": ["hydration", "soothing", "anti_aging"],
-    "key_ingredients": ["uv_filters", "aloe_vera"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Affordable creamy Korean SPF50+ infused with aloe leaf extract that feels like a hydrating day cream."
+    "target_goals": [
+      "hydration",
+      "soothing",
+      "anti_aging"
+    ],
+    "key_ingredients": [
+      "uv_filters",
+      "aloe_vera"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Affordable creamy Korean SPF50+ infused with aloe leaf extract that feels like a hydrating day cream.",
+    "variant_label": "50 мл · SPF 50+",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/sk-spf-08.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8809598454354",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/97560200024-aloe-soothing-sun",
+    "link_type": "direct_product"
   },
   {
     "id": "hr-shp-01",
@@ -893,11 +1909,36 @@
     "rating": 4.8,
     "usage_time": "2x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["oily_scalp", "dry_scalp", "straight", "wavy", "curly", "fine", "thick"],
-    "target_goals": ["dandruff_control", "scalp_health", "hair_growth"],
-    "key_ingredients": ["ketoconazole"],
-    "avoid_for": ["sulfate_sensitive", "fragrance_sensitive"],
-    "description": "1% ketoconazole anti-dandruff shampoo formulated to reduce visible flaking, scalp itchiness, and sebum buildup."
+    "suitable_hair_types": [
+      "oily_scalp",
+      "dry_scalp",
+      "straight",
+      "wavy",
+      "curly",
+      "fine",
+      "thick"
+    ],
+    "target_goals": [
+      "dandruff_control",
+      "scalp_health",
+      "hair_growth"
+    ],
+    "key_ingredients": [
+      "ketoconazole"
+    ],
+    "avoid_for": [
+      "sulfate_sensitive",
+      "fragrance_sensitive"
+    ],
+    "description": "1% ketoconazole anti-dandruff shampoo formulated to reduce visible flaking, scalp itchiness, and sebum buildup.",
+    "variant_label": "200 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-shp-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0628467002711",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/nizoral-shampun-2-120-ml-144630266/",
+    "link_type": "direct_product"
   },
   {
     "id": "hr-shp-02",
@@ -911,11 +1952,33 @@
     "rating": 4.6,
     "usage_time": "3-4x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["oily_scalp", "straight", "wavy", "fine"],
-    "target_goals": ["dandruff_control", "scalp_health", "oil_control"],
-    "key_ingredients": ["zinc_pyrithione", "sulfate_free"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Minimalist 9-ingredient sulfate-free and silicone-free zinc pyrithione dandruff shampoo on a budget for itchy, oily scalps."
+    "suitable_hair_types": [
+      "oily_scalp",
+      "straight",
+      "wavy",
+      "fine"
+    ],
+    "target_goals": [
+      "dandruff_control",
+      "scalp_health",
+      "oil_control"
+    ],
+    "key_ingredients": [
+      "zinc_pyrithione",
+      "sulfate_free"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Minimalist 9-ingredient sulfate-free and silicone-free zinc pyrithione dandruff shampoo on a budget for itchy, oily scalps.",
+    "variant_label": "400 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-shp-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/4987176279439",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Head+%26+Shoulders+Bare+Pure+Clean+Anti-Dandruff+Shampoo+400",
+    "link_type": "store_search"
   },
   {
     "id": "hr-shp-03",
@@ -929,11 +1992,33 @@
     "rating": 4.6,
     "usage_time": "2-3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["color_treated", "dry_scalp", "wavy", "curly", "damaged"],
-    "target_goals": ["hydration", "frizz_control", "damage_repair"],
-    "key_ingredients": ["sulfate_free", "rosemary_oil"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Affordable sulfate-free rosemary botanical shampoo that gently cleanses color-treated, dry, and frizz-prone hair without stripping pigment."
+    "suitable_hair_types": [
+      "color_treated",
+      "dry_scalp",
+      "wavy",
+      "curly",
+      "damaged"
+    ],
+    "target_goals": [
+      "hydration",
+      "frizz_control",
+      "damage_repair"
+    ],
+    "key_ingredients": [
+      "sulfate_free",
+      "rosemary_oil"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Affordable sulfate-free rosemary botanical shampoo that gently cleanses color-treated, dry, and frizz-prone hair without stripping pigment.",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=L%27Or%C3%A9al+Paris+EverPure+Sulfate-Free+Moisture+Shampoo+250",
+    "link_type": "store_search"
   },
   {
     "id": "hr-shp-04",
@@ -947,11 +2032,34 @@
     "rating": 4.6,
     "usage_time": "2x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["curly", "coily", "thick", "dry_scalp"],
-    "target_goals": ["frizz_control", "hydration", "curl_definition"],
-    "key_ingredients": ["sulfate_free", "shea_butter", "coconut_oil"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Rich sulfate-free moisturizing shampoo infused with shea butter and silk protein to define bouncy curls and tame thick frizzy textures."
+    "suitable_hair_types": [
+      "curly",
+      "coily",
+      "thick",
+      "dry_scalp"
+    ],
+    "target_goals": [
+      "frizz_control",
+      "hydration",
+      "curl_definition"
+    ],
+    "key_ingredients": [
+      "sulfate_free",
+      "shea_butter",
+      "coconut_oil"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Rich sulfate-free moisturizing shampoo infused with shea butter and silk protein to define bouncy curls and tame thick frizzy textures.",
+    "variant_label": "384 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-shp-04.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/7643022210120",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=SheaMoisture+Coconut+%26+Hibiscus+Curl+%26+Shine+Shampoo+384",
+    "link_type": "store_search"
   },
   {
     "id": "hr-shp-05",
@@ -965,11 +2073,34 @@
     "rating": 4.6,
     "usage_time": "3-4x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["oily_scalp", "fine", "straight", "wavy"],
-    "target_goals": ["volume", "oil_control", "scalp_health"],
-    "key_ingredients": ["sulfates", "panthenol"],
-    "avoid_for": ["sulfate_sensitive", "fragrance_sensitive"],
-    "description": "Ultra-budget lightweight clear shampoo that lifts flat fine roots, removes greasy scalp buildup, and leaves zero heavy residue."
+    "suitable_hair_types": [
+      "oily_scalp",
+      "fine",
+      "straight",
+      "wavy"
+    ],
+    "target_goals": [
+      "volume",
+      "oil_control",
+      "scalp_health"
+    ],
+    "key_ingredients": [
+      "sulfates",
+      "panthenol"
+    ],
+    "avoid_for": [
+      "sulfate_sensitive",
+      "fragrance_sensitive"
+    ],
+    "description": "Ultra-budget lightweight clear shampoo that lifts flat fine roots, removes greasy scalp buildup, and leaves zero heavy residue.",
+    "variant_label": "375 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-shp-05.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8700216442350",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Pantene+Volume+%26+Body+Clarifying+Shampoo+375",
+    "link_type": "store_search"
   },
   {
     "id": "hr-shp-06",
@@ -983,11 +2114,35 @@
     "rating": 4.7,
     "usage_time": "2-3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["damaged", "color_treated", "wavy", "straight", "curly"],
-    "target_goals": ["damage_repair", "frizz_control", "hydration"],
-    "key_ingredients": ["bond_repair", "citric_acid", "sulfate_free"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Sulfate-free citric-acid bond-building shampoo engineered to rescue bleached, snapping, and heat-damaged hair on a drugstore budget."
+    "suitable_hair_types": [
+      "damaged",
+      "color_treated",
+      "wavy",
+      "straight",
+      "curly"
+    ],
+    "target_goals": [
+      "damage_repair",
+      "frizz_control",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "bond_repair",
+      "citric_acid",
+      "sulfate_free"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Sulfate-free citric-acid bond-building shampoo engineered to rescue bleached, snapping, and heat-damaged hair on a drugstore budget.",
+    "variant_label": "200 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-shp-06.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3600524074715",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000268077-molekularnoe-vosstanovlenie",
+    "link_type": "direct_product"
   },
   {
     "id": "hr-shp-07",
@@ -1001,11 +2156,35 @@
     "rating": 4.7,
     "usage_time": "2-3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["damaged", "color_treated", "curly", "wavy", "straight", "thick"],
-    "target_goals": ["damage_repair", "frizz_control", "hydration"],
-    "key_ingredients": ["bond_repair", "sulfate_free"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Concentrated salon-grade sulfate-free bond-rebuilding shampoo that repairs split ends, bleached breakage, and frizz."
+    "suitable_hair_types": [
+      "damaged",
+      "color_treated",
+      "curly",
+      "wavy",
+      "straight",
+      "thick"
+    ],
+    "target_goals": [
+      "damage_repair",
+      "frizz_control",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "bond_repair",
+      "sulfate_free"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Concentrated salon-grade sulfate-free bond-rebuilding shampoo that repairs split ends, bleached breakage, and frizz.",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-shp-07.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0896364002428",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000254446-restorative-n-4",
+    "link_type": "direct_product"
   },
   {
     "id": "hr-shp-08",
@@ -1019,11 +2198,33 @@
     "rating": 4.7,
     "usage_time": "3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["dry_scalp", "oily_scalp", "fine", "straight", "wavy", "curly", "color_treated"],
-    "target_goals": ["scalp_health", "soothing", "volume"],
-    "key_ingredients": ["sulfate_free", "panthenol"],
+    "suitable_hair_types": [
+      "dry_scalp",
+      "oily_scalp",
+      "fine",
+      "straight",
+      "wavy",
+      "curly",
+      "color_treated"
+    ],
+    "target_goals": [
+      "scalp_health",
+      "soothing",
+      "volume"
+    ],
+    "key_ingredients": [
+      "sulfate_free",
+      "panthenol"
+    ],
     "avoid_for": [],
-    "description": "100% fragrance-free, sulfate-free, dye-free dermatologist shampoo that calms itchy, allergy-prone, sensitive scalps without residue."
+    "description": "100% fragrance-free, sulfate-free, dye-free dermatologist shampoo that calms itchy, allergy-prone, sensitive scalps without residue.",
+    "variant_label": "355 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Vanicream+Free+%26+Clear+Shampoo+355",
+    "link_type": "store_search"
   },
   {
     "id": "hr-shp-09",
@@ -1037,11 +2238,33 @@
     "rating": 4.5,
     "usage_time": "3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["fine", "straight", "wavy", "oily_scalp"],
-    "target_goals": ["hair_growth", "volume", "scalp_health"],
-    "key_ingredients": ["biotin", "niacinamide", "sulfate_free"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Sulfate-free biotin, saw palmetto, and quinoa protein shampoo that stimulates thinning scalps and builds fuller body in limp hair."
+    "suitable_hair_types": [
+      "fine",
+      "straight",
+      "wavy",
+      "oily_scalp"
+    ],
+    "target_goals": [
+      "hair_growth",
+      "volume",
+      "scalp_health"
+    ],
+    "key_ingredients": [
+      "biotin",
+      "niacinamide",
+      "sulfate_free"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Sulfate-free biotin, saw palmetto, and quinoa protein shampoo that stimulates thinning scalps and builds fuller body in limp hair.",
+    "variant_label": "414 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Avalon+Organics+Biotin+B-Complex+Thickening+Shampoo+414",
+    "link_type": "store_search"
   },
   {
     "id": "hr-cnd-01",
@@ -1055,11 +2278,34 @@
     "rating": 4.7,
     "usage_time": "2-3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["damaged", "color_treated", "wavy", "straight", "curly"],
-    "target_goals": ["damage_repair", "frizz_control", "hydration"],
-    "key_ingredients": ["bond_repair", "citric_acid"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "10% bond-repair complex conditioner that seals frayed hair cuticles, reduces breakage, and softens bleached or heat-styled strands."
+    "suitable_hair_types": [
+      "damaged",
+      "color_treated",
+      "wavy",
+      "straight",
+      "curly"
+    ],
+    "target_goals": [
+      "damage_repair",
+      "frizz_control",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "bond_repair",
+      "citric_acid"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "10% bond-repair complex conditioner that seals frayed hair cuticles, reduces breakage, and softens bleached or heat-styled strands.",
+    "variant_label": "200 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-cnd-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3600524074852",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000268075-molekularnoe-vosstanovlenie",
+    "link_type": "direct_product"
   },
   {
     "id": "hr-cnd-02",
@@ -1073,11 +2319,33 @@
     "rating": 4.6,
     "usage_time": "3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["wavy", "straight", "thick", "curly"],
-    "target_goals": ["frizz_control", "hydration"],
-    "key_ingredients": ["argan_oil", "keratin"],
-    "avoid_for": ["fragrance_sensitive", "silicone_free"],
-    "description": "Ultra-budget argan oil and plant keratin conditioner that smooths stubborn humidity frizz and adds glossy softness."
+    "suitable_hair_types": [
+      "wavy",
+      "straight",
+      "thick",
+      "curly"
+    ],
+    "target_goals": [
+      "frizz_control",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "argan_oil",
+      "keratin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "silicone_free"
+    ],
+    "description": "Ultra-budget argan oil and plant keratin conditioner that smooths stubborn humidity frizz and adds glossy softness.",
+    "variant_label": "354 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-cnd-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0603084491261",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Garnier+Fructis+Sleek+%26+Shine+Conditioner+354",
+    "link_type": "store_search"
   },
   {
     "id": "hr-cnd-03",
@@ -1091,11 +2359,33 @@
     "rating": 4.6,
     "usage_time": "2x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["curly", "coily", "thick", "dry_scalp"],
-    "target_goals": ["curl_definition", "frizz_control", "hydration"],
-    "key_ingredients": ["shea_butter", "coconut_oil"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Silicone-free slip-rich conditioner that detangles coils and curls effortlessly while locking in deep moisture and bounce."
+    "suitable_hair_types": [
+      "curly",
+      "coily",
+      "thick",
+      "dry_scalp"
+    ],
+    "target_goals": [
+      "curl_definition",
+      "frizz_control",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "shea_butter",
+      "coconut_oil"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Silicone-free slip-rich conditioner that detangles coils and curls effortlessly while locking in deep moisture and bounce.",
+    "variant_label": "384 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-cnd-03.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/7643022210298",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=SheaMoisture+Coconut+%26+Hibiscus+Curl+%26+Shine+Conditioner+384",
+    "link_type": "store_search"
   },
   {
     "id": "hr-cnd-04",
@@ -1109,11 +2399,31 @@
     "rating": 4.5,
     "usage_time": "3-4x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["fine", "straight", "oily_scalp", "wavy"],
-    "target_goals": ["volume", "hydration"],
-    "key_ingredients": ["panthenol"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Featherlight budget conditioner with pro-vitamin B5 that detangles fine hair without weighing down roots."
+    "suitable_hair_types": [
+      "fine",
+      "straight",
+      "oily_scalp",
+      "wavy"
+    ],
+    "target_goals": [
+      "volume",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "panthenol"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Featherlight budget conditioner with pro-vitamin B5 that detangles fine hair without weighing down roots.",
+    "variant_label": "308 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-cnd-04.jpg",
+    "image_source": "Open Beauty Facts",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Pantene+Sheer+Volume+Weightless+Conditioner+308",
+    "link_type": "store_search",
+    "obf_url": "https://world.openbeautyfacts.org/product/0080878195114"
   },
   {
     "id": "hr-cnd-05",
@@ -1127,11 +2437,33 @@
     "rating": 4.6,
     "usage_time": "3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["dry_scalp", "oily_scalp", "fine", "straight", "wavy", "curly", "color_treated"],
-    "target_goals": ["soothing", "hydration", "scalp_health"],
-    "key_ingredients": ["panthenol", "glycerin"],
+    "suitable_hair_types": [
+      "dry_scalp",
+      "oily_scalp",
+      "fine",
+      "straight",
+      "wavy",
+      "curly",
+      "color_treated"
+    ],
+    "target_goals": [
+      "soothing",
+      "hydration",
+      "scalp_health"
+    ],
+    "key_ingredients": [
+      "panthenol",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free, protein-free, hypoallergenic daily conditioner safe for contact dermatitis, sensitive scalps, and acne-prone back/hairlines."
+    "description": "Fragrance-free, protein-free, hypoallergenic daily conditioner safe for contact dermatitis, sensitive scalps, and acne-prone back/hairlines.",
+    "variant_label": "355 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Vanicream+Free+%26+Clear+Conditioner+355",
+    "link_type": "store_search"
   },
   {
     "id": "hr-cnd-06",
@@ -1145,11 +2477,34 @@
     "rating": 4.7,
     "usage_time": "2-3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["damaged", "color_treated", "curly", "wavy", "thick"],
-    "target_goals": ["damage_repair", "frizz_control", "hydration"],
-    "key_ingredients": ["bond_repair", "argan_oil"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Salon-strength reparative conditioner that restores elasticity and shine to heavily bleached, brittle, or heat-damaged hair."
+    "suitable_hair_types": [
+      "damaged",
+      "color_treated",
+      "curly",
+      "wavy",
+      "thick"
+    ],
+    "target_goals": [
+      "damage_repair",
+      "frizz_control",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "bond_repair",
+      "argan_oil"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Salon-strength reparative conditioner that restores elasticity and shine to heavily bleached, brittle, or heat-damaged hair.",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000482242-no-5",
+    "link_type": "direct_product"
   },
   {
     "id": "hr-cnd-07",
@@ -1163,11 +2518,34 @@
     "rating": 4.6,
     "usage_time": "2-3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["color_treated", "dry_scalp", "wavy", "curly", "damaged"],
-    "target_goals": ["hydration", "frizz_control", "damage_repair"],
-    "key_ingredients": ["rosemary_oil", "glycerin"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Color-protecting creamy conditioner that replenishes dry ends and keeps dyed tones vibrant without harsh salts."
+    "suitable_hair_types": [
+      "color_treated",
+      "dry_scalp",
+      "wavy",
+      "curly",
+      "damaged"
+    ],
+    "target_goals": [
+      "hydration",
+      "frizz_control",
+      "damage_repair"
+    ],
+    "key_ingredients": [
+      "rosemary_oil",
+      "glycerin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Color-protecting creamy conditioner that replenishes dry ends and keeps dyed tones vibrant without harsh salts.",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=L%27Or%C3%A9al+EverPure+Sulfate-Free+Moisture+Conditioner+250",
+    "link_type": "store_search",
+    "obf_url": null
   },
   {
     "id": "hr-cnd-08",
@@ -1181,11 +2559,34 @@
     "rating": 4.6,
     "usage_time": "3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["oily_scalp", "dry_scalp", "straight", "wavy", "fine"],
-    "target_goals": ["dandruff_control", "scalp_health", "volume"],
-    "key_ingredients": ["tea_tree", "rosemary_oil", "panthenol"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Cooling botanical tea-tree and peppermint silicone-free conditioner that refreshes flaky, congested scalps while keeping lengths light."
+    "suitable_hair_types": [
+      "oily_scalp",
+      "dry_scalp",
+      "straight",
+      "wavy",
+      "fine"
+    ],
+    "target_goals": [
+      "dandruff_control",
+      "scalp_health",
+      "volume"
+    ],
+    "key_ingredients": [
+      "tea_tree",
+      "rosemary_oil",
+      "panthenol"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Cooling botanical tea-tree and peppermint silicone-free conditioner that refreshes flaky, congested scalps while keeping lengths light.",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Giovanni+Tea+Tree+Triple+Treat+Invigorating+Conditioner+250",
+    "link_type": "store_search"
   },
   {
     "id": "hr-trt-01",
@@ -1199,11 +2600,33 @@
     "rating": 4.6,
     "usage_time": "PM (daily)",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["fine", "straight", "wavy", "curly", "oily_scalp", "dry_scalp"],
-    "target_goals": ["hair_growth", "volume", "scalp_health"],
-    "key_ingredients": ["peptides", "caffeine"],
+    "suitable_hair_types": [
+      "fine",
+      "straight",
+      "wavy",
+      "curly",
+      "oily_scalp",
+      "dry_scalp"
+    ],
+    "target_goals": [
+      "hair_growth",
+      "volume",
+      "scalp_health"
+    ],
+    "key_ingredients": [
+      "peptides",
+      "caffeine"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free concentrated scalp leave-in serum with Redensyl, Procapil, and caffeine to support thicker, denser-looking hair growth."
+    "description": "Fragrance-free concentrated scalp leave-in serum with Redensyl, Procapil, and caffeine to support thicker, denser-looking hair growth.",
+    "variant_label": "60 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=The+Ordinary+Multi-Peptide+Serum+for+Hair+Density+60",
+    "link_type": "store_search"
   },
   {
     "id": "hr-trt-02",
@@ -1217,11 +2640,33 @@
     "rating": 4.7,
     "usage_time": "1-2x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["damaged", "color_treated", "wavy", "straight", "curly"],
-    "target_goals": ["damage_repair", "frizz_control", "hydration"],
-    "key_ingredients": ["keratin", "collagen_protein"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Viral budget Korean protein hair mask that resurfaces bleached, dry, and snapping split ends in 5 minutes."
+    "suitable_hair_types": [
+      "damaged",
+      "color_treated",
+      "wavy",
+      "straight",
+      "curly"
+    ],
+    "target_goals": [
+      "damage_repair",
+      "frizz_control",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "keratin",
+      "collagen_protein"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Viral budget Korean protein hair mask that resurfaces bleached, dry, and snapping split ends in 5 minutes.",
+    "variant_label": "100 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/89500100002-collagen-ceramide-coating-protein-treatment",
+    "link_type": "direct_product"
   },
   {
     "id": "hr-trt-03",
@@ -1235,11 +2680,36 @@
     "rating": 4.7,
     "usage_time": "2x/week (pre-wash)",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["dry_scalp", "curly", "coily", "wavy", "thick", "damaged"],
-    "target_goals": ["hair_growth", "scalp_health", "hydration", "frizz_control"],
-    "key_ingredients": ["rosemary_oil", "biotin"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Nutrient-rich pre-shampoo rosemary and biotin scalp oil that nourishes dry follicles, softens split ends, and boosts shine."
+    "suitable_hair_types": [
+      "dry_scalp",
+      "curly",
+      "coily",
+      "wavy",
+      "thick",
+      "damaged"
+    ],
+    "target_goals": [
+      "hair_growth",
+      "scalp_health",
+      "hydration",
+      "frizz_control"
+    ],
+    "key_ingredients": [
+      "rosemary_oil",
+      "biotin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Nutrient-rich pre-shampoo rosemary and biotin scalp oil that nourishes dry follicles, softens split ends, and boosts shine.",
+    "variant_label": "59 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-trt-03.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0850001265461",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Mielle+Rosemary+Mint+Scalp+%26+Hair+Strengthening+Oil+59",
+    "link_type": "store_search"
   },
   {
     "id": "hr-trt-04",
@@ -1253,11 +2723,34 @@
     "rating": 4.6,
     "usage_time": "After wash",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["curly", "coily", "thick", "damaged"],
-    "target_goals": ["curl_definition", "frizz_control", "hydration", "damage_repair"],
-    "key_ingredients": ["shea_butter", "argan_oil"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Budget jumbo leave-in curl cream formulated with pure shea butter to hydrate parched curls, prevent breakage, and block humidity frizz."
+    "suitable_hair_types": [
+      "curly",
+      "coily",
+      "thick",
+      "damaged"
+    ],
+    "target_goals": [
+      "curl_definition",
+      "frizz_control",
+      "hydration",
+      "damage_repair"
+    ],
+    "key_ingredients": [
+      "shea_butter",
+      "argan_oil"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Budget jumbo leave-in curl cream formulated with pure shea butter to hydrate parched curls, prevent breakage, and block humidity frizz.",
+    "variant_label": "453 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-trt-04.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0856017000126",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Cantu+Shea+Butter+Leave-In+Conditioning+Repair+Cream+453",
+    "link_type": "store_search"
   },
   {
     "id": "hr-trt-05",
@@ -1271,11 +2764,31 @@
     "rating": 4.5,
     "usage_time": "1-2x/week (pre-wash)",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["oily_scalp", "straight", "wavy", "fine", "curly"],
-    "target_goals": ["dandruff_control", "scalp_health", "oil_control"],
-    "key_ingredients": ["salicylic_acid", "panthenol"],
+    "suitable_hair_types": [
+      "oily_scalp",
+      "straight",
+      "wavy",
+      "fine",
+      "curly"
+    ],
+    "target_goals": [
+      "dandruff_control",
+      "scalp_health",
+      "oil_control"
+    ],
+    "key_ingredients": [
+      "salicylic_acid",
+      "panthenol"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free 2% BHA pre-wash scalp serum that dissolves excess oil, dead skin flakes, and dry-shampoo buildup."
+    "description": "Fragrance-free 2% BHA pre-wash scalp serum that dissolves excess oil, dead skin flakes, and dry-shampoo buildup.",
+    "variant_label": "150 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=The+Inkey+List+Salicylic+Acid+Exfoliating+Scalp+Treatment+150",
+    "link_type": "store_search"
   },
   {
     "id": "hr-trt-06",
@@ -1289,11 +2802,34 @@
     "rating": 4.8,
     "usage_time": "1x/week (leave-in)",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["damaged", "color_treated", "curly", "wavy", "straight", "fine", "thick"],
-    "target_goals": ["damage_repair", "frizz_control"],
-    "key_ingredients": ["bond_repair", "peptides"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Clinical biomimetic peptide leave-in treatment that reconnects broken keratin chains in 4 minutes for severely bleached or heat-damaged hair."
+    "suitable_hair_types": [
+      "damaged",
+      "color_treated",
+      "curly",
+      "wavy",
+      "straight",
+      "fine",
+      "thick"
+    ],
+    "target_goals": [
+      "damage_repair",
+      "frizz_control"
+    ],
+    "key_ingredients": [
+      "bond_repair",
+      "peptides"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Clinical biomimetic peptide leave-in treatment that reconnects broken keratin chains in 4 minutes for severely bleached or heat-damaged hair.",
+    "variant_label": "15 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=K18+Leave-In+Molecular+Repair+Hair+Mask+%2815ml%29+15",
+    "link_type": "store_search"
   },
   {
     "id": "hr-trt-07",
@@ -1307,11 +2843,36 @@
     "rating": 4.7,
     "usage_time": "After wash / daily ends",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["wavy", "curly", "thick", "damaged", "color_treated", "straight"],
-    "target_goals": ["frizz_control", "damage_repair", "hydration"],
-    "key_ingredients": ["argan_oil", "vitamin_e"],
-    "avoid_for": ["fragrance_sensitive", "silicone_free"],
-    "description": "Affordable smoothing argan oil serum that seals split ends, shields against blow-dryer heat, and tames flyaways without greasiness."
+    "suitable_hair_types": [
+      "wavy",
+      "curly",
+      "thick",
+      "damaged",
+      "color_treated",
+      "straight"
+    ],
+    "target_goals": [
+      "frizz_control",
+      "damage_repair",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "argan_oil",
+      "vitamin_e"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "silicone_free"
+    ],
+    "description": "Affordable smoothing argan oil serum that seals split ends, shields against blow-dryer heat, and tames flyaways without greasiness.",
+    "variant_label": "100 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hr-trt-07.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0022796936165",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=OGX+Renewing+%2B+Argan+Oil+of+Morocco+Penetrating+Oil+100",
+    "link_type": "store_search"
   },
   {
     "id": "hr-shp-10",
@@ -1325,11 +2886,35 @@
     "rating": 4.7,
     "usage_time": "2-3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["damaged", "color_treated", "wavy", "curly", "straight", "fine", "dry_scalp"],
-    "target_goals": ["damage_repair", "frizz_control", "scalp_health", "soothing"],
-    "key_ingredients": ["sulfate_free", "squalane", "bisabolol"],
+    "suitable_hair_types": [
+      "damaged",
+      "color_treated",
+      "wavy",
+      "curly",
+      "straight",
+      "fine",
+      "dry_scalp"
+    ],
+    "target_goals": [
+      "damage_repair",
+      "frizz_control",
+      "scalp_health",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "sulfate_free",
+      "squalane",
+      "bisabolol"
+    ],
     "avoid_for": [],
-    "description": "Dermatologist-created 100% fragrance-free, sulfate-free, non-comedogenic shampoo with plant squalane that repairs damaged strands and smooths frizz safely for reactive skin."
+    "description": "Dermatologist-created 100% fragrance-free, sulfate-free, non-comedogenic shampoo with plant squalane that repairs damaged strands and smooths frizz safely for reactive skin.",
+    "variant_label": "255 мл · без отдушек",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=SEEN+Fragrance-Free+Dermatologist+Shampoo+255",
+    "link_type": "store_search"
   },
   {
     "id": "hr-cnd-09",
@@ -1343,11 +2928,34 @@
     "rating": 4.5,
     "usage_time": "2-3x/week",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["damaged", "color_treated", "wavy", "curly", "straight", "fine", "thick", "dry_scalp"],
-    "target_goals": ["frizz_control", "damage_repair", "hydration"],
-    "key_ingredients": ["glycerin", "panthenol"],
+    "suitable_hair_types": [
+      "damaged",
+      "color_treated",
+      "wavy",
+      "curly",
+      "straight",
+      "fine",
+      "thick",
+      "dry_scalp"
+    ],
+    "target_goals": [
+      "frizz_control",
+      "damage_repair",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "glycerin",
+      "panthenol"
+    ],
     "avoid_for": [],
-    "description": "Minimalist budget 100% fragrance-free, silicone-free conditioning lotion that detangles and softens damaged, frizzy hair without irritating sensitive skin."
+    "description": "Minimalist budget 100% fragrance-free, silicone-free conditioning lotion that detangles and softens damaged, frizzy hair without irritating sensitive skin.",
+    "variant_label": "240 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=The+Ordinary+Behentrimonium+Chloride+2%25+Conditioner+240",
+    "link_type": "store_search"
   },
   {
     "id": "hr-trt-08",
@@ -1361,11 +2969,33 @@
     "rating": 4.7,
     "usage_time": "After wash",
     "suitable_skin_types": [],
-    "suitable_hair_types": ["wavy", "curly", "coily", "damaged", "color_treated", "thick"],
-    "target_goals": ["frizz_control", "damage_repair", "curl_definition", "hydration"],
-    "key_ingredients": ["shea_butter", "panthenol"],
+    "suitable_hair_types": [
+      "wavy",
+      "curly",
+      "coily",
+      "damaged",
+      "color_treated",
+      "thick"
+    ],
+    "target_goals": [
+      "frizz_control",
+      "damage_repair",
+      "curl_definition",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "shea_butter",
+      "panthenol"
+    ],
     "avoid_for": [],
-    "description": "Hypoallergenic 100% fragrance-free, silicone-free leave-in smoothing cream that blocks frizz, repairs heat-stressed waves and curls, and adds glossy bounce."
+    "description": "Hypoallergenic 100% fragrance-free, silicone-free leave-in smoothing cream that blocks frizz, repairs heat-stressed waves and curls, and adds glossy bounce.",
+    "variant_label": "237 мл · без отдушек",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Curlsmith+Fragrance-Free+Shine+Cream+%28Leave-In%29+237",
+    "link_type": "store_search"
   },
   {
     "id": "bd-cln-01",
@@ -1378,11 +3008,31 @@
     "estimated_days_supply": 90,
     "rating": 4.7,
     "usage_time": "Ежедневно в душе",
-    "suitable_body_types": ["dry", "normal", "combination"],
-    "target_goals": ["hydration", "soothing"],
-    "key_ingredients": ["glycerin", "stearic_acid"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Mild sulfate-free moisturizing body wash with gentle cleansers and glycerin to wash dry or normal skin without tightness."
+    "suitable_body_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
+    "target_goals": [
+      "hydration",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "glycerin",
+      "stearic_acid"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Mild sulfate-free moisturizing body wash with gentle cleansers and glycerin to wash dry or normal skin without tightness.",
+    "variant_label": "591 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/bd-cln-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8901030873218",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Dove+Deep+Moisture+Body+Wash+591",
+    "link_type": "store_search"
   },
   {
     "id": "bd-cln-02",
@@ -1395,11 +3045,32 @@
     "estimated_days_supply": 60,
     "rating": 4.8,
     "usage_time": "Ежедневно в душе",
-    "suitable_body_types": ["dry", "sensitive", "normal"],
-    "target_goals": ["hydration", "barrier_repair", "soothing"],
-    "key_ingredients": ["niacinamide", "glycerin", "biolipids"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Soap-free lipid-replenishing shower oil with niacinamide that cleanses dry and sensitive body skin softly without stripping."
+    "suitable_body_types": [
+      "dry",
+      "sensitive",
+      "normal"
+    ],
+    "target_goals": [
+      "hydration",
+      "barrier_repair",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "glycerin",
+      "biolipids"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Soap-free lipid-replenishing shower oil with niacinamide that cleanses dry and sensitive body skin softly without stripping.",
+    "variant_label": "200 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Bioderma+Atoderm+Shower+Oil+200",
+    "link_type": "store_search"
   },
   {
     "id": "bd-cln-03",
@@ -1412,11 +3083,32 @@
     "estimated_days_supply": 75,
     "rating": 4.7,
     "usage_time": "3–4 раза в неделю в душе",
-    "suitable_body_types": ["oily", "rough_bumpy", "normal", "sensitive"],
-    "target_goals": ["rough_texture", "body_acne", "barrier_repair"],
-    "key_ingredients": ["salicylic_acid", "ceramides", "niacinamide"],
+    "suitable_body_types": [
+      "oily",
+      "rough_bumpy",
+      "normal",
+      "sensitive"
+    ],
+    "target_goals": [
+      "rough_texture",
+      "body_acne",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "salicylic_acid",
+      "ceramides",
+      "niacinamide"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free salicylic acid and ceramide body wash that smooths rough, bumpy patches on arms, legs, or back."
+    "description": "Fragrance-free salicylic acid and ceramide body wash that smooths rough, bumpy patches on arms, legs, or back.",
+    "variant_label": "236 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/bd-cln-03.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3337875795456",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+SA+Smoothing+Cleanser+%28Body%29+236",
+    "link_type": "store_search"
   },
   {
     "id": "bd-moi-01",
@@ -1429,11 +3121,32 @@
     "estimated_days_supply": 120,
     "rating": 4.8,
     "usage_time": "После душа",
-    "suitable_body_types": ["dry", "normal", "sensitive", "combination"],
-    "target_goals": ["hydration", "barrier_repair", "soothing"],
-    "key_ingredients": ["ceramides", "hyaluronic_acid", "glycerin"],
+    "suitable_body_types": [
+      "dry",
+      "normal",
+      "sensitive",
+      "combination"
+    ],
+    "target_goals": [
+      "hydration",
+      "barrier_repair",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "hyaluronic_acid",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free lightweight body lotion with three ceramides and hyaluronic acid for daily moisture without sticky residue."
+    "description": "Fragrance-free lightweight body lotion with three ceramides and hyaluronic acid for daily moisture without sticky residue.",
+    "variant_label": "473 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/bd-moi-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3337875597210",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Moisturising+Lotion+%28Body%29+473",
+    "link_type": "store_search"
   },
   {
     "id": "bd-moi-02",
@@ -1446,11 +3159,30 @@
     "estimated_days_supply": 75,
     "rating": 4.8,
     "usage_time": "Вечером / после душа",
-    "suitable_body_types": ["dry", "sensitive"],
-    "target_goals": ["barrier_repair", "soothing", "hydration"],
-    "key_ingredients": ["shea_butter", "niacinamide", "glycerin"],
+    "suitable_body_types": [
+      "dry",
+      "sensitive"
+    ],
+    "target_goals": [
+      "barrier_repair",
+      "soothing",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "shea_butter",
+      "niacinamide",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Rich fragrance-free lipid-replenishing balm with shea butter and niacinamide for very dry, itchy, or reactive body skin."
+    "description": "Rich fragrance-free lipid-replenishing balm with shea butter and niacinamide for very dry, itchy, or reactive body skin.",
+    "variant_label": "200 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/bd-moi-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3337875763790",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/89321300001-lipikar-baume-ap",
+    "link_type": "direct_product"
   },
   {
     "id": "bd-moi-03",
@@ -1463,11 +3195,29 @@
     "estimated_days_supply": 80,
     "rating": 4.8,
     "usage_time": "После душа",
-    "suitable_body_types": ["dry", "rough_bumpy", "sensitive"],
-    "target_goals": ["hydration", "rough_texture", "barrier_repair"],
-    "key_ingredients": ["urea", "ceramides"],
+    "suitable_body_types": [
+      "dry",
+      "rough_bumpy",
+      "sensitive"
+    ],
+    "target_goals": [
+      "hydration",
+      "rough_texture",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "urea",
+      "ceramides"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free 10% urea and ceramide lotion formulated for flaky, very dry, or rough skin texture on legs and arms."
+    "description": "Fragrance-free 10% urea and ceramide lotion formulated for flaky, very dry, or rough skin texture on legs and arms.",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/eucerin-10-urea-repair-intensive-los-on-dlja-tela-250-ml-147129625/",
+    "link_type": "direct_product"
   },
   {
     "id": "bd-moi-04",
@@ -1480,11 +3230,32 @@
     "estimated_days_supply": 100,
     "rating": 4.6,
     "usage_time": "После душа",
-    "suitable_body_types": ["normal", "dry", "combination"],
-    "target_goals": ["hydration", "soothing"],
-    "key_ingredients": ["aloe_vera", "glycerin", "petrolatum"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Affordable fast-absorbing daily body lotion with aloe extract and glycerin for everyday hydration."
+    "suitable_body_types": [
+      "normal",
+      "dry",
+      "combination"
+    ],
+    "target_goals": [
+      "hydration",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "aloe_vera",
+      "glycerin",
+      "petrolatum"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Affordable fast-absorbing daily body lotion with aloe extract and glycerin for everyday hydration.",
+    "variant_label": "400 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Vaseline+Intensive+Care+Aloe+Soothe+Lotion+400",
+    "link_type": "store_search"
   },
   {
     "id": "bd-deo-01",
@@ -1497,11 +3268,30 @@
     "estimated_days_supply": 75,
     "rating": 4.6,
     "usage_time": "Утром на чистую кожу",
-    "suitable_body_types": ["normal", "oily", "dry", "combination"],
-    "target_goals": ["odor_control"],
-    "key_ingredients": ["aluminum_chlorohydrate"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Everyday anti-stain antiperspirant roll-on designed for reliable odor and sweat control without white marks on dark clothing."
+    "suitable_body_types": [
+      "normal",
+      "oily",
+      "dry",
+      "combination"
+    ],
+    "target_goals": [
+      "odor_control"
+    ],
+    "key_ingredients": [
+      "aluminum_chlorohydrate"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Everyday anti-stain antiperspirant roll-on designed for reliable odor and sweat control without white marks on dark clothing.",
+    "variant_label": "50 г",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Nivea+Invisible+Black+%26+White+Clear+Roll-On+50",
+    "link_type": "store_search"
   },
   {
     "id": "bd-deo-02",
@@ -1514,11 +3304,28 @@
     "estimated_days_supply": 90,
     "rating": 4.6,
     "usage_time": "Утром на чистую кожу",
-    "suitable_body_types": ["sensitive", "dry", "normal", "oily"],
-    "target_goals": ["odor_control", "soothing"],
-    "key_ingredients": ["aluminum_zirconium"],
+    "suitable_body_types": [
+      "sensitive",
+      "dry",
+      "normal",
+      "oily"
+    ],
+    "target_goals": [
+      "odor_control",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "aluminum_zirconium"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free, dye-free clinical antiperspirant formulated for sensitive underarm skin prone to irritation."
+    "description": "Fragrance-free, dye-free clinical antiperspirant formulated for sensitive underarm skin prone to irritation.",
+    "variant_label": "64 г",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Vanicream+Anti-Perspirant+%2F+Deodorant+64",
+    "link_type": "store_search"
   },
   {
     "id": "bd-trt-01",
@@ -1531,11 +3338,33 @@
     "estimated_days_supply": 110,
     "rating": 4.7,
     "usage_time": "Вечером на проблемные зоны",
-    "suitable_body_types": ["rough_bumpy", "dry", "oily", "normal"],
-    "target_goals": ["rough_texture", "body_acne", "barrier_repair"],
-    "key_ingredients": ["salicylic_acid", "lactic_acid", "ceramides", "niacinamide"],
+    "suitable_body_types": [
+      "rough_bumpy",
+      "dry",
+      "oily",
+      "normal"
+    ],
+    "target_goals": [
+      "rough_texture",
+      "body_acne",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "salicylic_acid",
+      "lactic_acid",
+      "ceramides",
+      "niacinamide"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free exfoliating body cream with salicylic acid, lactic acid, and ceramides for rough arms, legs, or ingrown-prone areas."
+    "description": "Fragrance-free exfoliating body cream with salicylic acid, lactic acid, and ceramides for rough arms, legs, or ingrown-prone areas.",
+    "variant_label": "340 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/bd-trt-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3606000537583",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+SA+Cream+for+Rough+%26+Bumpy+Skin+340",
+    "link_type": "store_search"
   },
   {
     "id": "hl-lip-01",
@@ -1548,11 +3377,28 @@
     "estimated_days_supply": 120,
     "rating": 4.8,
     "usage_time": "По необходимости и на ночь",
-    "suitable_body_types": ["dry", "sensitive", "normal"],
-    "target_goals": ["lip_hydration", "barrier_repair"],
-    "key_ingredients": ["petrolatum"],
+    "suitable_body_types": [
+      "dry",
+      "sensitive",
+      "normal"
+    ],
+    "target_goals": [
+      "lip_hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "petrolatum"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free occlusive petroleum jelly balm that locks in moisture and protects dry, wind-chapped lips."
+    "description": "Fragrance-free occlusive petroleum jelly balm that locks in moisture and protects dry, wind-chapped lips.",
+    "variant_label": "20 г",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hl-lip-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8801619052044",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Vaseline+Lip+Therapy+Original+20",
+    "link_type": "store_search"
   },
   {
     "id": "hl-lip-02",
@@ -1565,11 +3411,30 @@
     "estimated_days_supply": 75,
     "rating": 4.8,
     "usage_time": "В течение дня и на ночь",
-    "suitable_body_types": ["dry", "sensitive", "normal"],
-    "target_goals": ["lip_hydration", "barrier_repair", "soothing"],
-    "key_ingredients": ["panthenol", "shea_butter"],
+    "suitable_body_types": [
+      "dry",
+      "sensitive",
+      "normal"
+    ],
+    "target_goals": [
+      "lip_hydration",
+      "barrier_repair",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "panthenol",
+      "shea_butter"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free 5% panthenol barrier-repair lip balm that comforts cracked, irritated, or retinoid-dried lips."
+    "description": "Fragrance-free 5% panthenol barrier-repair lip balm that comforts cracked, irritated, or retinoid-dried lips.",
+    "variant_label": "8 г",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hl-lip-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/89321100003-cicaplast-levre-b5",
+    "link_type": "direct_product",
+    "obf_url": "https://world.openbeautyfacts.org/product/30106659"
   },
   {
     "id": "hl-lip-03",
@@ -1582,11 +3447,29 @@
     "estimated_days_supply": 70,
     "rating": 4.7,
     "usage_time": "В течение дня",
-    "suitable_body_types": ["dry", "normal"],
-    "target_goals": ["lip_hydration", "soothing"],
-    "key_ingredients": ["shea_butter", "vitamin_e"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Convenient daily moisturizing lip stick with shea butter for soft, non-sticky comfort."
+    "suitable_body_types": [
+      "dry",
+      "normal"
+    ],
+    "target_goals": [
+      "lip_hydration",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "shea_butter",
+      "vitamin_e"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Convenient daily moisturizing lip stick with shea butter for soft, non-sticky comfort.",
+    "variant_label": "4 г",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/89270100010-atoderm-lip-moisturising-stick",
+    "link_type": "direct_product"
   },
   {
     "id": "hl-hnd-01",
@@ -1599,11 +3482,27 @@
     "estimated_days_supply": 90,
     "rating": 4.8,
     "usage_time": "После мытья рук и на ночь",
-    "suitable_body_types": ["dry", "sensitive", "normal"],
-    "target_goals": ["hand_hydration", "barrier_repair"],
-    "key_ingredients": ["glycerin"],
+    "suitable_body_types": [
+      "dry",
+      "sensitive",
+      "normal"
+    ],
+    "target_goals": [
+      "hand_hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Concentrated fragrance-free glycerin hand cream where a pea-sized drop softens dry, winter-chapped hands."
+    "description": "Concentrated fragrance-free glycerin hand cream where a pea-sized drop softens dry, winter-chapped hands.",
+    "variant_label": "50 мл · без отдушек",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Neutrogena+Norwegian+Formula+Hand+Cream+%28Unscented%29+50",
+    "link_type": "store_search"
   },
   {
     "id": "hl-hnd-02",
@@ -1616,11 +3515,30 @@
     "estimated_days_supply": 75,
     "rating": 4.7,
     "usage_time": "После мытья рук",
-    "suitable_body_types": ["dry", "sensitive", "normal"],
-    "target_goals": ["hand_hydration", "barrier_repair", "soothing"],
-    "key_ingredients": ["ceramides", "hyaluronic_acid", "niacinamide"],
+    "suitable_body_types": [
+      "dry",
+      "sensitive",
+      "normal"
+    ],
+    "target_goals": [
+      "hand_hydration",
+      "barrier_repair",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "hyaluronic_acid",
+      "niacinamide"
+    ],
     "avoid_for": [],
-    "description": "Fast-absorbing fragrance-free hand cream with ceramides and hyaluronic acid that leaves no greasy film."
+    "description": "Fast-absorbing fragrance-free hand cream with ceramides and hyaluronic acid that leaves no greasy film.",
+    "variant_label": "50 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Reparative+Hand+Cream+50",
+    "link_type": "store_search"
   },
   {
     "id": "hl-hnd-03",
@@ -1633,11 +3551,29 @@
     "estimated_days_supply": 75,
     "rating": 4.8,
     "usage_time": "По необходимости",
-    "suitable_body_types": ["dry", "sensitive"],
-    "target_goals": ["hand_hydration", "barrier_repair", "soothing"],
-    "key_ingredients": ["niacinamide", "glycerin"],
+    "suitable_body_types": [
+      "dry",
+      "sensitive"
+    ],
+    "target_goals": [
+      "hand_hydration",
+      "barrier_repair",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "niacinamide",
+      "glycerin"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free barrier hand cream with 4% niacinamide and 30% glycerin that resists light washing."
+    "description": "Fragrance-free barrier hand cream with 4% niacinamide and 30% glycerin that resists light washing.",
+    "variant_label": "50 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/hl-hnd-03.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3337875766326",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=La+Roche-Posay+Cicaplast+Mains+50",
+    "link_type": "store_search"
   },
   {
     "id": "fr-prf-01",
@@ -1650,13 +3586,39 @@
     "estimated_days_supply": 240,
     "rating": 4.7,
     "usage_time": "Вечер / прохладная погода (1–2 распыления)",
-    "fragrance_families": ["woody", "fresh", "oriental"],
+    "fragrance_families": [
+      "woody",
+      "fresh",
+      "oriental"
+    ],
     "fragrance_intensity": "strong",
-    "fragrance_occasions": ["evening", "all_season"],
-    "target_goals": ["evening", "all_season", "woody", "fresh"],
-    "key_ingredients": ["bergamot", "ambroxan", "vanilla"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Intense woody-spicy eau de parfum with Calabrian bergamot, peppery freshness, ambroxan, and warm vanilla base."
+    "fragrance_occasions": [
+      "evening",
+      "all_season"
+    ],
+    "target_goals": [
+      "evening",
+      "all_season",
+      "woody",
+      "fresh"
+    ],
+    "key_ingredients": [
+      "bergamot",
+      "ambroxan",
+      "vanilla"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Intense woody-spicy eau de parfum with Calabrian bergamot, peppery freshness, ambroxan, and warm vanilla base.",
+    "variant_label": "60 мл · Eau de Parfum",
+    "gender_focus": "masculine",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/7195500010-sauvage",
+    "link_type": "direct_product"
   },
   {
     "id": "fr-prf-02",
@@ -1669,13 +3631,40 @@
     "estimated_days_supply": 220,
     "rating": 4.8,
     "usage_time": "Офис / вечер (1–2 распыления)",
-    "fragrance_families": ["woody", "citrus", "fresh"],
+    "fragrance_families": [
+      "woody",
+      "citrus",
+      "fresh"
+    ],
     "fragrance_intensity": "moderate",
-    "fragrance_occasions": ["daily_office", "evening", "all_season"],
-    "target_goals": ["daily_office", "evening", "woody", "citrus"],
-    "key_ingredients": ["grapefruit", "cedar", "sandalwood"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Versatile woody-aromatic eau de parfum balancing crisp citrus opening with polished cedar and sandalwood warmth."
+    "fragrance_occasions": [
+      "daily_office",
+      "evening",
+      "all_season"
+    ],
+    "target_goals": [
+      "daily_office",
+      "evening",
+      "woody",
+      "citrus"
+    ],
+    "key_ingredients": [
+      "grapefruit",
+      "cedar",
+      "sandalwood"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Versatile woody-aromatic eau de parfum balancing crisp citrus opening with polished cedar and sandalwood warmth.",
+    "variant_label": "50 мл · Eau de Parfum",
+    "gender_focus": "masculine",
+    "image_url": "/static/images/products/fr-prf-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/7042000013-bleu-de-chanel",
+    "link_type": "direct_product",
+    "obf_url": "https://world.openbeautyfacts.org/product/0008309124568"
   },
   {
     "id": "fr-prf-03",
@@ -1688,13 +3677,39 @@
     "estimated_days_supply": 150,
     "rating": 4.7,
     "usage_time": "Днём / офис (2–3 распыления)",
-    "fragrance_families": ["fresh", "woody", "clean_musk"],
+    "fragrance_families": [
+      "fresh",
+      "woody",
+      "clean_musk"
+    ],
     "fragrance_intensity": "light",
-    "fragrance_occasions": ["daily_office", "sport_casual", "all_season"],
-    "target_goals": ["daily_office", "sport_casual", "fresh", "woody"],
-    "key_ingredients": ["sea_salt", "sage", "ambrette"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Airy, skin-close cologne blending mineral sea salt with herbal sage — unobtrusive for office and everyday wear."
+    "fragrance_occasions": [
+      "daily_office",
+      "sport_casual",
+      "all_season"
+    ],
+    "target_goals": [
+      "daily_office",
+      "sport_casual",
+      "fresh",
+      "woody"
+    ],
+    "key_ingredients": [
+      "sea_salt",
+      "sage",
+      "ambrette"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Airy, skin-close cologne blending mineral sea salt with herbal sage — unobtrusive for office and everyday wear.",
+    "variant_label": "30 мл · Cologne",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Jo+Malone+Wood+Sage+%26+Sea+Salt+Cologne+30",
+    "link_type": "store_search"
   },
   {
     "id": "fr-prf-04",
@@ -1707,13 +3722,38 @@
     "estimated_days_supply": 150,
     "rating": 4.7,
     "usage_time": "Днём / офис (1–2 распыления)",
-    "fragrance_families": ["floral", "fresh", "citrus"],
+    "fragrance_families": [
+      "floral",
+      "fresh",
+      "citrus"
+    ],
     "fragrance_intensity": "light",
-    "fragrance_occasions": ["daily_office", "all_season"],
-    "target_goals": ["daily_office", "floral", "fresh"],
-    "key_ingredients": ["yuzu", "peony", "musk"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Crisp, light floral-fruity eau de toilette with chilled yuzu, peony, and soft musk suitable for daytime wear."
+    "fragrance_occasions": [
+      "daily_office",
+      "all_season"
+    ],
+    "target_goals": [
+      "daily_office",
+      "floral",
+      "fresh"
+    ],
+    "key_ingredients": [
+      "yuzu",
+      "peony",
+      "musk"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Crisp, light floral-fruity eau de toilette with chilled yuzu, peony, and soft musk suitable for daytime wear.",
+    "variant_label": "30 мл · Eau de Toilette",
+    "gender_focus": "feminine",
+    "image_url": "/static/images/products/fr-prf-04.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8719979528546",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Versace+Bright+Crystal+Eau+de+Toilette+30",
+    "link_type": "store_search"
   },
   {
     "id": "fr-prf-05",
@@ -1726,13 +3766,40 @@
     "estimated_days_supply": 240,
     "rating": 4.6,
     "usage_time": "Повседневно / после душа",
-    "fragrance_families": ["citrus", "fresh", "clean_musk"],
+    "fragrance_families": [
+      "citrus",
+      "fresh",
+      "clean_musk"
+    ],
     "fragrance_intensity": "light",
-    "fragrance_occasions": ["daily_office", "sport_casual", "all_season"],
-    "target_goals": ["daily_office", "sport_casual", "citrus", "fresh"],
-    "key_ingredients": ["bergamot", "green_tea", "musk"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Classic budget unisex citrus-green eau de toilette with light projection for casual daily wear and warm weather."
+    "fragrance_occasions": [
+      "daily_office",
+      "sport_casual",
+      "all_season"
+    ],
+    "target_goals": [
+      "daily_office",
+      "sport_casual",
+      "citrus",
+      "fresh"
+    ],
+    "key_ingredients": [
+      "bergamot",
+      "green_tea",
+      "musk"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Classic budget unisex citrus-green eau de toilette with light projection for casual daily wear and warm weather.",
+    "variant_label": "100 мл · Eau de Toilette",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/fr-prf-05.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8719979523701",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Calvin+Klein+CK+One+Eau+de+Toilette+100",
+    "link_type": "store_search"
   },
   {
     "id": "fr-prf-06",
@@ -1745,13 +3812,38 @@
     "estimated_days_supply": 150,
     "rating": 4.6,
     "usage_time": "Днём / в жару",
-    "fragrance_families": ["citrus", "fresh"],
+    "fragrance_families": [
+      "citrus",
+      "fresh"
+    ],
     "fragrance_intensity": "light",
-    "fragrance_occasions": ["daily_office", "sport_casual"],
-    "target_goals": ["daily_office", "sport_casual", "citrus", "fresh"],
-    "key_ingredients": ["green_tea", "lemon", "mint"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Very affordable, crisp green tea and lemon mist-like eau de toilette with gentle, non-overpowering sillage."
+    "fragrance_occasions": [
+      "daily_office",
+      "sport_casual"
+    ],
+    "target_goals": [
+      "daily_office",
+      "sport_casual",
+      "citrus",
+      "fresh"
+    ],
+    "key_ingredients": [
+      "green_tea",
+      "lemon",
+      "mint"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Very affordable, crisp green tea and lemon mist-like eau de toilette with gentle, non-overpowering sillage.",
+    "variant_label": "50 мл · Eau de Toilette",
+    "gender_focus": "feminine",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/7360200001-green-tea",
+    "link_type": "direct_product"
   },
   {
     "id": "fr-prf-07",
@@ -1764,13 +3856,39 @@
     "estimated_days_supply": 240,
     "rating": 4.6,
     "usage_time": "День / вечер (1–2 распыления)",
-    "fragrance_families": ["woody", "gourmand", "floral"],
+    "fragrance_families": [
+      "woody",
+      "gourmand",
+      "floral"
+    ],
     "fragrance_intensity": "moderate",
-    "fragrance_occasions": ["evening", "daily_office", "all_season"],
-    "target_goals": ["evening", "daily_office", "woody", "gourmand"],
-    "key_ingredients": ["sandalwood", "praline", "jasmine"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Accessible creamy sandalwood, soft jasmine, and light praline eau de parfum with cozy moderate projection."
+    "fragrance_occasions": [
+      "evening",
+      "daily_office",
+      "all_season"
+    ],
+    "target_goals": [
+      "evening",
+      "daily_office",
+      "woody",
+      "gourmand"
+    ],
+    "key_ingredients": [
+      "sandalwood",
+      "praline",
+      "jasmine"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Accessible creamy sandalwood, soft jasmine, and light praline eau de parfum with cozy moderate projection.",
+    "variant_label": "100 мл · Eau de Parfum",
+    "gender_focus": "feminine",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Zara+Fields+at+Nightfall+Eau+de+Parfum+100",
+    "link_type": "store_search"
   },
   {
     "id": "fr-prf-08",
@@ -1783,13 +3901,38 @@
     "estimated_days_supply": 180,
     "rating": 4.8,
     "usage_time": "Вечер / особые случаи (1–2 распыления)",
-    "fragrance_families": ["floral", "oriental", "gourmand"],
+    "fragrance_families": [
+      "floral",
+      "oriental",
+      "gourmand"
+    ],
     "fragrance_intensity": "strong",
-    "fragrance_occasions": ["evening", "all_season"],
-    "target_goals": ["evening", "floral", "oriental"],
-    "key_ingredients": ["lavender", "orange_blossom", "vanilla"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Bold floral-oriental eau de parfum combining crisp lavender, orange blossom, and rich Madagascar vanilla."
+    "fragrance_occasions": [
+      "evening",
+      "all_season"
+    ],
+    "target_goals": [
+      "evening",
+      "floral",
+      "oriental"
+    ],
+    "key_ingredients": [
+      "lavender",
+      "orange_blossom",
+      "vanilla"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Bold floral-oriental eau de parfum combining crisp lavender, orange blossom, and rich Madagascar vanilla.",
+    "variant_label": "30 мл · Eau de Parfum",
+    "gender_focus": "feminine",
+    "image_url": "/static/images/products/fr-prf-08.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3614272648418",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/7822800006-libre",
+    "link_type": "direct_product"
   },
   {
     "id": "mk-bas-01",
@@ -1802,14 +3945,35 @@
     "estimated_days_supply": 75,
     "rating": 4.8,
     "usage_time": "Утром поверх SPF",
-    "suitable_skin_types": ["normal", "dry", "combination", "sensitive"],
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "sensitive"
+    ],
     "makeup_finish": "natural",
     "makeup_coverage": "sheer",
     "requires_shade_match": true,
-    "target_goals": ["even_tone", "natural_look"],
-    "key_ingredients": ["ginseng", "glycerin"],
-    "avoid_for": ["fragrance_sensitive", "silicone_free"],
-    "description": "Lightweight sheer-to-light BB cream that evens skin tone with a soft-matte natural skin finish. Requires selecting a matching shade."
+    "target_goals": [
+      "even_tone",
+      "natural_look"
+    ],
+    "key_ingredients": [
+      "ginseng",
+      "glycerin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "silicone_free"
+    ],
+    "description": "Lightweight sheer-to-light BB cream that evens skin tone with a soft-matte natural skin finish. Requires selecting a matching shade.",
+    "variant_label": "15 мл · оттенок Nude (на странице магазина доступны и другие оттенки)",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/9400300009-nude",
+    "link_type": "direct_product"
   },
   {
     "id": "mk-bas-02",
@@ -1822,14 +3986,33 @@
     "estimated_days_supply": 150,
     "rating": 4.6,
     "usage_time": "Утром поверх ухода",
-    "suitable_skin_types": ["dry", "normal", "combination"],
+    "suitable_skin_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
     "makeup_finish": "dewy",
     "makeup_coverage": "medium",
     "requires_shade_match": true,
-    "target_goals": ["even_tone", "dewy_glow"],
-    "key_ingredients": ["hyaluronic_acid", "ceramides"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Budget-friendly medium-coverage dewy BB cream that conceals redness smoothly. Shade selection needed (undertones lean cool/neutral)."
+    "target_goals": [
+      "even_tone",
+      "dewy_glow"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid",
+      "ceramides"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Budget-friendly medium-coverage dewy BB cream that conceals redness smoothly. Shade selection needed (undertones lean cool/neutral).",
+    "variant_label": "50 мл · оттенок выбирается при покупке",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Missha+M+Perfect+Cover+BB+Cream+50",
+    "link_type": "store_search"
   },
   {
     "id": "mk-bas-03",
@@ -1842,14 +4025,35 @@
     "estimated_days_supply": 120,
     "rating": 4.6,
     "usage_time": "Утром поверх SPF",
-    "suitable_skin_types": ["oily", "combination", "normal", "acne_prone"],
+    "suitable_skin_types": [
+      "oily",
+      "combination",
+      "normal",
+      "acne_prone"
+    ],
     "makeup_finish": "matte",
     "makeup_coverage": "medium",
     "requires_shade_match": true,
-    "target_goals": ["even_tone", "matte_finish"],
-    "key_ingredients": ["kaolin", "glycerin"],
-    "avoid_for": ["silicone_free"],
-    "description": "Affordable fragrance-free matte liquid foundation for oily and combination skin with wide shade range; confirm exact shade before purchase."
+    "target_goals": [
+      "even_tone",
+      "matte_finish"
+    ],
+    "key_ingredients": [
+      "kaolin",
+      "glycerin"
+    ],
+    "avoid_for": [
+      "silicone_free"
+    ],
+    "description": "Affordable fragrance-free matte liquid foundation for oily and combination skin with wide shade range; confirm exact shade before purchase.",
+    "variant_label": "30 мл · оттенок выбирается при покупке",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/mk-bas-03.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3600531324513",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Maybelline+Fit+Me+Matte+%2B+Poreless+Foundation+30",
+    "link_type": "store_search"
   },
   {
     "id": "mk-eye-01",
@@ -1865,10 +4069,23 @@
     "makeup_finish": "natural",
     "makeup_coverage": "buildable",
     "requires_shade_match": false,
-    "target_goals": ["defined_eyes", "natural_look"],
-    "key_ingredients": ["carnauba_wax"],
+    "target_goals": [
+      "defined_eyes",
+      "natural_look"
+    ],
+    "key_ingredients": [
+      "carnauba_wax"
+    ],
     "avoid_for": [],
-    "description": "Budget volumizing black mascara that defines lashes without needing shade matching."
+    "description": "Budget volumizing black mascara that defines lashes without needing shade matching.",
+    "variant_label": "12 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/mk-eye-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/4250947516027",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Essence+Lash+Princess+False+Lash+Effect+Mascara+12",
+    "link_type": "store_search"
   },
   {
     "id": "mk-eye-02",
@@ -1884,10 +4101,23 @@
     "makeup_finish": "natural",
     "makeup_coverage": "buildable",
     "requires_shade_match": false,
-    "target_goals": ["defined_eyes", "natural_look"],
-    "key_ingredients": ["bamboo_extract"],
+    "target_goals": [
+      "defined_eyes",
+      "natural_look"
+    ],
+    "key_ingredients": [
+      "bamboo_extract"
+    ],
     "avoid_for": [],
-    "description": "Lengthening flexible-wand mascara that separates lashes cleanly and resists smudging during the day."
+    "description": "Lengthening flexible-wand mascara that separates lashes cleanly and resists smudging during the day.",
+    "variant_label": "7 мл",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/mk-eye-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/30147317",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19760336498-lash-sensational-sky-high",
+    "link_type": "direct_product"
   },
   {
     "id": "mk-eye-03",
@@ -1903,10 +4133,22 @@
     "makeup_finish": "natural",
     "makeup_coverage": "sheer",
     "requires_shade_match": false,
-    "target_goals": ["natural_look", "defined_eyes"],
-    "key_ingredients": ["panthenol"],
+    "target_goals": [
+      "natural_look",
+      "defined_eyes"
+    ],
+    "key_ingredients": [
+      "panthenol"
+    ],
     "avoid_for": [],
-    "description": "Clear non-sticky brow setting gel that works for every hair color without requiring shade selection."
+    "description": "Clear non-sticky brow setting gel that works for every hair color without requiring shade selection.",
+    "variant_label": "9 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=NYX+Control+Freak+Eyebrow+Gel+9",
+    "link_type": "store_search"
   },
   {
     "id": "mk-lip-01",
@@ -1922,10 +4164,26 @@
     "makeup_finish": "dewy",
     "makeup_coverage": "sheer",
     "requires_shade_match": true,
-    "target_goals": ["lip_color", "dewy_glow", "natural_look"],
-    "key_ingredients": ["hyaluronic_acid"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Hydrating sheer glossy lip finish with hyaluronic acid; choose clear or preferred tint shade before buying."
+    "target_goals": [
+      "lip_color",
+      "dewy_glow",
+      "natural_look"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Hydrating sheer glossy lip finish with hyaluronic acid; choose clear or preferred tint shade before buying.",
+    "variant_label": "5 мл · оттенок выбирается при покупке",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/mk-lip-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3600531609719",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Maybelline+Lifter+Gloss+5",
+    "link_type": "store_search"
   },
   {
     "id": "mk-lip-02",
@@ -1941,10 +4199,25 @@
     "makeup_finish": "dewy",
     "makeup_coverage": "buildable",
     "requires_shade_match": true,
-    "target_goals": ["lip_color", "dewy_glow"],
-    "key_ingredients": ["glycerin"],
-    "avoid_for": ["fragrance_sensitive"],
-    "description": "Long-wearing Korean glossy lip tint with buildable color; exact shade depends on your undertone and preference."
+    "target_goals": [
+      "lip_color",
+      "dewy_glow"
+    ],
+    "key_ingredients": [
+      "glycerin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Long-wearing Korean glossy lip tint with buildable color; exact shade depends on your undertone and preference.",
+    "variant_label": "6 мл · оттенок выбирается при покупке",
+    "gender_focus": "unisex",
+    "image_url": "/static/images/products/mk-lip-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8809625242718",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Rom%26nd+Juicy+Lasting+Tint+6",
+    "link_type": "store_search"
   },
   {
     "id": "mk-lip-03",
@@ -1960,9 +4233,884 @@
     "makeup_finish": "natural",
     "makeup_coverage": "sheer",
     "requires_shade_match": false,
-    "target_goals": ["lip_color", "natural_look"],
-    "key_ingredients": ["castor_oil", "vitamin_e"],
+    "target_goals": [
+      "lip_color",
+      "natural_look"
+    ],
+    "key_ingredients": [
+      "castor_oil",
+      "vitamin_e"
+    ],
     "avoid_for": [],
-    "description": "Fragrance-free sheer balmy berry tint that adapts subtly across natural lip tones without heavy pigment."
+    "description": "Fragrance-free sheer balmy berry tint that adapts subtly across natural lip tones without heavy pigment.",
+    "variant_label": "2 мл",
+    "gender_focus": "unisex",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000126321-almost-lipstick",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-shv-01",
+    "name": "Nivea Men Sensitive Shaving Gel",
+    "brand": "Nivea",
+    "domain": "grooming",
+    "category": "shaving_prep",
+    "variant_label": "200 мл · без спирта, для чувствительной кожи",
+    "gender_focus": "masculine",
+    "price_usd": 5.5,
+    "size_ml": 200,
+    "estimated_days_supply": 75,
+    "rating": 4.7,
+    "usage_time": "Во время бритья",
+    "suitable_skin_types": [
+      "sensitive",
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "soothing",
+      "shaving_comfort"
+    ],
+    "key_ingredients": [
+      "chamomile",
+      "vitamin_e"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Alcohol-free budget shaving gel with chamomile and Vitamin E designed to soften stubble and reduce razor burn on sensitive skin.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/1050800008-dlja-chuvstvitel-noj-kozhi",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-shv-02",
+    "name": "Gillette Series Sensitive Shave Gel",
+    "brand": "Gillette",
+    "domain": "grooming",
+    "category": "shaving_prep",
+    "variant_label": "200 мл · с алоэ вера",
+    "gender_focus": "masculine",
+    "price_usd": 7.5,
+    "size_ml": 200,
+    "estimated_days_supply": 75,
+    "rating": 4.6,
+    "usage_time": "Во время бритья",
+    "suitable_skin_types": [
+      "sensitive",
+      "normal",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "shaving_comfort",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "aloe_vera",
+      "glycerin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Rich-lather aloe shave gel that cushions razor blades for smooth glide and helps protect skin from nicks and irritation.",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/gillette-sensitive-dlja-chuvstvitel-noi-kozhi-s-evkaliptom-gel-dlja-brit-ja-200-ml-103159389/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-shv-03",
+    "name": "Proraso Shaving Cream Sensitive White",
+    "brand": "Proraso",
+    "domain": "grooming",
+    "category": "shaving_prep",
+    "variant_label": "150 мл · зелёный чай и овёс",
+    "gender_focus": "masculine",
+    "price_usd": 12.0,
+    "size_ml": 150,
+    "estimated_days_supply": 90,
+    "rating": 4.8,
+    "usage_time": "Во время бритья",
+    "suitable_skin_types": [
+      "sensitive",
+      "dry",
+      "normal"
+    ],
+    "target_goals": [
+      "shaving_comfort",
+      "soothing",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "oat_extract",
+      "green_tea",
+      "glycerin"
+    ],
+    "avoid_for": [],
+    "description": "Italian barber shaving cream with oatmeal extract and green tea that builds a dense protective cushion for easily irritated skin.",
+    "image_url": "/static/images/products/gr-shv-03.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8004395001231",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/83510100015-dlja-chuvstvitel-noj-kozhi",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-aft-01",
+    "name": "Nivea Men Sensitive Post Shave Balm",
+    "brand": "Nivea",
+    "domain": "grooming",
+    "category": "aftershave",
+    "variant_label": "100 мл · бальзам без спирта",
+    "gender_focus": "masculine",
+    "price_usd": 8.0,
+    "size_ml": 100,
+    "estimated_days_supply": 90,
+    "rating": 4.8,
+    "usage_time": "Сразу после бритья",
+    "suitable_skin_types": [
+      "sensitive",
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "aftershave_soothing",
+      "soothing",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "chamomile",
+      "vitamin_e",
+      "glycerin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Fast-absorbing alcohol-free post-shave balm that calms post-razor redness, burning, and tightness without greasiness.",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/1050800012-dlja-chuvstvitel-noj-kozhi",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-aft-02",
+    "name": "Proraso After Shave Balm Sensitive",
+    "brand": "Proraso",
+    "domain": "grooming",
+    "category": "aftershave",
+    "variant_label": "100 мл · белая линия, без спирта",
+    "gender_focus": "masculine",
+    "price_usd": 16.0,
+    "size_ml": 100,
+    "estimated_days_supply": 90,
+    "rating": 4.8,
+    "usage_time": "Сразу после бритья",
+    "suitable_skin_types": [
+      "sensitive",
+      "dry",
+      "normal",
+      "combination"
+    ],
+    "target_goals": [
+      "aftershave_soothing",
+      "soothing",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "oat_extract",
+      "green_tea",
+      "vitamin_e"
+    ],
+    "avoid_for": [],
+    "description": "Alcohol-free soothing Italian after-shave lotion enriched with oat extract and green tea to relieve razor burn.",
+    "image_url": "/static/images/products/gr-aft-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/8004395001071",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/83510100014-after-shaving-balm-sensitive-skin",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-aft-03",
+    "name": "Weleda After Shave Balm",
+    "brand": "Weleda",
+    "domain": "grooming",
+    "category": "aftershave",
+    "variant_label": "100 мл · с ромашкой и алоэ",
+    "gender_focus": "masculine",
+    "price_usd": 22.0,
+    "size_ml": 100,
+    "estimated_days_supply": 90,
+    "rating": 4.7,
+    "usage_time": "Сразу после бритья",
+    "suitable_skin_types": [
+      "dry",
+      "sensitive",
+      "normal"
+    ],
+    "target_goals": [
+      "aftershave_soothing",
+      "soothing",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "chamomile",
+      "aloe_vera",
+      "jojoba_oil"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Botanical cooling after-shave balm with organic chamomile, aloe vera, and jojoba oil to comfort freshly shaved skin.",
+    "image_url": "/static/images/products/gr-aft-03.jpg",
+    "image_source": "Open Beauty Facts",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Weleda+After+Shave+Balm+100",
+    "link_type": "store_search",
+    "obf_url": "https://world.openbeautyfacts.org/product/7611916117947"
+  },
+  {
+    "id": "gr-brd-01",
+    "name": "L'Oréal Men Expert Barber Club Beard Oil",
+    "brand": "L'Oréal Paris",
+    "domain": "grooming",
+    "category": "beard_care",
+    "variant_label": "30 мл · масло с кедровым деревом",
+    "gender_focus": "masculine",
+    "price_usd": 11.0,
+    "size_ml": 30,
+    "estimated_days_supply": 90,
+    "rating": 4.7,
+    "usage_time": "Утром / после умывания (2–3 капли)",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "sensitive"
+    ],
+    "target_goals": [
+      "beard_softening",
+      "soothing"
+    ],
+    "key_ingredients": [
+      "cedarwood_oil",
+      "vitamin_e"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Lightweight cedarwood beard and skin oil that softens coarse facial hair and eases itchiness underneath the beard.",
+    "image_url": "/static/images/products/gr-brd-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3600523610204",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=L%27Or%C3%A9al+Men+Expert+Barber+Club+Beard+Oil+30",
+    "link_type": "store_search"
+  },
+  {
+    "id": "gr-brd-02",
+    "name": "Bulldog Original Beard Balm",
+    "brand": "Bulldog",
+    "domain": "grooming",
+    "category": "beard_care",
+    "variant_label": "75 мл · бальзам с алоэ и зелёным чаем",
+    "gender_focus": "masculine",
+    "price_usd": 13.0,
+    "size_ml": 75,
+    "estimated_days_supply": 90,
+    "rating": 4.6,
+    "usage_time": "Утром на чистую бороду",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "sensitive",
+      "combination"
+    ],
+    "target_goals": [
+      "beard_softening",
+      "beard_styling",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "aloe_vera",
+      "green_tea",
+      "shea_butter"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Fast-absorbing conditioning beard balm that tames stray hairs, adds light shape, and hydrates dry skin beneath.",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Bulldog+Original+Beard+Balm+75",
+    "link_type": "store_search"
+  },
+  {
+    "id": "gr-brd-03",
+    "name": "Proraso Beard Oil Wood & Spice",
+    "brand": "Proraso",
+    "domain": "grooming",
+    "category": "beard_care",
+    "variant_label": "30 мл · масло для длинной и жёсткой бороды",
+    "gender_focus": "masculine",
+    "price_usd": 18.0,
+    "size_ml": 30,
+    "estimated_days_supply": 100,
+    "rating": 4.8,
+    "usage_time": "Ежедневно (3–4 капли)",
+    "suitable_skin_types": [
+      "dry",
+      "normal",
+      "combination"
+    ],
+    "target_goals": [
+      "beard_softening",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "macadamia_oil",
+      "avocado_oil",
+      "vitamin_e"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Rich macadamia and avocado oil blend formulated for medium-to-long beards to tame frizz and soften stiff bristles.",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Proraso+Beard+Oil+Wood+%26+Spice+30",
+    "link_type": "store_search"
+  },
+  {
+    "id": "hr-htp-01",
+    "name": "TRESemmé Thermal Creations Heat Tamer Spray",
+    "brand": "TRESemmé",
+    "domain": "haircare",
+    "category": "heat_protectant",
+    "variant_label": "236 мл · спрей до 230 °C",
+    "gender_focus": "unisex",
+    "price_usd": 7.5,
+    "size_ml": 236,
+    "estimated_days_supply": 120,
+    "rating": 4.7,
+    "usage_time": "Перед сушкой феном или укладкой",
+    "suitable_hair_types": [
+      "straight",
+      "wavy",
+      "curly",
+      "fine",
+      "thick",
+      "damaged",
+      "color_treated"
+    ],
+    "target_goals": [
+      "heat_protection",
+      "frizz_control",
+      "damage_repair"
+    ],
+    "key_ingredients": [
+      "glycerin",
+      "panthenol"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Budget protective mist shielding strands up to 230°C during blow-drying, straightening, or curling.",
+    "image_url": "/static/images/products/hr-htp-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0055451789400",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/tresemme-thermal-creations-sprei-236-ml-106032229/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "hr-htp-02",
+    "name": "L'Oréal Paris Elvive Dream Lengths Heat Slayer",
+    "brand": "L'Oréal Paris",
+    "domain": "haircare",
+    "category": "heat_protectant",
+    "variant_label": "150 мл · несмываемый спрей-термозащита",
+    "gender_focus": "unisex",
+    "price_usd": 12.0,
+    "size_ml": 150,
+    "estimated_days_supply": 90,
+    "rating": 4.6,
+    "usage_time": "На влажные волосы перед феном",
+    "suitable_hair_types": [
+      "straight",
+      "wavy",
+      "curly",
+      "damaged",
+      "color_treated",
+      "thick"
+    ],
+    "target_goals": [
+      "heat_protection",
+      "frizz_control",
+      "damage_repair"
+    ],
+    "key_ingredients": [
+      "castor_oil",
+      "niacinamide",
+      "panthenol"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Lightweight anti-frizz thermal spray protecting hair up to 230°C while keeping lengths smooth without stiffness.",
+    "image_url": "/static/images/products/hr-htp-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/3600523966806",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=L%27Or%C3%A9al+Paris+Elvive+Dream+Lengths+Heat+Slayer+150",
+    "link_type": "store_search"
+  },
+  {
+    "id": "hr-htp-03",
+    "name": "Olaplex No. 9 Bond Protector Nourishing Hair Serum",
+    "brand": "Olaplex",
+    "domain": "haircare",
+    "category": "heat_protectant",
+    "variant_label": "90 мл · сыворотка-термозащита до 232 °C",
+    "gender_focus": "unisex",
+    "price_usd": 30.0,
+    "size_ml": 90,
+    "estimated_days_supply": 120,
+    "rating": 4.7,
+    "usage_time": "На влажные волосы перед укладкой",
+    "suitable_hair_types": [
+      "damaged",
+      "color_treated",
+      "straight",
+      "wavy",
+      "curly",
+      "coily",
+      "fine",
+      "thick"
+    ],
+    "target_goals": [
+      "heat_protection",
+      "damage_repair",
+      "frizz_control"
+    ],
+    "key_ingredients": [
+      "bond_repair",
+      "antioxidants"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Silicone-free antioxidant bond-protecting serum guarding hair against heat tools up to 232°C and daily pollution.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Olaplex+No.+9+Bond+Protector+Nourishing+Hair+Serum+90",
+    "link_type": "store_search"
+  },
+  {
+    "id": "hr-sty-01",
+    "name": "Got2b Glued Blasting Freeze Spray",
+    "brand": "Schwarzkopf",
+    "domain": "haircare",
+    "category": "hair_styling",
+    "variant_label": "300 мл · лак сверхсильной фиксации",
+    "gender_focus": "unisex",
+    "price_usd": 7.5,
+    "size_ml": 300,
+    "estimated_days_supply": 120,
+    "rating": 4.7,
+    "usage_time": "После укладки",
+    "suitable_hair_types": [
+      "straight",
+      "wavy",
+      "curly",
+      "fine",
+      "thick"
+    ],
+    "target_goals": [
+      "hair_styling",
+      "volume"
+    ],
+    "key_ingredients": [
+      "styling_polymers"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "alcohol_sensitive"
+    ],
+    "description": "Budget ultra-strong hold finishing spray that locks structured hairstyles and flyaways in place all day.",
+    "image_url": "/static/images/products/hr-sty-01.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/5012583105091",
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000446686-glued",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "hr-sty-02",
+    "name": "Eco Style Olive Oil Styling Gel",
+    "brand": "Eco Style",
+    "domain": "haircare",
+    "category": "hair_styling",
+    "variant_label": "473 мл · гель для укладки и кудрей без спирта",
+    "gender_focus": "unisex",
+    "price_usd": 7.0,
+    "size_ml": 473,
+    "estimated_days_supply": 150,
+    "rating": 4.7,
+    "usage_time": "На влажные волосы при укладке",
+    "suitable_hair_types": [
+      "curly",
+      "coily",
+      "wavy",
+      "thick"
+    ],
+    "target_goals": [
+      "hair_styling",
+      "curl_definition",
+      "frizz_control"
+    ],
+    "key_ingredients": [
+      "olive_oil",
+      "panthenol"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Alcohol-free budget styling gel with olive oil offering defined curls and sleek hold without flaking.",
+    "image_url": "/static/images/products/hr-sty-02.jpg",
+    "image_source": "Open Beauty Facts",
+    "obf_url": "https://world.openbeautyfacts.org/product/0748378001112",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/eco-style-gel-dlja-ukladki-volos-dlja-vseh-tipov-volos-olivkovoe-maslo-454-g-gel-sil-naja-fiksatsija-454-g-148200763/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "hr-sty-03",
+    "name": "American Crew Fiber",
+    "brand": "American Crew",
+    "domain": "haircare",
+    "category": "hair_styling",
+    "variant_label": "85 г · матовая паста высокой фиксации",
+    "gender_focus": "masculine",
+    "price_usd": 18.0,
+    "size_ml": 85,
+    "estimated_days_supply": 120,
+    "rating": 4.7,
+    "usage_time": "На сухие или слегка влажные волосы",
+    "suitable_hair_types": [
+      "straight",
+      "wavy",
+      "fine",
+      "thick"
+    ],
+    "target_goals": [
+      "hair_styling",
+      "volume"
+    ],
+    "key_ingredients": [
+      "beeswax",
+      "lanolin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Pliable high-hold, low-shine fiber wax that adds fullness and natural matte texture to short and medium hairstyles.",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000309029-fiber",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "hl-ft-01",
+    "name": "Neutrogena Norwegian Formula Foot Cream",
+    "brand": "Neutrogena",
+    "domain": "hands_lips",
+    "category": "foot_care",
+    "variant_label": "100 мл · для сухой и огрубевшей кожи стоп",
+    "gender_focus": "unisex",
+    "price_usd": 7.5,
+    "size_ml": 100,
+    "estimated_days_supply": 80,
+    "rating": 4.7,
+    "usage_time": "Вечером на чистые стопы",
+    "suitable_body_types": [
+      "dry",
+      "normal",
+      "sensitive",
+      "rough_bumpy"
+    ],
+    "target_goals": [
+      "foot_care",
+      "hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "glycerin",
+      "panthenol",
+      "bisabolol"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Concentrated budget glycerin and panthenol foot cream that softens dry heels and rough soles overnight.",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/neutrogena-norvezhskaja-formula-bystro-vpityvajuschiisja-krem-dlja-nog-100-ml-152139351/",
+    "link_type": "direct_product",
+    "obf_url": null
+  },
+  {
+    "id": "hl-ft-02",
+    "name": "Eucerin UreaRepair Plus 10% Urea Foot Cream",
+    "brand": "Eucerin",
+    "domain": "hands_lips",
+    "category": "foot_care",
+    "variant_label": "100 мл · 10% мочевины, без отдушек",
+    "gender_focus": "unisex",
+    "price_usd": 14.0,
+    "size_ml": 100,
+    "estimated_days_supply": 85,
+    "rating": 4.8,
+    "usage_time": "Утром и вечером на стопы",
+    "suitable_body_types": [
+      "dry",
+      "sensitive",
+      "rough_bumpy",
+      "normal"
+    ],
+    "target_goals": [
+      "foot_care",
+      "hydration",
+      "barrier_repair",
+      "rough_texture"
+    ],
+    "key_ingredients": [
+      "urea",
+      "ceramides",
+      "lactic_acid"
+    ],
+    "avoid_for": [],
+    "description": "Fragrance-free 10% urea and ceramide foot cream targeting dry, thickened, and cracked heel skin.",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/search/?text=Eucerin+UreaRepair+Plus+10%25+Urea+Foot+Cream+100",
+    "link_type": "store_search",
+    "obf_url": null
+  },
+  {
+    "id": "hl-ft-03",
+    "name": "CeraVe SA Renewing Foot Cream",
+    "brand": "CeraVe",
+    "domain": "hands_lips",
+    "category": "foot_care",
+    "variant_label": "88 мл · с салициловой кислотой и церамидами",
+    "gender_focus": "unisex",
+    "price_usd": 16.0,
+    "size_ml": 88,
+    "estimated_days_supply": 80,
+    "rating": 4.7,
+    "usage_time": "Вечером на чистые стопы",
+    "suitable_body_types": [
+      "dry",
+      "rough_bumpy",
+      "sensitive",
+      "normal"
+    ],
+    "target_goals": [
+      "foot_care",
+      "rough_texture",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "salicylic_acid",
+      "ceramides",
+      "niacinamide",
+      "hyaluronic_acid"
+    ],
+    "avoid_for": [],
+    "description": "Fragrance-free exfoliating foot cream with salicylic acid and three essential ceramides to smooth rough, flaky heels.",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/cerave-vosstanavlivajuschii-krem-dlja-nog-dlja-ochen-suhoi-ogrubevshei-kozhi-88-ml-100752984/",
+    "link_type": "direct_product",
+    "obf_url": null
+  },
+  {
+    "id": "sk-rmv-01",
+    "name": "Garnier SkinActive Micellar Cleansing Water (Pink Cap)",
+    "brand": "Garnier",
+    "domain": "skincare",
+    "category": "makeup_remover",
+    "variant_label": "400 мл · розовая крышка, без отдушек",
+    "gender_focus": "unisex",
+    "price_usd": 8.0,
+    "size_ml": 400,
+    "estimated_days_supply": 120,
+    "rating": 4.8,
+    "usage_time": "Вечером перед умыванием",
+    "suitable_skin_types": [
+      "sensitive",
+      "normal",
+      "dry",
+      "combination",
+      "oily",
+      "acne_prone"
+    ],
+    "target_goals": [
+      "makeup_removal",
+      "soothing",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "glycerin",
+      "micelles"
+    ],
+    "avoid_for": [],
+    "description": "Budget fragrance-free micellar water that lifts daily makeup, sunscreen, and surface impurities gently with a cotton pad.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/6030400045-skin-naturals",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-rmv-02",
+    "name": "Bioderma Sensibio H2O Micellar Water",
+    "brand": "Bioderma",
+    "domain": "skincare",
+    "category": "makeup_remover",
+    "variant_label": "250 мл · для чувствительной кожи",
+    "gender_focus": "unisex",
+    "price_usd": 15.0,
+    "size_ml": 250,
+    "estimated_days_supply": 90,
+    "rating": 4.9,
+    "usage_time": "Вечером перед умыванием",
+    "suitable_skin_types": [
+      "sensitive",
+      "dry",
+      "normal",
+      "combination",
+      "oily",
+      "acne_prone"
+    ],
+    "target_goals": [
+      "makeup_removal",
+      "soothing",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "micelles",
+      "cucumber_extract"
+    ],
+    "avoid_for": [],
+    "description": "Fragrance-free dermatological micellar solution formulated for reactive skin and eye makeup removal without stinging.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/89270300002-sensibio-h2o",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-rmv-03",
+    "name": "Banila Co Clean It Zero Cleansing Balm Original",
+    "brand": "Banila Co",
+    "domain": "skincare",
+    "category": "makeup_remover",
+    "variant_label": "100 мл · очищающий бальзам Original",
+    "gender_focus": "unisex",
+    "price_usd": 19.0,
+    "size_ml": 100,
+    "estimated_days_supply": 90,
+    "rating": 4.8,
+    "usage_time": "Вечером (первый этап очищения)",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "makeup_removal",
+      "hydration",
+      "pore_refining"
+    ],
+    "key_ingredients": [
+      "vitamin_e",
+      "glycerin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Sherbet-to-oil Korean cleansing balm that melts waterproof mascara, long-wear foundation, and SPF cleanly without tugging.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/banila-co-clean-it-zero-original-nyi-ochischajuschii-bal-zam-100-ml-bal-zam-100-ml-140839665/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-rmv-04",
+    "name": "Manyo Pure Cleansing Oil",
+    "brand": "Manyo",
+    "domain": "skincare",
+    "category": "makeup_remover",
+    "variant_label": "200 мл · гидрофильное масло",
+    "gender_focus": "unisex",
+    "price_usd": 22.0,
+    "size_ml": 200,
+    "estimated_days_supply": 100,
+    "rating": 4.8,
+    "usage_time": "Вечером (первый этап очищения)",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily",
+      "acne_prone"
+    ],
+    "target_goals": [
+      "makeup_removal",
+      "pore_refining",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "argan_oil",
+      "jojoba_oil",
+      "olive_oil"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "fungal_acne"
+    ],
+    "description": "Botanical Korean hydrophilic oil that dissolves waterproof makeup, sunscreen, and sebum plugs, rinsing off milky with water.",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000198816-pure-cleansing-oil",
+    "link_type": "direct_product"
   }
 ]

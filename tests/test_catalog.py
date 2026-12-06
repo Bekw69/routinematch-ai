@@ -1,23 +1,63 @@
-"""Unit tests for expanded 6-domain catalog integrity and safe owned-product recognition."""
+"""Unit tests for expanded 7-domain catalog integrity, product card data, and safe owned-product recognition."""
+
+from pathlib import Path
 
 from app.catalog import SLOT_METADATA, get_catalog
+from app.config import FRONTEND_DIR
 from app.models import OwnedProductInput
 
 
-def test_catalog_loaded_across_all_six_domains():
+def test_catalog_loaded_across_all_seven_domains():
     catalog = get_catalog()
-    assert len(catalog.products) >= 100
+    assert len(catalog.products) >= 130
     ids = [p.id for p in catalog.products]
     assert len(ids) == len(set(ids)), "Duplicate product IDs found"
 
     domains_present = {p.domain for p in catalog.products}
-    assert domains_present == {"skincare", "haircare", "bodycare", "hands_lips", "fragrance", "makeup"}
+    assert domains_present == {"skincare", "haircare", "bodycare", "hands_lips", "grooming", "fragrance", "makeup"}
 
+    required_new_slots = {
+        "shaving_prep",
+        "aftershave",
+        "beard_care",
+        "heat_protectant",
+        "hair_styling",
+        "foot_care",
+        "makeup_remover",
+    }
+    slots_present = {p.category for p in catalog.products}
+    assert required_new_slots.issubset(slots_present)
+
+    # Every new category must offer at least 3 choices across budget tiers
+    for slot in required_new_slots:
+        items = [p for p in catalog.products if p.category == slot]
+        assert len(items) >= 3, f"Expected >=3 items in {slot}"
+        prices = sorted(p.price_usd for p in items)
+        assert prices[-1] > prices[0], f"Expected budget variety in {slot}"
+
+    photos_verified = 0
+    direct_links = 0
     for p in catalog.products:
         assert p.price_usd > 0
         assert p.category in SLOT_METADATA
         assert SLOT_METADATA[p.category]["domain"] == p.domain
         assert p.estimated_days_supply >= 30
+        assert p.variant_label.strip() != ""
+        assert p.store_name.strip() != ""
+        assert p.product_url and p.product_url.startswith("https://")
+        assert p.link_type in ("direct_product", "store_search")
+        assert p.gender_focus in ("unisex", "feminine", "masculine")
+        if p.link_type == "direct_product":
+            direct_links += 1
+        if p.image_url:
+            assert p.image_url.startswith("/static/images/products/")
+            rel = p.image_url.replace("/static/", "", 1)
+            img_file = Path(FRONTEND_DIR) / rel
+            assert img_file.exists() and img_file.stat().st_size > 1000, f"Missing image for {p.id}"
+            photos_verified += 1
+
+    assert photos_verified >= 60
+    assert direct_links >= 35
 
 
 def test_dior_sauvage_is_fragrance_never_serum():

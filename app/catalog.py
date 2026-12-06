@@ -1,4 +1,4 @@
-"""Product catalog loader, 6-domain slot metadata, and accurate owned-product recognition."""
+"""Product catalog loader, 7-domain slot metadata, filtering, and accurate owned-product recognition."""
 
 from __future__ import annotations
 
@@ -23,41 +23,51 @@ DOMAIN_LABELS_RU: dict[str, str] = {
     "skincare": "Лицо",
     "haircare": "Волосы и кожа головы",
     "bodycare": "Тело",
-    "hands_lips": "Руки и губы",
+    "hands_lips": "Руки, губы и ноги",
+    "grooming": "Бритьё и борода",
     "fragrance": "Парфюмерия",
     "makeup": "Декоративная косметика",
 }
 
 SLOT_METADATA: dict[str, dict] = {
     # Skincare (face)
-    "cleanser": {"label": "Очищение лица", "domain": "skincare", "is_core": True, "order": 1},
-    "toner_exfoliant": {"label": "Тонер / эксфолиант", "domain": "skincare", "is_core": False, "order": 2},
-    "serum_treatment": {"label": "Сыворотка / актив", "domain": "skincare", "is_core": False, "order": 3},
-    "moisturizer": {"label": "Увлажняющий крем", "domain": "skincare", "is_core": True, "order": 4},
-    "sunscreen": {"label": "Солнцезащита (SPF)", "domain": "skincare", "is_core": True, "order": 5},
+    "makeup_remover": {"label": "Снятие макияжа", "domain": "skincare", "is_core": False, "order": 1},
+    "cleanser": {"label": "Очищение лица", "domain": "skincare", "is_core": True, "order": 2},
+    "toner_exfoliant": {"label": "Тонер / эксфолиант", "domain": "skincare", "is_core": False, "order": 3},
+    "serum_treatment": {"label": "Сыворотка / актив", "domain": "skincare", "is_core": False, "order": 4},
+    "moisturizer": {"label": "Увлажняющий крем", "domain": "skincare", "is_core": True, "order": 5},
+    "sunscreen": {"label": "Солнцезащита (SPF)", "domain": "skincare", "is_core": True, "order": 6},
     # Hair & scalp
-    "shampoo": {"label": "Шампунь", "domain": "haircare", "is_core": True, "order": 6},
-    "conditioner": {"label": "Кондиционер", "domain": "haircare", "is_core": True, "order": 7},
-    "hair_treatment": {"label": "Маска / уход для волос и кожи головы", "domain": "haircare", "is_core": False, "order": 8},
+    "shampoo": {"label": "Шампунь", "domain": "haircare", "is_core": True, "order": 7},
+    "conditioner": {"label": "Кондиционер", "domain": "haircare", "is_core": True, "order": 8},
+    "hair_treatment": {"label": "Маска / уход для волос и кожи головы", "domain": "haircare", "is_core": False, "order": 9},
+    "heat_protectant": {"label": "Термозащита", "domain": "haircare", "is_core": False, "order": 10},
+    "hair_styling": {"label": "Укладка волос", "domain": "haircare", "is_core": False, "order": 11},
     # Bodycare
-    "body_cleanser": {"label": "Очищение тела", "domain": "bodycare", "is_core": True, "order": 9},
-    "body_moisturizer": {"label": "Увлажнение тела", "domain": "bodycare", "is_core": True, "order": 10},
-    "deodorant": {"label": "Дезодорант", "domain": "bodycare", "is_core": False, "order": 11},
-    "body_treatment": {"label": "Целевой уход для тела", "domain": "bodycare", "is_core": False, "order": 12},
-    # Hands & lips
-    "lip_balm": {"label": "Бальзам для губ", "domain": "hands_lips", "is_core": True, "order": 13},
-    "hand_cream": {"label": "Крем для рук", "domain": "hands_lips", "is_core": True, "order": 14},
+    "body_cleanser": {"label": "Очищение тела", "domain": "bodycare", "is_core": True, "order": 12},
+    "body_moisturizer": {"label": "Увлажнение тела", "domain": "bodycare", "is_core": True, "order": 13},
+    "deodorant": {"label": "Дезодорант", "domain": "bodycare", "is_core": False, "order": 14},
+    "body_treatment": {"label": "Целевой уход для тела", "domain": "bodycare", "is_core": False, "order": 15},
+    # Hands, lips & feet
+    "lip_balm": {"label": "Бальзам для губ", "domain": "hands_lips", "is_core": True, "order": 16},
+    "hand_cream": {"label": "Крем для рук", "domain": "hands_lips", "is_core": True, "order": 17},
+    "foot_care": {"label": "Уход за ногами", "domain": "hands_lips", "is_core": False, "order": 18},
+    # Grooming (shaving & beard)
+    "shaving_prep": {"label": "Средство для бритья", "domain": "grooming", "is_core": True, "order": 19},
+    "aftershave": {"label": "Средство после бритья", "domain": "grooming", "is_core": True, "order": 20},
+    "beard_care": {"label": "Уход за бородой", "domain": "grooming", "is_core": False, "order": 21},
     # Optional non-care categories
-    "fragrance": {"label": "Аромат", "domain": "fragrance", "is_core": True, "order": 15},
-    "base_makeup": {"label": "Тон / BB-крем", "domain": "makeup", "is_core": False, "order": 16},
-    "brow_lash": {"label": "Тушь / гель для бровей", "domain": "makeup", "is_core": False, "order": 17},
-    "lip_makeup": {"label": "Макияж губ", "domain": "makeup", "is_core": False, "order": 18},
+    "fragrance": {"label": "Аромат", "domain": "fragrance", "is_core": True, "order": 22},
+    "base_makeup": {"label": "Тон / BB-крем", "domain": "makeup", "is_core": False, "order": 23},
+    "brow_lash": {"label": "Тушь / гель для бровей", "domain": "makeup", "is_core": False, "order": 24},
+    "lip_makeup": {"label": "Макияж губ", "domain": "makeup", "is_core": False, "order": 25},
 }
 
-SKINCARE_SLOTS = ["cleanser", "toner_exfoliant", "serum_treatment", "moisturizer", "sunscreen"]
-HAIRCARE_SLOTS = ["shampoo", "conditioner", "hair_treatment"]
+SKINCARE_SLOTS = ["makeup_remover", "cleanser", "toner_exfoliant", "serum_treatment", "moisturizer", "sunscreen"]
+HAIRCARE_SLOTS = ["shampoo", "conditioner", "hair_treatment", "heat_protectant", "hair_styling"]
 BODYCARE_SLOTS = ["body_cleanser", "body_moisturizer", "deodorant", "body_treatment"]
-HANDS_LIPS_SLOTS = ["lip_balm", "hand_cream"]
+HANDS_LIPS_SLOTS = ["lip_balm", "hand_cream", "foot_care"]
+GROOMING_SLOTS = ["shaving_prep", "aftershave", "beard_care"]
 FRAGRANCE_SLOTS = ["fragrance"]
 MAKEUP_SLOTS = ["base_makeup", "brow_lash", "lip_makeup"]
 
@@ -66,6 +76,7 @@ DOMAIN_SLOTS: dict[str, list[str]] = {
     "haircare": HAIRCARE_SLOTS,
     "bodycare": BODYCARE_SLOTS,
     "hands_lips": HANDS_LIPS_SLOTS,
+    "grooming": GROOMING_SLOTS,
     "fragrance": FRAGRANCE_SLOTS,
     "makeup": MAKEUP_SLOTS,
 }
@@ -74,19 +85,26 @@ DOMAIN_SLOTS: dict[str, list[str]] = {
 # NEVER auto-assigning unknown strings to skincare/serum_treatment.
 UNAMBIGUOUS_CATEGORY_HINTS: list[tuple[str, DomainType, list[str]]] = [
     ("fragrance", "fragrance", ["eau de parfum", "eau de toilette", "cologne", "parfum", "духи", "парфюм", "туалетная вода", "одеколон", " edp", " edt"]),
+    ("aftershave", "grooming", ["after shave", "aftershave", "post shave", "после бритья"]),
+    ("shaving_prep", "grooming", ["shaving gel", "shave gel", "shaving cream", "shaving foam", "для бритья", "пена для бритья", "гель для бритья"]),
+    ("beard_care", "grooming", ["beard oil", "beard balm", "масло для бороды", "бальзам для бороды", "для бороды"]),
+    ("makeup_remover", "skincare", ["micellar", "cleansing balm", "cleansing oil", "makeup remover", "мицелляр", "гидрофильн", "бальзам для снятия макияжа", "снятие макияжа"]),
     ("sunscreen", "skincare", ["sunscreen", "sun cream", "sun fluid", "sun serum", "spf", "солнцезащит"]),
+    ("heat_protectant", "haircare", ["heat protect", "heat tamer", "heat slayer", "thermal", "термозащит"]),
+    ("hair_styling", "haircare", ["styling gel", "hair spray", "hairspray", "pomade", "hair fiber", "hair wax", "лак для волос", "гель для укладки", "паста для укладки"]),
     ("shampoo", "haircare", ["shampoo", "шампунь"]),
     ("conditioner", "haircare", ["conditioner", "кондиционер для волос", "бальзам для волос"]),
     ("hair_treatment", "haircare", ["hair mask", "маска для волос", "scalp serum", "сыворотка для кожи головы", "hair oil", "масло для волос", "leave-in"]),
     ("deodorant", "bodycare", ["deodorant", "antiperspirant", "anti-perspirant", "дезодорант", "антиперспирант"]),
     ("body_cleanser", "bodycare", ["body wash", "shower gel", "shower oil", "гель для душа", "масло для душа"]),
     ("body_moisturizer", "bodycare", ["body lotion", "body cream", "body balm", "крем для тела", "лосьон для тела"]),
+    ("foot_care", "hands_lips", ["foot cream", "heel balm", "крем для ног", "крем для стоп", "для пяток"]),
     ("lip_balm", "hands_lips", ["lip balm", "lip therapy", "бальзам для губ", "гигиеническая помада"]),
     ("hand_cream", "hands_lips", ["hand cream", "крем для рук"]),
     ("base_makeup", "makeup", ["bb cream", "cc cream", "foundation", "тональн", "бб крем", "консилер", "concealer"]),
     ("brow_lash", "makeup", ["mascara", "eyebrow gel", "brow gel", "тушь", "гель для бровей"]),
     ("lip_makeup", "makeup", ["lipstick", "lip gloss", "lip tint", "помада", "блеск для губ", "тинт для губ"]),
-    ("cleanser", "skincare", ["facial cleanser", "face wash", "facial wash", "гель для умывания", "пенка для умывания", "мицелляр"]),
+    ("cleanser", "skincare", ["facial cleanser", "face wash", "facial wash", "гель для умывания", "пенка для умывания"]),
     ("toner_exfoliant", "skincare", ["toner", "тонер", "тоник", "exfoliant", "пилинг"]),
     ("moisturizer", "skincare", ["moisturizer", "moisturiser", "увлажняющий крем для лица", "крем для лица"]),
     ("serum_treatment", "skincare", ["facial serum", "face serum", "сыворотка для лица", "ampoule", "ампула"]),
@@ -107,6 +125,7 @@ EXPLICIT_ACTIVE_KEYWORDS: dict[str, list[str]] = {
 }
 
 DEFAULT_SLOT_VALUE_USD: dict[str, float] = {
+    "makeup_remover": 14.0,
     "cleanser": 13.0,
     "toner_exfoliant": 14.0,
     "serum_treatment": 16.0,
@@ -115,12 +134,18 @@ DEFAULT_SLOT_VALUE_USD: dict[str, float] = {
     "shampoo": 12.0,
     "conditioner": 11.0,
     "hair_treatment": 14.0,
+    "heat_protectant": 12.0,
+    "hair_styling": 11.0,
     "body_cleanser": 10.0,
     "body_moisturizer": 14.0,
     "deodorant": 7.0,
     "body_treatment": 18.0,
     "lip_balm": 6.0,
     "hand_cream": 9.0,
+    "foot_care": 12.0,
+    "shaving_prep": 8.0,
+    "aftershave": 14.0,
+    "beard_care": 14.0,
     "fragrance": 55.0,
     "base_makeup": 15.0,
     "brow_lash": 9.0,
@@ -162,10 +187,20 @@ class ProductCatalog:
     def get(self, product_id: str) -> Optional[Product]:
         return self.by_id.get(product_id)
 
+    def list_brands(self, domain: Optional[str] = None, category: Optional[str] = None) -> list[str]:
+        brands = {
+            p.brand
+            for p in self.products
+            if (not domain or p.domain == domain) and (not category or p.category == category)
+        }
+        return sorted(brands, key=lambda b: b.lower())
+
     def filter_products(
         self,
         domain: Optional[str] = None,
         category: Optional[str] = None,
+        brand: Optional[str] = None,
+        min_price: Optional[float] = None,
         max_price: Optional[float] = None,
         avoidances: Optional[list[str]] = None,
         query: Optional[str] = None,
@@ -178,6 +213,7 @@ class ProductCatalog:
             forbidden_ingredients.update(avoid_ing_map.get(flag, []))
 
         q = (query or "").strip().lower()
+        brand_norm = (brand or "").strip().lower()
         excluded = exclude_ids or set()
         results: list[Product] = []
         for p in self.products:
@@ -186,6 +222,10 @@ class ProductCatalog:
             if domain and p.domain != domain:
                 continue
             if category and p.category != category:
+                continue
+            if brand_norm and p.brand.lower() != brand_norm:
+                continue
+            if min_price is not None and p.price_usd < min_price:
                 continue
             if max_price is not None and p.price_usd > max_price:
                 continue
@@ -197,9 +237,10 @@ class ProductCatalog:
                 continue
             if q:
                 haystack = (
-                    f"{p.brand} {p.name} {p.domain} {p.category} "
+                    f"{p.brand} {p.name} {p.variant_label} {p.domain} {p.category} "
+                    f"{DOMAIN_LABELS_RU.get(p.domain, '')} {SLOT_METADATA.get(p.category, {}).get('label', '')} "
                     f"{' '.join(p.key_ingredients)} {' '.join(p.target_goals)} "
-                    f"{' '.join(p.fragrance_families)} {p.description}"
+                    f"{' '.join(p.fragrance_families)} {p.store_name} {p.description}"
                 ).lower()
                 q_tokens = [tok for tok in re.findall(r"[a-zа-яё0-9]+", q) if len(tok) >= 2]
                 if q_tokens and not all(tok in haystack for tok in q_tokens):
@@ -278,6 +319,8 @@ class ProductCatalog:
 
     @staticmethod
     def _default_usage_for_slot(category: str, ingredients: list[str]) -> str:
+        if category == "makeup_remover":
+            return "Вечером перед умыванием"
         if category == "sunscreen":
             return "Утром"
         if "retinol" in ingredients or "aha_glycolic" in ingredients:
@@ -288,12 +331,24 @@ class ProductCatalog:
             return "2–3 раза в неделю"
         if category == "hair_treatment":
             return "1–2 раза в неделю"
+        if category == "heat_protectant":
+            return "Перед сушкой феном или укладкой"
+        if category == "hair_styling":
+            return "При укладке"
         if category == "body_cleanser":
             return "Ежедневно в душе"
         if category == "body_moisturizer":
             return "После душа"
         if category == "deodorant":
             return "Утром"
+        if category == "foot_care":
+            return "Вечером на чистые стопы"
+        if category == "shaving_prep":
+            return "Во время бритья"
+        if category == "aftershave":
+            return "Сразу после бритья"
+        if category == "beard_care":
+            return "Утром на чистую бороду"
         if category in ("lip_balm", "hand_cream"):
             return "По необходимости"
         if category == "fragrance":

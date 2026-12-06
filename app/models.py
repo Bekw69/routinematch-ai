@@ -1,4 +1,4 @@
-"""Pydantic schemas for RoutineMatch AI (6 categories, shelf, persistence, and chat)."""
+"""Pydantic schemas for RoutineMatch AI (7 categories, grooming, product cards, identity, shelf, and chat)."""
 
 from __future__ import annotations
 
@@ -8,10 +8,16 @@ from pydantic import BaseModel, Field, model_validator
 from app.currency import CurrencyCode
 
 
-DomainType = Literal["skincare", "haircare", "bodycare", "hands_lips", "fragrance", "makeup"]
+DomainType = Literal["skincare", "haircare", "bodycare", "hands_lips", "grooming", "fragrance", "makeup"]
 AIModeOption = Literal["auto", "local", "llm"]
 RoutineComplexity = Literal["minimal", "standard", "extended"]
 ShelfStatus = Literal["using", "wishlist", "finished", "disliked"]
+GenderOption = Literal["unspecified", "female", "male", "other"]
+ShavingHabitOption = Literal["unknown", "none", "face", "body", "both"]
+BeardOption = Literal["unknown", "no", "stubble", "beard"]
+MakeupUsageOption = Literal["unknown", "no", "sometimes", "daily"]
+GenderFocus = Literal["unisex", "feminine", "masculine"]
+LinkType = Literal["direct_product", "store_search"]
 
 
 class Product(BaseModel):
@@ -20,6 +26,8 @@ class Product(BaseModel):
     brand: str
     domain: DomainType
     category: str
+    variant_label: str = ""
+    gender_focus: GenderFocus = "unisex"
     price_usd: float
     size_ml: int
     estimated_days_supply: int
@@ -38,6 +46,12 @@ class Product(BaseModel):
     key_ingredients: list[str] = Field(default_factory=list)
     avoid_for: list[str] = Field(default_factory=list)
     description: str
+    image_url: Optional[str] = None
+    image_source: Optional[str] = None
+    obf_url: Optional[str] = None
+    store_name: str = "Kaspi.kz"
+    product_url: Optional[str] = None
+    link_type: LinkType = "store_search"
 
 
 class OwnedProductInput(BaseModel):
@@ -103,6 +117,8 @@ class OwnedResolutionResult(BaseModel):
 
 
 class UserProfile(BaseModel):
+    display_name: str = ""
+    gender: GenderOption = "unspecified"
     domains: list[DomainType] = Field(default_factory=lambda: ["skincare", "haircare"])
     routine_complexity: RoutineComplexity = "standard"
     currency: CurrencyCode = "KZT"
@@ -120,15 +136,21 @@ class UserProfile(BaseModel):
     body_skin_type: Optional[str] = None
     bodycare_goals: list[str] = Field(default_factory=list)
 
-    # Hands & lips
+    # Hands, lips & feet
     hands_lips_goals: list[str] = Field(default_factory=list)
+
+    # Grooming (shaving & beard — asked independently of gender)
+    shaving_habit: ShavingHabitOption = "unknown"
+    has_beard: BeardOption = "unknown"
+    grooming_goals: list[str] = Field(default_factory=list)
 
     # Fragrance
     fragrance_families: list[str] = Field(default_factory=list)
     fragrance_intensity: Optional[str] = None
     fragrance_occasions: list[str] = Field(default_factory=list)
 
-    # Makeup
+    # Makeup (asked independently of gender)
+    uses_makeup: MakeupUsageOption = "unknown"
     makeup_goals: list[str] = Field(default_factory=list)
     makeup_finish: Optional[str] = None
     makeup_coverage: Optional[str] = None
@@ -176,6 +198,13 @@ class RoutineStep(BaseModel):
     rationale: str = ""
     description: str = ""
     size_ml: Optional[int] = None
+    variant_label: str = ""
+    gender_focus: GenderFocus = "unisex"
+    image_url: Optional[str] = None
+    image_source: Optional[str] = None
+    store_name: str = ""
+    product_url: Optional[str] = None
+    link_type: Optional[LinkType] = None
     estimated_days_supply: Optional[int] = None
     monthly_cost_usd: Optional[float] = None
     display_monthly_cost: str = ""
@@ -229,6 +258,7 @@ class RoutineSchedule(BaseModel):
     pm: list[ScheduleItem] = Field(default_factory=list)
     haircare: list[ScheduleItem] = Field(default_factory=list)
     body_hands: list[ScheduleItem] = Field(default_factory=list)
+    grooming: list[ScheduleItem] = Field(default_factory=list)
     optional_extras: list[ScheduleItem] = Field(default_factory=list)
 
 
@@ -353,3 +383,23 @@ class ChatApplyRequest(BaseModel):
 
 class WorkspaceCurrencyUpdate(BaseModel):
     currency: CurrencyCode
+
+
+class WorkspaceIdentityUpdate(BaseModel):
+    display_name: Optional[str] = Field(default=None, max_length=60)
+    avatar_data_url: Optional[str] = None
+    remove_avatar: bool = False
+
+    @model_validator(mode="after")
+    def validate_avatar(self) -> "WorkspaceIdentityUpdate":
+        if self.avatar_data_url is not None and self.avatar_data_url != "":
+            allowed = (
+                "data:image/jpeg;base64,",
+                "data:image/png;base64,",
+                "data:image/webp;base64,",
+            )
+            if not self.avatar_data_url.startswith(allowed):
+                raise ValueError("Поддерживаются только изображения JPEG, PNG или WebP.")
+            if len(self.avatar_data_url) > 650_000:
+                raise ValueError("Размер изображения слишком велик после сжатия (лимит ~450 КБ).")
+        return self

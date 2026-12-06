@@ -23,6 +23,10 @@
           <button type="button" class="currency-btn active" data-currency="KZT" aria-pressed="true">₸ KZT</button>
           <button type="button" class="currency-btn" data-currency="USD" aria-pressed="false">$ USD</button>
         </div>
+        <button type="button" id="topbar-user-btn" class="user-pill" title="Открыть профиль">
+          <span id="topbar-user-avatar" class="avatar avatar-sm" aria-hidden="true">Я</span>
+          <span id="topbar-user-name" class="user-pill-name">Профиль</span>
+        </button>
       </div>
     </div>
 
@@ -140,7 +144,10 @@
               <h2>Ваш план ухода</h2>
               <p id="routine-summary-text" class="strategy-text"></p>
             </div>
-            <button type="button" id="edit-wizard-btn" class="btn-secondary">Изменить анкету</button>
+            <div class="inline-actions">
+              <button type="button" id="open-catalog-btn" class="btn-secondary">Каталог</button>
+              <button type="button" id="edit-wizard-btn" class="btn-secondary">Изменить анкету</button>
+            </div>
           </div>
 
           <div class="answer-grid">
@@ -244,9 +251,20 @@
     <section id="view-chat" class="view hidden" aria-label="ИИ-ассистент">
       <div class="card chat-shell">
         <div class="chat-header">
-          <div>
-            <h2>Ассистент по рутине</h2>
-            <p id="chat-status-banner" class="muted small">Проверка состояния модели...</p>
+          <div class="chat-header-identity">
+            <span class="assistant-avatar avatar-md" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="20" cy="20" r="20" fill="#255243"/>
+                <path d="M20 9C15.5 14 13 18.2 13 22.2C13 26.2 16.1 29.2 20 29.2C23.9 29.2 27 26.2 27 22.2C27 18.2 24.5 14 20 9Z" fill="#E8F1ED"/>
+                <path d="M20 13.5V27.5" stroke="#255243" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M20 20.5L23.5 17.5" stroke="#255243" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="28.5" cy="12" r="3.2" fill="#C26643"/>
+              </svg>
+            </span>
+            <div>
+              <h2>Ассистент RoutineMatch AI</h2>
+              <p id="chat-status-banner" class="muted small">Проверка состояния модели...</p>
+            </div>
           </div>
           <button type="button" id="chat-clear-btn" class="btn-ghost">Очистить диалог</button>
         </div>
@@ -254,6 +272,7 @@
         <div id="chat-quick-prompts" class="chip-grid chat-prompts">
           <button type="button" class="chip" data-prompt="Сделай дешевле">Сделай дешевле</button>
           <button type="button" class="chip" data-prompt="Хочу меньше шагов">Хочу меньше шагов</button>
+          <button type="button" class="chip" data-prompt="Добавь термозащиту для волос">Добавь термозащиту</button>
           <button type="button" class="chip" data-prompt="Почему ты выбрал этот шампунь?">Почему этот шампунь?</button>
           <button type="button" class="chip" data-prompt="У меня уже есть этот крем">У меня уже есть этот крем</button>
           <button type="button" class="chip" data-prompt="Замени аромат на менее интенсивный">Менее интенсивный аромат</button>
@@ -284,9 +303,31 @@
         <div class="card-head-row">
           <div>
             <h2>Ваш профиль</h2>
-            <p class="muted">Сохранённые предпочтения автоматически восстанавливаются после перезагрузки страницы.</p>
+            <p class="muted">Имя, фото и сохранённые предпочтения автоматически восстанавливаются после перезагрузки.</p>
           </div>
           <button type="button" id="profile-edit-wizard-btn" class="btn-primary">Редактировать анкету</button>
+        </div>
+
+        <!-- User Name & Avatar Identity Block -->
+        <div class="subcard identity-card">
+          <div class="identity-avatar-col">
+            <div id="profile-avatar-preview" class="avatar avatar-lg" aria-label="Аватар пользователя">Я</div>
+            <input type="file" id="avatar-file-input" class="hidden" accept="image/png,image/jpeg,image/webp" />
+          </div>
+          <div class="identity-info-col stack-sm">
+            <div class="field-block">
+              <label for="profile-name-input" class="field-label">Имя в профиле</label>
+              <div class="inline-form">
+                <input type="text" id="profile-name-input" maxlength="60" placeholder="Как к вам обращаться? (необязательно)" />
+                <button type="button" id="profile-save-name-btn" class="btn-secondary">Сохранить имя</button>
+              </div>
+            </div>
+            <div class="inline-actions">
+              <button type="button" id="avatar-upload-btn" class="btn-secondary btn-sm">Загрузить фото</button>
+              <button type="button" id="avatar-delete-btn" class="btn-ghost btn-sm danger-text hidden">Удалить фото</button>
+              <span class="muted small">Поддерживаются PNG, JPG, WebP с обрезкой 1:1. Без фото показываются инициалы.</span>
+            </div>
+          </div>
         </div>
 
         <div id="profile-summary-body" class="stack-md"></div>
@@ -306,21 +347,24 @@
     </div>
   </footer>
 
-  <!-- ==================== MODAL: ADD / RECOGNIZE PRODUCT ==================== -->
+  <!-- ==================== MODAL: CATALOG & ADD / RECOGNIZE PRODUCT ==================== -->
   <div id="add-product-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
     <div class="modal-backdrop" data-close-modal="add-product-modal"></div>
-    <div class="modal-panel">
+    <div class="modal-panel modal-panel-wide">
       <div class="modal-head">
-        <h3 id="add-modal-title">Добавить средство на полку</h3>
+        <div>
+          <h3 id="add-modal-title">Каталог и добавление средства</h3>
+          <p class="muted small">Ищите по названию, бренду и цене, смотрите карточки товаров или добавляйте своё средство вручную.</p>
+        </div>
         <button type="button" class="icon-close" data-close-modal="add-product-modal" aria-label="Закрыть">&times;</button>
       </div>
 
       <div class="modal-body stack-md">
         <div class="field-block">
-          <label for="add-search-input" class="field-label">Название или бренд</label>
+          <label for="add-search-input" class="field-label">Поиск в каталоге или добавление своего средства</label>
           <div class="inline-form">
-            <input type="text" id="add-search-input" placeholder="Например: CeraVe, Dior Sauvage Eau de Parfum или своё название" />
-            <button type="button" id="add-check-btn" class="btn-secondary">Найти</button>
+            <input type="text" id="add-search-input" placeholder="Например: CeraVe, Proraso, Dior Sauvage или название своей баночки" />
+            <button type="button" id="add-check-btn" class="btn-secondary">Проверить / Своё</button>
           </div>
         </div>
 
@@ -372,13 +416,68 @@
           <button type="button" id="manual-save-btn" class="btn-primary">Сохранить на полку</button>
         </div>
 
-        <!-- Contextual catalog browse list -->
+        <!-- Visual Filterable Catalog Grid -->
         <div class="stack-sm">
-          <div class="card-head-row">
-            <span class="field-label" style="margin:0;">Или выберите из каталога</span>
-            <select id="add-catalog-domain-filter" aria-label="Фильтр по категории" style="width:auto;"></select>
+          <div class="catalog-filters-bar">
+            <div class="field-block">
+              <label for="add-catalog-domain-filter" class="field-label">Категория</label>
+              <select id="add-catalog-domain-filter"></select>
+            </div>
+            <div class="field-block">
+              <label for="cat-brand-filter" class="field-label">Бренд</label>
+              <select id="cat-brand-filter"><option value="">Все бренды</option></select>
+            </div>
+            <div class="field-block">
+              <label for="cat-price-filter" class="field-label">Цена до (<span class="currency-unit-text">₸</span>)</label>
+              <input type="number" id="cat-price-filter" min="0" step="any" placeholder="Любая" />
+            </div>
+            <div class="field-block">
+              <label for="cat-sort-filter" class="field-label">Сортировка</label>
+              <select id="cat-sort-filter">
+                <option value="default">По умолчанию</option>
+                <option value="price_asc">Сначала дешевле</option>
+                <option value="price_desc">Сначала дороже</option>
+                <option value="name">По алфавиту</option>
+              </select>
+            </div>
           </div>
-          <div id="add-catalog-list" class="catalog-pick-list"></div>
+
+          <div class="catalog-meta-bar">
+            <span id="cat-results-count" class="small muted">Найдено товаров: 0</span>
+            <button type="button" id="cat-reset-filters-btn" class="btn-link hidden">Сбросить фильтры</button>
+          </div>
+
+          <div id="add-catalog-list" class="catalog-visual-grid"></div>
+
+          <div class="catalog-more-wrap">
+            <button type="button" id="cat-load-more-btn" class="btn-secondary hidden">Показать ещё</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AVATAR CROPPER ==================== -->
+  <div id="avatar-crop-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="crop-modal-title">
+    <div class="modal-backdrop" data-close-modal="avatar-crop-modal"></div>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-head">
+        <h3 id="crop-modal-title">Обрезка фотографии профиля</h3>
+        <button type="button" class="icon-close" data-close-modal="avatar-crop-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="modal-body stack-md">
+        <p class="muted small">Перетащите изображение для центрирования и настройте масштаб.</p>
+        <div class="cropper-stage">
+          <canvas id="avatar-crop-canvas" width="256" height="256"></canvas>
+          <div class="cropper-circle-guide" aria-hidden="true"></div>
+        </div>
+        <div class="field-block">
+          <label for="avatar-crop-zoom" class="field-label">Масштаб: <span id="avatar-crop-zoom-val">100%</span></label>
+          <input type="range" id="avatar-crop-zoom" min="1" max="3" step="0.02" value="1" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="avatar-crop-modal">Отмена</button>
+          <button type="button" id="avatar-crop-save-btn" class="btn-primary">Сохранить аватар</button>
         </div>
       </div>
     </div>
@@ -477,7 +576,10 @@
               С полкой: уже есть ретинол и очищение + уход за телом (32 500 ₸)
             </button>
             <button type="button" class="btn-secondary demo-preset-btn" data-preset="fragrance_makeup">
-              Лицо + парфюмерия + лёгкий макияж (55 000 ₸)
+              Лицо + снятие макияжа + парфюм + макияж (82 500 ₸)
+            </button>
+            <button type="button" class="btn-secondary demo-preset-btn" data-preset="grooming_daily">
+              Бритьё, борода, лицо и термозащита (37 500 ₸)
             </button>
           </div>
         </div>

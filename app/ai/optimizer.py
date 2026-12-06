@@ -30,26 +30,38 @@ CORE_SLOT_PRIORITY_BONUS: dict[str, float] = {
     "body_moisturizer": 180.0,
     "lip_balm": 165.0,
     "hand_cream": 165.0,
+    "shaving_prep": 180.0,
+    "aftershave": 175.0,
     "fragrance": 175.0,
 }
 
 OPTIONAL_SLOT_BASE_BONUS: dict[str, float] = {
+    "makeup_remover": 105.0,
     "serum_treatment": 68.0,
     "hair_treatment": 58.0,
+    "heat_protectant": 82.0,
+    "hair_styling": 78.0,
     "toner_exfoliant": 44.0,
     "deodorant": 95.0,
     "body_treatment": 52.0,
+    "foot_care": 88.0,
+    "beard_care": 120.0,
     "base_makeup": 110.0,
     "brow_lash": 100.0,
     "lip_makeup": 95.0,
 }
 
 GOAL_SLOT_BOOST: dict[str, set[str]] = {
+    "makeup_remover": {"makeup_removal"},
     "serum_treatment": {"acne_control", "anti_aging", "brightening", "pore_refining", "soothing", "hydration"},
     "toner_exfoliant": {"pore_refining", "brightening", "soothing", "hydration"},
     "hair_treatment": {"damage_repair", "hair_growth", "curl_definition", "frizz_control", "dandruff_control"},
+    "heat_protectant": {"heat_protection"},
+    "hair_styling": {"hair_styling"},
     "deodorant": {"odor_control"},
     "body_treatment": {"rough_texture", "body_acne"},
+    "foot_care": {"foot_care"},
+    "beard_care": {"beard_softening", "beard_styling"},
     "base_makeup": {"even_tone", "matte_finish", "dewy_glow", "natural_look"},
     "brow_lash": {"defined_eyes", "natural_look"},
     "lip_makeup": {"lip_color", "dewy_glow"},
@@ -94,6 +106,12 @@ class BudgetOptimizer:
         if "skincare" in profile.domains:
             slots.extend(["cleanser", "moisturizer", "sunscreen"])
             skin_goals = set(profile.skincare_goals)
+            if (
+                "makeup_removal" in skin_goals
+                or profile.uses_makeup in ("sometimes", "daily")
+                or "makeup_remover" in owned_s
+            ):
+                slots.insert(0, "makeup_remover")
             if complexity == "standard":
                 if skin_goals.intersection(GOAL_SLOT_BOOST["serum_treatment"]) or "serum_treatment" in owned_s:
                     slots.insert(1, "serum_treatment")
@@ -119,6 +137,10 @@ class BudgetOptimizer:
                     slots.append("hair_treatment")
             elif "hair_treatment" in owned_s:
                 slots.append("hair_treatment")
+            if "heat_protection" in hair_goals or "heat_protectant" in owned_s:
+                slots.append("heat_protectant")
+            if "hair_styling" in hair_goals or "hair_styling" in owned_s:
+                slots.append("hair_styling")
 
         if "bodycare" in profile.domains:
             slots.extend(["body_cleanser", "body_moisturizer"])
@@ -137,13 +159,38 @@ class BudgetOptimizer:
             hl_goals = set(profile.hands_lips_goals)
             if not hl_goals:
                 slots.extend(["lip_balm", "hand_cream"])
+                if complexity == "extended" or "foot_care" in owned_s:
+                    slots.append("foot_care")
             else:
                 if "lip_hydration" in hl_goals or "lip_balm" in owned_s or "barrier_repair" in hl_goals:
                     slots.append("lip_balm")
                 if "hand_hydration" in hl_goals or "hand_cream" in owned_s or "barrier_repair" in hl_goals:
                     slots.append("hand_cream")
-                if not any(s in slots for s in ("lip_balm", "hand_cream")):
+                if "foot_care" in hl_goals or "foot_care" in owned_s:
+                    slots.append("foot_care")
+                if not any(s in slots for s in ("lip_balm", "hand_cream", "foot_care")):
                     slots.extend(["lip_balm", "hand_cream"])
+
+        if "grooming" in profile.domains:
+            gr_goals = set(profile.grooming_goals)
+            wants_shaving = (
+                profile.shaving_habit in ("face", "body", "both")
+                or bool(gr_goals.intersection({"shaving_comfort", "aftershave_soothing"}))
+                or "shaving_prep" in owned_s
+                or "aftershave" in owned_s
+            )
+            wants_beard = (
+                profile.has_beard in ("stubble", "beard")
+                or bool(gr_goals.intersection({"beard_softening", "beard_styling"}))
+                or "beard_care" in owned_s
+            )
+            if wants_shaving:
+                slots.extend(["shaving_prep", "aftershave"])
+            if wants_beard:
+                slots.append("beard_care")
+            if not wants_shaving and not wants_beard:
+                # Default calm starter if user enabled Grooming without ticking specific sub-habits
+                slots.extend(["shaving_prep", "aftershave"])
 
         if "fragrance" in profile.domains:
             slots.append("fragrance")
@@ -175,6 +222,8 @@ class BudgetOptimizer:
             profile.skincare_goals
             + profile.haircare_goals
             + profile.bodycare_goals
+            + profile.hands_lips_goals
+            + profile.grooming_goals
             + profile.makeup_goals
         )
         if all_goals.intersection(GOAL_SLOT_BOOST.get(slot, set())):
@@ -391,6 +440,8 @@ class BudgetOptimizer:
             profile.skincare_goals
             + profile.haircare_goals
             + profile.bodycare_goals
+            + profile.hands_lips_goals
+            + profile.grooming_goals
             + profile.makeup_goals
         )
         if not requested or not chosen:
@@ -539,6 +590,14 @@ class BudgetOptimizer:
                     "product_id": p.id,
                     "name": p.name,
                     "brand": p.brand,
+                    "variant_label": p.variant_label,
+                    "size_ml": p.size_ml,
+                    "gender_focus": p.gender_focus,
+                    "image_url": p.image_url,
+                    "image_source": p.image_source,
+                    "store_name": p.store_name,
+                    "product_url": p.product_url,
+                    "link_type": p.link_type,
                     "price_usd": p.price_usd,
                     "display_price": format_amount_from_usd(p.price_usd, currency),
                     "price_delta_usd": delta_usd,
@@ -614,6 +673,7 @@ class BudgetOptimizer:
             meta = SLOT_METADATA[slot]
             if slot in owned_by_slot:
                 o = owned_by_slot[slot]
+                cat_prod = self.catalog.by_id.get(o.product_id)
                 limitations = (
                     []
                     if o.ingredients_known
@@ -645,7 +705,15 @@ class BudgetOptimizer:
                         data_limitations=limitations,
                         rationale=f"Уже на вашей полке — используется в этом шаге без повторной покупки. {o.notes}".strip(),
                         description=o.notes,
-                        estimated_days_supply=None,
+                        size_ml=cat_prod.size_ml if cat_prod else None,
+                        variant_label=cat_prod.variant_label if cat_prod else "",
+                        gender_focus=cat_prod.gender_focus if cat_prod else "unisex",
+                        image_url=cat_prod.image_url if cat_prod else None,
+                        image_source=cat_prod.image_source if cat_prod else None,
+                        store_name=cat_prod.store_name if cat_prod else "",
+                        product_url=cat_prod.product_url if cat_prod else None,
+                        link_type=cat_prod.link_type if cat_prod else None,
+                        estimated_days_supply=cat_prod.estimated_days_supply if cat_prod else None,
                         monthly_cost_usd=0.0,
                         display_monthly_cost=format_amount_from_usd(0.0, currency),
                         shelf_item_id=o.shelf_item_id,
@@ -682,6 +750,13 @@ class BudgetOptimizer:
                         rationale=self._build_rationale_ru(cand),
                         description=p.description,
                         size_ml=p.size_ml,
+                        variant_label=p.variant_label,
+                        gender_focus=p.gender_focus,
+                        image_url=p.image_url,
+                        image_source=p.image_source,
+                        store_name=p.store_name,
+                        product_url=p.product_url,
+                        link_type=p.link_type,
                         estimated_days_supply=p.estimated_days_supply,
                         monthly_cost_usd=monthly,
                         display_monthly_cost=format_amount_from_usd(monthly, currency),
@@ -693,6 +768,7 @@ class BudgetOptimizer:
 
         for o in extra_owned:
             meta = SLOT_METADATA.get(o.category, {"label": o.category, "domain": o.domain, "is_core": False})
+            cat_prod = self.catalog.by_id.get(o.product_id)
             steps.append(
                 RoutineStep(
                     slot=o.category,
@@ -722,6 +798,14 @@ class BudgetOptimizer:
                     ),
                     rationale=f"Дополнительное средство с полки (0 новых расходов). {o.notes}".strip(),
                     description=o.notes,
+                    size_ml=cat_prod.size_ml if cat_prod else None,
+                    variant_label=cat_prod.variant_label if cat_prod else "",
+                    gender_focus=cat_prod.gender_focus if cat_prod else "unisex",
+                    image_url=cat_prod.image_url if cat_prod else None,
+                    image_source=cat_prod.image_source if cat_prod else None,
+                    store_name=cat_prod.store_name if cat_prod else "",
+                    product_url=cat_prod.product_url if cat_prod else None,
+                    link_type=cat_prod.link_type if cat_prod else None,
                     monthly_cost_usd=0.0,
                     display_monthly_cost=format_amount_from_usd(0.0, currency),
                     shelf_item_id=o.shelf_item_id,

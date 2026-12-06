@@ -38,6 +38,8 @@ class LocalStore:
                 """
                 CREATE TABLE IF NOT EXISTS workspaces (
                     workspace_id TEXT PRIMARY KEY,
+                    display_name TEXT NOT NULL DEFAULT '',
+                    avatar_data_url TEXT,
                     profile_json TEXT,
                     currency TEXT NOT NULL DEFAULT 'KZT',
                     pinned_slots_json TEXT NOT NULL DEFAULT '{}',
@@ -85,6 +87,12 @@ class LocalStore:
                     ON chat_messages(workspace_id, created_at);
                 """
             )
+            # Idempotent migration for existing SQLite databases created before v0.3
+            cols = {row["name"] for row in conn.execute("PRAGMA table_info(workspaces)").fetchall()}
+            if "display_name" not in cols:
+                conn.execute("ALTER TABLE workspaces ADD COLUMN display_name TEXT NOT NULL DEFAULT ''")
+            if "avatar_data_url" not in cols:
+                conn.execute("ALTER TABLE workspaces ADD COLUMN avatar_data_url TEXT")
 
     def _ensure_workspace(self, conn: sqlite3.Connection, workspace_id: str) -> None:
         conn.execute(
@@ -106,10 +114,16 @@ class LocalStore:
             ).fetchone()
             shelf = self.list_shelf_items(workspace_id)
             chat = self.list_chat_messages(workspace_id)
+            profile_obj = json.loads(row["profile_json"]) if row and row["profile_json"] else None
+            display_name = (row["display_name"] if row else "") or (
+                (profile_obj.get("display_name") or "") if isinstance(profile_obj, dict) else ""
+            )
             return {
                 "workspace_id": workspace_id,
+                "display_name": display_name,
+                "avatar_data_url": row["avatar_data_url"] if row else None,
                 "currency": row["currency"] if row else "KZT",
-                "profile": json.loads(row["profile_json"]) if row and row["profile_json"] else None,
+                "profile": profile_obj,
                 "pinned_slots": json.loads(row["pinned_slots_json"]) if row and row["pinned_slots_json"] else {},
                 "routine": json.loads(row["routine_json"]) if row and row["routine_json"] else None,
                 "shelf": shelf,
@@ -117,17 +131,66 @@ class LocalStore:
                 "updated_at": row["updated_at"] if row else _utc_now(),
             }
 
+    def update_identity(
+        self,
+        workspace_id: str,
+        display_name: Optional[str] = None,
+        avatar_data_url: Optional[str] = None,
+        remove_avatar: bool = False,
+    ) -> dict[str, Any]:
+        with self._connect() as conn:
+            self._ensure_workspace(conn, workspace_id)
+            row = conn.execute(
+                "SELECT display_name, avatar_data_url, profile_json FROM workspaces WHERE workspace_id = ?",
+                (workspace_id,),
+            ).fetchone()
+            cur_name = row["display_name"] if row else ""
+            cur_avatar = row["avatar_data_url"] if row else None
+            profile_json = row["profile_json"] if row else None
+
+            new_name = cur_name if display_name is None else display_name.strip()[:60]
+            if remove_avatar:
+                new_avatar = None
+            elif avatar_data_url is not None:
+                new_avatar = avatar_data_url or None
+            else:
+                new_avatar = cur_avatar
+
+            if profile_json and display_name is not None:
+                prof = json.loads(profile_json)
+                prof["display_name"] = new_name
+                profile_json = json.dumps(prof, ensure_ascii=False)
+
+            conn.execute(
+                """
+                UPDATE workspaces
+                SET display_name = ?, avatar_data_url = ?, profile_json = ?, updated_at = ?
+                WHERE workspace_id = ?
+                """,
+                (new_name, new_avatar, profile_json, _utc_now(), workspace_id),
+            )
+        return {"display_name": new_name, "avatar_data_url": new_avatar}
+
     def save_profile(self, workspace_id: str, profile: dict[str, Any]) -> None:
         currency = profile.get("currency", "KZT")
         with self._connect() as conn:
             self._ensure_workspace(conn, workspace_id)
+            row = conn.execute(
+                "SELECT display_name FROM workspaces WHERE workspace_id = ?",
+                (workspace_id,),
+            ).fetchone()
+            existing_name = row["display_name"] if row else ""
+            prof_name = (profile.get("display_name") or "").strip()[:60]
+            final_name = prof_name if "display_name" in profile and prof_name else existing_name
+            if final_name and not profile.get("display_name"):
+                profile = {**profile, "display_name": final_name}
             conn.execute(
                 """
                 UPDATE workspaces
-                SET profile_json = ?, currency = ?, updated_at = ?
+                SET profile_json = ?, currency = ?, display_name = ?, updated_at = ?
                 WHERE workspace_id = ?
                 """,
-                (json.dumps(profile, ensure_ascii=False), currency, _utc_now(), workspace_id),
+                (json.dumps(profile, ensure_ascii=False), currency, final_name, _utc_now(), workspace_id),
             )
 
     def set_currency(self, workspace_id: str, currency: str) -> None:

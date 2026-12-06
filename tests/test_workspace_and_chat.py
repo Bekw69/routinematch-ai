@@ -24,23 +24,24 @@ def test_persistence_across_store_reopen_and_workspace_isolation(tmp_path: Path)
     headers_a = {"X-Workspace-Id": "user-alpha"}
     headers_b = {"X-Workspace-Id": "user-beta"}
 
-    # User A creates routine + adds shelf item + sends chat
-    r = client.post(
-        "/api/routine/generate",
-        headers=headers_a,
-        json={
-            "domains": ["skincare"],
-            "routine_complexity": "minimal",
-            "currency": "KZT",
-            "skin_type": "oily",
-            "skincare_goals": ["oil_control"],
-            "budget_usd": 50.0,
-            "ai_mode": "local",
-        },
-    )
-    assert r.status_code == 200
-    client.post("/api/shelf", headers=headers_a, json={"product_id": "sk-cln-01", "status": "using"})
-    client.post("/api/chat", headers=headers_a, json={"message": "Сделай дешевле"})
+    with patch.object(settings, "ollama_enabled", False):
+        # User A creates routine + adds shelf item + sends chat
+        r = client.post(
+            "/api/routine/generate",
+            headers=headers_a,
+            json={
+                "domains": ["skincare"],
+                "routine_complexity": "minimal",
+                "currency": "KZT",
+                "skin_type": "oily",
+                "skincare_goals": ["oil_control"],
+                "budget_usd": 50.0,
+                "ai_mode": "local",
+            },
+        )
+        assert r.status_code == 200
+        client.post("/api/shelf", headers=headers_a, json={"product_id": "sk-cln-01", "status": "using"})
+        client.post("/api/chat", headers=headers_a, json={"message": "Сделай дешевле"})
 
     # Simulate restart by instantiating a brand new LocalStore pointing to the same SQLite file
     app.state.store = LocalStore(db_path=db_file)
@@ -136,7 +137,8 @@ def test_chat_proposal_requires_apply_and_fragrance_intensity_swap(tmp_path: Pat
     initial_spend = gen["total_new_spend_usd"]
 
     # 1. Ask to make it cheaper -> returns pending proposal WITHOUT mutating routine yet
-    chat_res = client.post("/api/chat", headers=headers, json={"message": "Сделай дешевле"}).json()
+    with patch.object(settings, "ollama_enabled", False):
+        chat_res = client.post("/api/chat", headers=headers, json={"message": "Сделай дешевле"}).json()
     msg = chat_res["assistant_message"]
     assert msg["proposal"] is not None
     assert msg["proposal_status"] == "pending"
@@ -154,11 +156,12 @@ def test_chat_proposal_requires_apply_and_fragrance_intensity_swap(tmp_path: Pat
     assert applied["workspace"]["routine"]["total_new_spend_usd"] < initial_spend
 
     # 3. Ask for a less intense fragrance -> proposes lighter fragrance
-    frag_chat = client.post(
-        "/api/chat",
-        headers=headers,
-        json={"message": "Замени аромат на менее интенсивный"},
-    ).json()["assistant_message"]
+    with patch.object(settings, "ollama_enabled", False):
+        frag_chat = client.post(
+            "/api/chat",
+            headers=headers,
+            json={"message": "Замени аромат на менее интенсивный"},
+        ).json()["assistant_message"]
     assert frag_chat["proposal"] is not None
     assert any(a["action_type"] == "replace_slot" and a["slot"] == "fragrance" for a in frag_chat["proposal"]["actions"])
 
@@ -196,3 +199,165 @@ def test_chat_handles_llm_timeout_honestly_without_losing_dialogue(tmp_path: Pat
     # Verify dialogue history was preserved
     chat_state = client.get("/api/chat", headers=headers).json()
     assert len(chat_state["messages"]) == 2
+
+
+def test_gender_grooming_makeup_remover_foot_care_and_unisex_preserved(tmp_path: Path):
+    client = _make_client_with_tmp_db(tmp_path)
+
+    # 1. Male profile with shaving + beard + heat protection STILL receives unisex skincare/haircare products
+    r_male = client.post(
+        "/api/routine/generate",
+        json={
+            "gender": "male",
+            "domains": ["skincare", "grooming", "haircare"],
+            "routine_complexity": "standard",
+            "skin_type": "sensitive",
+            "hair_type": "straight",
+            "haircare_goals": ["heat_protection", "hair_styling"],
+            "shaving_habit": "face",
+            "has_beard": "beard",
+            "grooming_goals": ["shaving_comfort", "aftershave_soothing", "beard_softening"],
+            "budget_usd": 140.0,
+            "currency": "KZT",
+            "ai_mode": "local",
+        },
+    )
+    assert r_male.status_code == 200
+    data_m = r_male.json()
+    slots_m = {s["slot"] for s in data_m["steps"]}
+    assert {"cleanser", "moisturizer", "sunscreen", "shaving_prep", "aftershave", "beard_care", "heat_protectant", "hair_styling"}.issubset(slots_m)
+    # Unisex products are NOT excluded
+    assert any(s["gender_focus"] == "unisex" for s in data_m["steps"])
+    # Product card metadata populated
+    for st in data_m["steps"]:
+        assert st["variant_label"]
+        assert st["store_name"]
+        assert st["product_url"] and st["product_url"].startswith("https://")
+    assert len(data_m["schedule"]["grooming"]) >= 2
+
+    # 2. Unspecified gender + uses_makeup="daily" + foot_care -> activates makeup_remover & foot_care
+    r_unspec = client.post(
+        "/api/routine/generate",
+        json={
+            "gender": "unspecified",
+            "domains": ["skincare", "hands_lips"],
+            "routine_complexity": "minimal",
+            "skin_type": "combination",
+            "uses_makeup": "daily",
+            "hands_lips_goals": ["lip_hydration", "hand_hydration", "foot_care"],
+            "budget_usd": 100.0,
+            "currency": "KZT",
+            "ai_mode": "local",
+        },
+    )
+    assert r_unspec.status_code == 200
+    data_u = r_unspec.json()
+    slots_u = {s["slot"] for s in data_u["steps"]}
+    assert "makeup_remover" in slots_u
+    assert "foot_care" in slots_u
+    # Makeup remover appears first in PM schedule, not AM
+    assert data_u["schedule"]["pm"][0]["slot"] == "makeup_remover"
+    assert all(it["slot"] != "makeup_remover" for it in data_u["schedule"]["am"])
+
+
+def test_catalog_filters_brands_price_and_pagination(tmp_path: Path):
+    client = _make_client_with_tmp_db(tmp_path)
+
+    page1 = client.get("/api/catalog?limit=12&offset=0&currency=KZT").json()
+    assert page1["count"] == 12
+    assert page1["total_count"] >= 130
+    assert page1["has_more"] is True
+    assert len(page1["brands"]) >= 40
+
+    page2 = client.get("/api/catalog?limit=12&offset=12&currency=KZT").json()
+    assert page2["count"] == 12
+    assert {p["id"] for p in page1["products"]}.isdisjoint({p["id"] for p in page2["products"]})
+
+    # Filter by category + brand + max_price_display in KZT
+    groom = client.get("/api/catalog?domain=grooming&brand=Proraso&max_price_display=10000&currency=KZT").json()
+    assert groom["total_count"] >= 2
+    assert all(p["domain"] == "grooming" and p["brand"] == "Proraso" and p["price_usd"] <= 20.0 for p in groom["products"])
+
+
+def test_profile_identity_name_and_avatar_crud_and_persistence(tmp_path: Path):
+    db_file = tmp_path / "identity.db"
+    app.state.store = LocalStore(db_path=db_file)
+    client = TestClient(app)
+    headers = {"X-Workspace-Id": "ws-identity"}
+
+    # Tiny valid 1x1 JPEG data URL
+    tiny_jpg = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q=="
+
+    # Save name + avatar
+    r1 = client.put("/api/workspace/identity", headers=headers, json={"display_name": "Алина", "avatar_data_url": tiny_jpg})
+    assert r1.status_code == 200
+    assert r1.json()["display_name"] == "Алина"
+    assert r1.json()["avatar_data_url"] == tiny_jpg
+
+    # Reopen store & confirm persistence
+    app.state.store = LocalStore(db_path=db_file)
+    ws = client.get("/api/workspace", headers=headers).json()
+    assert ws["display_name"] == "Алина"
+    assert ws["avatar_data_url"] == tiny_jpg
+
+    # Remove avatar keeps name intact
+    r2 = client.put("/api/workspace/identity", headers=headers, json={"remove_avatar": True})
+    assert r2.status_code == 200
+    assert r2.json()["display_name"] == "Алина"
+    assert r2.json()["avatar_data_url"] is None
+
+    # Invalid avatar prefix rejected
+    r_bad = client.put("/api/workspace/identity", headers=headers, json={"avatar_data_url": "javascript:alert(1)"})
+    assert r_bad.status_code == 422
+
+
+def test_chat_percentage_reduction_and_ollama_provider_path(tmp_path: Path):
+    client = _make_client_with_tmp_db(tmp_path)
+    headers = {"X-Workspace-Id": "ws-ollama-mock"}
+
+    client.post(
+        "/api/routine/generate",
+        headers=headers,
+        json={"domains": ["skincare", "haircare"], "budget_usd": 80.0, "currency": "KZT", "ai_mode": "local"},
+    )
+
+    class _MockOllamaResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": "Подготовил более доступный вариант на 25% дешевле — нажмите «Применить», чтобы обновить набор."
+                        }
+                    }
+                ]
+            }
+
+    class _MockClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def post(self, *args, **kwargs):
+            return _MockOllamaResp()
+
+    with patch.object(settings, "llm_api_key", ""), patch(
+        "app.config.Settings.detect_ollama_model", return_value="qwen2.5:3b"
+    ), patch("app.ai.assistant.httpx.Client", _MockClient):
+        res = client.post("/api/chat", headers=headers, json={"message": "Сделай набор дешевле на 25%"}).json()
+        msg = res["assistant_message"]
+        assert msg["ai_source"] == "llm_ollama"
+        assert res["llm_provider"] == "ollama"
+        assert res["llm_model"] == "qwen2.5:3b"
+        assert msg["proposal"] is not None
+        # Ensure 25% was NOT misparsed as 25 KZT ($5)!
+        budget_action = next(a for a in msg["proposal"]["actions"] if a["action_type"] == "update_budget")
+        assert budget_action["new_budget_usd"] >= 20.0
