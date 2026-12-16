@@ -1,6 +1,8 @@
 /* RoutineMatch AI — Russian UI, Guided 4-Step Wizard, Persistent Shelf, Single-Slot Replace & Assistant */
 
 const WORKSPACE_STORAGE_KEY = "routinematch_workspace_id";
+const AUTH_TOKEN_STORAGE_KEY = "routinematch_auth_token";
+const GUEST_MODE_STORAGE_KEY = "routinematch_guest_mode";
 
 function getWorkspaceId() {
   let id = localStorage.getItem(WORKSPACE_STORAGE_KEY);
@@ -11,9 +13,24 @@ function getWorkspaceId() {
   return id;
 }
 
+function getAuthToken() {
+  return localStorage.getItem(AUTH_TOKEN_STORAGE_KEY) || "";
+}
+
+function setAuthToken(token) {
+  if (token) {
+    localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    localStorage.removeItem(GUEST_MODE_STORAGE_KEY);
+  } else {
+    localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+  }
+}
+
 async function api(path, options = {}) {
+  const token = getAuthToken();
   const headers = {
     "X-Workspace-Id": getWorkspaceId(),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
   if (options.body && !(options.body instanceof FormData)) {
@@ -47,7 +64,10 @@ const state = {
   routineFilter: "all",
   shelfFilter: "using",
 
-  // Persisted workspace data
+  // Persisted workspace & account data
+  account: null,
+  authTab: "register",
+  regGenderProfile: "individual",
   displayName: "",
   avatarDataUrl: null,
   profile: null,
@@ -79,10 +99,16 @@ const state = {
 };
 
 function defaultDraft() {
+  const gp = state.account?.gender_profile || "individual";
+  const mappedGender = gp === "male" ? "male" : gp === "female" ? "female" : "unspecified";
+  const starterDomains =
+    gp === "male"
+      ? ["skincare", "haircare", "bodycare", "hands_lips", "grooming"]
+      : ["skincare", "haircare", "bodycare", "hands_lips"];
   return {
-    display_name: state.displayName || "",
-    gender: "unspecified",
-    domains: ["skincare", "haircare"],
+    display_name: state.displayName || state.account?.display_name || "",
+    gender: mappedGender,
+    domains: starterDomains,
     routine_complexity: "standard",
     currency: state.currency,
     skin_type: "unknown",
@@ -340,14 +366,23 @@ async function init() {
       state.wizardOpen = false;
       renderAll();
     }
+
+    // Prompt personal account registration/login on clean first visit (unless guest mode chosen)
+    if (!state.account && !localStorage.getItem(GUEST_MODE_STORAGE_KEY) && !state.routine) {
+      openAuthModal("register");
+    }
   } catch (err) {
     showToast(`Не удалось загрузить данные: ${err.message}`);
   }
 }
 
 function applyWorkspaceState(ws) {
+  state.account = ws.account || null;
+  if (!state.account && getAuthToken()) {
+    setAuthToken("");
+  }
   state.currency = ws.currency || "KZT";
-  state.displayName = ws.display_name || ws.profile?.display_name || "";
+  state.displayName = ws.display_name || ws.account?.display_name || ws.profile?.display_name || "";
   state.avatarDataUrl = ws.avatar_data_url || null;
   state.profile = ws.profile || null;
   state.routine = ws.routine || null;
@@ -366,8 +401,9 @@ function applyWorkspaceState(ws) {
 function renderIdentityUI() {
   const topAvatar = document.getElementById("topbar-user-avatar");
   const topName = document.getElementById("topbar-user-name");
-  if (topAvatar) topAvatar.innerHTML = renderAvatarInner(state.avatarDataUrl, state.displayName);
-  if (topName) topName.textContent = state.displayName || "Профиль";
+  const shownName = state.displayName || state.account?.display_name || (state.account ? state.account.login : "Войти");
+  if (topAvatar) topAvatar.innerHTML = renderAvatarInner(state.avatarDataUrl, state.displayName || state.account?.display_name || "");
+  if (topName) topName.textContent = shownName;
 
   const profAvatar = document.getElementById("profile-avatar-preview");
   const profInput = document.getElementById("profile-name-input");
@@ -1661,7 +1697,7 @@ function renderChatView() {
         ${ASSISTANT_AVATAR_SVG}
         <div class="chat-bubble assistant">
           <span class="chat-source-tag">${state.llmConfigured ? `RoutineMatch AI · ${escapeHtml(state.llmModel || "LLM")}` : "Локальный помощник по каталогу"}</span>
-          Спросите о текущей рутине, подборе новых средств или попросите что-то изменить: например, снизить бюджет, убрать лишние шаги, добавить термозащиту, заменить аромат или отметить средство как уже купленное.
+          Напишите мне ваши данные и бюджет (например: тип кожи/волос, нужные категории — лицо, волосы, тело, мочалка, крем для рук, бритьё — и сумму в ₸), и я подберу полный набор со ссылками на маркетплейсы. Также можно спросить «чего не хватает?» для советов или попросить обновить отдельные средства.
         </div>
       </div>
     `;
@@ -1767,6 +1803,9 @@ function renderChatView() {
           }),
         });
         applyWorkspaceState(res.workspace);
+        if (btn.dataset.decision === "apply" && state.routine) {
+          state.wizardOpen = false;
+        }
         renderAll();
         showToast(btn.dataset.decision === "apply" ? "Изменения применены к рутине" : "Предложение отклонено");
       } catch (err) {
@@ -1831,8 +1870,190 @@ function lookupMetaLabel(listKey, id, fallback = "Не указано") {
   return state.metadata?.[listKey]?.find((x) => x.id === id)?.label || id;
 }
 
+function renderAccountCard() {
+  const card = document.getElementById("profile-account-card");
+  if (!card) return;
+  if (!state.account) {
+    card.innerHTML = `
+      <div class="account-card-head">
+        <div>
+          <div class="field-label" style="margin-bottom:2px;">Личный аккаунт</div>
+          <p class="muted small" style="margin:0;">Вы используете гостевую локальную сессию. Войдите или зарегистрируйтесь, чтобы закрепить данные за личным аккаунтом.</p>
+        </div>
+        <div class="inline-actions">
+          <button type="button" id="profile-open-register-btn" class="btn-primary btn-sm">Регистрация</button>
+          <button type="button" id="profile-open-login-btn" class="btn-secondary btn-sm">Войти</button>
+        </div>
+      </div>
+    `;
+    card.querySelector("#profile-open-register-btn")?.addEventListener("click", () => openAuthModal("register"));
+    card.querySelector("#profile-open-login-btn")?.addEventListener("click", () => openAuthModal("login"));
+    return;
+  }
+
+  const acc = state.account;
+  const modes = [
+    { id: "male", label: "Мужской" },
+    { id: "female", label: "Женский" },
+    { id: "individual", label: "Индивидуальный" },
+  ];
+  const modeChips = modes
+    .map(
+      (m) => `
+      <button type="button" class="chip ${acc.gender_profile === m.id ? "selected" : ""}" data-switch-gprofile="${m.id}" aria-pressed="${acc.gender_profile === m.id}">
+        ${escapeHtml(m.label)}
+      </button>
+    `
+    )
+    .join("");
+
+  card.innerHTML = `
+    <div class="account-card-head">
+      <div>
+        <div class="field-label" style="margin-bottom:4px;">Личный аккаунт</div>
+        <div class="inline-actions" style="gap:8px;align-items:center;">
+          <strong>${escapeHtml(acc.login)}</strong>
+          <span class="account-pill-meta">Профиль: ${escapeHtml(acc.gender_profile_label)}</span>
+        </div>
+      </div>
+      <button type="button" id="profile-logout-btn" class="btn-secondary btn-sm">Выйти из аккаунта</button>
+    </div>
+    <div class="field-block">
+      <span class="field-label">Вариант профиля</span>
+      <div class="chip-grid">${modeChips}</div>
+    </div>
+  `;
+
+  card.querySelector("#profile-logout-btn")?.addEventListener("click", logoutAccount);
+  card.querySelectorAll("[data-switch-gprofile]").forEach((btn) => {
+    btn.addEventListener("click", () => switchAccountProfileMode(btn.dataset.switchGprofile));
+  });
+}
+
+function openAuthModal(tab = "register") {
+  state.authTab = tab;
+  setAuthTab(tab);
+  const errBox = document.getElementById("auth-error-box");
+  if (errBox) {
+    errBox.textContent = "";
+    errBox.classList.add("hidden");
+  }
+  openModal("auth-modal");
+}
+
+function setAuthTab(tab) {
+  state.authTab = tab;
+  document.querySelectorAll(".auth-tab").forEach((btn) => {
+    const active = btn.dataset.authTab === tab;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  document.getElementById("auth-register-form")?.classList.toggle("hidden", tab !== "register");
+  document.getElementById("auth-login-form")?.classList.toggle("hidden", tab !== "login");
+}
+
+function showAuthError(msg) {
+  const errBox = document.getElementById("auth-error-box");
+  if (!errBox) return;
+  errBox.textContent = msg;
+  errBox.classList.remove("hidden");
+}
+
+async function submitRegister(e) {
+  e.preventDefault();
+  const displayName = document.getElementById("reg-name").value.trim();
+  const login = document.getElementById("reg-login").value.trim();
+  const password = document.getElementById("reg-password").value;
+  const btn = document.getElementById("reg-submit-btn");
+  btn.disabled = true;
+  document.getElementById("auth-error-box")?.classList.add("hidden");
+  try {
+    const res = await api("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        login,
+        password,
+        display_name: displayName,
+        gender_profile: state.regGenderProfile,
+      }),
+    });
+    setAuthToken(res.token);
+    applyWorkspaceState(res.workspace);
+    closeModal("auth-modal");
+    if (!state.routine) {
+      openWizard(1);
+    } else {
+      state.wizardOpen = false;
+      renderAll();
+    }
+    showToast(`Аккаунт создан: ${res.user.display_name} (${res.user.gender_profile_label})`);
+  } catch (err) {
+    showAuthError(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function submitLogin(e) {
+  e.preventDefault();
+  const login = document.getElementById("login-identifier").value.trim();
+  const password = document.getElementById("login-password").value;
+  const btn = document.getElementById("login-submit-btn");
+  btn.disabled = true;
+  document.getElementById("auth-error-box")?.classList.add("hidden");
+  try {
+    const res = await api("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ login, password }),
+    });
+    setAuthToken(res.token);
+    applyWorkspaceState(res.workspace);
+    closeModal("auth-modal");
+    if (!state.routine) {
+      openWizard(1);
+    } else {
+      state.wizardOpen = false;
+      switchView("routine");
+      renderAll();
+    }
+    showToast(`С возвращением, ${res.user.display_name}!`);
+  } catch (err) {
+    showAuthError(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function logoutAccount() {
+  try {
+    await api("/api/auth/logout", { method: "POST" });
+  } catch (_) {}
+  setAuthToken("");
+  localStorage.removeItem(GUEST_MODE_STORAGE_KEY);
+  state.account = null;
+  await reloadWorkspace();
+  openAuthModal("login");
+  showToast("Вы вышли из аккаунта");
+}
+
+async function switchAccountProfileMode(mode) {
+  if (!state.account || state.account.gender_profile === mode) return;
+  try {
+    const res = await api("/api/auth/profile-mode", {
+      method: "PATCH",
+      body: JSON.stringify({ gender_profile: mode }),
+    });
+    applyWorkspaceState(res.workspace);
+    renderAll();
+    showToast(`Вариант профиля обновлён: ${res.user.gender_profile_label}`);
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
 function renderProfileView() {
   renderIdentityUI();
+  renderAccountCard();
   const host = document.getElementById("profile-summary-body");
   if (!state.profile) {
     host.innerHTML = '<p class="muted">Анкета ещё не заполнена. Нажмите «Редактировать анкету», чтобы начать.</p>';
@@ -2096,8 +2317,48 @@ async function reloadWorkspace() {
 
 /* ==================== EVENT BINDINGS ==================== */
 function bindEvents() {
-  // Topbar user chip -> Profile
-  document.getElementById("topbar-user-btn")?.addEventListener("click", () => switchView("profile"));
+  // Topbar user chip -> Profile or Auth modal
+  document.getElementById("topbar-user-btn")?.addEventListener("click", () => {
+    if (!state.account) {
+      openAuthModal("register");
+    } else {
+      switchView("profile");
+    }
+  });
+
+  // Auth modal bindings
+  document.querySelectorAll(".auth-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById("auth-error-box")?.classList.add("hidden");
+      setAuthTab(btn.dataset.authTab);
+    });
+  });
+  document.querySelectorAll("#reg-gender-cards .gender-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      state.regGenderProfile = card.dataset.gprofile;
+      document.querySelectorAll("#reg-gender-cards .gender-card").forEach((c) => {
+        const active = c === card;
+        c.classList.toggle("selected", active);
+        c.setAttribute("aria-pressed", String(active));
+      });
+    });
+  });
+  document.getElementById("auth-register-form")?.addEventListener("submit", submitRegister);
+  document.getElementById("auth-login-form")?.addEventListener("submit", submitLogin);
+  document.getElementById("auth-guest-btn")?.addEventListener("click", () => {
+    localStorage.setItem(GUEST_MODE_STORAGE_KEY, "1");
+    closeModal("auth-modal");
+  });
+  document.getElementById("auth-modal-backdrop")?.addEventListener("click", () => {
+    localStorage.setItem(GUEST_MODE_STORAGE_KEY, "1");
+    closeModal("auth-modal");
+  });
+
+  // Wizard shortcut to AI chat
+  document.getElementById("wizard-goto-chat-btn")?.addEventListener("click", () => {
+    switchView("chat");
+    document.getElementById("chat-input")?.focus();
+  });
 
   // Open catalog button on Routine dashboard
   document.getElementById("open-catalog-btn")?.addEventListener("click", () => openAddProductModal());

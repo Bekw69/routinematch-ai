@@ -97,6 +97,12 @@ CONCERN_EXPANSION_MAP: dict[str, list[str]] = {
     "снятие макияж": ["makeup_removal", "micelles", "jojoba_oil"],
     "мицелляр": ["makeup_removal", "micelles"],
     "гидрофильн": ["makeup_removal", "jojoba_oil", "squalane"],
+    "мочалк": ["bath_accessories", "rough_texture", "silicone_bristles", "nylon_mesh", "natural_loofah"],
+    "губк": ["bath_accessories", "recycled_mesh", "natural_loofah"],
+    "щетк": ["bath_accessories", "silicone_bristles", "soft_bristles", "rough_texture"],
+    "щётк": ["bath_accessories", "silicone_bristles", "soft_bristles", "rough_texture"],
+    "люф": ["bath_accessories", "natural_loofah", "rough_texture"],
+    "loofah": ["bath_accessories", "natural_loofah", "recycled_mesh"],
 }
 
 GOAL_LABELS_RU: dict[str, str] = {
@@ -116,6 +122,7 @@ GOAL_LABELS_RU: dict[str, str] = {
     "hair_growth": "плотность и рост волос",
     "curl_definition": "формирование завитков",
     "odor_control": "защита от запаха",
+    "bath_accessories": "мочалки и щётки для душа",
     "rough_texture": "смягчение неровной текстуры тела",
     "body_acne": "высыпания на теле",
     "lip_hydration": "смягчение губ",
@@ -236,6 +243,11 @@ INGREDIENT_LABELS_RU: dict[str, str] = {
     "coco_glucoside": "коко-глюкозид",
     "zinc_gluconate": "глюконат цинка",
     "bisabolol": "бисаболол",
+    "silicone_bristles": "мягкий гипоаллергенный силикон",
+    "recycled_mesh": "мягкая сетка для душа",
+    "nylon_mesh": "нейлоновое отшелушивающее полотно",
+    "soft_bristles": "мягкая щетина для тела",
+    "natural_loofah": "натуральное волокно рами",
     "bergamot": "бергамот",
     "ambroxan": "амброксан",
     "vanilla": "ваниль",
@@ -465,7 +477,7 @@ class HybridRetriever:
             )
         )
         inferred_body_goals = set(profile.bodycare_goals).union(
-            expanded_tokens.intersection({"hydration", "barrier_repair", "soothing", "odor_control", "rough_texture", "body_acne"})
+            expanded_tokens.intersection({"hydration", "barrier_repair", "soothing", "odor_control", "bath_accessories", "rough_texture", "body_acne"})
         )
         inferred_hands_goals = set(profile.hands_lips_goals).union(
             expanded_tokens.intersection({"lip_hydration", "hand_hydration", "foot_care", "barrier_repair"})

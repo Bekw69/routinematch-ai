@@ -45,27 +45,28 @@ SLOT_METADATA: dict[str, dict] = {
     "hair_styling": {"label": "Укладка волос", "domain": "haircare", "is_core": False, "order": 11},
     # Bodycare
     "body_cleanser": {"label": "Очищение тела", "domain": "bodycare", "is_core": True, "order": 12},
-    "body_moisturizer": {"label": "Увлажнение тела", "domain": "bodycare", "is_core": True, "order": 13},
-    "deodorant": {"label": "Дезодорант", "domain": "bodycare", "is_core": False, "order": 14},
-    "body_treatment": {"label": "Целевой уход для тела", "domain": "bodycare", "is_core": False, "order": 15},
+    "bath_tools": {"label": "Мочалка / щётка для тела", "domain": "bodycare", "is_core": False, "order": 13},
+    "body_moisturizer": {"label": "Увлажнение тела", "domain": "bodycare", "is_core": True, "order": 14},
+    "deodorant": {"label": "Дезодорант", "domain": "bodycare", "is_core": False, "order": 15},
+    "body_treatment": {"label": "Целевой уход для тела", "domain": "bodycare", "is_core": False, "order": 16},
     # Hands, lips & feet
-    "lip_balm": {"label": "Бальзам для губ", "domain": "hands_lips", "is_core": True, "order": 16},
-    "hand_cream": {"label": "Крем для рук", "domain": "hands_lips", "is_core": True, "order": 17},
-    "foot_care": {"label": "Уход за ногами", "domain": "hands_lips", "is_core": False, "order": 18},
+    "lip_balm": {"label": "Бальзам для губ", "domain": "hands_lips", "is_core": True, "order": 17},
+    "hand_cream": {"label": "Крем для рук", "domain": "hands_lips", "is_core": True, "order": 18},
+    "foot_care": {"label": "Уход за ногами", "domain": "hands_lips", "is_core": False, "order": 19},
     # Grooming (shaving & beard)
-    "shaving_prep": {"label": "Средство для бритья", "domain": "grooming", "is_core": True, "order": 19},
-    "aftershave": {"label": "Средство после бритья", "domain": "grooming", "is_core": True, "order": 20},
-    "beard_care": {"label": "Уход за бородой", "domain": "grooming", "is_core": False, "order": 21},
+    "shaving_prep": {"label": "Средство для бритья", "domain": "grooming", "is_core": True, "order": 20},
+    "aftershave": {"label": "Средство после бритья", "domain": "grooming", "is_core": True, "order": 21},
+    "beard_care": {"label": "Уход за бородой", "domain": "grooming", "is_core": False, "order": 22},
     # Optional non-care categories
-    "fragrance": {"label": "Аромат", "domain": "fragrance", "is_core": True, "order": 22},
-    "base_makeup": {"label": "Тон / BB-крем", "domain": "makeup", "is_core": False, "order": 23},
-    "brow_lash": {"label": "Тушь / гель для бровей", "domain": "makeup", "is_core": False, "order": 24},
-    "lip_makeup": {"label": "Макияж губ", "domain": "makeup", "is_core": False, "order": 25},
+    "fragrance": {"label": "Аромат", "domain": "fragrance", "is_core": True, "order": 23},
+    "base_makeup": {"label": "Тон / BB-крем", "domain": "makeup", "is_core": False, "order": 24},
+    "brow_lash": {"label": "Тушь / гель для бровей", "domain": "makeup", "is_core": False, "order": 25},
+    "lip_makeup": {"label": "Макияж губ", "domain": "makeup", "is_core": False, "order": 26},
 }
 
 SKINCARE_SLOTS = ["makeup_remover", "cleanser", "toner_exfoliant", "serum_treatment", "moisturizer", "sunscreen"]
 HAIRCARE_SLOTS = ["shampoo", "conditioner", "hair_treatment", "heat_protectant", "hair_styling"]
-BODYCARE_SLOTS = ["body_cleanser", "body_moisturizer", "deodorant", "body_treatment"]
+BODYCARE_SLOTS = ["body_cleanser", "bath_tools", "body_moisturizer", "deodorant", "body_treatment"]
 HANDS_LIPS_SLOTS = ["lip_balm", "hand_cream", "foot_care"]
 GROOMING_SLOTS = ["shaving_prep", "aftershave", "beard_care"]
 FRAGRANCE_SLOTS = ["fragrance"]
@@ -96,6 +97,7 @@ UNAMBIGUOUS_CATEGORY_HINTS: list[tuple[str, DomainType, list[str]]] = [
     ("conditioner", "haircare", ["conditioner", "кондиционер для волос", "бальзам для волос"]),
     ("hair_treatment", "haircare", ["hair mask", "маска для волос", "scalp serum", "сыворотка для кожи головы", "hair oil", "масло для волос", "leave-in"]),
     ("deodorant", "bodycare", ["deodorant", "antiperspirant", "anti-perspirant", "дезодорант", "антиперспирант"]),
+    ("bath_tools", "bodycare", ["loofah", "bath sponge", "body brush", "silicone scrubber", "bath lily", "мочалка", "губка для душа", "щётка для тела", "щетка для тела", "люфа"]),
     ("body_cleanser", "bodycare", ["body wash", "shower gel", "shower oil", "гель для душа", "масло для душа"]),
     ("body_moisturizer", "bodycare", ["body lotion", "body cream", "body balm", "крем для тела", "лосьон для тела"]),
     ("foot_care", "hands_lips", ["foot cream", "heel balm", "крем для ног", "крем для стоп", "для пяток"]),
@@ -137,6 +139,7 @@ DEFAULT_SLOT_VALUE_USD: dict[str, float] = {
     "heat_protectant": 12.0,
     "hair_styling": 11.0,
     "body_cleanser": 10.0,
+    "bath_tools": 6.0,
     "body_moisturizer": 14.0,
     "deodorant": 7.0,
     "body_treatment": 18.0,

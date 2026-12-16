@@ -13,6 +13,19 @@ from app.ai.agent import RoutineMatchAgent, _build_schedule, _steps_to_refs
 from app.ai.assistant import RoutineAssistant
 from app.ai.optimizer import compute_budget_diff
 from app.ai.retriever import humanize_ingredient
+from app.auth import (
+    GENDER_PROFILE_LABELS_RU,
+    GENDER_PROFILE_STARTER_DOMAINS,
+    GENDER_PROFILE_TO_USER_GENDER,
+    extract_bearer_token,
+    generate_session_token,
+    hash_password,
+    hash_session_token,
+    normalize_login,
+    validate_login,
+    validate_password,
+    verify_password,
+)
 from app.catalog import (
     DOMAIN_LABELS_RU,
     SLOT_METADATA,
@@ -30,12 +43,15 @@ from app.currency import (
     price_source_label,
 )
 from app.models import (
+    AccountProfileModeUpdate,
     ChatApplyRequest,
     ChatRequest,
+    LoginRequest,
     OwnedProductInput,
     OwnedResolutionResult,
     PinStepRequest,
     RebalanceRequest,
+    RegisterRequest,
     ReplaceStepRequest,
     RoutineResponse,
     RoutineStep,
@@ -84,6 +100,25 @@ def _workspace_id(x_workspace_id: Optional[str]) -> str:
     raw = (x_workspace_id or "default").strip()
     cleaned = "".join(ch for ch in raw if ch.isalnum() or ch in ("-", "_"))[:48]
     return cleaned or "default"
+
+
+def _resolve_auth_user(authorization: Optional[str], store: LocalStore) -> Optional[dict[str, Any]]:
+    raw_token = extract_bearer_token(authorization)
+    if not raw_token:
+        return None
+    return store.get_user_by_session_hash(hash_session_token(raw_token))
+
+
+def _resolve_workspace(
+    authorization: Optional[str],
+    x_workspace_id: Optional[str],
+    store: LocalStore,
+) -> tuple[str, Optional[dict[str, Any]], bool]:
+    """Return (workspace_id, auth_user_or_none, should_persist)."""
+    user = _resolve_auth_user(authorization, store)
+    if user:
+        return user["workspace_id"], user, True
+    return _workspace_id(x_workspace_id), None, x_workspace_id is not None
 
 
 def _shelf_to_owned_inputs(shelf: list[dict[str, Any]]) -> list[OwnedProductInput]:
@@ -327,7 +362,7 @@ def metadata() -> dict:
         "domains": [
             {"id": "skincare", "label": "Лицо", "hint": "Очищение, снятие макияжа, увлажнение, SPF"},
             {"id": "haircare", "label": "Волосы и кожа головы", "hint": "Шампунь, кондиционер, маски, термозащита, укладка"},
-            {"id": "bodycare", "label": "Тело", "hint": "Очищение, увлажнение, дезодорант"},
+            {"id": "bodycare", "label": "Тело", "hint": "Очищение, мочалки и щётки, увлажнение, дезодорант"},
             {"id": "hands_lips", "label": "Руки, губы и ноги", "hint": "Бальзам для губ, крем для рук и уход за стопами"},
             {"id": "grooming", "label": "Бритьё и борода", "hint": "Средства для и после бритья, уход за бородой"},
             {"id": "fragrance", "label": "Парфюмерия", "hint": "По желанию — не обязательный шаг ухода"},
@@ -336,10 +371,30 @@ def metadata() -> dict:
         "slots": SLOT_METADATA,
         "domain_labels": DOMAIN_LABELS_RU,
         "genders": [
-            {"id": "unspecified", "label": "Не указывать"},
+            {"id": "unspecified", "label": "Индивидуальный (без шаблона)"},
             {"id": "female", "label": "Женский"},
             {"id": "male", "label": "Мужской"},
             {"id": "other", "label": "Другой"},
+        ],
+        "gender_profiles": [
+            {
+                "id": "male",
+                "label": "Мужской",
+                "hint": "Акцент на лицо, волосы, тело, руки и бритьё/бороду (все универсальные средства доступны).",
+                "starter_domains": GENDER_PROFILE_STARTER_DOMAINS["male"],
+            },
+            {
+                "id": "female",
+                "label": "Женский",
+                "hint": "Акцент на лицо, волосы, тело, руки/губы, а также по желанию макияж и парфюм.",
+                "starter_domains": GENDER_PROFILE_STARTER_DOMAINS["female"],
+            },
+            {
+                "id": "individual",
+                "label": "Индивидуальный",
+                "hint": "Полная свобода подбора и категорий без привязки к шаблону.",
+                "starter_domains": GENDER_PROFILE_STARTER_DOMAINS["individual"],
+            },
         ],
         "shaving_habits": [
             {"id": "unknown", "label": "Пропустить"},
@@ -429,6 +484,7 @@ def metadata() -> dict:
         "bodycare_goals": [
             {"id": "hydration", "label": "Увлажнение"},
             {"id": "barrier_repair", "label": "Восстановление сухой кожи"},
+            {"id": "bath_accessories", "label": "Мочалка / щётка для душа"},
             {"id": "odor_control", "label": "Дезодорант / защита от запаха"},
             {"id": "rough_texture", "label": "Смягчение неровностей"},
             {"id": "body_acne", "label": "Уход при высыпаниях на теле"},
@@ -585,9 +641,88 @@ def list_catalog(
     }
 
 
+# --- Personal Accounts & Auth ---
+
+@app.post("/api/auth/register")
+def register_account(payload: RegisterRequest) -> dict:
+    store = _get_store()
+    try:
+        login = validate_login(payload.login)
+        password = validate_password(payload.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    pw_hash = hash_password(password)
+    try:
+        user = store.create_user(
+            login=login,
+            display_name=payload.display_name,
+            gender_profile=payload.gender_profile,
+            password_hash=pw_hash,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+
+    raw_token, token_hash = generate_session_token()
+    store.create_session(user["id"], token_hash)
+    ws_payload = _build_workspace_payload(store, user["workspace_id"], account=user)
+    return {"token": raw_token, "user": user, "workspace": ws_payload}
+
+
+@app.post("/api/auth/login")
+def login_account(payload: LoginRequest) -> dict:
+    store = _get_store()
+    login = normalize_login(payload.login)
+    user_rec = store.get_user_auth_by_login(login)
+    if not user_rec or not verify_password(payload.password, user_rec["password_hash"]):
+        raise HTTPException(status_code=401, detail="Неверный логин/email или пароль.")
+
+    user = {k: v for k, v in user_rec.items() if k != "password_hash"}
+    raw_token, token_hash = generate_session_token()
+    store.create_session(user["id"], token_hash)
+    ws_payload = _build_workspace_payload(store, user["workspace_id"], account=user)
+    return {"token": raw_token, "user": user, "workspace": ws_payload}
+
+
+@app.post("/api/auth/logout")
+def logout_account(authorization: Optional[str] = Header(default=None)) -> dict:
+    store = _get_store()
+    raw_token = extract_bearer_token(authorization)
+    if raw_token:
+        store.delete_session(hash_session_token(raw_token))
+    return {"logged_out": True}
+
+
+@app.get("/api/auth/me")
+def get_current_account(authorization: Optional[str] = Header(default=None)) -> dict:
+    store = _get_store()
+    user = _resolve_auth_user(authorization, store)
+    return {"authenticated": user is not None, "user": user}
+
+
+@app.patch("/api/auth/profile-mode")
+def update_account_profile_mode(
+    payload: AccountProfileModeUpdate,
+    authorization: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    user = _resolve_auth_user(authorization, store)
+    if not user:
+        raise HTTPException(status_code=401, detail="Войдите в аккаунт, чтобы изменить режим профиля.")
+    updated = store.update_user_gender_profile(user["id"], payload.gender_profile)
+    return {
+        "user": updated,
+        "workspace": _build_workspace_payload(store, user["workspace_id"], account=updated),
+    }
+
+
 # --- Persistent Workspace ---
 
-def _build_workspace_payload(store: LocalStore, ws_id: str) -> dict[str, Any]:
+def _build_workspace_payload(
+    store: LocalStore,
+    ws_id: str,
+    account: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
     catalog = get_catalog()
     state = store.get_workspace_state(ws_id)
     state["shelf"] = _enrich_shelf_items(state["shelf"], catalog)
@@ -598,22 +733,28 @@ def _build_workspace_payload(store: LocalStore, ws_id: str) -> dict[str, Any]:
     state["llm_model"] = llm_cfg["model"]
     state["fx_disclosure"] = FX_DISCLOSURE_RU
     state["demo_kzt_per_usd"] = DEMO_KZT_PER_USD
+    state["account"] = account or store.get_user_by_workspace(ws_id)
     return state
 
 
 @app.get("/api/workspace")
-def get_workspace(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
-    return _build_workspace_payload(_get_store(), ws_id)
+def get_workspace(
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    return _build_workspace_payload(store, ws_id, account=user)
 
 
 @app.put("/api/workspace/identity")
 def update_identity(
     payload: WorkspaceIdentityUpdate,
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
     ident = store.update_identity(
         ws_id,
         display_name=payload.display_name,
@@ -630,24 +771,30 @@ def update_identity(
 @app.put("/api/workspace/currency")
 def update_currency(
     payload: WorkspaceCurrencyUpdate,
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
     store.set_currency(ws_id, payload.currency)
     state = store.get_workspace_state(ws_id)
     if state["routine"]:
         updated_routine = _reformat_routine_currency(state["routine"], payload.currency, state["profile"])
         store.save_routine(ws_id, updated_routine)
-    return _build_workspace_payload(store, ws_id)
+    return _build_workspace_payload(store, ws_id, account=user)
 
 
 @app.post("/api/workspace/reset")
-def reset_workspace(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
+def reset_workspace(
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
     store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
     store.reset_workspace(ws_id)
-    return _build_workspace_payload(store, ws_id)
+    if user:
+        store.update_identity(ws_id, display_name=user["display_name"])
+    return _build_workspace_payload(store, ws_id, account=user)
 
 
 # --- Owned Product Recognition ---
@@ -666,10 +813,11 @@ def resolve_owned(
 @app.get("/api/shelf")
 def list_shelf(
     status: Optional[str] = Query(default=None),
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
     catalog = get_catalog()
     items = _enrich_shelf_items(store.list_shelf_items(ws_id), catalog)
     if status:
@@ -680,10 +828,11 @@ def list_shelf(
 @app.post("/api/shelf")
 def create_shelf_item(
     payload: ShelfItemCreate,
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
     catalog = get_catalog()
 
     record: dict[str, Any]
@@ -787,10 +936,11 @@ def create_shelf_item(
 def update_shelf_item(
     item_id: str,
     payload: ShelfItemUpdate,
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
     existing = store.get_shelf_item(ws_id, item_id)
     if not existing:
         raise HTTPException(status_code=404, detail="Средство на полке не найдено.")
@@ -806,10 +956,11 @@ def update_shelf_item(
 @app.delete("/api/shelf/{item_id}")
 def delete_shelf_item(
     item_id: str,
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
     ok = store.delete_shelf_item(ws_id, item_id)
     if not ok:
         raise HTTPException(status_code=404, detail="Средство на полке не найдено.")
@@ -821,14 +972,14 @@ def delete_shelf_item(
 @app.post("/api/routine/generate", response_model=RoutineResponse)
 def generate_routine(
     profile: UserProfile,
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> RoutineResponse:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, _, use_workspace = _resolve_workspace(authorization, x_workspace_id, store)
     agent = _get_agent()
 
-    # Save profile & merge persisted shelf/pins/dislikes when workspace header is used
-    use_workspace = x_workspace_id is not None
+    # Save profile & merge persisted shelf/pins/dislikes when workspace header or auth session is used
     effective_profile = (
         _enrich_profile_with_workspace(profile, store, ws_id, merge_shelf=True)
         if use_workspace
@@ -845,13 +996,13 @@ def generate_routine(
 @app.post("/api/routine/rebalance", response_model=RoutineResponse)
 def rebalance_routine(
     req: RebalanceRequest,
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> RoutineResponse:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, _, use_workspace = _resolve_workspace(authorization, x_workspace_id, store)
     agent = _get_agent()
 
-    use_workspace = x_workspace_id is not None
     old_budget = req.profile.budget_usd
     updated_profile = req.profile.model_copy(update={"budget_usd": req.new_budget_usd})
     effective_profile = (
@@ -876,10 +1027,11 @@ def rebalance_routine(
 def get_alternatives(
     slot: str = Query(...),
     current_product_id: Optional[str] = Query(default=None),
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
     catalog = get_catalog()
     agent = _get_agent()
     state = store.get_workspace_state(ws_id)
@@ -908,10 +1060,11 @@ def get_alternatives(
 @app.post("/api/routine/replace-step", response_model=RoutineResponse)
 def replace_single_step(
     req: ReplaceStepRequest,
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> RoutineResponse:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
     catalog = get_catalog()
     agent = _get_agent()
     state = store.get_workspace_state(ws_id)
@@ -1006,10 +1159,11 @@ def replace_single_step(
 @app.post("/api/routine/pin")
 def toggle_pin(
     req: PinStepRequest,
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
     pins = store.get_pinned_slots(ws_id)
     if req.pinned and req.product_id:
         pins[req.slot] = req.product_id
@@ -1030,9 +1184,12 @@ def toggle_pin(
 # --- Contextual AI Assistant ---
 
 @app.get("/api/chat")
-def get_chat(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
+def get_chat(
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
     store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
     llm_cfg = settings.resolve_chat_llm()
     return {
         "llm_configured": llm_cfg["configured"],
@@ -1045,16 +1202,22 @@ def get_chat(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
 @app.post("/api/chat")
 def send_chat(
     req: ChatRequest,
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
     assistant = _get_assistant()
     llm_cfg = settings.resolve_chat_llm()
 
     state = store.get_workspace_state(ws_id)
     history = state["chat"]
     currency: CurrencyCode = state["currency"]
+    default_gender = (
+        GENDER_PROFILE_TO_USER_GENDER.get(user["gender_profile"], "unspecified")
+        if user
+        else "unspecified"
+    )
     profile = (
         _enrich_profile_with_workspace(UserProfile(**state["profile"]), store, ws_id, merge_shelf=True)
         if state["profile"]
@@ -1070,6 +1233,7 @@ def send_chat(
         routine=routine,
         shelf=state["shelf"],
         currency=currency,
+        default_gender=default_gender,
     )
     assistant_msg = store.add_chat_message(
         ws_id,
@@ -1091,10 +1255,11 @@ def send_chat(
 @app.post("/api/chat/apply")
 def apply_chat_proposal(
     req: ChatApplyRequest,
+    authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
     store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
     catalog = get_catalog()
     agent = _get_agent()
 
@@ -1104,26 +1269,44 @@ def apply_chat_proposal(
 
     if req.decision == "reject":
         updated_msg = store.update_chat_proposal_status(ws_id, req.message_id, "rejected")
-        return {"message": updated_msg, "workspace": _build_workspace_payload(store, ws_id)}
+        return {"message": updated_msg, "workspace": _build_workspace_payload(store, ws_id, account=user)}
 
     if msg.get("proposal_status") == "applied":
-        return {"message": msg, "workspace": _build_workspace_payload(store, ws_id)}
+        return {"message": msg, "workspace": _build_workspace_payload(store, ws_id, account=user)}
 
     state = store.get_workspace_state(ws_id)
-    if not state["profile"]:
+    actions = msg["proposal"].get("actions", [])
+    has_build_routine = any(a.get("action_type") == "build_routine" for a in actions)
+
+    if not state["profile"] and not has_build_routine:
         raise HTTPException(status_code=400, detail="Профиль не найден.")
 
-    profile = UserProfile(**state["profile"])
+    profile = (
+        UserProfile(**state["profile"])
+        if state["profile"]
+        else UserProfile(
+            display_name=(user["display_name"] if user else state.get("display_name", "")),
+            gender=GENDER_PROFILE_TO_USER_GENDER.get(user["gender_profile"], "unspecified") if user else "unspecified",
+            currency=state["currency"],
+        )
+    )
     routine = RoutineResponse(**state["routine"]) if state["routine"] else None
     pins = dict(state["pinned_slots"])
-    actions = msg["proposal"].get("actions", [])
 
     needs_full_rebuild = False
+    is_full_build = False
     single_slot_replacements: list[tuple[str, str]] = []
 
     for act in actions:
         atype = act.get("action_type")
-        if atype == "update_budget" and act.get("new_budget_usd") is not None:
+        if atype == "build_routine" and isinstance(act.get("profile_patch"), dict):
+            merged_prof = {**profile.model_dump(), **act["profile_patch"], "currency": state["currency"]}
+            if user and not merged_prof.get("display_name"):
+                merged_prof["display_name"] = user["display_name"]
+            profile = UserProfile(**merged_prof)
+            needs_full_rebuild = True
+            is_full_build = True
+        elif atype == "update_budget" and act.get("new_budget_usd") is not None:
             profile = profile.model_copy(update={"budget_usd": float(act["new_budget_usd"])})
             needs_full_rebuild = True
         elif atype == "set_complexity" and act.get("new_complexity"):
@@ -1176,7 +1359,7 @@ def apply_chat_proposal(
                 pins.pop(act["slot"], None)
                 store.set_pinned_slots(ws_id, pins)
             needs_full_rebuild = True
-        elif atype == "replace_slot" and act.get("slot") and act.get("product_id"):
+        elif atype == "replace_slot" and act.get("slot") and act.get("product_id") and not is_full_build:
             single_slot_replacements.append((act["slot"], act["product_id"]))
 
     store.save_profile(ws_id, profile.model_dump())
@@ -1184,11 +1367,16 @@ def apply_chat_proposal(
     # Apply targeted single-slot replacements cleanly without disturbing the rest of the routine
     if single_slot_replacements and not needs_full_rebuild and routine is not None:
         for slot, pid in single_slot_replacements:
-            replace_single_step(ReplaceStepRequest(slot=slot, new_product_id=pid, pin_after_replace=True), x_workspace_id=ws_id)
+            replace_single_step(
+                ReplaceStepRequest(slot=slot, new_product_id=pid, pin_after_replace=True),
+                authorization=authorization,
+                x_workspace_id=ws_id,
+            )
     else:
-        for slot, pid in single_slot_replacements:
-            pins[slot] = pid
-        store.set_pinned_slots(ws_id, pins)
+        if not is_full_build:
+            for slot, pid in single_slot_replacements:
+                pins[slot] = pid
+            store.set_pinned_slots(ws_id, pins)
         enriched = _enrich_profile_with_workspace(profile, store, ws_id, merge_shelf=True)
         prev_steps = routine.steps if routine else None
         prev_budget = routine.budget_usd if routine else profile.budget_usd
@@ -1201,13 +1389,16 @@ def apply_chat_proposal(
         store.save_routine(ws_id, new_rout.model_dump())
 
     updated_msg = store.update_chat_proposal_status(ws_id, req.message_id, "applied")
-    return {"message": updated_msg, "workspace": _build_workspace_payload(store, ws_id)}
+    return {"message": updated_msg, "workspace": _build_workspace_payload(store, ws_id, account=user)}
 
 
 @app.delete("/api/chat")
-def clear_chat(x_workspace_id: Optional[str] = Header(default=None)) -> dict:
-    ws_id = _workspace_id(x_workspace_id)
+def clear_chat(
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
     store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
     store.clear_chat(ws_id)
     return {"cleared": True}
 
