@@ -113,7 +113,7 @@ def _build_schedule(steps: list[RoutineStep]) -> RoutineSchedule:
 
     skincare_order = {"makeup_remover": 0, "cleanser": 1, "toner_exfoliant": 2, "serum_treatment": 3, "moisturizer": 4, "sunscreen": 5}
     hair_order = {"shampoo": 1, "conditioner": 2, "hair_treatment": 3, "heat_protectant": 4, "hair_styling": 5}
-    body_order = {"body_cleanser": 1, "body_moisturizer": 2, "deodorant": 3, "body_treatment": 4, "lip_balm": 5, "hand_cream": 6, "foot_care": 7}
+    body_order = {"body_cleanser": 1, "bath_tools": 2, "body_moisturizer": 3, "deodorant": 4, "body_treatment": 5, "lip_balm": 6, "hand_cream": 7, "foot_care": 8}
     grooming_order = {"shaving_prep": 1, "aftershave": 2, "beard_care": 3}
     opt_order = {"fragrance": 1, "base_makeup": 2, "brow_lash": 3, "lip_makeup": 4}
 
