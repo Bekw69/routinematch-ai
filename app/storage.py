@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+from app.auth import GENDER_PROFILE_LABELS_RU, GENDER_PROFILE_TO_USER_GENDER
 from app.config import DATA_DIR
 
 
@@ -85,6 +86,27 @@ class LocalStore:
 
                 CREATE INDEX IF NOT EXISTS idx_chat_workspace
                     ON chat_messages(workspace_id, created_at);
+
+                CREATE TABLE IF NOT EXISTS users (
+                    id TEXT PRIMARY KEY,
+                    login TEXT UNIQUE NOT NULL,
+                    display_name TEXT NOT NULL DEFAULT '',
+                    gender_profile TEXT NOT NULL DEFAULT 'individual',
+                    password_hash TEXT NOT NULL,
+                    workspace_id TEXT UNIQUE NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS sessions (
+                    token_hash TEXT PRIMARY KEY,
+                    user_id TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_sessions_user
+                    ON sessions(user_id);
                 """
             )
             # Idempotent migration for existing SQLite databases created before v0.3
@@ -169,6 +191,11 @@ class LocalStore:
                 """,
                 (new_name, new_avatar, profile_json, _utc_now(), workspace_id),
             )
+            if display_name is not None:
+                conn.execute(
+                    "UPDATE users SET display_name = ? WHERE workspace_id = ?",
+                    (new_name, workspace_id),
+                )
         return {"display_name": new_name, "avatar_data_url": new_avatar}
 
     def save_profile(self, workspace_id: str, profile: dict[str, Any]) -> None:
@@ -476,6 +503,128 @@ class LocalStore:
     def clear_chat(self, workspace_id: str) -> None:
         with self._connect() as conn:
             conn.execute("DELETE FROM chat_messages WHERE workspace_id = ?", (workspace_id,))
+
+    # --- Users & Sessions (Personal Accounts) ---
+
+    @staticmethod
+    def _row_to_user_public(row: sqlite3.Row) -> dict[str, Any]:
+        gp = row["gender_profile"] if row["gender_profile"] in ("male", "female", "individual") else "individual"
+        return {
+            "id": row["id"],
+            "login": row["login"],
+            "display_name": row["display_name"] or row["login"],
+            "gender_profile": gp,
+            "gender_profile_label": GENDER_PROFILE_LABELS_RU.get(gp, "Индивидуальный"),
+            "workspace_id": row["workspace_id"],
+            "created_at": row["created_at"],
+        }
+
+    def create_user(
+        self,
+        login: str,
+        display_name: str,
+        gender_profile: str,
+        password_hash: str,
+    ) -> dict[str, Any]:
+        user_id = f"usr-{uuid.uuid4().hex[:10]}"
+        ws_id = f"acct-{user_id}"
+        now = _utc_now()
+        clean_name = (display_name or "").strip()[:60] or login.split("@")[0][:60]
+        gp = gender_profile if gender_profile in ("male", "female", "individual") else "individual"
+
+        with self._connect() as conn:
+            exists = conn.execute("SELECT id FROM users WHERE login = ?", (login,)).fetchone()
+            if exists:
+                raise ValueError("Аккаунт с таким логином или email уже существует.")
+            conn.execute(
+                """
+                INSERT INTO users (id, login, display_name, gender_profile, password_hash, workspace_id, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (user_id, login, clean_name, gp, password_hash, ws_id, now),
+            )
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO workspaces (workspace_id, display_name, currency, pinned_slots_json, updated_at)
+                VALUES (?, ?, 'KZT', '{}', ?)
+                """,
+                (ws_id, clean_name, now),
+            )
+            row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            return self._row_to_user_public(row)
+
+    def get_user_auth_by_login(self, login: str) -> Optional[dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM users WHERE login = ?", (login,)).fetchone()
+            if not row:
+                return None
+            return {
+                **self._row_to_user_public(row),
+                "password_hash": row["password_hash"],
+            }
+
+    def get_user_by_workspace(self, workspace_id: str) -> Optional[dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM users WHERE workspace_id = ?", (workspace_id,)).fetchone()
+            return self._row_to_user_public(row) if row else None
+
+    def update_user_gender_profile(self, user_id: str, gender_profile: str) -> Optional[dict[str, Any]]:
+        gp = gender_profile if gender_profile in ("male", "female", "individual") else "individual"
+        mapped_gender = GENDER_PROFILE_TO_USER_GENDER[gp]
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            if not row:
+                return None
+            conn.execute("UPDATE users SET gender_profile = ? WHERE id = ?", (gp, user_id))
+            ws_id = row["workspace_id"]
+            ws_row = conn.execute(
+                "SELECT profile_json FROM workspaces WHERE workspace_id = ?",
+                (ws_id,),
+            ).fetchone()
+            if ws_row and ws_row["profile_json"]:
+                prof = json.loads(ws_row["profile_json"])
+                prof["gender"] = mapped_gender
+                conn.execute(
+                    "UPDATE workspaces SET profile_json = ?, updated_at = ? WHERE workspace_id = ?",
+                    (json.dumps(prof, ensure_ascii=False), _utc_now(), ws_id),
+                )
+            updated = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            return self._row_to_user_public(updated)
+
+    def create_session(self, user_id: str, token_hash: str, ttl_days: int = 30) -> None:
+        now = datetime.now(timezone.utc)
+        expires = now + timedelta(days=ttl_days)
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO sessions (token_hash, user_id, created_at, expires_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (token_hash, user_id, now.isoformat(), expires.isoformat()),
+            )
+
+    def get_user_by_session_hash(self, token_hash: str) -> Optional[dict[str, Any]]:
+        now = _utc_now()
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT u.*, s.expires_at
+                FROM sessions s
+                JOIN users u ON u.id = s.user_id
+                WHERE s.token_hash = ?
+                """,
+                (token_hash,),
+            ).fetchone()
+            if not row:
+                return None
+            if row["expires_at"] < now:
+                conn.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
+                return None
+            return self._row_to_user_public(row)
+
+    def delete_session(self, token_hash: str) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
 
 
 _store_instance: Optional[LocalStore] = None

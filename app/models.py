@@ -13,6 +13,7 @@ AIModeOption = Literal["auto", "local", "llm"]
 RoutineComplexity = Literal["minimal", "standard", "extended"]
 ShelfStatus = Literal["using", "wishlist", "finished", "disliked"]
 GenderOption = Literal["unspecified", "female", "male", "other"]
+AccountGenderProfile = Literal["male", "female", "individual"]
 ShavingHabitOption = Literal["unknown", "none", "face", "body", "both"]
 BeardOption = Literal["unknown", "no", "stubble", "beard"]
 MakeupUsageOption = Literal["unknown", "no", "sometimes", "daily"]
@@ -350,6 +351,7 @@ class ProposalAction(BaseModel):
         "mark_disliked",
         "remove_slot",
         "add_wishlist",
+        "build_routine",
     ]
     slot: Optional[str] = None
     product_id: Optional[str] = None
@@ -357,6 +359,7 @@ class ProposalAction(BaseModel):
     old_product_name: Optional[str] = None
     new_budget_usd: Optional[float] = None
     new_complexity: Optional[RoutineComplexity] = None
+    profile_patch: Optional[dict[str, Any]] = None
     price_delta_usd: float = 0.0
     display_delta: str = ""
     reason: str = ""
@@ -403,3 +406,29 @@ class WorkspaceIdentityUpdate(BaseModel):
             if len(self.avatar_data_url) > 650_000:
                 raise ValueError("Размер изображения слишком велик после сжатия (лимит ~450 КБ).")
         return self
+
+
+class RegisterRequest(BaseModel):
+    login: str = Field(min_length=3, max_length=64)
+    password: str = Field(min_length=6, max_length=128)
+    display_name: str = Field(default="", max_length=60)
+    gender_profile: AccountGenderProfile = "individual"
+
+
+class LoginRequest(BaseModel):
+    login: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class AccountProfileModeUpdate(BaseModel):
+    gender_profile: AccountGenderProfile
+
+
+class UserPublic(BaseModel):
+    id: str
+    login: str
+    display_name: str
+    gender_profile: AccountGenderProfile
+    gender_profile_label: str
+    workspace_id: str
+    created_at: str
