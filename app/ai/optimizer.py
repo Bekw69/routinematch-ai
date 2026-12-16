@@ -43,6 +43,7 @@ OPTIONAL_SLOT_BASE_BONUS: dict[str, float] = {
     "hair_styling": 78.0,
     "toner_exfoliant": 44.0,
     "deodorant": 95.0,
+    "bath_tools": 85.0,
     "body_treatment": 52.0,
     "foot_care": 88.0,
     "beard_care": 120.0,
@@ -59,6 +60,7 @@ GOAL_SLOT_BOOST: dict[str, set[str]] = {
     "heat_protectant": {"heat_protection"},
     "hair_styling": {"hair_styling"},
     "deodorant": {"odor_control"},
+    "bath_tools": {"bath_accessories", "rough_texture"},
     "body_treatment": {"rough_texture", "body_acne"},
     "foot_care": {"foot_care"},
     "beard_care": {"beard_softening", "beard_styling"},
@@ -145,6 +147,8 @@ class BudgetOptimizer:
         if "bodycare" in profile.domains:
             slots.extend(["body_cleanser", "body_moisturizer"])
             body_goals = set(profile.bodycare_goals)
+            if "bath_accessories" in body_goals or complexity == "extended" or "bath_tools" in owned_s:
+                slots.append("bath_tools")
             if "odor_control" in body_goals or complexity in ("standard", "extended") or "deodorant" in owned_s:
                 if complexity != "minimal" or "odor_control" in body_goals or "deodorant" in owned_s:
                     slots.append("deodorant")

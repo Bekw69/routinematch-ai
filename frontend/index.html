@@ -62,6 +62,7 @@
             <p id="wizard-subtitle" class="muted">Выберите только то, что сейчас актуально. Остальное можно добавить позже.</p>
           </div>
           <button type="button" id="wizard-cancel-btn" class="btn-ghost hidden">Вернуться к рутине</button>
+          <button type="button" id="wizard-goto-chat-btn" class="btn-secondary btn-sm">Собрать через ИИ-чат →</button>
         </div>
 
         <div class="wizard-progress" aria-hidden="true">
@@ -270,12 +271,12 @@
         </div>
 
         <div id="chat-quick-prompts" class="chip-grid chat-prompts">
+          <button type="button" class="chip" data-prompt="Подбери базовый уход для лица, тела, рук и мочалку на 25 000 ₸">Набор на 25 000 ₸ + мочалка</button>
+          <button type="button" class="chip" data-prompt="Чего не хватает в моей рутине? Дай советы по уходу">Чего не хватает + советы</button>
           <button type="button" class="chip" data-prompt="Сделай дешевле">Сделай дешевле</button>
+          <button type="button" class="chip" data-prompt="Добавь мочалку для душа">Добавь мочалку</button>
           <button type="button" class="chip" data-prompt="Хочу меньше шагов">Хочу меньше шагов</button>
-          <button type="button" class="chip" data-prompt="Добавь термозащиту для волос">Добавь термозащиту</button>
-          <button type="button" class="chip" data-prompt="Почему ты выбрал этот шампунь?">Почему этот шампунь?</button>
           <button type="button" class="chip" data-prompt="У меня уже есть этот крем">У меня уже есть этот крем</button>
-          <button type="button" class="chip" data-prompt="Замени аромат на менее интенсивный">Менее интенсивный аромат</button>
         </div>
 
         <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
@@ -290,7 +291,7 @@
           <textarea
             id="chat-input"
             rows="1"
-            placeholder="Например: «Сделай дешевле», «Это средство мне не подошло»..."
+            placeholder="Опишите кожу/волосы и бюджет (напр. «набор с умывалкой, кремом для рук и мочалкой на 25 000 ₸») или спросите «чего не хватает?»"
           ></textarea>
           <button type="submit" id="chat-send-btn" class="btn-primary">Отправить</button>
         </form>
@@ -307,6 +308,9 @@
           </div>
           <button type="button" id="profile-edit-wizard-btn" class="btn-primary">Редактировать анкету</button>
         </div>
+
+        <!-- Personal Account Card (Login / Mode / Logout) -->
+        <div id="profile-account-card" class="subcard account-card"></div>
 
         <!-- User Name & Avatar Identity Block -->
         <div class="subcard identity-card">
@@ -553,6 +557,79 @@
           <button type="submit" class="btn-primary">Сохранить</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PERSONAL ACCOUNT AUTH (LOGIN / REGISTER) ==================== -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-backdrop" id="auth-modal-backdrop"></div>
+    <div class="modal-panel auth-panel">
+      <div class="auth-brand-row">
+        <span class="brand-mark" aria-hidden="true">RM</span>
+        <div>
+          <h3 id="auth-modal-title">Личный аккаунт RoutineMatch AI</h3>
+          <p class="muted small">Ваш профиль, полка, рутина и диалог с ИИ-ассистентом сохраняются приватно в вашем аккаунте.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+        <button type="button" class="auth-tab active" data-auth-tab="register" role="tab" aria-selected="true">Регистрация</button>
+        <button type="button" class="auth-tab" data-auth-tab="login" role="tab" aria-selected="false">Вход</button>
+      </div>
+
+      <div id="auth-error-box" class="alert alert-danger hidden" role="alert"></div>
+
+      <!-- Registration Form -->
+      <form id="auth-register-form" class="stack-md">
+        <div class="field-block">
+          <label for="reg-name" class="field-label">Как к вам обращаться</label>
+          <input type="text" id="reg-name" maxlength="60" placeholder="Например, Бекназар" autocomplete="name" />
+        </div>
+        <div class="field-block">
+          <label for="reg-login" class="field-label">Логин или email *</label>
+          <input type="text" id="reg-login" maxlength="64" placeholder="beknazar@mail.kz или beknazar" required autocomplete="username" />
+        </div>
+        <div class="field-block">
+          <label for="reg-password" class="field-label">Пароль (минимум 6 символов) *</label>
+          <input type="password" id="reg-password" minlength="6" maxlength="128" placeholder="Придумайте пароль" required autocomplete="new-password" />
+        </div>
+        <div class="field-block">
+          <span class="field-label">Вариант профиля при регистрации</span>
+          <p class="muted small" style="margin:0 0 6px;">Влияет на стартовые категории; универсальные средства всегда доступны, а режим можно поменять в любой момент.</p>
+          <div id="reg-gender-cards" class="gender-profile-grid" role="radiogroup" aria-label="Вариант профиля">
+            <button type="button" class="gender-card" data-gprofile="male" aria-pressed="false">
+              <strong>Мужской</strong>
+              <span>Лицо, волосы, тело, руки и бритьё/борода</span>
+            </button>
+            <button type="button" class="gender-card" data-gprofile="female" aria-pressed="false">
+              <strong>Женский</strong>
+              <span>Лицо, волосы, тело, руки/губы, макияж и парфюм</span>
+            </button>
+            <button type="button" class="gender-card selected" data-gprofile="individual" aria-pressed="true">
+              <strong>Индивидуальный</strong>
+              <span>Свободный подбор любых категорий без шаблона</span>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="reg-submit-btn" class="btn-primary auth-submit">Создать аккаунт</button>
+      </form>
+
+      <!-- Login Form -->
+      <form id="auth-login-form" class="stack-md hidden">
+        <div class="field-block">
+          <label for="login-identifier" class="field-label">Логин или email *</label>
+          <input type="text" id="login-identifier" maxlength="64" placeholder="Ваш логин или email" required autocomplete="username" />
+        </div>
+        <div class="field-block">
+          <label for="login-password" class="field-label">Пароль *</label>
+          <input type="password" id="login-password" maxlength="128" placeholder="Ваш пароль" required autocomplete="current-password" />
+        </div>
+        <button type="submit" id="login-submit-btn" class="btn-primary auth-submit">Войти в аккаунт</button>
+      </form>
+
+      <div class="auth-footer">
+        <button type="button" id="auth-guest-btn" class="btn-link">Продолжить без аккаунта (гостевой режим)</button>
+      </div>
     </div>
   </div>
 

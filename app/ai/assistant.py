@@ -39,6 +39,7 @@ SLOT_TEXT_ALIASES: dict[str, list[str]] = {
     "heat_protectant": ["термозащит", "перед феном", "heat protect", "утюж"],
     "hair_styling": ["укладк", "стайлинг", "лак для волос", "гель для укладки", "паста для волос", "styling"],
     "body_cleanser": ["гель для душа", "масло для душа", "очищение тела", "body wash"],
+    "bath_tools": ["мочалк", "губк", "щётк", "щетк", "люф", "для душа", "банные принадлежности", "loofah", "sponge", "body brush"],
     "body_moisturizer": ["крем для тела", "лосьон для тела", "увлажнение тела"],
     "deodorant": ["дезодорант", "антиперспирант", "deodorant"],
     "foot_care": ["крем для ног", "крем для стоп", "для стоп", "для пяток", "уход за ногами", "foot"],
@@ -74,7 +75,21 @@ def _extract_budget_from_text(text: str, currency: CurrencyCode) -> Optional[flo
     lower = text.lower()
     # Strip percentage expressions like "на 25%" so they are never mistaken for a currency budget
     cleaned = re.sub(r"\d+\s*(%|процент[а-я]*)", " ", lower)
+    # Match shorthand like "25 тыс", "20к", "15k", "30 тыс тг"
+    shorthand = re.search(r"(\d{1,3}(?:[.,]\d)?)\s*(?:тыс(?:яч[а-я]*)?\.?|к|k)(?:\s*(₸|тг|тенге|kzt|\$|usd))?\b", cleaned)
+    if shorthand:
+        num = float(shorthand.group(1).replace(",", ".")) * 1000.0
+        unit = (shorthand.group(2) or "").strip()
+        if num > 0:
+            if unit.startswith(("$", "usd")):
+                return num
+            return currency_to_usd(num, "KZT")
     # Match numbers like "20 000", "25000", "45$", "$40", "15000 тг"
+    dollar_prefix = re.search(r"\$\s*(\d+(?:[.,]\d+)?)", cleaned)
+    if dollar_prefix:
+        val = float(dollar_prefix.group(1).replace(",", "."))
+        if val > 0:
+            return val
     match = re.search(r"(\d[\d\s]{1,7}|\d+)(?:\s*(₸|тг|тенге|kzt|\$|usd|доллар[а-я]*))?", cleaned)
     if not match:
         return None
@@ -92,6 +107,218 @@ def _extract_budget_from_text(text: str, currency: CurrencyCode) -> Optional[flo
             return currency_to_usd(float(raw_num), "KZT")
         return None
     return currency_to_usd(float(raw_num), currency)
+
+
+def _extract_profile_patch_from_text(
+    text: str,
+    base_profile: Optional[UserProfile],
+    currency: CurrencyCode,
+    default_gender: str = "unspecified",
+) -> tuple[dict[str, Any], int]:
+    """Extract structured routine preferences from free-form Russian/English chat messages."""
+    lower = text.lower()
+    signals = 0
+
+    patch: dict[str, Any] = base_profile.model_dump() if base_profile else UserProfile(
+        gender=default_gender if default_gender in ("male", "female", "unspecified", "other") else "unspecified",
+        domains=["skincare", "haircare"],
+        currency=currency,
+        budget_usd=60.0,
+    ).model_dump()
+    patch["currency"] = currency
+
+    # Gender
+    if any(k in lower for k in ("я парень", "мужчин", "мужской", "для парня", "для мужчин")):
+        patch["gender"] = "male"
+        signals += 1
+    elif any(k in lower for k in ("я девушка", "женщин", "женский", "для девушки", "для женщин")):
+        patch["gender"] = "female"
+        signals += 1
+    elif any(k in lower for k in ("индивидуальн", "унисекс", "без привязки к полу")):
+        patch["gender"] = "unspecified"
+        signals += 1
+
+    # Budget
+    parsed_budget = _extract_budget_from_text(lower, currency)
+    if parsed_budget is not None and parsed_budget >= 4.0:
+        patch["budget_usd"] = round(min(2000.0, parsed_budget), 2)
+        signals += 1
+
+    # Complexity
+    if any(k in lower for k in ("минимальн", "самый простой", "по минимуму", "без лишн")):
+        patch["routine_complexity"] = "minimal"
+        signals += 1
+    elif any(k in lower for k in ("расширен", "максимальн", "полноценн", "полный уход", "всё включено", "все включено")):
+        patch["routine_complexity"] = "extended"
+        signals += 1
+
+    # Domains
+    detected_domains: list[str] = list(patch["domains"]) if base_profile else []
+    broad_care = any(k in lower for k in ("весь уход", "полный уход", "базовый уход", "полный набор", "базовый набор", "всю уходовую"))
+    if broad_care:
+        for dom in ("skincare", "haircare", "bodycare", "hands_lips"):
+            if dom not in detected_domains:
+                detected_domains.append(dom)
+        signals += 1
+
+    domain_triggers = {
+        "skincare": ("лиц", "кож", "умываш", "умывал", "прыщ", "акне", "высыпан", "spf", "спф", "сыворот", "крем для лица", "поры", "черные точ", "чёрные точ"),
+        "haircare": ("волос", "шампун", "кондиционер", "перхот", "головы", "термозащит", "фен", "укладк"),
+        "bodycare": ("тел", "душ", "мочалк", "губк", "щётк", "щетк", "дезодорант", "гель для душа", "лосьон для тела"),
+        "hands_lips": ("рук", "губ", "ног", "стоп", "пятк", "бальзам для губ", "крем для рук"),
+        "grooming": ("брить", "бород", "щетин", "после бритья"),
+        "fragrance": ("парфюм", "аромат", "духи", "туалетн"),
+        "makeup": ("макияж", "тушь", "помад", "тональн", "bb крем", "бб крем"),
+    }
+    for dom, keys in domain_triggers.items():
+        if any(k in lower for k in keys):
+            if dom not in detected_domains:
+                detected_domains.append(dom)
+            signals += 1
+
+    if not detected_domains:
+        detected_domains = ["skincare", "haircare", "bodycare", "hands_lips"]
+        if patch["gender"] == "male":
+            detected_domains.append("grooming")
+    patch["domains"] = detected_domains
+
+    # Skin type
+    skin_type_map = {
+        "oily": ("жирная кожа", "жирной кожи", "жирную кожу", "жирный блеск"),
+        "dry": ("сухая кожа", "сухой кожи", "сухую кожу", "шелушит", "стягивает"),
+        "combination": ("комбинированн", "комби кожа", "т-зон"),
+        "sensitive": ("чувствительн", "раздража", "покраснен"),
+        "acne_prone": ("проблемная кожа", "склонная к высыпаниям", "акне", "прыщ"),
+        "normal": ("нормальная кожа",),
+    }
+    for st, keys in skin_type_map.items():
+        if any(k in lower for k in keys):
+            patch["skin_type"] = st
+            signals += 1
+            break
+
+    # Skincare goals
+    skin_goals = set(patch.get("skincare_goals", []))
+    sg_map = {
+        "acne_control": ("прыщ", "акне", "высыпан"),
+        "oil_control": ("жирн", "блеск", "матир"),
+        "hydration": ("сух", "увлажн", "стянутост", "шелуш"),
+        "barrier_repair": ("барьер", "восстанов", "шелуш"),
+        "soothing": ("покраснен", "раздражен", "чувствительн", "успок"),
+        "pore_refining": ("пор", "черные точ", "чёрные точ"),
+        "brightening": ("пигмент", "пятн", "тон лица", "тускл"),
+        "anti_aging": ("морщин", "антивозраст", "упруг"),
+        "makeup_removal": ("снять макияж", "демакияж", "мицелляр", "гидрофильн"),
+    }
+    for g, keys in sg_map.items():
+        if any(k in lower for k in keys):
+            skin_goals.add(g)
+            signals += 1
+    patch["skincare_goals"] = sorted(skin_goals)
+
+    # Hair type / traits / goals
+    hair_goals = set(patch.get("haircare_goals", []))
+    hair_traits = set(patch.get("hair_traits", []))
+    if "кудряв" in lower:
+        patch["hair_type"] = "curly"
+        hair_goals.add("curl_definition")
+        signals += 1
+    elif "волнист" in lower:
+        patch["hair_type"] = "wavy"
+        signals += 1
+    elif "прям" in lower and "волос" in lower:
+        patch["hair_type"] = "straight"
+        signals += 1
+
+    if "перхот" in lower:
+        hair_goals.update({"dandruff_control", "scalp_health"})
+        signals += 1
+    if any(k in lower for k in ("жирная кожа головы", "быстро жирнятся", "жирные корни")):
+        hair_traits.add("oily_scalp")
+        hair_goals.add("scalp_health")
+        signals += 1
+    if any(k in lower for k in ("выпада", "редеют", "рост волос")):
+        hair_goals.add("hair_growth")
+        signals += 1
+    if any(k in lower for k in ("сухие волосы", "ломк", "поврежд", "осветл", "окрашен")):
+        hair_traits.add("damaged")
+        hair_goals.add("damage_repair")
+        signals += 1
+    if any(k in lower for k in ("термозащит", "феном", "утюжк")):
+        hair_goals.add("heat_protection")
+        signals += 1
+    if any(k in lower for k in ("укладк", "стайлинг")):
+        hair_goals.add("hair_styling")
+        signals += 1
+    patch["hair_traits"] = sorted(hair_traits)
+    patch["haircare_goals"] = sorted(hair_goals)
+
+    # Bodycare & bath tools
+    body_goals = set(patch.get("bodycare_goals", []))
+    if any(k in lower for k in ("мочалк", "губк", "щётк", "щетк", "люф")):
+        body_goals.add("bath_accessories")
+        signals += 1
+    if any(k in lower for k in ("дезодорант", "пот", "запах")):
+        body_goals.add("odor_control")
+        signals += 1
+    if any(k in lower for k in ("высыпания на спине", "прыщи на спине", "прыщи на теле")):
+        body_goals.add("body_acne")
+        signals += 1
+    if any(k in lower for k in ("вросш", "гусиная кожа", "неровная кожа тела")):
+        body_goals.add("rough_texture")
+        signals += 1
+    patch["bodycare_goals"] = sorted(body_goals)
+
+    # Hands / lips / feet
+    hl_goals = set(patch.get("hands_lips_goals", []))
+    if any(k in lower for k in ("крем для рук", "сухие руки", "для рук")):
+        hl_goals.add("hand_hydration")
+        signals += 1
+    if any(k in lower for k in ("губ", "бальзам для губ")):
+        hl_goals.add("lip_hydration")
+        signals += 1
+    if any(k in lower for k in ("стоп", "пятк", "крем для ног")):
+        hl_goals.add("foot_care")
+        signals += 1
+    patch["hands_lips_goals"] = sorted(hl_goals)
+
+    # Grooming
+    gr_goals = set(patch.get("grooming_goals", []))
+    if any(k in lower for k in ("бреюсь", "брить", "после бритья")):
+        patch["shaving_habit"] = "face"
+        gr_goals.update({"shaving_comfort", "aftershave_soothing"})
+        signals += 1
+    if any(k in lower for k in ("бород", "щетин")):
+        patch["has_beard"] = "beard" if "бород" in lower else "stubble"
+        gr_goals.add("beard_softening")
+        signals += 1
+    patch["grooming_goals"] = sorted(gr_goals)
+
+    # Avoidances
+    av = set(patch.get("avoidances", []))
+    if any(k in lower for k in ("без отдуш", "без запаха", "гипоаллерген")):
+        av.add("fragrance_sensitive")
+        signals += 1
+    if any(k in lower for k in ("беремен", "без ретинол")):
+        av.add("pregnancy_unsafe")
+        signals += 1
+    if "без сульфат" in lower:
+        av.add("sulfate_sensitive")
+        signals += 1
+    if "без силикон" in lower:
+        av.add("silicone_free")
+        signals += 1
+    if "без спирт" in lower:
+        av.add("alcohol_sensitive")
+        signals += 1
+    patch["avoidances"] = sorted(av)
+
+    # Store free-text concerns for semantic RAG
+    existing_concerns = (patch.get("concerns_text") or "").strip()
+    if text.strip() and text.strip() not in existing_concerns:
+        patch["concerns_text"] = (f"{existing_concerns}; {text.strip()}" if existing_concerns else text.strip())[:500]
+
+    return patch, signals
 
 
 def _find_mentioned_steps(text: str, steps: list[RoutineStep]) -> list[RoutineStep]:
@@ -130,6 +357,222 @@ class RoutineAssistant:
         self.catalog = catalog
         self.agent = agent
 
+    def _build_routine_from_chat_proposal(
+        self,
+        user_text: str,
+        base_profile: Optional[UserProfile],
+        current_routine: Optional[RoutineResponse],
+        shelf: list[dict[str, Any]],
+        currency: CurrencyCode,
+        default_gender: str = "unspecified",
+    ) -> tuple[str, ChatProposal]:
+        patch, _ = _extract_profile_patch_from_text(
+            user_text,
+            base_profile=base_profile,
+            currency=currency,
+            default_gender=default_gender,
+        )
+        owned_from_shelf = [
+            OwnedProductInput(
+                product_id=it.get("product_id"),
+                custom_name=it["name"],
+                domain=it["domain"],
+                category=it["category"],
+                key_ingredients=it.get("key_ingredients", []),
+                ingredients_known=it.get("ingredients_known", False),
+                confirmed_manual=True,
+                price_usd=it.get("price_usd"),
+                shelf_item_id=it["id"],
+            )
+            for it in shelf
+            if it["status"] == "using" and it.get("in_active_routine", True)
+        ]
+        disliked_ids = [it["product_id"] for it in shelf if it["status"] == "disliked" and it.get("product_id")]
+        candidate_profile = UserProfile(
+            **{
+                **patch,
+                "owned_products": [o.model_dump() for o in owned_from_shelf],
+                "disliked_product_ids": sorted(set(patch.get("disliked_product_ids", []) + disliked_ids)),
+            }
+        )
+        sim_res = self.agent.build_routine(candidate_profile, force_fast_local=True)
+        prev_spend = current_routine.total_new_spend_usd if current_routine else 0.0
+        delta = round(sim_res.total_new_spend_usd - prev_spend, 2)
+
+        dom_list = ", ".join(DOMAIN_LABELS_RU.get(d, d) for d in candidate_profile.domains)
+        actions: list[ProposalAction] = [
+            ProposalAction(
+                action_type="build_routine",
+                new_budget_usd=candidate_profile.budget_usd,
+                new_complexity=candidate_profile.routine_complexity,
+                profile_patch={k: v for k, v in patch.items() if k not in ("owned_products", "pinned_slots")},
+                price_delta_usd=delta,
+                display_delta=format_amount_from_usd(sim_res.total_new_spend_usd, currency),
+                reason=f"Обновить профиль ({dom_list}) и собрать рутину в бюджете {format_amount_from_usd(candidate_profile.budget_usd, currency)}.",
+            )
+        ]
+        for st in sim_res.steps[:8]:
+            if st.status == "recommended":
+                actions.append(
+                    ProposalAction(
+                        action_type="replace_slot",
+                        slot=st.slot,
+                        product_id=st.product_id,
+                        product_name=f"{st.slot_label}: {st.name}",
+                        price_delta_usd=st.effective_cost_usd,
+                        display_delta=f"{st.display_price} · {st.store_name}",
+                        reason=st.match_reasons[0] if st.match_reasons else st.rationale,
+                    )
+                )
+
+        tips: list[str] = []
+        if any(s.slot == "sunscreen" for s in sim_res.steps):
+            tips.append("Наносите SPF каждое утро финальным шагом после увлажнения.")
+        if any(s.slot == "bath_tools" for s in sim_res.steps):
+            tips.append("Промывайте и просушивайте мочалку/щётку после душа, чтобы избежать раздражения кожи.")
+        if any(s.slot == "hand_cream" for s in sim_res.steps):
+            tips.append("Крем для рук работает лучше всего сразу после мытья на слегка влажную кожу.")
+        if sim_res.conflicts:
+            tips.append(f"Обратите внимание на сочетаемость: {sim_res.conflicts[0].title}.")
+        elif sim_res.synergies:
+            tips.append(f"Удачная связка в наборе: {sim_res.synergies[0].title}.")
+
+        incomplete_note = (
+            f" При текущем бюджете не хватило на базовые шаги: {', '.join(sim_res.missing_slot_labels)}."
+            if not sim_res.is_complete_routine and sim_res.missing_slot_labels
+            else ""
+        )
+        proposal = ChatProposal(
+            title=f"Подобрать рутину ({len(sim_res.steps)} шагов · {sim_res.display_total_spend})",
+            summary=(
+                f"Категории: {dom_list}. Итог к докупке: {sim_res.display_total_spend} из "
+                f"{sim_res.display_budget} (остаток {sim_res.display_remaining}).{incomplete_note}"
+            ),
+            actions=actions,
+            total_price_delta_usd=delta,
+            display_total_delta=_fmt_delta(delta, currency) if current_routine else sim_res.display_total_spend,
+            projected_spend_usd=sim_res.total_new_spend_usd,
+            display_projected_spend=sim_res.display_total_spend,
+        )
+        tip_block = (" Советы по уходу: " + " ".join(tips[:2])) if tips else ""
+        reply = (
+            f"Подобрал для вас персональный набор из {len(sim_res.steps)} шагов по категориям ({dom_list}) "
+            f"на сумму **{sim_res.display_total_spend}** в рамках бюджета {sim_res.display_budget}.{incomplete_note}"
+            f"{tip_block} Проверьте состав набора в карточке ниже и нажмите «Применить», чтобы сохранить его в «Моей рутине»."
+        )
+        return reply, proposal
+
+    def _build_gap_analysis_and_advice(
+        self,
+        profile: UserProfile,
+        routine: RoutineResponse,
+        shelf: list[dict[str, Any]],
+        resolved_owned: list[Any],
+        currency: CurrencyCode,
+    ) -> tuple[str, Optional[ChatProposal]]:
+        steps = routine.steps
+        present_slots = {s.slot for s in steps}
+        rem_usd = max(0.0, round(profile.budget_usd - routine.total_new_spend_usd, 2))
+
+        # Check genuinely useful everyday care gaps across care domains
+        gap_priority = [
+            ("sunscreen", "Солнцезащита (SPF) — главный шаг защиты от пигментации и фотостарения днём."),
+            ("moisturizer", "Увлажняющий крем помогает сохранить кожный барьер после умывания."),
+            ("cleanser", "Мягкая умывалка — основа ежедневного очищения без чувства стянутости."),
+            ("hand_cream", "Крем для рук защищает кожу от сухости, ветра и частого мытья."),
+            ("lip_balm", "Бальзам для губ предотвращает сухость и трещины в течение дня."),
+            ("bath_tools", "Гигиеничная мочалка или силиконовая щётка для душа делает очищение тела эффективнее."),
+            ("body_moisturizer", "Лосьон или крем для тела после душа убирает сухость и шелушение."),
+            ("heat_protectant", "Термозащита снижает ломкость, если вы сушите волосы феном."),
+        ]
+        missing_slots_info = [(sl, tip) for sl, tip in gap_priority if sl not in present_slots]
+
+        # Finished shelf items that need replenishing
+        finished_items = [it["name"] for it in shelf if it["status"] == "finished"]
+
+        advice_lines: list[str] = []
+        if finished_items:
+            advice_lines.append(f"• Закончились на полке и пора обновить: {', '.join(finished_items[:3])}.")
+        if routine.missing_slot_labels:
+            advice_lines.append(
+                f"• Не вошли в текущий бюджет базовые шаги: {', '.join(routine.missing_slot_labels)}."
+            )
+        if routine.conflicts:
+            advice_lines.append(f"• Важно по совместимости: {routine.conflicts[0].title} — {routine.conflicts[0].resolution or routine.conflicts[0].explanation}")
+        if routine.synergies:
+            advice_lines.append(f"• Сильная сторона текущей рутины: {routine.synergies[0].title}.")
+
+        recommended_additions: list[tuple[str, dict[str, Any], str]] = []
+        budget_pool = rem_usd
+        for slot_key, tip in missing_slots_info:
+            if len(recommended_additions) >= 2:
+                break
+            alts = self.agent.optimizer.get_slot_alternatives(
+                slot=slot_key,
+                profile=profile,
+                owned_products=resolved_owned,
+                current_product_id=None,
+                other_steps=steps,
+                limit=3,
+            )
+            if not alts:
+                continue
+            affordable = [a for a in alts if a["price_usd"] <= budget_pool + 1e-6]
+            pick = affordable[0] if affordable else (alts[0] if not recommended_additions else None)
+            if pick:
+                recommended_additions.append((slot_key, pick, tip))
+                budget_pool = max(0.0, budget_pool - pick["price_usd"])
+
+        if not missing_slots_info:
+            advice_lines.append("• Все ключевые повседневные категории (лицо, тело, руки/губы и банный уход) уже закрыты!")
+            advice_lines.append("• Совет: обновляйте SPF каждые 2–3 часа на солнце и меняйте/промывайте мочалку регулярно.")
+            return "Проанализировал вашу рутину и полку:\n" + "\n".join(advice_lines), None
+
+        for slot_key, _, tip in recommended_additions:
+            advice_lines.append(f"• Не хватает «{SLOT_METADATA[slot_key]['label']}»: {tip}")
+
+        if not recommended_additions:
+            for slot_key, tip in missing_slots_info[:3]:
+                advice_lines.append(f"• Можно добавить «{SLOT_METADATA[slot_key]['label']}»: {tip}")
+            return "Проанализировал вашу рутину и полку:\n" + "\n".join(advice_lines), None
+
+        actions: list[ProposalAction] = []
+        total_delta = 0.0
+        for slot_key, pick, tip in recommended_additions:
+            p_usd = round(float(pick["price_usd"]), 2)
+            total_delta = round(total_delta + p_usd, 2)
+            actions.append(
+                ProposalAction(
+                    action_type="replace_slot",
+                    slot=slot_key,
+                    product_id=pick["product_id"],
+                    product_name=f"{SLOT_METADATA[slot_key]['label']}: {pick['name']}",
+                    price_delta_usd=p_usd,
+                    display_delta=_fmt_delta(p_usd, currency),
+                    reason=f"{pick['display_price']} ({pick.get('store_name') or 'каталог'}) — {tip}",
+                )
+            )
+        new_spend = round(routine.total_new_spend_usd + total_delta, 2)
+        proposal = ChatProposal(
+            title="Докупить недостающие средства",
+            summary=(
+                f"Добавить {len(actions)} позиции(й) на {format_amount_from_usd(total_delta, currency)}. "
+                f"Новый итог: {format_amount_from_usd(new_spend, currency)} "
+                f"(свободный остаток бюджета был {format_amount_from_usd(rem_usd, currency)})."
+            ),
+            actions=actions,
+            total_price_delta_usd=total_delta,
+            display_total_delta=_fmt_delta(total_delta, currency),
+            projected_spend_usd=new_spend,
+            display_projected_spend=format_amount_from_usd(new_spend, currency),
+        )
+        reply = (
+            "Проанализировал вашу текущую рутину и полку — вот чего не хватает и что можно улучшить:\n"
+            + "\n".join(advice_lines)
+            + "\n\nВы можете просто воспользоваться советами или нажать «Применить» ниже, чтобы добавить эти позиции в набор."
+        )
+        return reply, proposal
+
     def _build_local_reply_and_proposal(
         self,
         user_text: str,
@@ -137,14 +580,58 @@ class RoutineAssistant:
         routine: Optional[RoutineResponse],
         shelf: list[dict[str, Any]],
         currency: CurrencyCode,
+        default_gender: str = "unspecified",
     ) -> tuple[str, Optional[ChatProposal]]:
         lower = user_text.lower().strip()
 
+        # 0. Direct conversational routine building from user's data/budget (even before wizard!)
+        wants_full_build = any(
+            k in lower
+            for k in (
+                "подбери",
+                "собери",
+                "составь",
+                "подобрать",
+                "собрать рутину",
+                "обнови весь набор",
+                "обнови рутину",
+                "новый набор",
+                "под мой бюджет",
+                "на мой бюджет",
+            )
+        )
+        _, extracted_signals = _extract_profile_patch_from_text(
+            user_text,
+            base_profile=profile,
+            currency=currency,
+            default_gender=default_gender,
+        )
+
         if profile is None or routine is None:
+            if wants_full_build or extracted_signals >= 1:
+                return self._build_routine_from_chat_proposal(
+                    user_text=user_text,
+                    base_profile=profile,
+                    current_routine=routine,
+                    shelf=shelf,
+                    currency=currency,
+                    default_gender=default_gender,
+                )
             return (
-                "Чтобы обсудить конкретные замены и бюджет, сначала заполните короткую анкету в разделе «Моя рутина» — "
-                "достаточно выбрать интересующие категории и ориентировочный бюджет.",
+                "Расскажите прямо здесь о себе — например: пол или тип кожи/волос, какие средства нужны "
+                "(лицо, волосы, тело, мочалка, крем для рук, бритьё) и ваш бюджет в ₸ — и я сразу соберу набор с советами. "
+                "Либо пройдите короткую анкету в разделе «Моя рутина».",
                 None,
+            )
+
+        if wants_full_build and extracted_signals >= 2:
+            return self._build_routine_from_chat_proposal(
+                user_text=user_text,
+                base_profile=profile,
+                current_routine=routine,
+                shelf=shelf,
+                currency=currency,
+                default_gender=default_gender,
             )
 
         steps = routine.steps
@@ -165,6 +652,31 @@ class RoutineAssistant:
             if it["status"] == "using" and it.get("in_active_routine", True)
         ]
         resolved_owned, _ = self.catalog.resolve_owned_products(owned_from_shelf, currency=currency)
+
+        # 0b. "Чего не хватает?" / gap analysis & personal care advice
+        if any(
+            k in lower
+            for k in (
+                "чего не хватает",
+                "что не хватает",
+                "что докупить",
+                "каких средств нет",
+                "дай совет",
+                "дай советы",
+                "советы по уходу",
+                "что улучшить",
+                "проверь рутину",
+                "что ещё добавить",
+                "что еще добавить",
+            )
+        ):
+            return self._build_gap_analysis_and_advice(
+                profile=profile,
+                routine=routine,
+                shelf=shelf,
+                resolved_owned=resolved_owned,
+                currency=currency,
+            )
 
         # 1. "Почему ты выбрал ..." / explanation query
         if any(k in lower for k in ("почему", "зачем", "объясн", "расскажи о", "why")):
@@ -632,12 +1144,13 @@ class RoutineAssistant:
         # 8. Clarifying / helpful fallback (never claims to be a live generative LLM!)
         return (
             "Уточните, что именно вы хотите изменить или узнать по текущей рутине. Например:\n"
+            "• «Подбери полный уход для лица, тела, рук и мочалку на 25 000 ₸»\n"
+            "• «Чего не хватает в моей рутине? Дай советы»\n"
             "• «Сделай дешевле» или «Уложись в 20 000 ₸»\n"
             "• «Хочу меньше шагов»\n"
             "• «Почему ты выбрал этот шампунь?»\n"
             "• «У меня уже есть этот крем»\n"
-            "• «Добавь термозащиту» или «Добавь средство после бритья»\n"
-            "• «Замени аромат на менее интенсивный»\n"
+            "• «Добавь мочалку» или «Добавь термозащиту»\n"
             "• «Это средство мне не подошло»",
             None,
         )
@@ -752,11 +1265,11 @@ class RoutineAssistant:
             )
 
         sys_prompt = (
-            "Ты — RoutineMatch AI, дружелюбный персональный помощник по уходу за кожей, волосами, бритью, ароматам и косметике.\n"
-            f"Отвечай живым, естественным русским языком, кратко (2–4 предложения), без копирования служебных заголовков. Цены указывай только в {currency}.\n"
+            "Ты — RoutineMatch AI, дружелюбный персональный помощник по уходу за кожей, волосами, телом, руками, банными принадлежностями, бритью, ароматам и косметике.\n"
+            f"Отвечай живым, естественным русским языком, кратко и по делу (3–5 предложений), добавляй 1–2 практических совета по уходу, без копирования служебных заголовков. Цены указывай только в {currency}.\n"
             "Правила: используй ТОЛЬКО товары, цены и факты из контекста ниже; не придумывай средства или составы; "
             "не ставь диагнозов и не обещай «лечит» или «100% подойдёт»; универсальные средства подходят всем. "
-            "Если в контексте есть черновик изменения для подтверждения, коротко объясни пользователю, что изменится и какая будет новая сумма, и попроси нажать кнопку «Применить» ниже.\n\n"
+            "Если в контексте есть черновик изменения для подтверждения, коротко объясни пользователю, что изменится, какая будет новая сумма и попроси нажать кнопку «Применить» ниже (или просто воспользоваться советами).\n\n"
             + "\n".join(lines)
         )
 
@@ -774,7 +1287,7 @@ class RoutineAssistant:
                     "model": llm_cfg["model"],
                     "messages": messages,
                     "temperature": 0.3,
-                    "max_tokens": 240,
+                    "max_tokens": 340,
                 },
             )
             resp.raise_for_status()
@@ -789,6 +1302,7 @@ class RoutineAssistant:
         routine: Optional[RoutineResponse],
         shelf: list[dict[str, Any]],
         currency: CurrencyCode,
+        default_gender: str = "unspecified",
     ) -> dict[str, Any]:
         """Return assistant reply, honest `ai_source`, `model_used`, and optional catalog-grounded proposal."""
         local_reply, proposal = self._build_local_reply_and_proposal(
@@ -797,6 +1311,7 @@ class RoutineAssistant:
             routine=routine,
             shelf=shelf,
             currency=currency,
+            default_gender=default_gender,
         )
 
         llm_cfg = settings.resolve_chat_llm()
