@@ -829,6 +829,21 @@ async function submitWizard() {
 }
 
 /* ==================== ROUTINE VIEW ==================== */
+async function copyShoppingList() {
+  if (!state.routine) return;
+  const list = buildShoppingList(state.routine, formatMoneyFromUsd);
+  if (!list) {
+    showToast("Список покупок пуст");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(list);
+    showToast("Список покупок скопирован");
+  } catch {
+    window.prompt("Скопируйте список покупок", list);
+  }
+}
+
 function renderRoutineView() {
   renderWizard();
   if (state.wizardOpen || !state.routine) return;
@@ -2621,6 +2636,7 @@ function bindEvents() {
   });
 
   // Chat controls
+  document.getElementById("copy-shopping-list").addEventListener("click", copyShoppingList);
   document.getElementById("chat-form").addEventListener("submit", (e) => {
     e.preventDefault();
     sendChatMessage(document.getElementById("chat-input").value);
