@@ -200,3 +200,47 @@ def test_chat_builds_routine_from_user_data_and_advises_on_gaps(tmp_path: Path):
         assert chat2.status_code == 200
         advice_msg = chat2.json()["assistant_message"]
         assert "рутин" in advice_msg["content"].lower() or "совет" in advice_msg["content"].lower()
+
+
+def test_change_password_revokes_sessions_and_protects_private_workspace(tmp_path):
+    from secrets import token_urlsafe
+
+    client = _make_client(tmp_path)
+    credentials = {"login": "private_test", "password": token_urlsafe()}
+    account = client.post("/api/auth/register", json=credentials).json()
+    other = client.post("/api/auth/login", json=credentials).json()
+    headers = {"Authorization": "Bearer " + account["token"]}
+    spoof = {"X-Workspace-Id": account["user"]["workspace_id"]}
+    assert client.get("/api/workspace", headers=spoof).status_code == 401
+    change = {"current_password": token_urlsafe(), "new_password": token_urlsafe()}
+    assert client.post("/api/auth/password", headers=headers, json=change).status_code == 400
+    change["current_password"] = credentials["password"]
+    assert client.post("/api/auth/password", headers=headers, json=change).status_code == 200
+    for session in (account, other):
+        expired = {"Authorization": "Bearer " + session["token"]}
+        assert client.get("/api/workspace", headers=expired).status_code == 401
+    assert client.post("/api/auth/login", json=credentials).status_code == 401
+    credentials["password"] = change["new_password"]
+    assert client.post("/api/auth/login", json=credentials).json()["user"] == account["user"]
+
+
+def test_direct_catalog_filter_before_pagination(tmp_path):
+    client = _make_client(tmp_path)
+    items = client.get("/api/catalog").json()["products"]
+    direct = [p for p in items if p["link_type"] == "direct_product"]
+    page = client.get("/api/catalog?direct_only=true&limit=3").json()
+    assert 3 < page["total_count"] == len(direct) < len(items)
+    assert page["products"] == direct[:3]
+
+
+def test_chat_budget_distinguishes_age_spf_and_small_limits():
+    from app.ai.assistant import _extract_budget_from_text as parse, _extract_profile_patch_from_text
+
+    assert parse("Мне 22 года, SPF 50, бюджет 17 500 ₸", "KZT") == 35
+    assert parse("Мне 22 года, SPF 50", "USD") is None
+    assert parse("мне 20 лет, бюджет 30к", "KZT") == 60
+    assert parse("SPF 30 до $19.50", "USD") == 19.5
+    assert parse("снизь на 25%", "USD") is None
+    for amount in (0, 500, 1500):
+        patch, _ = _extract_profile_patch_from_text(f"подбери на {amount} ₸", None, "KZT")
+        assert patch["budget_usd"] == amount / 500

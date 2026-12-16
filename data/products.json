@@ -263,8 +263,8 @@
     "image_url": null,
     "image_source": null,
     "store_name": "Kaspi.kz",
-    "product_url": "https://kaspi.kz/shop/search/?text=PanOxyl+4%25+Benzoyl+Peroxide+Creamy+Wash+170",
-    "link_type": "store_search"
+    "product_url": "https://kaspi.kz/shop/p/panoxyl-krem-dlja-umyvanija-ot-ugrei-ezhednevnyi-kontrol-s-4-perekis-ju-benzoila-6-untsii-170-g-krem-170-ml-143409993/",
+    "link_type": "direct_product"
   },
   {
     "id": "sk-cln-08",
@@ -3537,8 +3537,8 @@
     "image_url": null,
     "image_source": null,
     "store_name": "Kaspi.kz",
-    "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Reparative+Hand+Cream+50",
-    "link_type": "store_search"
+    "product_url": "https://kaspi.kz/shop/p/cerave-krem-dlja-ruk-vosstanavlivajuschii-dlja-ochen-suhoi-kozhi-50-ml-100748370/",
+    "link_type": "direct_product"
   },
   {
     "id": "hl-hnd-03",
@@ -3572,8 +3572,8 @@
     "image_source": "Open Beauty Facts",
     "obf_url": "https://world.openbeautyfacts.org/product/3337875766326",
     "store_name": "Kaspi.kz",
-    "product_url": "https://kaspi.kz/shop/search/?text=La+Roche-Posay+Cicaplast+Mains+50",
-    "link_type": "store_search"
+    "product_url": "https://kaspi.kz/shop/p/la-roche-posay-cicaplast-mains-krem-bar-er-dlja-ruk-50-ml-17601849/",
+    "link_type": "direct_product"
   },
   {
     "id": "fr-prf-01",
@@ -5317,8 +5317,8 @@
     "image_url": null,
     "image_source": null,
     "store_name": "Kaspi.kz",
-    "product_url": "https://kaspi.kz/shop/search/?text=%D0%91%D0%B0%D1%80%D1%85%D0%B0%D1%82%D0%BD%D1%8B%D0%B5+%D0%A0%D1%83%D1%87%D0%BA%D0%B8+%D0%9F%D0%B8%D1%82%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9+%D0%BA%D1%80%D0%B5%D0%BC+%D0%B4%D0%BB%D1%8F+%D1%80%D1%83%D0%BA+80",
-    "link_type": "store_search"
+    "product_url": "https://kaspi.kz/shop/p/barhatnye-ruchki-pitatel-nyi-krem-dlja-ruk-80-ml-101107500/",
+    "link_type": "direct_product"
   },
   {
     "id": "bd-cln-04",
@@ -5356,5 +5356,33 @@
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Nivea+Men+Sensitive+Shower+Gel+250",
     "link_type": "store_search"
+  },
+  {
+    "id": "bd-tl-06",
+    "name": "EMILION Мочалка серая, 1 шт",
+    "brand": "EMILION",
+    "domain": "bodycare",
+    "category": "bath_tools",
+    "variant_label": "1 шт · серая",
+    "gender_focus": "unisex",
+    "price_usd": 0.54,
+    "size_ml": 1,
+    "estimated_days_supply": 60,
+    "rating": 4.7,
+    "usage_time": "В душе",
+    "suitable_body_types": [
+      "normal"
+    ],
+    "target_goals": [
+      "bath_accessories"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Серая мочалка для тела. Материал уточните у продавца.",
+    "image_url": null,
+    "image_source": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/emilion-mochalka-dlja-tela-dlja-dusha-seryi-1-sht-148186129/",
+    "link_type": "direct_product"
   }
 ]

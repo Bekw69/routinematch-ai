@@ -85,3 +85,10 @@ This log records key technical decisions made during the development of **Routin
   3. **Bath Accessories & Everyday Catalog Expansion (131 → 138 products, 26 subcategories)**: Added `bath_tools` (`Мочалка / щётка для тела`) with 5 shower sponges/silicone scrubbers/back brushes plus affordable everyday hand cream and shower gel entries with marketplace links (`Kaspi.kz` / `Золотое Яблоко`).
   4. **Chat-Driven Routine Assembly & Gap Advisor (`app/ai/assistant.py`)**: Added structured RU/EN extraction from free-text chat messages (skin/hair/body needs, budget including shorthand like `25 тыс` / `20к`, avoidances, desired categories) + `build_routine` proposal action and a `"чего не хватает?"` gap analyzer with actionable advice. Even when a user skips the 4-step wizard and writes directly in chat, the assistant runs the real Hybrid RAG + Compatibility + DP MCKP optimizer and requires explicit «Применить» confirmation before saving.
   5. **Test Bug Caught**: Patching `settings.resolve_chat_llm` directly on the Pydantic `BaseSettings` instance raised `AttributeError` during mock teardown; switched to class-level `patch("app.config.Settings.resolve_chat_llm", ...)` and verified all 32 tests + 20-case eval benchmark pass.
+
+## 2026-12-16 · Personal care v0.5
+
+- Reserve the acct- namespace for authenticated sessions. Reject stale authorization instead of writing guest data. Rotate passwords and revoke all sessions in one SQLite transaction.
+- Close SQLite connections after commit or rollback. A Windows smoke test initially left a temporary database locked.
+- Parse monetary amounts before incidental age and SPF numbers. Preserve low and zero budgets. Avoid offering unaffordable additions.
+- Use catalog IDs for links in chat previews. Filter direct listings before pagination. Store search results remain labelled separately.

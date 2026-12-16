@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
+from contextlib import closing, contextmanager
+from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -28,10 +30,12 @@ class LocalStore:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
         conn = sqlite3.connect(str(self.db_path), timeout=15.0)
         conn.row_factory = sqlite3.Row
-        return conn
+        with closing(conn), conn:
+            yield conn
 
     def _init_schema(self) -> None:
         with self._connect() as conn:
@@ -621,6 +625,17 @@ class LocalStore:
                 conn.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
                 return None
             return self._row_to_user_public(row)
+
+    def change_password(self, user_id: str, previous_hash: str, new_hash: str) -> bool:
+        with self._connect() as conn:
+            changed = conn.execute(
+                "UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?",
+                (new_hash, user_id, previous_hash),
+            )
+            if not changed.rowcount:
+                return False
+            conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+            return True
 
     def delete_session(self, token_hash: str) -> None:
         with self._connect() as conn:

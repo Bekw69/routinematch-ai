@@ -75,38 +75,31 @@ def _extract_budget_from_text(text: str, currency: CurrencyCode) -> Optional[flo
     lower = text.lower()
     # Strip percentage expressions like "на 25%" so they are never mistaken for a currency budget
     cleaned = re.sub(r"\d+\s*(%|процент[а-я]*)", " ", lower)
-    # Match shorthand like "25 тыс", "20к", "15k", "30 тыс тг"
-    shorthand = re.search(r"(\d{1,3}(?:[.,]\d)?)\s*(?:тыс(?:яч[а-я]*)?\.?|к|k)(?:\s*(₸|тг|тенге|kzt|\$|usd))?\b", cleaned)
-    if shorthand:
-        num = float(shorthand.group(1).replace(",", ".")) * 1000.0
-        unit = (shorthand.group(2) or "").strip()
-        if num > 0:
-            if unit.startswith(("$", "usd")):
-                return num
-            return currency_to_usd(num, "KZT")
-    # Match numbers like "20 000", "25000", "45$", "$40", "15000 тг"
-    dollar_prefix = re.search(r"\$\s*(\d+(?:[.,]\d+)?)", cleaned)
-    if dollar_prefix:
-        val = float(dollar_prefix.group(1).replace(",", "."))
-        if val > 0:
-            return val
-    match = re.search(r"(\d[\d\s]{1,7}|\d+)(?:\s*(₸|тг|тенге|kzt|\$|usd|доллар[а-я]*))?", cleaned)
-    if not match:
-        return None
-    raw_num = int(re.sub(r"\s+", "", match.group(1)))
-    unit = (match.group(2) or "").strip()
-    if raw_num <= 0:
-        return None
-    if unit.startswith(("$", "usd", "доллар")):
-        return float(raw_num)
-    if unit in ("₸", "тг", "тенге", "kzt"):
-        return currency_to_usd(float(raw_num), "KZT")
-    # Infer by magnitude when currency is KZT
-    if currency == "KZT":
-        if raw_num >= 1000:
-            return currency_to_usd(float(raw_num), "KZT")
-        return None
-    return currency_to_usd(float(raw_num), currency)
+    # Prefer monetary amounts over unrelated numbers (age, SPF, volume).
+    number = r"(?:\d{1,3}(?:\s\d{3})+|\d+)(?:[.,]\d+)?"
+    units = r"(?:₸|тг|тенге|kzt|\$|usd|доллар[а-я]*)"
+    scale = r"(?:тыс(?:яч[а-я]*)?\.?|к|k)"
+    amount = re.search(
+        rf"(?<![\w.,])({number})\s*(?:({scale})\s*({units})?|({units}))(?!\w)", cleaned
+    )
+    if amount:
+        value = float(re.sub(r"\s", "", amount[1]).replace(",", "."))
+        if amount[2]:
+            value *= 1000
+        unit = amount[3] or amount[4] or "тг"
+        return currency_to_usd(value, "USD" if unit.startswith(("$", "usd", "доллар")) else "KZT")
+    dollars = re.search(rf"\$\s*({number})", cleaned)
+    if dollars:
+        return float(re.sub(r"\s", "", dollars[1]).replace(",", "."))
+    contextual = re.search(
+        rf"(?:бюджет[а-я]*|лимит|уложись в|budget)\s*[:=—-]?\s*(?:до\s*)?({number})", cleaned
+    )
+    bare = contextual or re.fullmatch(rf"\s*({number})\s*", cleaned)
+    if not bare:
+        bare = re.search(r"(?<!\w)(\d{1,3}(?:\s\d{3})+|\d{4,})(?!\w)", cleaned)
+    if bare:
+        return currency_to_usd(float(re.sub(r"\s", "", bare[1]).replace(",", ".")), currency)
+    return None
 
 
 def _extract_profile_patch_from_text(
@@ -140,7 +133,7 @@ def _extract_profile_patch_from_text(
 
     # Budget
     parsed_budget = _extract_budget_from_text(lower, currency)
-    if parsed_budget is not None and parsed_budget >= 4.0:
+    if parsed_budget is not None:
         patch["budget_usd"] = round(min(2000.0, parsed_budget), 2)
         signals += 1
 
@@ -411,7 +404,7 @@ class RoutineAssistant:
                 reason=f"Обновить профиль ({dom_list}) и собрать рутину в бюджете {format_amount_from_usd(candidate_profile.budget_usd, currency)}.",
             )
         ]
-        for st in sim_res.steps[:8]:
+        for st in sim_res.steps:
             if st.status == "recommended":
                 actions.append(
                     ProposalAction(
@@ -518,7 +511,7 @@ class RoutineAssistant:
             if not alts:
                 continue
             affordable = [a for a in alts if a["price_usd"] <= budget_pool + 1e-6]
-            pick = affordable[0] if affordable else (alts[0] if not recommended_additions else None)
+            pick = affordable[0] if affordable else None
             if pick:
                 recommended_additions.append((slot_key, pick, tip))
                 budget_pool = max(0.0, budget_pool - pick["price_usd"])
@@ -532,6 +525,7 @@ class RoutineAssistant:
             advice_lines.append(f"• Не хватает «{SLOT_METADATA[slot_key]['label']}»: {tip}")
 
         if not recommended_additions:
+            advice_lines.append("В остаток бюджета эти средства не помещаются. Вот советы на будущее.")
             for slot_key, tip in missing_slots_info[:3]:
                 advice_lines.append(f"• Можно добавить «{SLOT_METADATA[slot_key]['label']}»: {tip}")
             return "Проанализировал вашу рутину и полку:\n" + "\n".join(advice_lines), None
@@ -950,15 +944,15 @@ class RoutineAssistant:
         if any(k in lower for k in ("дешев", "эконом", "сниз", "бюджет", "дорого", "улож", "cheaper")):
             parsed_target = _extract_budget_from_text(lower, currency)
             parsed_pct = _extract_percent_from_text(lower)
-            if parsed_target is not None and parsed_target < profile.budget_usd:
-                target_budget_usd = max(5.0, parsed_target)
+            if parsed_target is not None:
+                target_budget_usd = min(2000.0, parsed_target)
             elif parsed_pct is not None:
                 base_usd = routine.total_new_spend_usd if routine.total_new_spend_usd > 0 else profile.budget_usd
-                target_budget_usd = max(5.0, round(base_usd * (1.0 - parsed_pct), 1))
+                target_budget_usd = max(0.0, round(base_usd * (1.0 - parsed_pct), 1))
             else:
                 # Target ~25% cheaper than current spend (or budget)
                 base_usd = routine.total_new_spend_usd if routine.total_new_spend_usd > 0 else profile.budget_usd
-                target_budget_usd = max(5.0, round(base_usd * 0.72, 1))
+                target_budget_usd = max(0.0, round(base_usd * 0.72, 1))
 
             sim_profile = profile.model_copy(update={"budget_usd": target_budget_usd})
             sim_res = self.agent.build_routine(
@@ -976,7 +970,7 @@ class RoutineAssistant:
                     new_budget_usd=target_budget_usd,
                     price_delta_usd=delta,
                     display_delta=_fmt_delta(delta, currency),
-                    reason=f"Снизить ориентир бюджета до {format_amount_from_usd(target_budget_usd, currency)}.",
+                    reason=f"Установить бюджет {format_amount_from_usd(target_budget_usd, currency)}.",
                 )
             ]
             for d in changes[:5]:
@@ -1010,7 +1004,7 @@ class RoutineAssistant:
                 else ""
             )
             proposal = ChatProposal(
-                title=f"Снизить бюджет до {format_amount_from_usd(target_budget_usd, currency)}",
+                title=f"Изменить бюджет на {format_amount_from_usd(target_budget_usd, currency)}",
                 summary=(
                     f"Новые расходы: {format_amount_from_usd(sim_res.total_new_spend_usd, currency)} "
                     f"вместо {format_amount_from_usd(routine.total_new_spend_usd, currency)} ({_fmt_delta(delta, currency)})."
@@ -1023,7 +1017,7 @@ class RoutineAssistant:
                 display_projected_spend=format_amount_from_usd(sim_res.total_new_spend_usd, currency),
             )
             return (
-                f"Подобрал более бюджетный вариант на {proposal.display_projected_spend} ({proposal.display_total_delta})."
+                f"Пересчитал набор на {proposal.display_projected_spend} ({proposal.display_total_delta})."
                 f"{incomplete_note} Ниже показаны конкретные замены — изменения вступят в силу только после нажатия «Применить».",
                 proposal,
             )
@@ -1105,13 +1099,19 @@ class RoutineAssistant:
                     owned_products=resolved_owned,
                     current_product_id=None,
                     other_steps=steps,
-                    limit=3,
+                    limit=100,
                 )
                 if alts:
                     # Pick budget-conscious option if budget tight, else top match
                     rem = max(0.0, profile.budget_usd - routine.total_new_spend_usd)
                     in_budget = [a for a in alts if a["price_usd"] <= rem + 1e-6]
-                    pick = in_budget[0] if in_budget else alts[0]
+                    if not in_budget:
+                        return (
+                            f"Осталось {format_amount_from_usd(rem, currency)}. Подходящий вариант не помещается "
+                            "в эту сумму. Можно пересобрать набор или изменить бюджет.",
+                            None,
+                        )
+                    pick = in_budget[0]
                     delta = round(pick["price_usd"], 2)
                     new_spend = round(routine.total_new_spend_usd + delta, 2)
                     slot_label = SLOT_METADATA[mentioned_slot]["label"]
@@ -1273,6 +1273,12 @@ class RoutineAssistant:
             + "\n".join(lines)
         )
 
+        if local_proposal:
+            sys_prompt += (
+                "\nКарточку с точными товарами и итоговой суммой приложение покажет отдельно. "
+                "Дай только короткий совет по использованию без названий товаров, цен и чисел."
+            )
+
         messages: list[dict[str, str]] = [{"role": "system", "content": sys_prompt}]
         for m in history[-4:]:
             if m["role"] in ("user", "assistant"):
@@ -1287,7 +1293,7 @@ class RoutineAssistant:
                     "model": llm_cfg["model"],
                     "messages": messages,
                     "temperature": 0.3,
-                    "max_tokens": 340,
+                    "max_tokens": 140 if local_proposal else 340,
                 },
             )
             resp.raise_for_status()
@@ -1314,6 +1320,13 @@ class RoutineAssistant:
             default_gender=default_gender,
         )
 
+        if proposal and profile and proposal.projected_spend_usd is not None:
+            limit = next((a.new_budget_usd for a in proposal.actions if a.new_budget_usd is not None), profile.budget_usd)
+            if proposal.projected_spend_usd > limit + 1e-6:
+                return {
+                    "content": "Этот вариант выходит за пределы бюджета. Попробуйте пересобрать набор.",
+                    "ai_source": "local_catalog_helper", "model_used": None, "proposal": None,
+                }
         llm_cfg = settings.resolve_chat_llm()
         if llm_cfg["configured"]:
             provider = llm_cfg["provider"]
@@ -1328,6 +1341,11 @@ class RoutineAssistant:
                     local_proposal=proposal,
                     currency=currency,
                 )
+                if llm_text and proposal:
+                    if re.search(r"[₸$]|\d\s*(?:тг|тенге|USD|KZT|доллар)|https?://", llm_text):
+                        return {"content": local_reply, "ai_source": "local_catalog_helper", "model_used": None,
+                                "proposal": proposal.model_dump()}
+                    llm_text = f"{llm_text}\n\nПроверьте набор ниже. Чтобы сохранить изменения, нажмите «Применить»."
                 if llm_text:
                     return {
                         "content": llm_text,
