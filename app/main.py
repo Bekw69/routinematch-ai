@@ -47,6 +47,7 @@ from app.models import (
     ChatApplyRequest,
     ChatRequest,
     LoginRequest,
+    PasswordChangeRequest,
     OwnedProductInput,
     OwnedResolutionResult,
     PinStepRequest,
@@ -67,7 +68,7 @@ from app.storage import LocalStore, get_store
 app = FastAPI(
     title="RoutineMatch AI",
     description="Персональный помощник по уходу и косметике в рамках бюджета.",
-    version="0.3.0",
+    version="0.5.0",
 )
 
 app.add_middleware(
@@ -118,7 +119,10 @@ def _resolve_workspace(
     user = _resolve_auth_user(authorization, store)
     if user:
         return user["workspace_id"], user, True
-    return _workspace_id(x_workspace_id), None, x_workspace_id is not None
+    guest_id = _workspace_id(x_workspace_id)
+    if authorization is not None or guest_id.startswith("acct-"):
+        raise HTTPException(status_code=401, detail="Войдите в аккаунт повторно.")
+    return guest_id, None, x_workspace_id is not None
 
 
 def _shelf_to_owned_inputs(shelf: list[dict[str, Any]]) -> list[OwnedProductInput]:
@@ -585,6 +589,7 @@ def list_catalog(
     max_price: Optional[float] = Query(default=None, ge=0.0),
     max_price_display: Optional[float] = Query(default=None, ge=0.0),
     q: Optional[str] = Query(default=None),
+    direct_only: bool = Query(default=False),
     sort: Optional[str] = Query(default="default"),
     offset: int = Query(default=0, ge=0),
     limit: Optional[int] = Query(default=None, ge=1, le=200),
@@ -604,6 +609,8 @@ def list_catalog(
         max_price=effective_max_usd,
         query=q,
     )
+    if direct_only:
+        items = [p for p in items if p.link_type == "direct_product" and p.product_url]
     if sort == "price_asc":
         items.sort(key=lambda p: (p.price_usd, p.name))
     elif sort == "price_desc":
@@ -682,6 +689,22 @@ def login_account(payload: LoginRequest) -> dict:
     store.create_session(user["id"], token_hash)
     ws_payload = _build_workspace_payload(store, user["workspace_id"], account=user)
     return {"token": raw_token, "user": user, "workspace": ws_payload}
+
+
+@app.post("/api/auth/password")
+def change_password(payload: PasswordChangeRequest, authorization: Optional[str] = Header(default=None)) -> dict:
+    store = _get_store()
+    user = _resolve_auth_user(authorization, store)
+    if not user:
+        raise HTTPException(status_code=401, detail="Войдите в аккаунт повторно.")
+    record = store.get_user_auth_by_login(user["login"])
+    if not record or not verify_password(payload.current_password, record["password_hash"]):
+        raise HTTPException(status_code=400, detail="Неверный текущий пароль.")
+    if payload.current_password == payload.new_password:
+        raise HTTPException(status_code=400, detail="Новый пароль должен отличаться от текущего.")
+    if not store.change_password(user["id"], record["password_hash"], hash_password(payload.new_password)):
+        raise HTTPException(status_code=409, detail="Пароль уже изменён. Войдите заново.")
+    return {"logged_out": True}
 
 
 @app.post("/api/auth/logout")
@@ -1145,6 +1168,8 @@ def replace_single_step(
         routine.steps.append(new_step)
         routine.steps.sort(key=lambda s: SLOT_METADATA.get(s.slot, {"order": 99})["order"])
 
+    if round(sum(step.effective_cost_usd for step in routine.steps), 2) > profile.budget_usd:
+        raise HTTPException(status_code=400, detail="Замена превышает бюджет. Выберите более доступный вариант.")
     pins = dict(state["pinned_slots"])
     if req.pin_after_replace:
         pins[req.slot] = new_prod.id

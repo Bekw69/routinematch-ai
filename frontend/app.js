@@ -37,6 +37,12 @@ async function api(path, options = {}) {
     headers["Content-Type"] = "application/json";
   }
   const res = await fetch(path, { ...options, headers });
+  if (res.status === 401 && token && token === getAuthToken() && path !== "/api/auth/login") {
+    setAuthToken("");
+    localStorage.removeItem(GUEST_MODE_STORAGE_KEY);
+    window.location.reload();
+    throw new Error("Сессия завершена. Войдите повторно.");
+  }
   if (!res.ok) {
     let msg = `Ошибка сервера (${res.status})`;
     try {
@@ -1416,6 +1422,7 @@ async function loadCatalogPage(append = false) {
   } else if (cq.catValue.startsWith("cat:")) {
     params.set("category", cq.catValue.slice("cat:".length));
   }
+  if (document.getElementById("cat-direct-only").checked) params.set("direct_only", "true");
   if (cq.brand) params.set("brand", cq.brand);
   if (cq.maxPrice !== "" && Number(cq.maxPrice) >= 0) {
     params.set("max_price_display", String(Number(cq.maxPrice)));
@@ -1732,11 +1739,13 @@ function renderChatView() {
             const headline = a.old_product_name && a.product_name
               ? `${a.old_product_name} → ${a.product_name}`
               : a.product_name || a.old_product_name || "";
+            const product = a.action_type === "replace_slot" && state.catalog.find(item => item.id === a.product_id);
             const showReason = a.reason && a.reason !== headline;
             return `
               <div class="proposal-action-item">
                 <strong>${escapeHtml(headline || a.reason)}</strong>
                 ${a.display_delta ? `<span class="muted"> (${escapeHtml(a.display_delta)})</span>` : ""}
+                ${product ? renderStoreLinkHtml(product) : ""}
                 ${showReason && headline ? `<div class="muted small">${escapeHtml(a.reason)}</div>` : ""}
               </div>
             `;
@@ -1922,8 +1931,42 @@ function renderAccountCard() {
       <span class="field-label">Вариант профиля</span>
       <div class="chip-grid">${modeChips}</div>
     </div>
+    <details>
+      <summary style="cursor:pointer">Сменить пароль</summary>
+      <form id="password-change" class="field-block">
+        <label>Текущий пароль<input name="current" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <label>Новый пароль (от 6 символов)<input name="next" type="password" autocomplete="new-password" required minlength="6" maxlength="128"></label>
+        <label>Повторите новый пароль<input name="repeat" type="password" autocomplete="new-password" required maxlength="128"></label>
+        <button class="btn-secondary" type="submit">Сохранить и выйти на всех устройствах</button>
+        <span role="alert"></span>
+      </form>
+    </details>
   `;
 
+  card.querySelector("#password-change").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const { current, next, repeat } = form.elements;
+    const error = form.querySelector("[role=alert]");
+    if (next.value !== repeat.value) {
+      error.textContent = "Пароли не совпадают.";
+      return;
+    }
+    const button = form.querySelector("button");
+    button.disabled = true;
+    try {
+      await api("/api/auth/password", {
+        method: "POST",
+        body: JSON.stringify({ current_password: current.value, new_password: next.value }),
+      });
+      setAuthToken("");
+      localStorage.removeItem(GUEST_MODE_STORAGE_KEY);
+      window.location.reload();
+    } catch (err) {
+      error.textContent = err.message;
+      button.disabled = false;
+    }
+  });
   card.querySelector("#profile-logout-btn")?.addEventListener("click", logoutAccount);
   card.querySelectorAll("[data-switch-gprofile]").forEach((btn) => {
     btn.addEventListener("click", () => switchAccountProfileMode(btn.dataset.switchGprofile));
@@ -2487,6 +2530,7 @@ function bindEvents() {
       checkTypedProduct();
     }
   });
+  document.getElementById("cat-direct-only").addEventListener("change", () => loadCatalogPage(false));
   document.getElementById("add-catalog-domain-filter").addEventListener("change", () => loadCatalogPage(false));
   document.getElementById("cat-brand-filter").addEventListener("change", () => loadCatalogPage(false));
   document.getElementById("cat-price-filter").addEventListener("input", scheduleCatalogReload);
@@ -2494,6 +2538,7 @@ function bindEvents() {
   document.getElementById("cat-load-more-btn").addEventListener("click", () => loadCatalogPage(true));
   document.getElementById("cat-reset-filters-btn").addEventListener("click", () => {
     document.getElementById("add-search-input").value = "";
+    document.getElementById("cat-direct-only").checked = false;
     document.getElementById("add-catalog-domain-filter").value = "";
     document.getElementById("cat-brand-filter").value = "";
     document.getElementById("cat-price-filter").value = "";
