@@ -1721,3 +1721,8 @@ textarea { resize: vertical; }
   .routine-grid { gap: var(--space-2); }
   #schedule-sections .schedule-meta { display: inline; margin-left: var(--space-1); }
 }
+
+.domain-card.selected::before { content: "✓"; color: var(--primary); font-weight: 700; }
+#wiz-open-add-modal-btn { margin-block: var(--space-4); }
+#shelf-filter-pills, #empty-shelf-add { margin-top: var(--space-4); }
+.thumb-fallback .category-symbol { color: var(--primary); font-size: 1.6rem; }

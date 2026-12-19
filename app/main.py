@@ -620,7 +620,7 @@ def list_catalog(
         items.sort(key=lambda p: p.name.lower())
     else:
         # Prioritize products with verified photos & direct store links slightly while keeping clean domain order
-        items.sort(key=lambda p: (SLOT_METADATA.get(p.category, {"order": 99})["order"], 0 if p.image_url else 1, p.price_usd))
+        items.sort(key=lambda p: (0 if p.image_url else 1, SLOT_METADATA.get(p.category, {"order": 99})["order"], p.price_usd))
 
     total_count = len(items)
     sliced = items[offset : offset + limit] if limit is not None else items[offset:]
@@ -652,7 +652,7 @@ def list_catalog(
 # --- Personal Accounts & Auth ---
 
 @app.post("/api/auth/register")
-def register_account(payload: RegisterRequest) -> dict:
+def register_account(payload: RegisterRequest, x_workspace_id: Optional[str] = Header(default=None)) -> dict:
     store = _get_store()
     try:
         login = validate_login(payload.login)
@@ -667,6 +667,8 @@ def register_account(payload: RegisterRequest) -> dict:
             display_name=payload.display_name,
             gender_profile=payload.gender_profile,
             password_hash=pw_hash,
+            guest_id=x_workspace_id if x_workspace_id and x_workspace_id.startswith("ws-")
+            and _workspace_id(x_workspace_id) == x_workspace_id else None,
         )
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc))

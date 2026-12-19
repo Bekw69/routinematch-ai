@@ -281,8 +281,7 @@ function renderProductThumbHtml(item, sizeClass = "", eager = false) {
     <div class="${cls}">
       ${imgTag}
       <div class="thumb-fallback">
-        ${BOTTLE_PLACEHOLDER_SVG}
-        <span>Фото уточняется</span>
+        <span class="category-symbol" aria-hidden="true">${({haircare:"≋", bodycare:"◌", skincare:"◐", grooming:"✂", hands_lips:"♡", fragrance:"✧", makeup:"◒"})[item.domain] || "◇"}</span>
       </div>
     </div>
   `;
@@ -396,10 +395,6 @@ async function init() {
       renderAll();
     }
 
-    // Prompt personal account registration/login on clean first visit (unless guest mode chosen)
-    if (!state.account && !localStorage.getItem(GUEST_MODE_STORAGE_KEY) && !state.routine) {
-      openAuthModal("register");
-    }
   } catch (err) {
     showToast(`Не удалось загрузить данные: ${err.message}`);
   }
@@ -820,8 +815,7 @@ function renderWizardStep4() {
     presetsHost.appendChild(btn);
   }
 
-  document.getElementById("wiz-fx-note").textContent =
-    state.currency === "KZT" ? state.fxDisclosure : "Цены каталога указаны ориентировочно в USD.";
+
 }
 
 async function submitWizard() {
@@ -874,6 +868,7 @@ function renderRoutineView() {
 
   const r = state.routine;
 
+  document.getElementById("save-guest-plan").classList.toggle("hidden", Boolean(state.account));
   // Incomplete routine banner
   const incAlert = document.getElementById("incomplete-alert");
   if (!r.is_complete_routine) {
@@ -1324,9 +1319,11 @@ function renderShelfView() {
       <div class="subcard">
         <p class="muted">В разделе «${escapeHtml(
           state.shelfFilter === "all" ? "Вся история" : STATUS_LABELS_RU[state.shelfFilter]
-        )}» пока пусто. Нажмите «+ Добавить средство», чтобы внести свою косметику или список покупок.</p>
+        )}» пока пусто. Добавьте то, что уже есть, чтобы исключить повторные покупки.</p>
+        <button type="button" class="btn-secondary" id="empty-shelf-add">Добавить средство</button>
       </div>
     `;
+    host.querySelector("#empty-shelf-add").onclick = () => openAddProductModal();
     return;
   }
 
@@ -2101,6 +2098,7 @@ async function submitRegister(e) {
         gender_profile: state.regGenderProfile,
       }),
     });
+    localStorage.removeItem(WORKSPACE_STORAGE_KEY);
     setAuthToken(res.token);
     applyWorkspaceState(res.workspace);
     closeModal("auth-modal");
@@ -2702,6 +2700,7 @@ function bindEvents() {
   });
 
   // Chat controls
+  document.getElementById("save-guest-plan").onclick = () => openAuthModal("register");
   document.getElementById("copy-shopping-list").addEventListener("click", copyShoppingList);
   document.getElementById("chat-form").addEventListener("submit", (e) => {
     e.preventDefault();

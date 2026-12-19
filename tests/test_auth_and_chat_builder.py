@@ -244,3 +244,18 @@ def test_chat_budget_distinguishes_age_spf_and_small_limits():
     for amount in (0, 500, 1500):
         patch, _ = _extract_profile_patch_from_text(f"подбери на {amount} ₸", None, "KZT")
         assert patch["budget_usd"] == amount / 500
+
+
+def test_registration_moves_guest_data_once(tmp_path):
+    from secrets import token_urlsafe
+    client = _make_client(tmp_path)
+    guest = {"X-Workspace-Id": "ws-guest-transfer"}
+    client.post("/api/routine/generate", headers=guest, json={"budget_usd": 30, "ai_mode": "local"})
+    app.state.store.add_chat_message("ws-guest-transfer", role="user", content="hello", ai_source="user")
+    response = client.post("/api/auth/register", headers=guest,
+                           json={"login": "migrate_guest", "password": token_urlsafe()}).json()
+    assert response["workspace"]["routine"]["budget_usd"] == 30
+    assert response["workspace"]["chat"][0]["content"] == "hello"
+    assert client.get("/api/workspace", headers=guest).json()["routine"] is None
+    photos = [bool(p["image_url"]) for p in client.get("/api/catalog").json()["products"]]
+    assert photos == sorted(photos, reverse=True)

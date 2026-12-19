@@ -529,6 +529,7 @@ class LocalStore:
         display_name: str,
         gender_profile: str,
         password_hash: str,
+        guest_id: Optional[str] = None,
     ) -> dict[str, Any]:
         user_id = f"usr-{uuid.uuid4().hex[:10]}"
         ws_id = f"acct-{user_id}"
@@ -547,6 +548,14 @@ class LocalStore:
                 """,
                 (user_id, login, clean_name, gp, password_hash, ws_id, now),
             )
+            # Transfer only the registering browser's guest workspace in this transaction.
+            if guest_id and guest_id.startswith("ws-"):
+                conn.execute(
+                    "UPDATE workspaces SET workspace_id=?, display_name=?, updated_at=? WHERE workspace_id=?",
+                    (ws_id, clean_name, now, guest_id),
+                )
+                conn.execute("UPDATE shelf_items SET workspace_id=? WHERE workspace_id=?", (ws_id, guest_id))
+                conn.execute("UPDATE chat_messages SET workspace_id=? WHERE workspace_id=?", (ws_id, guest_id))
             conn.execute(
                 """
                 INSERT OR IGNORE INTO workspaces (workspace_id, display_name, currency, pinned_slots_json, updated_at)
