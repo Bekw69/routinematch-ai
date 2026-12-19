@@ -6,9 +6,9 @@ Evaluated on **20 benchmark profiles** (`eval/test_cases.json`), including owned
 |---|---:|---:|---:|
 | Budget Compliance Rate | 100.0% | **100.0%** | +0.0% |
 | Catalog Grounding Rate | 100.0% | **100.0%** | +0.0% |
-| Profile & Avoidance Precision | 89.4% | **100.0%** | +10.6% |
-| Goal Coverage Recall | 56.0% | **100.0%** | +44.0% |
-| Ingredient Safety Rate (0 High Conflicts) | 90.0% | **100.0%** | +10.0% |
+| Profile & Avoidance Precision | 66.4% | **100.0%** | +33.6% |
+| Goal Coverage Recall | 70.8% | **100.0%** | +29.2% |
+| Ingredient Safety Rate (0 High Conflicts) | 85.0% | **100.0%** | +15.0% |
 | Owned-Product Integration Rate ($0 Reuse) | 0.0% | **100.0%** | +100.0% |
 | Budget-Shift Adaptation Rate | 100.0% | **100.0%** | +0.0% |
 

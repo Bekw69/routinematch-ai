@@ -678,15 +678,20 @@ class HybridRetriever:
                 if "fragrance_sensitive" in effective_avoidances:
                     reasons.append("По каталогу без отдушек")
 
+            # Always give one concrete, catalogue-based reason instead of a generic phrase.
+            purpose = ", ".join(GOAL_LABELS_RU[g] for g in p.target_goals[:2] if g in GOAL_LABELS_RU)
+            if purpose and not matched_goals:
+                reasons = reasons[:3] + [f"Для чего: {purpose}"]
+
             rating_norm = np.clip((p.rating - 4.0) / 1.0, 0.0, 1.0)
 
             # Soft gender relevance: NEVER exclude unisex products; only gently weight gender-focused items
             # alongside concrete needs (most noticeable in fragrance & grooming).
-            gender_adj = 0.001 if profile.gender not in ("male", "female") and p.gender_focus == "unisex" else 0.0
+            gender_adj = 0.03 if profile.gender not in ("male", "female") and p.gender_focus == "unisex" else 0.0
             if profile.gender in ("male", "female") and p.gender_focus != "unisex":
                 desired_focus = "masculine" if profile.gender == "male" else "feminine"
                 if p.gender_focus == desired_focus:
-                    gender_adj = 0.001 if profile.gender not in ("male", "female") and p.gender_focus == "unisex" else 0.04 if p.domain in ("fragrance", "grooming", "haircare") else 0.02
+                    gender_adj = 0.04 if p.domain in ("fragrance", "grooming", "haircare") else 0.02
                 else:
                     if p.domain == "fragrance":
                         # Only down-rank opposite gender-targeted perfume if user did not explicitly pick its family

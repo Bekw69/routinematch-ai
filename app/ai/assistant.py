@@ -551,7 +551,7 @@ class RoutineAssistant:
         proposal = ChatProposal(
             title="Докупить недостающие средства",
             summary=(
-                f"Добавить {count_ru(len(actions), ('позиция', 'позиции', 'позиций'))} на {format_amount_from_usd(total_delta, currency)}. "
+                f"Добавить {count_ru(len(actions), ('позицию', 'позиции', 'позиций'))} на {format_amount_from_usd(total_delta, currency)}. "
                 f"Новый итог: {format_amount_from_usd(new_spend, currency)} "
                 f"(свободный остаток бюджета был {format_amount_from_usd(rem_usd, currency)})."
             ),
@@ -1211,7 +1211,8 @@ class RoutineAssistant:
         system = (
             "Вы консультант по уходу. Отвечайте грамотно по-русски, на «вы», 2–4 предложения. "
             "Дайте практический совет без диагнозов, брендов, цен, расчётов и ссылок. "
-            "Не выдумывайте товары. Мочалку используют во время душа. " + " ".join(context)
+            "Не выдумывайте товары и не описывайте действие конкретных товаров: описание уже есть в карточке. "
+            "Мочалку используют во время душа. " + " ".join(context)
         )
         return ([{"role": "system", "content": system}]
                 + [{"role": msg["role"], "content": msg["content"][:140]}

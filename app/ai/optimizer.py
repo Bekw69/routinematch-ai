@@ -70,6 +70,40 @@ GOAL_SLOT_BOOST: dict[str, set[str]] = {
 }
 
 
+# When the budget is tight, essentials are covered first, then supporting steps, then extras.
+# Weights are far enough apart that no set of lower-tier steps can outweigh one higher-tier step.
+ESSENTIAL_SLOTS = {"cleanser", "moisturizer", "sunscreen", "shampoo", "body_cleanser"}
+SUPPORTING_SLOTS = {"conditioner", "body_moisturizer", "shaving_prep", "fragrance"}
+ESSENTIAL_TIER_WEIGHT = 100_000.0
+SUPPORTING_TIER_WEIGHT = 8_000.0
+PINNED_WEIGHT = 1_000_000.0
+
+# Medicated actives are offered only when the profile mentions a matching need.
+TREATMENT_ACTIVE_NEEDS: dict[str, set[str]] = {
+    "ketoconazole": {"dandruff_control"},
+    "zinc_pyrithione": {"dandruff_control"},
+    "benzoyl_peroxide": {"acne_control", "acne_prone", "body_acne"},
+}
+SALICYLIC_ACID_NEEDS: dict[str, set[str]] = {
+    "skincare": {"acne_control", "oil_control", "pore_refining", "acne_prone", "oily"},
+    "haircare": {"dandruff_control", "oily_scalp"},
+}
+BODY_SALICYLIC_ACID_NEEDS = {"rough_texture", "rough_bumpy", "body_acne", "foot_care"}
+
+
+def needs_stated_concern(product: Product, stated_needs: set[str]) -> bool:
+    """True when a product treats a specific problem that the user has not mentioned."""
+    if "dandruff_control" in product.target_goals and "dandruff_control" not in stated_needs:
+        return True
+    if "salicylic_acid" in product.key_ingredients:
+        if not SALICYLIC_ACID_NEEDS.get(product.domain, BODY_SALICYLIC_ACID_NEEDS) & stated_needs:
+            return True
+    return any(
+        active in product.key_ingredients and not needs & stated_needs
+        for active, needs in TREATMENT_ACTIVE_NEEDS.items()
+    )
+
+
 @dataclass
 class OptimizationResult:
     steps: list[RoutineStep]
@@ -243,6 +277,7 @@ class BudgetOptimizer:
     ) -> dict[str, list[ScoredCandidate]]:
         owned_refs = [owned_to_ref(o) for o in owned_products]
         candidates_by_slot: dict[str, list[ScoredCandidate]] = {}
+        _, stated_needs = self.retriever._expand_query(profile)
 
         for slot in slots_to_buy:
             meta = SLOT_METADATA[slot]
@@ -288,8 +323,9 @@ class BudgetOptimizer:
                 domain=meta["domain"],
                 category=slot,
                 max_price=profile.budget_usd,
-                top_k=14,
+                top_k=len(self.catalog.products),
             )
+            ranked = [c for c in ranked if not needs_stated_concern(c.product, stated_needs)] or ranked
             if slot == "shampoo" and profile.hair_type in (None, "", "unknown"):
                 ranked = [c for c in ranked if "clarifying" not in c.product.name.lower()]
             if restricted_ids is not None:
@@ -303,7 +339,10 @@ class BudgetOptimizer:
                 if not self.compatibility.has_high_conflict_with_any(ref, owned_refs):
                     safe_ranked.append(cand)
 
-            candidates_by_slot[slot] = (safe_ranked or ranked)[:8]
+            pool = safe_ranked or ranked
+            # Keep the cheapest options too, so a small budget can still cover the step.
+            cheapest = sorted(pool[8:], key=lambda c: c.product.price_usd)[:3]
+            candidates_by_slot[slot] = pool[:8] + cheapest
 
         return candidates_by_slot
 
@@ -323,7 +362,13 @@ class BudgetOptimizer:
         for slot in slots_to_buy:
             cands = candidates_by_slot.get(slot, [])
             is_pinned = slot in profile.pinned_slots
-            slot_bonus = self._slot_utility_bonus(slot, profile) + (120.0 if is_pinned else 0.0)
+            slot_bonus = self._slot_utility_bonus(slot, profile)
+            if is_pinned:
+                slot_bonus += PINNED_WEIGHT
+            elif slot in ESSENTIAL_SLOTS:
+                slot_bonus += ESSENTIAL_TIER_WEIGHT
+            elif slot in SUPPORTING_SLOTS:
+                slot_bonus += SUPPORTING_TIER_WEIGHT
             next_dp: dict[int, tuple[float, dict[str, ScoredCandidate]]] = {}
 
             # Option 0: skip slot if budget is insufficient
@@ -655,6 +700,16 @@ class BudgetOptimizer:
             profile=profile,
             budget_usd=profile.budget_usd,
         )
+
+        # A conditioner without any shampoo is not a usable step.
+        has_shampoo = "shampoo" in chosen or any(o.category == "shampoo" for o in owned_products)
+        if "conditioner" in chosen and not has_shampoo and "conditioner" not in profile.pinned_slots:
+            chosen = self._solve_mckp_dp(
+                slots_to_buy=[slot for slot in slots_to_buy if slot != "conditioner"],
+                candidates_by_slot=candidates_by_slot,
+                profile=profile,
+                budget_usd=profile.budget_usd,
+            )
 
         chosen, repair_notes = self._repair_conflicts(
             chosen=chosen,
