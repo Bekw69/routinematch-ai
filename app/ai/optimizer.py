@@ -290,6 +290,8 @@ class BudgetOptimizer:
                 max_price=profile.budget_usd,
                 top_k=14,
             )
+            if slot == "shampoo" and profile.hair_type in (None, "", "unknown"):
+                ranked = [c for c in ranked if "clarifying" not in c.product.name.lower()]
             if restricted_ids is not None:
                 filtered_by_ids = [c for c in ranked if c.product.id in restricted_ids]
                 if filtered_by_ids:
@@ -668,6 +670,36 @@ class BudgetOptimizer:
             candidates_by_slot=candidates_by_slot,
             profile=profile,
         )
+
+        # Check the final selection after goal coverage, including medium conflicts.
+        fixed = [owned_to_ref(o) for o in owned_products]
+        for _ in range(len(chosen) + 1):
+            conflicts, _, _ = self.compatibility.evaluate_routine(
+                fixed + [product_to_ref(c.product) for c in chosen.values()]
+            )
+            risks = [c for c in conflicts if c.severity in ("high", "medium")]
+            if not risks:
+                break
+            affected = {name for risk in risks for name in risk.products}
+            options = []
+            for slot, current in chosen.items():
+                if slot in profile.pinned_slots or current.product.name not in affected:
+                    continue
+                others = [c.product for key, c in chosen.items() if key != slot]
+                available = round(profile.budget_usd - sum(p.price_usd for p in others), 2)
+                refs = fixed + [product_to_ref(p) for p in others]
+                for alt in candidates_by_slot[slot]:
+                    if alt.product.price_usd > available or alt.product.id == current.product.id:
+                        continue
+                    trial, _, _ = self.compatibility.evaluate_routine(refs + [product_to_ref(alt.product)])
+                    if not any(alt.product.name in risk.products and risk.severity in ("high", "medium") for risk in trial):
+                        options.append((current.match_score - alt.match_score, slot, alt))
+            if not options:
+                repair_notes.append("Совместимой замены в бюджете с учётом полки и закреплений нет.")
+                break
+            _, slot, replacement = min(options, key=lambda item: item[0])
+            repair_notes.append(f"Для совместимости выбран {replacement.product.name} вместо {chosen[slot].product.name}.")
+            chosen[slot] = replacement
 
         steps: list[RoutineStep] = []
         missing_slots: list[str] = []

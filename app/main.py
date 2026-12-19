@@ -34,6 +34,7 @@ from app.catalog import (
     localize_usage_time,
 )
 from app.config import FRONTEND_DIR, settings
+from app.currency import count_ru
 from app.currency import (
     CurrencyCode,
     DEMO_KZT_PER_USD,
@@ -181,13 +182,13 @@ def _build_dynamic_summary_ru(routine: RoutineResponse, currency: CurrencyCode) 
 
     if not routine.is_complete_routine and routine.missing_slot_labels:
         lead = (
-            f"Подобран неполный набор ({len(routine.steps)} шагов: докупить {rec_count}, уже есть {owned_count}) "
+            f"Подобран неполный набор ({count_ru(len(routine.steps))}: докупить {rec_count}, уже есть {owned_count}) "
             f"на {spend_str} при бюджете {budget_str}. "
             f"Не хватило бюджета на базовые категории: {', '.join(routine.missing_slot_labels)}."
         )
     else:
         lead = (
-            f"Текущий набор ({len(routine.steps)} шагов: докупить {rec_count}, уже есть {owned_count}) "
+            f"Текущий набор ({count_ru(len(routine.steps))}: докупить {rec_count}, уже есть {owned_count}) "
             f"на {spend_str} из {budget_str} (остаток {rem_str})."
         )
     parts = [lead]

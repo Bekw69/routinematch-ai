@@ -1045,10 +1045,11 @@ function renderRoutineView() {
               ${s.store_name ? `<div><strong>Магазин:</strong> ${escapeHtml(s.store_name)}</div>` : ""}
               <div><strong>Ключевые компоненты:</strong> ${
                 s.ingredients_known
-                  ? escapeHtml((s.key_ingredients || []).join(", ") || "не указаны")
+                  ? escapeHtml((state.catalog.find(p => p.id === s.product_id)?.key_ingredients_ru || s.key_ingredients || []).join(", ") || "не указаны")
                   : "состав не указан (проверка совместимости не выполнялась)"
               }</div>
-              ${s.description ? `<div>${escapeHtml(s.description)}</div>` : ""}
+              ${s.status === "owned" && s.description ? `<div>${escapeHtml(s.description)}</div>` :
+                `<div>${escapeHtml(slotLabel(s.slot))} · ${escapeHtml(s.rationale || s.usage_time)}</div>`}
             </div>
 
             <div class="card-actions">

@@ -46,3 +46,9 @@ def format_currency_value(amount: float, currency: CurrencyCode) -> str:
 
 def price_source_label(currency: CurrencyCode) -> str:
     return FX_SHORT_NOTE_RU if currency == "KZT" else PRICE_SOURCE_USD_RU
+
+
+def count_ru(n: int, forms: tuple[str, str, str] = ("шаг", "шага", "шагов")) -> str:
+    last = n % 10
+    form = 2 if 11 <= n % 100 <= 14 else 0 if last == 1 else 1 if 2 <= last <= 4 else 2
+    return f"{n} {forms[form]}"

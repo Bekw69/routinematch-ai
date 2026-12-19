@@ -134,3 +134,21 @@ def test_fragrance_and_makeup_domains_respect_intensity_and_shade_honesty():
     assert any("оттенок" in lim.lower() for lim in base.data_limitations)
     assert any(s.slot == "lip_balm" for s in res.steps)
     assert any(s.slot == "hand_cream" for s in res.steps)
+
+
+def test_medium_conflict_and_pins():
+    agent = RoutineMatchAgent(get_catalog())
+    pins = {"shampoo": "hr-shp-05", "conditioner": "hr-cnd-02"}
+    def build(fixed, budget=60):
+        return agent.build_routine(UserProfile(domains=["haircare"], budget_usd=budget,
+                                                pinned_slots=fixed, ai_mode="local"))
+    both = build(pins)
+    assert any(c.rule_id == "sulfates_keratin" for c in both.conflicts)
+    for slot, pid in pins.items():
+        result = build({slot: pid})
+        assert any(step.product_id == pid for step in result.steps)
+        assert len(result.steps) >= 2
+        assert not any(c.rule_id == "sulfates_keratin" for c in result.conflicts)
+        assert result.total_new_spend_usd <= 60
+    assert build({}, 0).total_new_spend_usd == 0
+    assert all(step.product_id != "hr-shp-05" for step in build({}).steps)

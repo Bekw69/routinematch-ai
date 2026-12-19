@@ -209,6 +209,7 @@ INGREDIENT_LABELS_RU: dict[str, str] = {
     "uv_filters": "UV-фильтры",
     "zinc_oxide": "оксид цинка",
     "glycerin": "глицерин",
+    "sulfates": "сульфаты",
     "squalane": "сквалан",
     "ketoconazole": "кетоконазол",
     "zinc_pyrithione": "пиритион цинка",
@@ -681,11 +682,11 @@ class HybridRetriever:
 
             # Soft gender relevance: NEVER exclude unisex products; only gently weight gender-focused items
             # alongside concrete needs (most noticeable in fragrance & grooming).
-            gender_adj = 0.0
+            gender_adj = 0.001 if profile.gender not in ("male", "female") and p.gender_focus == "unisex" else 0.0
             if profile.gender in ("male", "female") and p.gender_focus != "unisex":
                 desired_focus = "masculine" if profile.gender == "male" else "feminine"
                 if p.gender_focus == desired_focus:
-                    gender_adj = 0.04 if p.domain in ("fragrance", "grooming", "haircare") else 0.02
+                    gender_adj = 0.001 if profile.gender not in ("male", "female") and p.gender_focus == "unisex" else 0.04 if p.domain in ("fragrance", "grooming", "haircare") else 0.02
                 else:
                     if p.domain == "fragrance":
                         # Only down-rank opposite gender-targeted perfume if user did not explicitly pick its family

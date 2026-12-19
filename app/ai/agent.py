@@ -13,6 +13,7 @@ from app.ai.optimizer import BudgetOptimizer, OptimizationResult, compute_budget
 from app.ai.retriever import HybridRetriever
 from app.catalog import DOMAIN_LABELS_RU, SLOT_METADATA, ProductCatalog
 from app.config import settings
+from app.currency import count_ru
 from app.currency import FX_DISCLOSURE_RU, format_amount_from_usd
 from app.models import (
     BudgetDiffItem,
@@ -315,13 +316,13 @@ class RoutineMatchAgent:
         if opt.missing_slots:
             missing_labels = ", ".join(SLOT_METADATA[s]["label"] for s in opt.missing_slots if s in SLOT_METADATA)
             lead = (
-                f"Подобран неполный набор ({len(opt.steps)} шагов: докупить {rec_count}, уже есть {owned_count}) "
+                f"Подобран неполный набор ({count_ru(len(opt.steps))}: докупить {rec_count}, уже есть {owned_count}) "
                 f"на {spend_str} при бюджете {budget_str}. "
                 f"Не хватило бюджета на базовые категории: {missing_labels}."
             )
         else:
             lead = (
-                f"Собран {complexity_ru} набор ({len(opt.steps)} шагов: докупить {rec_count}, уже есть {owned_count}) "
+                f"Собран {complexity_ru} набор ({count_ru(len(opt.steps))}: докупить {rec_count}, уже есть {owned_count}) "
                 f"на {spend_str} из {budget_str} (остаток {rem_str})."
             )
 
@@ -431,7 +432,7 @@ class RoutineMatchAgent:
                 ],
             }
             summary = (
-                f"Подобрано {len(opt.steps)} шагов на {format_amount_from_usd(opt.total_new_spend_usd, effective_profile.currency)} "
+                f"Подобрано {count_ru(len(opt.steps))} на {format_amount_from_usd(opt.total_new_spend_usd, effective_profile.currency)} "
                 f"из {format_amount_from_usd(effective_profile.budget_usd, effective_profile.currency)}."
             )
 

@@ -13,6 +13,7 @@ from app.ai.agent import RoutineMatchAgent
 from app.ai.retriever import INTENSITY_LABELS_RU, humanize_ingredient
 from app.catalog import DOMAIN_LABELS_RU, SLOT_METADATA, ProductCatalog
 from app.config import settings
+from app.currency import count_ru
 from app.currency import CurrencyCode, currency_to_usd, format_amount_from_usd
 from app.models import (
     ChatProposal,
@@ -436,7 +437,7 @@ class RoutineAssistant:
             else ""
         )
         proposal = ChatProposal(
-            title=f"Подобрать рутину ({len(sim_res.steps)} шагов · {sim_res.display_total_spend})",
+            title=f"Подобрать рутину ({count_ru(len(sim_res.steps))} · {sim_res.display_total_spend})",
             summary=(
                 f"Категории: {dom_list}. Итог к докупке: {sim_res.display_total_spend} из "
                 f"{sim_res.display_budget} (остаток {sim_res.display_remaining}).{incomplete_note}"
@@ -449,7 +450,7 @@ class RoutineAssistant:
         )
         tip_block = (" Советы по уходу: " + " ".join(tips[:2])) if tips else ""
         reply = (
-            f"Подобрал для вас персональный набор из {len(sim_res.steps)} шагов по категориям ({dom_list}) "
+            f"Подобрал для вас персональный набор из {count_ru(len(sim_res.steps))} по категориям ({dom_list}) "
             f"на сумму **{sim_res.display_total_spend}** в рамках бюджета {sim_res.display_budget}.{incomplete_note}"
             f"{tip_block} Проверьте состав набора в карточке ниже и нажмите «Применить», чтобы сохранить его в «Моей рутине»."
         )
@@ -550,7 +551,7 @@ class RoutineAssistant:
         proposal = ChatProposal(
             title="Докупить недостающие средства",
             summary=(
-                f"Добавить {len(actions)} позиции(й) на {format_amount_from_usd(total_delta, currency)}. "
+                f"Добавить {count_ru(len(actions), ('позиция', 'позиции', 'позиций'))} на {format_amount_from_usd(total_delta, currency)}. "
                 f"Новый итог: {format_amount_from_usd(new_spend, currency)} "
                 f"(свободный остаток бюджета был {format_amount_from_usd(rem_usd, currency)})."
             ),
@@ -934,7 +935,7 @@ class RoutineAssistant:
                 display_projected_spend=format_amount_from_usd(sim_res.total_new_spend_usd, currency),
             )
             return (
-                f"Могу перевести набор в **минимальную рутину** (останется {len(sim_res.steps)} базовых шагов). "
+                f"Могу перевести набор в **минимальную рутину** (останется {count_ru(len(sim_res.steps))}). "
                 f"Стоимость докупки составит {proposal.display_projected_spend} ({proposal.display_total_delta}). "
                 "Нажмите «Применить», чтобы обновить рутину.",
                 proposal,
