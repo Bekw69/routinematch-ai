@@ -18,7 +18,7 @@ from app.currency import CurrencyCode, format_amount_from_usd, price_source_labe
 from app.models import BudgetDiffItem, Product, ResolvedOwnedProduct, RoutineStep, UserProfile
 
 
-PRICE_UNITS_PER_DOLLAR = 2
+PRICE_UNITS_PER_DOLLAR = 100
 
 CORE_SLOT_PRIORITY_BONUS: dict[str, float] = {
     "cleanser": 225.0,
@@ -314,7 +314,7 @@ class BudgetOptimizer:
         profile: UserProfile,
         budget_usd: float,
     ) -> dict[str, ScoredCandidate]:
-        max_units = max(0, int(round(budget_usd * PRICE_UNITS_PER_DOLLAR)))
+        max_units = max(0, int(budget_usd * PRICE_UNITS_PER_DOLLAR + 1e-8))
         if max_units == 0 or not slots_to_buy:
             return {}
 
@@ -332,7 +332,7 @@ class BudgetOptimizer:
                     next_dp[cost] = (util, choice_map)
 
             for cand in cands:
-                c_units = int(round(cand.product.price_usd * PRICE_UNITS_PER_DOLLAR))
+                c_units = round(cand.product.price_usd * PRICE_UNITS_PER_DOLLAR)
                 if c_units > max_units:
                     continue
                 # Gentle cost-efficiency preference so optimizer doesn't waste budget on pricier near-ties

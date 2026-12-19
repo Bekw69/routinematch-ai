@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
+from threading import Lock
+from time import monotonic
+
 import json
 import re
 
@@ -10,7 +14,7 @@ from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from typing import Any, Optional
 
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -120,7 +124,7 @@ def _resolve_auth_user(authorization: Optional[str], store: LocalStore) -> Optio
 def _resolve_workspace(
     authorization: Optional[str],
     x_workspace_id: Optional[str],
-    store: LocalStore,
+    store: LocalStore, *, stateless: bool = False,
 ) -> tuple[str, Optional[dict[str, Any]], bool]:
     """Return (workspace_id, auth_user_or_none, should_persist)."""
     user = _resolve_auth_user(authorization, store)
@@ -129,7 +133,11 @@ def _resolve_workspace(
     guest_id = _workspace_id(x_workspace_id)
     if authorization is not None or guest_id.startswith("acct-"):
         raise HTTPException(status_code=401, detail="Войдите в аккаунт повторно.")
-    return guest_id, None, x_workspace_id is not None
+    if stateless and x_workspace_id is None:
+        return "", None, False
+    if not x_workspace_id or guest_id == "default" or guest_id != x_workspace_id:
+        raise HTTPException(status_code=400, detail="Укажите корректный X-Workspace-Id.")
+    return guest_id, None, True
 
 
 def _shelf_to_owned_inputs(shelf: list[dict[str, Any]]) -> list[OwnedProductInput]:
@@ -685,14 +693,34 @@ def register_account(payload: RegisterRequest, x_workspace_id: Optional[str] = H
     return {"token": raw_token, "user": user, "workspace": ws_payload}
 
 
+# Single-process local server. Shared deployments need a shared rate limiter.
+_login_windows = OrderedDict()
+_login_lock = Lock()
+
+
 @app.post("/api/auth/login")
-def login_account(payload: LoginRequest) -> dict:
+def login_account(payload: LoginRequest, request: Request) -> dict:
     store = _get_store()
     login = normalize_login(payload.login)
+    key = (request.client.host if request.client else "local", login)
+    with _login_lock:
+        now = monotonic()
+        start, count = _login_windows.get(key, (now, 0))
+        if now - start >= 60:
+            start, count = now, 0
+        if count >= 5:
+            raise HTTPException(status_code=429, detail="Слишком много попыток. Повторите через минуту.",
+                                headers={"Retry-After": str(int(60 - now + start) + 1)})
+        _login_windows[key] = (start, count + 1)
+        _login_windows.move_to_end(key)
+        if len(_login_windows) > 4096:
+            _login_windows.popitem(last=False)
     user_rec = store.get_user_auth_by_login(login)
     if not user_rec or not verify_password(payload.password, user_rec["password_hash"]):
         raise HTTPException(status_code=401, detail="Неверный логин/email или пароль.")
 
+    with _login_lock:
+        _login_windows.pop(key, None)
     user = {k: v for k, v in user_rec.items() if k != "password_hash"}
     raw_token, token_hash = generate_session_token()
     store.create_session(user["id"], token_hash)
@@ -1008,7 +1036,7 @@ def generate_routine(
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> RoutineResponse:
     store = _get_store()
-    ws_id, _, use_workspace = _resolve_workspace(authorization, x_workspace_id, store)
+    ws_id, _, use_workspace = _resolve_workspace(authorization, x_workspace_id, store, stateless=True)
     agent = _get_agent()
 
     # Save profile & merge persisted shelf/pins/dislikes when workspace header or auth session is used
@@ -1032,7 +1060,7 @@ def rebalance_routine(
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> RoutineResponse:
     store = _get_store()
-    ws_id, _, use_workspace = _resolve_workspace(authorization, x_workspace_id, store)
+    ws_id, _, use_workspace = _resolve_workspace(authorization, x_workspace_id, store, stateless=True)
     agent = _get_agent()
 
     old_budget = req.profile.budget_usd

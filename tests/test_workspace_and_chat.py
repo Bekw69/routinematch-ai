@@ -370,3 +370,11 @@ def test_stream_local_final_pair(tmp_path):
                              json={"message": "Собери набор на 30000 тенге"}).json()["done"]
         assert result["assistant_message"]["proposal"]
         assert result["user_message"]["role"] == "user"
+
+
+def test_fractional_budget_never_rounds_up(tmp_path):
+    client = _make_client_with_tmp_db(tmp_path)
+    for amount in (0, 0.53, 3, 39.8, 44.9, 60, 2000):
+        response = client.post("/api/routine/generate", json={"budget_usd": amount, "ai_mode": "local"})
+        assert response.status_code == 200
+        assert response.json()["total_new_spend_usd"] <= amount

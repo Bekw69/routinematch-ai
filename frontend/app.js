@@ -7,7 +7,7 @@ const GUEST_MODE_STORAGE_KEY = "routinematch_guest_mode";
 function getWorkspaceId() {
   let id = localStorage.getItem(WORKSPACE_STORAGE_KEY);
   if (!id) {
-    id = "ws-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    id = "ws-" + crypto.randomUUID();
     localStorage.setItem(WORKSPACE_STORAGE_KEY, id);
   }
   return id;
@@ -1235,9 +1235,12 @@ async function openReplaceModal(slot, currentPid) {
     const data = await api(
       `/api/routine/alternatives?slot=${encodeURIComponent(slot)}&current_product_id=${encodeURIComponent(currentPid || "")}`
     );
-    const alts = data.alternatives || [];
+    const otherCost = state.routine.steps.reduce((sum, step) =>
+      sum + (step.slot === slot && step.product_id === currentPid ? 0 : step.effective_cost_usd), 0);
+    const alts = (data.alternatives || []).filter(alt =>
+      otherCost + alt.price_usd <= state.profile.budget_usd + 1e-6);
     if (!alts.length) {
-      list.innerHTML = '<p class="muted">Подходящих альтернатив в каталоге с текущими фильтрами не найдено.</p>';
+      list.innerHTML = '<p class="muted">В текущем бюджете и с этими фильтрами нет подходящих замен.</p>';
       return;
     }
     list.innerHTML = alts
@@ -2402,6 +2405,7 @@ function openDemoModal() {
     diagInfo.textContent = "Рутина ещё не строилась.";
     traceHost.innerHTML = "";
   }
+  diagInfo.textContent += " · Чат: " + (state.llmModel || "каталог");
   openModal("demo-modal");
 }
 
@@ -2432,12 +2436,28 @@ async function applyDemoPreset(key) {
 }
 
 /* ==================== MODALS & HELPERS ==================== */
+const dialogs = new Map();
+function dialogControls(modal) {
+  return [...modal.querySelectorAll("button, input, textarea, select, a[href], [tabindex]")]
+    .filter(el => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length);
+}
+
 function openModal(id) {
-  document.getElementById(id).classList.remove("hidden");
+  const modal = document.getElementById(id);
+  if (!dialogs.has(modal)) dialogs.set(modal, document.activeElement);
+  modal.classList.remove("hidden");
+  modal.tabIndex = -1;
+  document.body.classList.add("dialog-open");
+  (dialogControls(modal)[0] || modal).focus();
 }
 
 function closeModal(id) {
-  document.getElementById(id).classList.add("hidden");
+  const modal = document.getElementById(id);
+  const opener = dialogs.get(modal);
+  dialogs.delete(modal);
+  modal.classList.add("hidden");
+  if (!dialogs.size) document.body.classList.remove("dialog-open");
+  opener?.focus();
 }
 
 function populateCategorySelects() {
@@ -2791,10 +2811,23 @@ function bindEvents() {
     el.addEventListener("click", () => closeModal(el.dataset.closeModal));
   });
   document.addEventListener("keydown", (e) => {
+    const modal = [...dialogs.keys()].at(-1);
+    if (!modal) return;
     if (e.key === "Escape") {
-      document.querySelectorAll(".modal:not(.hidden)").forEach((m) => m.classList.add("hidden"));
+      e.preventDefault();
+      closeModal(modal.id);
+    } else if (e.key === "Tab") {
+      const controls = dialogControls(modal);
+      const index = controls.indexOf(document.activeElement);
+      if (index < 0 || (e.shiftKey ? index === 0 : index === controls.length - 1)) {
+        e.preventDefault();
+        (controls.at(e.shiftKey ? -1 : 0) || modal).focus();
+      }
     }
   });
 }
 
+window.matchMedia("(min-width: 769px)").addEventListener("change", event => {
+  if (event.matches) document.querySelectorAll(".product-fold").forEach(fold => fold.open = true);
+});
 init();

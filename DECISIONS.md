@@ -92,3 +92,11 @@ This log records key technical decisions made during the development of **Routin
 - Close SQLite connections after commit or rollback. A Windows smoke test initially left a temporary database locked.
 - Parse monetary amounts before incidental age and SPF numbers. Preserve low and zero budgets. Avoid offering unaffordable additions.
 - Use catalog IDs for links in chat previews. Filter direct listings before pagination. Store search results remain labelled separately.
+
+
+## Guest isolation, spending limits and local chat
+
+- Require a workspace or valid account session for persisted data. Anonymous generation and rebalance stay stateless. Guests must keep their workspace IDs private.
+- Restrict login attempts per login and client IP within a single process. A multi-worker deployment will need a shared limiter.
+- Keep sparse budget states in cents. Half-dollar rounding could push a plan above a percentage-based target.
+- Deliver complete sentences from Ollama via NDJSON. Proposals and totals come from the server, with explicit approval before applying them. Cloud and catalog-only modes return the final event without incremental output.

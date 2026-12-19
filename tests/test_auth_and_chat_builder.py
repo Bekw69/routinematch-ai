@@ -259,3 +259,17 @@ def test_registration_moves_guest_data_once(tmp_path):
     assert client.get("/api/workspace", headers=guest).json()["routine"] is None
     photos = [bool(p["image_url"]) for p in client.get("/api/catalog").json()["products"]]
     assert photos == sorted(photos, reverse=True)
+
+
+def test_workspace_requires_identity_and_login_is_throttled(tmp_path):
+    client = _make_client(tmp_path)
+    assert client.get("/api/workspace").status_code == 400
+    assert client.get("/api/workspace", headers={"X-Workspace-Id": "default"}).status_code == 400
+    assert client.get("/api/workspace", headers={"X-Workspace-Id": "acct-other"}).status_code == 401
+    payload = {"login": "rate-limit-test", "password": "wrong-password"}
+    with patch("app.main.monotonic", return_value=100):
+        for _ in range(5):
+            assert client.post("/api/auth/login", json=payload).status_code == 401
+        assert client.post("/api/auth/login", json=payload).status_code == 429
+    with patch("app.main.monotonic", return_value=161):
+        assert client.post("/api/auth/login", json=payload).status_code == 401

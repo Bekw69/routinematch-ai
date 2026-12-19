@@ -5,11 +5,11 @@
   --surface: #ffffff;
   --surface-soft: #f2ede4;
   --border: #e4ddd1;
-  --border-strong: #cfc6b7;
+  --border-strong: #80786c;
   --primary: #255243;
   --primary-hover: #1b3f33;
   --primary-soft: #e8f1ed;
-  --accent: #c26643;
+  --accent: #a54e30;
   --accent-hover: #a55233;
   --accent-soft: #f9ebe4;
   --ink: #1e1d1a;
@@ -1729,3 +1729,12 @@ textarea { resize: vertical; }
 
 .chat-progress::before { content:"●"; color:var(--primary); display:inline-block; margin-right:6px; animation:chat-pulse .8s infinite alternate; }
 @keyframes chat-pulse { to { opacity:.25; } }
+
+body.dialog-open { overflow: hidden; }
+input:not([type=checkbox]):not([type=radio]), select, textarea { border-color: var(--border-strong); }
+@media (max-width: 768px) {
+  body button, body .btn-sm, body .icon-close { min-height: 44px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::after, *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
