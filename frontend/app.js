@@ -47,7 +47,18 @@ async function api(path, options = {}) {
     let msg = `Ошибка сервера (${res.status})`;
     try {
       const err = await res.json();
-      if (err.detail) msg = err.detail;
+      if (typeof err.detail === "string") msg = err.detail;
+      else if (Array.isArray(err.detail)) {
+        const fields = {login: "логин", password: "пароль", message: "сообщение",
+          budget_usd: "бюджет", new_budget_usd: "бюджет", display_name: "имя"};
+        msg = err.detail.map(issue => {
+          const label = fields[issue?.loc?.at(-1)] || "введённые данные";
+          const min = issue?.ctx?.min_length, max = issue?.ctx?.max_length;
+          if (min) return "Проверьте " + label + ". Минимум символов — " + min + ".";
+          if (max) return "Проверьте " + label + ". Максимум символов — " + max + ".";
+          return "Проверьте " + label + ".";
+        }).join(" ");
+      }
     } catch (_) {}
     throw new Error(msg);
   }
@@ -142,11 +153,23 @@ function defaultDraft() {
   };
 }
 
+function readBudget(id, validate = true) {
+  const field = document.getElementById(id);
+  const max = state.currency === "KZT" ? state.kztRate * 2000 : 2000;
+  field.max = String(max);
+  const invalid = !Number.isFinite(field.valueAsNumber) || field.valueAsNumber < 0 || field.valueAsNumber > max;
+  const note = document.getElementById(id + "-hint");
+  note.textContent = (invalid && validate ? "Введите сумму" : "Допустимый бюджет") + " от 0 до " + formatMoneyFromUsd(2000);
+  note.classList.toggle("budget-error", invalid && validate);
+  field.setAttribute("aria-invalid", String(invalid && validate));
+  return invalid ? null : displayNumberToUsd(field.value, state.currency);
+}
+
 function formatMoneyFromUsd(usd, currency = state.currency) {
-  if (usd == null || Number.isNaN(Number(usd))) return currency === "KZT" ? "0 ₸" : "$0";
+  if (usd == null || Number.isNaN(Number(usd))) return currency === "KZT" ? "0 ₸" : "$0";
   if (currency === "KZT") {
     const kzt = Math.round(Number(usd) * state.kztRate);
-    return `${kzt.toLocaleString("ru-RU")} ₸`;
+    return `${kzt.toLocaleString("ru-RU")} ₸`;
   }
   const val = Number(usd);
   return `$${Math.abs(val - Math.round(val)) < 1e-6 ? Math.round(val) : val.toFixed(2)}`;
@@ -779,6 +802,7 @@ function renderWizardStep4() {
   const budgetInput = document.getElementById("wiz-budget-input");
   budgetInput.step = "any";
   budgetInput.value = usdToDisplayNumber(state.draft.budget_usd, state.currency);
+  readBudget(budgetInput.id, false);
 
   const presetsUsd = [30, 50, 75, 115];
   const presetsHost = document.getElementById("wiz-budget-presets");
@@ -791,6 +815,7 @@ function renderWizardStep4() {
     btn.addEventListener("click", () => {
       state.draft.budget_usd = usd;
       budgetInput.value = usdToDisplayNumber(usd, state.currency);
+      readBudget(budgetInput.id, false);
     });
     presetsHost.appendChild(btn);
   }
@@ -806,10 +831,9 @@ async function submitWizard() {
   try {
     state.draft.currency = state.currency;
     state.draft.concerns_text = document.getElementById("wiz-concerns")?.value.trim() || state.draft.concerns_text || "";
-    const budgetRaw = document.getElementById("wiz-budget-input")?.value;
-    if (budgetRaw !== undefined && budgetRaw !== "") {
-      state.draft.budget_usd = displayNumberToUsd(budgetRaw, state.currency);
-    }
+    const amount = readBudget("wiz-budget-input");
+    if (amount === null) return;
+    state.draft.budget_usd = amount;
 
     const routine = await api("/api/routine/generate", {
       method: "POST",
@@ -894,8 +918,9 @@ function renderRoutineView() {
   const rebInput = document.getElementById("live-budget-input");
   rebInput.step = "any";
   rebInput.value = usdToDisplayNumber(r.budget_usd, state.currency);
+  readBudget(rebInput.id, false);
   document.getElementById("fx-disclosure-inline").textContent =
-    state.currency === "KZT" ? "ориентировочный демо-курс: 1 USD ≈ 500 ₸" : "ориентир каталога в USD";
+    state.currency === "KZT" ? "ориентировочный демо-курс: 1 USD ≈ 500 ₸" : "ориентир каталога в USD";
 
   // Budget diff
   const diffBox = document.getElementById("budget-diff-box");
@@ -1719,7 +1744,7 @@ function renderChatView() {
         ${ASSISTANT_AVATAR_SVG}
         <div class="chat-bubble assistant">
           <span class="chat-source-tag">${state.llmConfigured ? `RoutineMatch AI · ${escapeHtml(state.llmModel || "LLM")}` : "Локальный помощник по каталогу"}</span>
-          Напишите мне ваши данные и бюджет (например: тип кожи/волос, нужные категории — лицо, волосы, тело, мочалка, крем для рук, бритьё — и сумму в ₸), и я подберу полный набор со ссылками на маркетплейсы. Также можно спросить «чего не хватает?» для советов или попросить обновить отдельные средства.
+          Напишите мне ваши данные и бюджет (например: тип кожи/волос, нужные категории — лицо, волосы, тело, мочалка, крем для рук, бритьё — и сумму в ₸), и я подберу полный набор со ссылками на маркетплейсы. Также можно спросить «чего не хватает?» для советов или попросить обновить отдельные средства.
         </div>
       </div>
     `;
@@ -2480,20 +2505,20 @@ function bindEvents() {
   });
 
   document.getElementById("wiz-budget-input").addEventListener("input", (e) => {
-    if (state.draft) {
-      state.draft.budget_usd = displayNumberToUsd(e.target.value, state.currency);
-    }
+    const value = readBudget(e.target.id);
+    if (state.draft && value !== null) state.draft.budget_usd = value;
   });
 
   document.getElementById("wiz-open-add-modal-btn").addEventListener("click", openAddProductModal);
   document.getElementById("edit-wizard-btn").addEventListener("click", () => openWizard(1));
   document.getElementById("profile-edit-wizard-btn").addEventListener("click", () => openWizard(1));
 
+  document.getElementById("live-budget-input").addEventListener("input", e => readBudget(e.target.id));
   // Routine rebalance
   document.getElementById("rebalance-btn").addEventListener("click", async () => {
     if (!state.profile || !state.routine) return;
-    const rawVal = document.getElementById("live-budget-input").value;
-    const newUsd = displayNumberToUsd(rawVal, state.currency);
+    const newUsd = readBudget("live-budget-input");
+    if (newUsd === null) return;
     const btn = document.getElementById("rebalance-btn");
     btn.disabled = true;
     try {

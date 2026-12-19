@@ -113,9 +113,10 @@
           <div class="field-block">
             <label for="wiz-budget-input" class="field-label">Ориентировочный бюджет на докупку (<span class="currency-unit-text">₸</span>)</label>
             <div class="budget-row">
-              <input type="number" id="wiz-budget-input" min="0" step="500" value="30000" />
+              <input type="number" id="wiz-budget-input" aria-describedby="wiz-budget-input-hint" min="0" step="500" value="30000" />
               <div id="wiz-budget-presets" class="chip-grid"></div>
             </div>
+            <p class="helper-note" aria-live="polite" id="wiz-budget-input-hint"></p>
             <p id="wiz-fx-note" class="helper-note"></p>
           </div>
         </div>
@@ -155,7 +156,7 @@
           <div class="answer-grid">
             <div class="answer-box">
               <span class="answer-label">Что нужно докупить</span>
-              <strong id="sum-buy-cost" class="answer-value">0 ₸</strong>
+              <strong id="sum-buy-cost" class="answer-value">0 ₸</strong>
               <span id="sum-buy-sub" class="answer-sub">разовая покупка</span>
             </div>
             <div class="answer-box">
@@ -165,8 +166,8 @@
             </div>
             <div class="answer-box">
               <span class="answer-label">Ориентир бюджета</span>
-              <strong id="sum-budget-cap" class="answer-value">0 ₸</strong>
-              <span id="sum-monthly-sub" class="answer-sub">~0 ₸ / мес (приблизительно)</span>
+              <strong id="sum-budget-cap" class="answer-value">0 ₸</strong>
+              <span id="sum-monthly-sub" class="answer-sub">~0 ₸ / мес (приблизительно)</span>
             </div>
           </div>
 
@@ -177,9 +178,10 @@
               <span id="fx-disclosure-inline" class="helper-note" style="margin:0;"></span>
             </div>
             <div class="rebalance-controls">
-              <input type="number" id="live-budget-input" min="0" step="500" aria-label="Новый бюджет" />
+              <input type="number" id="live-budget-input" aria-describedby="live-budget-input-hint" min="0" step="500" aria-label="Новый бюджет" />
               <button type="button" id="rebalance-btn" class="btn-secondary">Пересчитать</button>
             </div>
+            <p class="helper-note" aria-live="polite" id="live-budget-input-hint"></p>
             <div id="budget-diff-box" class="diff-box hidden">
               <div class="diff-box-head">
                 <strong>Что изменилось после перерасчёта</strong>
@@ -272,7 +274,7 @@
         </div>
 
         <div id="chat-quick-prompts" class="chip-grid chat-prompts">
-          <button type="button" class="chip" data-prompt="Подбери базовый уход для лица, тела, рук и мочалку на 25 000 ₸">Набор на 25 000 ₸ + мочалка</button>
+          <button type="button" class="chip" data-prompt="Подбери базовый уход для лица, тела, рук и мочалку на 25 000 ₸">Набор на 25 000 ₸ + мочалка</button>
           <button type="button" class="chip" data-prompt="Чего не хватает в моей рутине? Дай советы по уходу">Чего не хватает + советы</button>
           <button type="button" class="chip" data-prompt="Сделай дешевле">Сделай дешевле</button>
           <button type="button" class="chip" data-prompt="Добавь мочалку для душа">Добавь мочалку</button>
@@ -292,7 +294,7 @@
           <textarea
             id="chat-input"
             rows="1"
-            placeholder="Опишите кожу/волосы и бюджет (напр. «набор с умывалкой, кремом для рук и мочалкой на 25 000 ₸») или спросите «чего не хватает?»"
+            placeholder="Опишите кожу/волосы и бюджет (напр. «набор с умывалкой, кремом для рук и мочалкой на 25 000 ₸») или спросите «чего не хватает?»"
           ></textarea>
           <button type="submit" id="chat-send-btn" class="btn-primary">Отправить</button>
         </form>
@@ -652,16 +654,16 @@
           <p class="muted small">Загружают готовый профиль и набор, заменяя текущую локальную сессию.</p>
           <div class="stack-xs">
             <button type="button" class="btn-secondary demo-preset-btn" data-preset="student_acne">
-              Студент: лицо + волосы на ограниченном бюджете (22 500 ₸)
+              Студент: лицо + волосы на ограниченном бюджете (22 500 ₸)
             </button>
             <button type="button" class="btn-secondary demo-preset-btn" data-preset="retinol_owner">
-              С полкой: уже есть ретинол и очищение + уход за телом (32 500 ₸)
+              С полкой: уже есть ретинол и очищение + уход за телом (32 500 ₸)
             </button>
             <button type="button" class="btn-secondary demo-preset-btn" data-preset="fragrance_makeup">
-              Лицо + снятие макияжа + парфюм + макияж (82 500 ₸)
+              Лицо + снятие макияжа + парфюм + макияж (82 500 ₸)
             </button>
             <button type="button" class="btn-secondary demo-preset-btn" data-preset="grooming_daily">
-              Бритьё, борода, лицо и термозащита (37 500 ₸)
+              Бритьё, борода, лицо и термозащита (37 500 ₸)
             </button>
           </div>
         </div>
