@@ -1701,3 +1701,23 @@ textarea { resize: vertical; }
   .currency-btn { padding: 4px 6px; }
   .topbar-inner { flex-wrap: wrap; }
 }
+
+.plan-note { display: flex; align-items: center; justify-content: space-between; background: var(--surface-soft); padding-inline: var(--space-3); border-radius: var(--radius-sm); }
+.product-fold[open] { display: grid; gap: var(--space-2); }
+.product-fold-title, .extra-actions summary, .plan-breakdown summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+.extra-actions summary { padding: var(--space-2); font-size: 1.2rem; }
+#schedule-tabs { margin-bottom: var(--space-2); }
+#schedule-tabs [aria-pressed=true] { background: var(--primary); color: var(--surface); }
+.schedule-block h4 { display: none; }
+@media (min-width: 769px) { .product-fold[open] .product-fold-title { display: none; } }
+@media (max-width: 768px) {
+  #routine-dashboard { gap: var(--space-3); }
+  #routine-dashboard .card, .routine-grid .product-card { padding: var(--space-3); }
+  .product-fold-title { display: flex; gap: var(--space-2); align-items: center; min-height: 44px; }
+  .product-fold-title::before { content: "▸"; }
+  .product-fold[open] .product-fold-title::before { content: "▾"; }
+  .product-fold-title > span:first-child { flex: 1; overflow-wrap: anywhere; }
+  .product-fold-title .small { display: none; }
+  .routine-grid { gap: var(--space-2); }
+  #schedule-sections .schedule-meta { display: inline; margin-left: var(--space-1); }
+}

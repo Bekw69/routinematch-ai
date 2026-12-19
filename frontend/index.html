@@ -147,12 +147,14 @@
               <p id="routine-summary-text" class="strategy-text"></p>
             </div>
             <div class="inline-actions">
-              <button type="button" id="copy-shopping-list" class="btn-secondary">Скопировать покупки</button>
+              <button type="button" id="copy-shopping-list" class="btn-primary">Скопировать покупки</button>
               <button type="button" id="open-catalog-btn" class="btn-secondary">Каталог</button>
               <button type="button" id="edit-wizard-btn" class="btn-secondary">Изменить анкету</button>
             </div>
           </div>
 
+          <div id="plan-notices" class="stack-xs"></div>
+          <details class="plan-breakdown"><summary>Подробнее о расходах</summary>
           <div class="answer-grid">
             <div class="answer-box">
               <span class="answer-label">Что нужно докупить</span>
@@ -171,6 +173,7 @@
             </div>
           </div>
 
+          </details>
           <!-- Calm inline budget adjustment -->
           <div class="rebalance-bar">
             <div class="rebalance-top">
@@ -204,7 +207,7 @@
             <h3>Порядок использования</h3>
             <span class="muted small">Что и когда применять</span>
           </div>
-          <div id="schedule-sections" class="schedule-grid"></div>
+          <div id="schedule-tabs" class="chip-grid" role="group" aria-label="Период ухода"></div><div id="schedule-sections"></div>
         </div>
 
         <!-- Routine Cards -->
@@ -222,7 +225,7 @@
 
         <!-- Interactions & Notices (only shown if relevant) -->
         <div id="compatibility-card" class="card hidden">
-          <h3>Совместимость и важные заметки</h3>
+          <h3>Удачные сочетания</h3>
           <div id="compatibility-content" class="stack-sm"></div>
         </div>
       </div>

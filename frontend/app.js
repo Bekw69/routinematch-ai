@@ -899,7 +899,9 @@ function renderRoutineView() {
   }
 
   // Top 3 questions summary
-  document.getElementById("routine-summary-text").textContent = r.summary;
+  document.getElementById("routine-summary-text").textContent =
+    [formatMoneyFromUsd(r.total_new_spend_usd) + " из " + formatMoneyFromUsd(r.budget_usd),
+     "Остаток " + formatMoneyFromUsd(r.remaining_budget_usd), "Средств " + r.steps.length].join(" · ");
   const buyCount = r.steps.filter((s) => s.status === "recommended").length;
   const ownedCount = r.steps.filter((s) => s.status === "owned").length;
 
@@ -955,10 +957,8 @@ function renderRoutineView() {
   const blocks = [
     ["Утро", r.schedule?.am],
     ["Вечер", r.schedule?.pm],
-    ["Волосы и укладка", r.schedule?.haircare],
-    ["Бритьё и борода", r.schedule?.grooming],
-    ["Тело, руки, губы и ноги", r.schedule?.body_hands],
-    ["По желанию (аромат и макияж)", r.schedule?.optional_extras],
+    ["Волосы", r.schedule?.haircare],
+    ["Тело", [...(r.schedule?.body_hands || []), ...(r.schedule?.grooming || []), ...(r.schedule?.optional_extras || [])]],
   ].filter(([, items]) => items && items.length > 0);
 
   schedHost.innerHTML = blocks
@@ -984,6 +984,26 @@ function renderRoutineView() {
     )
     .join("");
 
+  const tabs = document.getElementById("schedule-tabs");
+  tabs.replaceChildren();
+  function selectTime(index) {
+    state.scheduleTime = blocks[index]?.[0];
+    Array.from(schedHost.children).forEach((panel, i) => {
+      panel.hidden = index !== i;
+      tabs.children[i].setAttribute("aria-pressed", String(index === i));
+      tabs.children[i].classList.toggle("active", index === i);
+    });
+  }
+  blocks.forEach(([name], i) => {
+    const button = document.createElement("button");
+    button.className = "chip";
+    button.textContent = name;
+    button.onclick = () => selectTime(i);
+    tabs.append(button);
+  });
+  selectTime(Math.max(0, blocks.findIndex(([name]) => name === state.scheduleTime)));
+  schedHost.closest(".card").hidden = blocks.length === 0;
+
   // Routine Cards
   const grid = document.getElementById("routine-cards-grid");
   const filteredSteps = r.steps.filter((s) =>
@@ -1004,8 +1024,10 @@ function renderRoutineView() {
           ? `<span class="price-strong">${formatMoneyFromUsd(0)}</span><span class="muted small">уже на полке</span>`
           : `<span class="price-strong">${formatMoneyFromUsd(s.effective_cost_usd)}</span>`;
 
-        const reasons = (s.match_reasons && s.match_reasons.length ? s.match_reasons : [s.rationale]).slice(0, 3);
-        const limitationsHtml = (s.data_limitations || [])
+        const typeNote = /тип (кожи|волос).*не указан/i;
+        const reasons = (s.match_reasons || []).filter(reason => !typeNote.test(reason)).slice(0, 1);
+        if (!reasons.length) reasons.push(isOwned ? "Уже на вашей полке" : "Подходит по бюджету");
+        const limitationsHtml = (s.data_limitations || []).filter(lim => !typeNote.test(lim))
           .map((lim) => `<div class="limitation-note">${escapeHtml(lim)}</div>`)
           .join("");
 
@@ -1015,6 +1037,8 @@ function renderRoutineView() {
 
         return `
           <article class="product-card ${isOwned ? "owned-card" : ""}">
+            <details class="product-fold" ${window.matchMedia("(min-width: 769px)").matches ? "open" : ""}>
+            <summary class="product-fold-title"><span>${escapeHtml(s.name)}</span> ${priceHtml}</summary>
             <div class="product-card-top">
               <span class="category-tag">${escapeHtml(s.domain_label || domainLabel(s.domain))} · ${escapeHtml(s.slot_label)}</span>
               <div>${statusBadge}${pinBadge}</div>
@@ -1053,13 +1077,15 @@ function renderRoutineView() {
             </div>
 
             <div class="card-actions">
-              ${storeLink}
-              <button type="button" class="btn-secondary btn-sm" data-action="replace" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить</button>
+              ${storeLink.replace("Посмотреть товар", "Купить")}
               ${
                 !isOwned
-                  ? `<button type="button" class="btn-secondary btn-sm" data-action="mark-owned" data-pid="${escapeHtml(s.product_id)}">Купил / Уже есть</button>`
+                  ? `<button type="button" class="btn-secondary btn-sm" data-action="mark-owned" data-pid="${escapeHtml(s.product_id)}">Уже есть</button>`
                   : ""
               }
+              <details class="extra-actions"><summary aria-label="Ещё действия">⋯</summary>
+              <div class="inline-actions">
+              <button type="button" class="btn-secondary btn-sm" data-action="replace" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить</button>
               ${
                 !isOwned
                   ? `<button type="button" class="btn-ghost btn-sm" data-action="pin" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-pinned="${s.is_pinned ? "1" : "0"}">${s.is_pinned ? "Открепить" : "Закрепить"}</button>`
@@ -1067,7 +1093,9 @@ function renderRoutineView() {
               }
               <button type="button" class="btn-ghost btn-sm" data-action="dislike" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}">Не подошло</button>
               <button type="button" class="btn-ghost btn-sm" data-action="details" data-target="details-${escapeHtml(s.slot)}-${escapeHtml(s.product_id)}">Подробнее</button>
+              </div></details>
             </div>
+            </details>
           </article>
         `;
       })
@@ -1083,11 +1111,18 @@ function renderRoutineView() {
   const compatContent = document.getElementById("compatibility-content");
   const itemsHtml = [];
 
+  for (const [domain, key, label] of [["skincare", "skin_type", "кожи"], ["haircare", "hair_type", "волос"]]) {
+    if (state.profile?.domains?.includes(domain) && (!state.profile[key] || state.profile[key] === "unknown")) {
+      itemsHtml.push(`<div class="plan-note">Тип ${label} не указан <button class="btn-ghost" data-specify>Указать</button></div>`);
+    }
+  }
   for (const c of r.conflicts || []) {
     itemsHtml.push(`
       <div class="alert ${c.severity === "high" ? "alert-danger" : "alert-warning"}">
         <div class="alert-title">${escapeHtml(c.title)}</div>
         <div>${escapeHtml(c.explanation)}</div>
+        ${r.steps.filter(s => c.products.includes(s.name) && s.status === "recommended").map(s =>
+          `<button class="btn-secondary" data-fix="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить · ${escapeHtml(s.name)}</button>`).join("")}
         ${c.resolution ? `<div class="small"><strong>Что сделать:</strong> ${escapeHtml(c.resolution)}</div>` : ""}
       </div>
     `);
@@ -1095,6 +1130,11 @@ function renderRoutineView() {
   for (const w of r.warnings || []) {
     itemsHtml.push(`<div class="alert alert-warning">${escapeHtml(w)}</div>`);
   }
+  const notices = document.getElementById("plan-notices");
+  notices.innerHTML = itemsHtml.join("");
+  notices.querySelectorAll("[data-specify]").forEach(btn => btn.onclick = () => openWizard(2));
+  notices.querySelectorAll("[data-fix]").forEach(btn => btn.onclick = () => openReplaceModal(btn.dataset.fix, btn.dataset.pid));
+  itemsHtml.length = 0;
   for (const syn of r.synergies || []) {
     itemsHtml.push(`
       <div class="alert alert-success">
