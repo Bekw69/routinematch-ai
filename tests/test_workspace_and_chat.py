@@ -361,3 +361,12 @@ def test_chat_percentage_reduction_and_ollama_provider_path(tmp_path: Path):
         # Ensure 25% was NOT misparsed as 25 KZT ($5)!
         budget_action = next(a for a in msg["proposal"]["actions"] if a["action_type"] == "update_budget")
         assert budget_action["new_budget_usd"] >= 20.0
+
+
+def test_stream_local_final_pair(tmp_path):
+    client = _make_client_with_tmp_db(tmp_path)
+    with patch.object(settings, "ollama_enabled", False), patch.object(settings, "llm_api_key", ""):
+        result = client.post("/api/chat/stream", headers={"X-Workspace-Id": "stream-test"},
+                             json={"message": "Собери набор на 30000 тенге"}).json()["done"]
+        assert result["assistant_message"]["proposal"]
+        assert result["user_message"]["role"] == "user"

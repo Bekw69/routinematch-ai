@@ -1726,3 +1726,6 @@ textarea { resize: vertical; }
 #wiz-open-add-modal-btn { margin-block: var(--space-4); }
 #shelf-filter-pills, #empty-shelf-add { margin-top: var(--space-4); }
 .thumb-fallback .category-symbol { color: var(--primary); font-size: 1.6rem; }
+
+.chat-progress::before { content:"●"; color:var(--primary); display:inline-block; margin-right:6px; animation:chat-pulse .8s infinite alternate; }
+@keyframes chat-pulse { to { opacity:.25; } }

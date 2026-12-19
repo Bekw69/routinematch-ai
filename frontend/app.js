@@ -62,7 +62,7 @@ async function api(path, options = {}) {
     } catch (_) {}
     throw new Error(msg);
   }
-  return res.json();
+  return path === "/api/chat/stream" ? res : res.json();
 }
 
 const state = {
@@ -1768,9 +1768,9 @@ function openEditShelfModal(itemId) {
 function renderChatView() {
   const banner = document.getElementById("chat-status-banner");
   if (state.llmConfigured && state.llmProvider === "ollama") {
-    banner.textContent = `Подключена локальная ИИ-модель (${state.llmModel || "Ollama"}) · ответы опираются на вашу рутину и каталог; изменения только после «Применить».`;
+    banner.textContent = `Подключена локальная ИИ-модель · ответы опираются на вашу рутину и каталог; изменения только после «Применить».`;
   } else if (state.llmConfigured) {
-    banner.textContent = `Подключена ИИ-модель (${state.llmModel || "LLM"}) · ответы опираются на вашу рутину и каталог; изменения только после «Применить».`;
+    banner.textContent = `Подключена ИИ-модель · ответы опираются на вашу рутину и каталог; изменения только после «Применить».`;
   } else {
     banner.textContent = "ИИ-модель не подключена — работает локальный помощник по каталогу. Изменения применяются только после подтверждения.";
   }
@@ -1781,7 +1781,7 @@ function renderChatView() {
       <div class="chat-row assistant">
         ${ASSISTANT_AVATAR_SVG}
         <div class="chat-bubble assistant">
-          <span class="chat-source-tag">${state.llmConfigured ? `RoutineMatch AI · ${escapeHtml(state.llmModel || "LLM")}` : "Локальный помощник по каталогу"}</span>
+          <span class="chat-source-tag">${state.llmConfigured ? `RoutineMatch AI` : "Локальный помощник по каталогу"}</span>
           Напишите мне ваши данные и бюджет (например: тип кожи/волос, нужные категории — лицо, волосы, тело, мочалка, крем для рук, бритьё — и сумму в ₸), и я подберу полный набор со ссылками на маркетплейсы. Также можно спросить «чего не хватает?» для советов или попросить обновить отдельные средства.
         </div>
       </div>
@@ -1801,9 +1801,9 @@ function renderChatView() {
       }
       const sourceLabel =
         m.ai_source === "llm_ollama"
-          ? `RoutineMatch AI · ${state.llmModel || "Ollama"}`
+          ? `RoutineMatch AI`
           : m.ai_source === "llm"
-          ? `RoutineMatch AI · ${state.llmModel || "ИИ"}`
+          ? `RoutineMatch AI`
           : m.ai_source === "llm_unavailable"
           ? "Модель недоступна · локальный расчёт"
           : "Локальный помощник по каталогу";
@@ -1870,7 +1870,9 @@ function renderChatView() {
       <div class="chat-row assistant">
         ${ASSISTANT_AVATAR_SVG}
         <div class="chat-bubble assistant typing">
-          Ассистент анализирует рутину и каталог...
+          <span id="chat-preview"></span>
+          <div class="chat-progress">Готовлю ответ · <span id="chat-clock">0</span> с
+          <button type="button" class="btn-secondary" id="chat-stop">Остановить</button></div>
         </div>
       </div>
     `
@@ -1927,11 +1929,38 @@ async function sendChatMessage(text) {
   inputEl.value = "";
   renderChatView();
 
+  const controller = new AbortController();
+  const started = Date.now();
+  const timer = setInterval(() => {
+    const clock = document.getElementById("chat-clock");
+    if (clock) clock.textContent = Math.floor((Date.now() - started) / 1000);
+  }, 1000);
+  const stop = e => { if (e.target.closest("#chat-stop")) controller.abort(); };
+  document.addEventListener("click", stop);
   try {
-    const res = await api("/api/chat", {
-      method: "POST",
-      body: JSON.stringify({ message: trimmed }),
+    const response = await api("/api/chat/stream", {
+      method: "POST", signal: controller.signal, body: JSON.stringify({ message: trimmed }),
     });
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "", res, preview = "";
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      const lines = (buffer + value).split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line) continue;
+        const part = JSON.parse(line);
+        if (part.error) throw new Error("assistant");
+        if (part.delta) {
+          preview += part.delta;
+          const target = document.getElementById("chat-preview");
+          if (target) target.textContent = preview;
+        }
+        if (part.done) res = part.done;
+      }
+    }
+    if (!res) throw new Error("stream");
     state.llmConfigured = Boolean(res.llm_configured);
     if (res.llm_provider) state.llmProvider = res.llm_provider;
     if ("llm_model" in res) state.llmModel = res.llm_model;
@@ -1942,9 +1971,12 @@ async function sendChatMessage(text) {
   } catch (err) {
     state.chat = state.chat.filter((m) => m.id !== "temp-user");
     state.lastFailedChatMessage = trimmed;
-    document.getElementById("chat-error-text").textContent = `Не удалось отправить сообщение: ${err.message}. Диалог сохранён.`;
+    document.getElementById("chat-error-text").textContent = controller.signal.aborted
+      ? "Ответ остановлен." : "Не удалось получить ответ. Проверьте подключение и повторите запрос.";
     errBar.classList.remove("hidden");
   } finally {
+    clearInterval(timer);
+    document.removeEventListener("click", stop);
     state.chatSending = false;
     sendBtn.disabled = false;
     renderChatView();

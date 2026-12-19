@@ -1197,6 +1197,27 @@ class RoutineAssistant:
             for p in items[:6]
         ]
 
+    @staticmethod
+    def chat_messages(user_text, history, profile, routine, shelf, proposal):
+        context = []
+        if profile:
+            context.append(f"Кожа: {profile.skin_type}, волосы: {profile.hair_type}. Исключить: {', '.join(profile.avoidances)}")
+        if routine:
+            context.append("В плане: " + ", ".join(step.slot_label for step in routine.steps))
+        if shelf:
+            context.append("На полке: " + ", ".join(item["name"] for item in shelf if item["status"] == "using")[:160])
+        if proposal:
+            context.append("Расчёт готов: " + proposal.title)
+        system = (
+            "Вы консультант по уходу. Отвечайте грамотно по-русски, на «вы», 2–4 предложения. "
+            "Дайте практический совет без диагнозов, брендов, цен, расчётов и ссылок. "
+            "Не выдумывайте товары. Мочалку используют во время душа. " + " ".join(context)
+        )
+        return ([{"role": "system", "content": system}]
+                + [{"role": msg["role"], "content": msg["content"][:140]}
+                   for msg in history[-2:] if msg["role"] in ("user", "assistant")]
+                + [{"role": "user", "content": user_text}])
+
     def _try_llm_reply(
         self,
         llm_cfg: dict[str, Any],
@@ -1215,76 +1236,7 @@ class RoutineAssistant:
             "Content-Type": "application/json",
         }
 
-        lines: list[str] = []
-        if profile:
-            prof_bits = [
-                f"имя: {profile.display_name}" if profile.display_name else "",
-                f"пол: {profile.gender}" if profile.gender != "unspecified" else "",
-                f"бюджет: {format_amount_from_usd(profile.budget_usd, currency)}",
-                f"сложность: {profile.routine_complexity}",
-                f"кожа: {profile.skin_type}" if profile.skin_type and profile.skin_type != "unknown" else "",
-                f"волосы: {profile.hair_type}" if profile.hair_type and profile.hair_type != "unknown" else "",
-                f"бритьё: {profile.shaving_habit}" if profile.shaving_habit not in ("unknown", "none") else "",
-                f"борода: {profile.has_beard}" if profile.has_beard not in ("unknown", "no") else "",
-                f"макияж: {profile.uses_makeup}" if profile.uses_makeup not in ("unknown", "no") else "",
-                f"ограничения: {', '.join(profile.avoidances)}" if profile.avoidances else "",
-            ]
-            lines.append("Профиль: " + "; ".join(b for b in prof_bits if b))
-
-        if routine and routine.steps:
-            lines.append(f"Рутина ({routine.display_total_spend} из {routine.display_budget}):")
-            for s in routine.steps[:12]:
-                st_mark = "уже есть" if s.status == "owned" else s.display_price
-                var_part = f" ({s.variant_label})" if s.variant_label else ""
-                rsn = s.match_reasons[0] if s.match_reasons else ""
-                lines.append(f"- {s.slot_label}: {s.name}{var_part} [{st_mark}; {s.usage_time}] {rsn}".strip())
-            if routine.conflicts:
-                lines.append("Конфликты: " + "; ".join(c.title for c in routine.conflicts[:3]))
-
-        using_items = [it["name"] for it in shelf if it["status"] == "using"]
-        disliked_items = [it["name"] for it in shelf if it["status"] == "disliked"]
-        if using_items:
-            lines.append("На полке (использует): " + ", ".join(using_items[:6]))
-        if disliked_items:
-            lines.append("Не подошли: " + ", ".join(disliked_items[:5]))
-
-        snippets = self._gather_relevant_catalog_snippets(user_text, profile, currency)
-        if snippets:
-            lines.append("Релевантные товары каталога:")
-            for sn in snippets[:5]:
-                ings = ", ".join(sn["ingredients"][:3])
-                lines.append(f"- {sn['name']} ({sn['variant']}) — {sn['price']}, {sn['store']}; {sn['category']}; состав: {ings}")
-
-        if local_proposal:
-            act_txt = "; ".join(
-                f"{(a.old_product_name + ' -> ' if a.old_product_name else '')}{a.product_name or a.reason} ({a.display_delta})"
-                for a in local_proposal.actions[:4]
-            )
-            lines.append(
-                f"Черновик изменения для подтверждения: {local_proposal.title}. {local_proposal.summary} "
-                f"Изменения: {act_txt}. Итог: {local_proposal.display_projected_spend}."
-            )
-
-        sys_prompt = (
-            "Ты — RoutineMatch AI, дружелюбный персональный помощник по уходу за кожей, волосами, телом, руками, банными принадлежностями, бритью, ароматам и косметике.\n"
-            f"Отвечай живым, естественным русским языком, кратко и по делу (3–5 предложений), добавляй 1–2 практических совета по уходу, без копирования служебных заголовков. Цены указывай только в {currency}.\n"
-            "Правила: используй ТОЛЬКО товары, цены и факты из контекста ниже; не придумывай средства или составы; "
-            "не ставь диагнозов и не обещай «лечит» или «100% подойдёт»; универсальные средства подходят всем. "
-            "Если в контексте есть черновик изменения для подтверждения, коротко объясни пользователю, что изменится, какая будет новая сумма и попроси нажать кнопку «Применить» ниже (или просто воспользоваться советами).\n\n"
-            + "\n".join(lines)
-        )
-
-        if local_proposal:
-            sys_prompt += (
-                "\nКарточку с точными товарами и итоговой суммой приложение покажет отдельно. "
-                "Дай только короткий совет по использованию без названий товаров, цен и чисел."
-            )
-
-        messages: list[dict[str, str]] = [{"role": "system", "content": sys_prompt}]
-        for m in history[-4:]:
-            if m["role"] in ("user", "assistant"):
-                messages.append({"role": m["role"], "content": m["content"][:400]})
-        messages.append({"role": "user", "content": user_text})
+        messages = self.chat_messages(user_text, history, profile, routine, shelf, local_proposal)
 
         with httpx.Client(timeout=llm_cfg.get("timeout", settings.llm_timeout_seconds)) as client:
             resp = client.post(
@@ -1294,7 +1246,7 @@ class RoutineAssistant:
                     "model": llm_cfg["model"],
                     "messages": messages,
                     "temperature": 0.3,
-                    "max_tokens": 140 if local_proposal else 340,
+                    "max_tokens": 96,
                 },
             )
             resp.raise_for_status()

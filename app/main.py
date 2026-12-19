@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import re
+
+import httpx
+from fastapi.responses import StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from typing import Any, Optional
 
 from fastapi import FastAPI, Header, HTTPException, Query
@@ -1233,6 +1239,12 @@ def send_chat(
     authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> dict:
+    ctx = _chat_context(req, authorization, x_workspace_id)
+    store, ws_id, assistant, cfg, args = ctx
+    return _save_chat(store, ws_id, cfg, args["user_text"], assistant.respond(**args))
+
+
+def _chat_context(req, authorization, x_workspace_id):
     store = _get_store()
     ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
     assistant = _get_assistant()
@@ -1253,16 +1265,14 @@ def send_chat(
     )
     routine = RoutineResponse(**state["routine"]) if state["routine"] else None
 
-    user_msg = store.add_chat_message(ws_id, role="user", content=req.message.strip(), ai_source="user")
-    reply = assistant.respond(
-        user_text=req.message.strip(),
-        history=history,
-        profile=profile,
-        routine=routine,
-        shelf=state["shelf"],
-        currency=currency,
-        default_gender=default_gender,
+    return store, ws_id, assistant, llm_cfg, dict(
+        user_text=req.message.strip(), history=history, profile=profile, routine=routine,
+        shelf=state["shelf"], currency=currency, default_gender=default_gender,
     )
+
+
+def _save_chat(store, ws_id, llm_cfg, text, reply):
+    user_msg = store.add_chat_message(ws_id, role="user", content=text, ai_source="user")
     assistant_msg = store.add_chat_message(
         ws_id,
         role="assistant",
@@ -1278,6 +1288,63 @@ def send_chat(
         "llm_provider": llm_cfg["provider"],
         "llm_model": reply.get("model_used") or llm_cfg["model"],
     }
+
+
+@app.post("/api/chat/stream")
+def stream_chat(req: ChatRequest, authorization: Optional[str] = Header(default=None),
+                x_workspace_id: Optional[str] = Header(default=None)):
+    store, ws_id, assistant, cfg, args = _chat_context(req, authorization, x_workspace_id)
+
+    async def events():
+        try:
+            if cfg["configured"] and cfg["provider"] == "ollama":
+                local, proposal = await run_in_threadpool(
+                    assistant._build_local_reply_and_proposal,
+                    **{k: v for k, v in args.items() if k != "history"})
+                profile = args["profile"]
+                if proposal and profile and proposal.projected_spend_usd is not None:
+                    limit = next((a.new_budget_usd for a in proposal.actions
+                                  if a.new_budget_usd is not None), profile.budget_usd)
+                    if proposal.projected_spend_usd > limit + 1e-6:
+                        proposal = None
+                        local = "Вариант превышает бюджет. Попробуйте пересобрать набор."
+                messages = assistant.chat_messages(args["user_text"], args["history"], profile,
+                                                   args["routine"], args["shelf"], proposal)
+                body = dict(model=cfg["model"], messages=messages, stream=True, keep_alive="15m",
+                            options={"temperature": 0.3, "num_predict": 96})
+                url = cfg["base_url"].rstrip("/").removesuffix("/v1") + "/api/chat"
+                advice = pending = ""
+                async with httpx.AsyncClient(timeout=cfg.get("timeout", 90)) as client:
+                    async with client.stream("POST", url, json=body) as response:
+                        response.raise_for_status()
+                        async for line in response.aiter_lines():
+                            if not line:
+                                continue
+                            part = json.loads(line)
+                            pending += part["message"]["content"]
+                            # Only complete advice sentences may reach the UI. Keep commerce in the card.
+                            if pending.rstrip().endswith((".", "!", "?")):
+                                if not re.search(r"\d|[₸$€₽]|[a-zA-Z]|тенге|рубл|доллар|купите|стоит", pending):
+                                    advice += pending
+                                    yield json.dumps({"delta": pending}) + "\n"
+                                pending = ""
+                            if part["done"]:
+                                break
+                        else:
+                            raise ValueError("Incomplete response")
+                reply = dict(content=advice.strip() or local, proposal=proposal.model_dump() if proposal else None,
+                             ai_source="llm_ollama" if advice else "local_catalog_helper")
+            else:
+                reply = await run_in_threadpool(assistant.respond, **args)
+                if reply["ai_source"] == "llm_unavailable":
+                    raise ValueError("Unavailable")
+            result = await run_in_threadpool(_save_chat, store, ws_id, cfg, args["user_text"], reply)
+            yield json.dumps({"done": result}) + "\n"
+        except (ValueError, KeyError, TypeError, httpx.HTTPError):
+            yield json.dumps({"error": True}) + "\n"
+
+    return StreamingResponse(events(), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 @app.post("/api/chat/apply")
