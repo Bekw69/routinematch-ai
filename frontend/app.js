@@ -235,14 +235,21 @@ const ASSISTANT_AVATAR_SVG = `
   </span>
 `;
 
-const BOTTLE_PLACEHOLDER_SVG = `
-  <svg viewBox="0 0 48 48" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect x="18" y="6" width="12" height="6" rx="2" stroke="#9B9387" stroke-width="2"/>
-    <path d="M15 15C15 13.343 16.343 12 18 12H30C31.657 12 33 13.343 33 15V39C33 40.657 31.657 42 30 42H18C16.343 42 15 40.657 15 39V15Z" stroke="#9B9387" stroke-width="2" fill="#F8F5EF"/>
-    <line x1="19" y1="22" x2="29" y2="22" stroke="#CFC6B7" stroke-width="2" stroke-linecap="round"/>
-    <line x1="21" y1="27" x2="27" y2="27" stroke="#CFC6B7" stroke-width="2" stroke-linecap="round"/>
-  </svg>
-`;
+// One line-icon per category: used on questionnaire cards and for products without a verified photo.
+const DOMAIN_ICON_PATHS = {
+  skincare: '<path d="M12 3.5c3 3.9 5.2 6.8 5.2 10a5.2 5.2 0 0 1-10.4 0c0-3.2 2.2-6.1 5.2-10Z"/><path d="M9.6 14a2.5 2.5 0 0 0 2.4 2.4"/>',
+  haircare: '<rect x="7" y="9" width="10" height="12" rx="2.5"/><path d="M10 9V6.5h4V9M12 6.5V4h3.5M9.5 14h5"/>',
+  bodycare: '<path d="M5 12h14v2.5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V12Z"/><path d="M3.5 12h17M8 19.2 7 21M16 19.2l1 1.8M8 8.5a1.3 1.3 0 1 0 0-.1M12.5 6a1 1 0 1 0 0-.1M15.5 9a.8.8 0 1 0 0-.1"/>',
+  hands_lips: '<path d="M8 10h8l1 9.5a1.4 1.4 0 0 1-1.4 1.5H8.4A1.4 1.4 0 0 1 7 19.5L8 10Z"/><path d="M9.5 10V6.8c0-1.4 1.5-2.8 2.5-3.3 1 .5 2.5 1.900 2.500 3.300V10M10 14.500h4"/>',
+  grooming: '<rect x="5" y="4" width="14" height="5" rx="1.500"/><path d="M8 6.500h8M12 9v11.500M10.500 13h3"/>',
+  fragrance: '<rect x="6" y="10" width="12" height="11" rx="2.500"/><path d="M10 10V7h4v3M9.500 4.500h5V7h-5zM6 15h12"/>',
+  makeup: '<path d="M9 12h6v9H9z"/><path d="M10 12V6.500L14 4v8M9 16h6"/>',
+};
+
+function domainIconSvg(domain, size = 24) {
+  const paths = DOMAIN_ICON_PATHS[domain] || DOMAIN_ICON_PATHS.haircare;
+  return `<svg class="domain-icon" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+}
 
 function getUserInitials(name) {
   const cleaned = (name || "").trim();
@@ -281,7 +288,7 @@ function renderProductThumbHtml(item, sizeClass = "", eager = false) {
     <div class="${cls}">
       ${imgTag}
       <div class="thumb-fallback">
-        <span class="category-symbol" aria-hidden="true">${({haircare:"≋", bodycare:"◌", skincare:"◐", grooming:"✂", hands_lips:"♡", fragrance:"✧", makeup:"◒"})[item.domain] || "◇"}</span>
+        ${domainIconSvg(item.domain, sizeClass === "product-thumb-lg" ? 40 : 30)}
       </div>
     </div>
   `;
@@ -535,11 +542,13 @@ function renderWizardStep1() {
     btn.type = "button";
     btn.className = `domain-card ${selected ? "selected" : ""}`;
     btn.setAttribute("aria-pressed", String(selected));
-    btn.innerHTML = `<strong>${escapeHtml(dom.label)}</strong><span>${escapeHtml(dom.hint)}</span>`;
+    btn.innerHTML = `${domainIconSvg(dom.id)}<span class="domain-card-text"><strong>${escapeHtml(dom.label)}</strong><span>${escapeHtml(dom.hint)}</span></span>`;
     btn.addEventListener("click", () => {
       toggleInArray(state.draft.domains, dom.id);
       if (state.draft.domains.length === 0) state.draft.domains.push(dom.id);
+      const index = [...grid.children].indexOf(btn);
       renderWizardStep1();
+      grid.children[index].focus();
     });
     grid.appendChild(btn);
   }
@@ -786,10 +795,13 @@ function renderWizardStep4() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `domain-card ${selected ? "selected" : ""}`;
-    btn.innerHTML = `<strong>${escapeHtml(c.label)}</strong><span>${escapeHtml(c.hint)}</span>`;
+    btn.setAttribute("aria-pressed", String(selected));
+    btn.innerHTML = `<span class="domain-card-text"><strong>${escapeHtml(c.label)}</strong><span>${escapeHtml(c.hint)}</span></span>`;
     btn.addEventListener("click", () => {
+      const index = [...grid.children].indexOf(btn);
       state.draft.routine_complexity = c.id;
       renderWizardStep4();
+      grid.children[index].focus();
     });
     grid.appendChild(btn);
   }
@@ -896,7 +908,9 @@ function renderRoutineView() {
   // Top 3 questions summary
   document.getElementById("routine-summary-text").textContent =
     [formatMoneyFromUsd(r.total_new_spend_usd) + " из " + formatMoneyFromUsd(r.budget_usd),
-     "Остаток " + formatMoneyFromUsd(r.remaining_budget_usd), "Средств " + r.steps.length].join(" · ");
+     "Остаток " + formatMoneyFromUsd(r.remaining_budget_usd), "Средств:\u00a0" + r.steps.length].join(" · ");
+  const spentShare = r.budget_usd > 0 ? Math.min(100, (r.total_new_spend_usd / r.budget_usd) * 100) : 0;
+  document.getElementById("budget-meter-fill").style.width = `${spentShare}%`;
   const buyCount = r.steps.filter((s) => s.status === "recommended").length;
   const ownedCount = r.steps.filter((s) => s.status === "owned").length;
 
@@ -1021,7 +1035,7 @@ function renderRoutineView() {
 
         const typeNote = /тип (кожи|волос).*не указан/i;
         const reasons = (s.match_reasons || []).filter(reason => !typeNote.test(reason)).slice(0, 1);
-        if (!reasons.length) reasons.push(isOwned ? "Уже на вашей полке" : "Подходит по бюджету");
+        if (!reasons.length) reasons.push(isOwned ? "Уже на вашей полке" : `Шаг «${s.slot_label}» в вашем плане`);
         const limitationsHtml = (s.data_limitations || []).filter(lim => !typeNote.test(lim))
           .map((lim) => `<div class="limitation-note">${escapeHtml(lim)}</div>`)
           .join("");
@@ -1078,9 +1092,9 @@ function renderRoutineView() {
                   ? `<button type="button" class="btn-secondary btn-sm" data-action="mark-owned" data-pid="${escapeHtml(s.product_id)}">Уже есть</button>`
                   : ""
               }
-              <details class="extra-actions"><summary aria-label="Ещё действия">⋯</summary>
-              <div class="inline-actions">
-              <button type="button" class="btn-secondary btn-sm" data-action="replace" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить</button>
+              <details class="extra-actions"><summary aria-label="Ещё действия: ${escapeHtml(s.name)}" title="Ещё действия">⋯</summary>
+              <div class="extra-menu">
+              <button type="button" class="btn-ghost btn-sm" data-action="replace" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить</button>
               ${
                 !isOwned
                   ? `<button type="button" class="btn-ghost btn-sm" data-action="pin" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-pinned="${s.is_pinned ? "1" : "0"}">${s.is_pinned ? "Открепить" : "Закрепить"}</button>`
@@ -1097,7 +1111,10 @@ function renderRoutineView() {
       .join("");
 
     grid.querySelectorAll("[data-action]").forEach((btn) => {
-      btn.addEventListener("click", () => handleCardAction(btn));
+      btn.addEventListener("click", () => {
+        btn.closest(".extra-actions")?.removeAttribute("open");
+        handleCardAction(btn);
+      });
     });
   }
 
@@ -1108,7 +1125,7 @@ function renderRoutineView() {
 
   for (const [domain, key, label] of [["skincare", "skin_type", "кожи"], ["haircare", "hair_type", "волос"]]) {
     if (state.profile?.domains?.includes(domain) && (!state.profile[key] || state.profile[key] === "unknown")) {
-      itemsHtml.push(`<div class="plan-note">Тип ${label} не указан <button class="btn-ghost" data-specify>Указать</button></div>`);
+      itemsHtml.push(`<div class="plan-note">Тип ${label} не указан — подбор универсальный <button type="button" class="btn-link" data-specify>Указать</button></div>`);
     }
   }
   for (const c of r.conflicts || []) {
@@ -1116,14 +1133,18 @@ function renderRoutineView() {
       <div class="alert ${c.severity === "high" ? "alert-danger" : "alert-warning"}">
         <div class="alert-title">${escapeHtml(c.title)}</div>
         <div>${escapeHtml(c.explanation)}</div>
+        ${c.resolution ? `<div><strong>Что сделать:</strong> ${escapeHtml(c.resolution)}</div>` : ""}
+        <div class="alert-actions">
         ${r.steps.filter(s => c.products.includes(s.name) && s.status === "recommended").map(s =>
-          `<button class="btn-secondary" data-fix="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить · ${escapeHtml(s.name)}</button>`).join("")}
-        ${c.resolution ? `<div class="small"><strong>Что сделать:</strong> ${escapeHtml(c.resolution)}</div>` : ""}
+          `<button type="button" class="btn-secondary btn-sm" data-fix="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" title="${escapeHtml(s.name)}">Заменить: ${escapeHtml(s.slot_label.toLowerCase())}</button>`).join("")}
+        </div>
       </div>
     `);
   }
   for (const w of r.warnings || []) {
-    itemsHtml.push(`<div class="alert alert-warning">${escapeHtml(w)}</div>`);
+    if (w.startsWith("Неполный набор")) continue; // already shown in the banner above
+    const resolved = w.startsWith("Для совместимости");
+    itemsHtml.push(`<div class="${resolved ? "plan-note" : "alert alert-warning"}">${escapeHtml(w)}</div>`);
   }
   const notices = document.getElementById("plan-notices");
   notices.innerHTML = itemsHtml.join("");
@@ -2810,8 +2831,19 @@ function bindEvents() {
   document.querySelectorAll("[data-close-modal]").forEach((el) => {
     el.addEventListener("click", () => closeModal(el.dataset.closeModal));
   });
+  // Card menus close on an outside click or Escape
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll(".extra-actions[open]").forEach((menu) => {
+      if (!menu.contains(e.target)) menu.removeAttribute("open");
+    });
+  });
   document.addEventListener("keydown", (e) => {
     const modal = [...dialogs.keys()].at(-1);
+    if (!modal && e.key === "Escape") {
+      const menu = document.querySelector(".extra-actions[open]");
+      menu?.removeAttribute("open");
+      menu?.querySelector("summary").focus();
+    }
     if (!modal) return;
     if (e.key === "Escape") {
       e.preventDefault();

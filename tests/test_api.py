@@ -53,3 +53,13 @@ def test_generate_and_rebalance_api_flow():
     reb_data = r_reb.json()
     assert reb_data["total_new_spend_usd"] <= 40.0
     assert len(reb_data["budget_diff"]) > 0
+
+
+def test_interface_files_are_revalidated_by_the_browser():
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    client = TestClient(app)
+    for path in ("/", "/static/app.js", "/static/styles.css"):
+        assert client.get(path).headers["cache-control"] == "no-cache"

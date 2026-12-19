@@ -100,3 +100,12 @@ This log records key technical decisions made during the development of **Routin
 - Restrict login attempts per login and client IP within a single process. A multi-worker deployment will need a shared limiter.
 - Keep sparse budget states in cents. Half-dollar rounding could push a plan above a percentage-based target.
 - Deliver complete sentences from Ollama via NDJSON. Proposals and totals come from the server, with explicit approval before applying them. Cloud and catalog-only modes return the final event without incremental output.
+
+## 2026-12-20 · Catalog growth, budget priorities and interface polish
+
+- Add 63 Kaspi.kz listings (139 to 202 products, 45 to 113 direct links). Names, volumes, prices and stated ingredients were read from the store pages on 2026-12-20. Prices are rounded up to 50 KZT, which also keeps the budget solver's state space small.
+- Refresh seven older prices. Three The Ordinary items were listed at less than half of the current store price, so plans looked cheaper than they were.
+- Tag shampoos as containing sulfates when the composition on the page says so, and conservatively for Elseve and Fructis shampoos whose pages omit the full list. New items have no photos: store images are not ours to copy.
+- Cover budget steps by tier: essentials, supporting steps, extras. Equal weights previously let a deodorant and a lip balm displace sunscreen at 15 000 KZT.
+- Require a stated concern for ketoconazole, zinc pyrithione, benzoyl peroxide and salicylic acid. A larger budget used to select a ketoconazole shampoo for an empty questionnaire.
+- Serve the interface with `Cache-Control: no-cache` and ETag. Browsers were showing an outdated version after an update.

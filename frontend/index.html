@@ -36,7 +36,7 @@
           Моя рутина
         </button>
         <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="shelf">
-          Моя полка <span id="nav-shelf-badge" class="nav-badge hidden">0</span>
+          <span class="nav-label">Моя полка</span> <span id="nav-shelf-badge" class="nav-badge hidden">0</span>
         </button>
         <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="chat">
           ИИ-ассистент
@@ -153,7 +153,8 @@
             </div>
           </div>
 
-          <button id="save-guest-plan" type="button" class="btn-ghost hidden">Сохранить план в аккаунте</button>
+          <div class="budget-meter" aria-hidden="true"><div id="budget-meter-fill" class="budget-meter-fill"></div></div>
+          <button id="save-guest-plan" type="button" class="btn-link hidden">Сохранить план в аккаунте</button>
           <div id="plan-notices" class="stack-xs"></div>
           <details class="plan-breakdown"><summary>Подробнее о расходах</summary>
           <div class="answer-grid">
@@ -453,9 +454,9 @@
             </div>
           </div>
 
-          <label class="inline-actions">
-            <input type="checkbox" id="cat-direct-only" style="width:auto">
-            Только прямые ссылки на товар
+          <label class="checkbox-row">
+            <input type="checkbox" id="cat-direct-only">
+            Только со ссылкой на страницу товара
           </label>
           <div class="catalog-meta-bar">
             <span id="cat-results-count" class="small muted">Найдено товаров: 0</span>
