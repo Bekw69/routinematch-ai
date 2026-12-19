@@ -122,3 +122,17 @@ def test_manual_confirmed_entry_keeps_unknown_ingredients_honest():
     assert res.matched_product.ingredients_known is False
     assert res.matched_product.compatibility_verified is False
     assert res.matched_product.key_ingredients == []
+
+
+def test_every_daily_category_has_an_affordable_direct_listing():
+    daily = ["cleanser", "moisturizer", "sunscreen", "shampoo", "conditioner", "body_cleanser",
+             "body_moisturizer", "deodorant", "lip_balm", "hand_cream", "shaving_prep"]
+    products = get_catalog().products
+    for slot in daily:
+        direct = [p for p in products if p.category == slot and p.link_type == "direct_product"]
+        assert direct and min(p.price_usd for p in direct) <= 10, slot
+
+
+def test_product_links_are_unique():
+    urls = [p.product_url for p in get_catalog().products if p.link_type == "direct_product"]
+    assert len(urls) == len(set(urls))
