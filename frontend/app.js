@@ -219,36 +219,75 @@ function domainLabel(domain) {
 const STATUS_LABELS_RU = {
   using: "Уже есть",
   wishlist: "Хочу купить",
-  finished: "Закончился",
-  disliked: "Не подошёл",
+  finished: "Закончилось",
+  disliked: "Не подошло",
 };
 
-const ASSISTANT_AVATAR_SVG = `
-  <span class="assistant-avatar avatar-sm" aria-hidden="true">
-    <svg viewBox="0 0 40 40" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="20" cy="20" r="20" fill="#255243"/>
-      <path d="M20 9C15.5 14 13 18.2 13 22.2C13 26.2 16.1 29.2 20 29.2C23.9 29.2 27 26.2 27 22.2C27 18.2 24.5 14 20 9Z" fill="#E8F1ED"/>
-      <path d="M20 13.5V27.5" stroke="#255243" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M20 20.5L23.5 17.5" stroke="#255243" stroke-width="1.5" stroke-linecap="round"/>
-      <circle cx="28.5" cy="12" r="3.2" fill="#C26643"/>
-    </svg>
-  </span>
-`;
-
-// One line-icon per category: used on questionnaire cards and for products without a verified photo.
-const DOMAIN_ICON_PATHS = {
-  skincare: '<path d="M12 3.5c3 3.9 5.2 6.8 5.2 10a5.2 5.2 0 0 1-10.4 0c0-3.2 2.2-6.1 5.2-10Z"/><path d="M9.6 14a2.5 2.5 0 0 0 2.4 2.4"/>',
-  haircare: '<rect x="7" y="9" width="10" height="12" rx="2.5"/><path d="M10 9V6.5h4V9M12 6.5V4h3.5M9.5 14h5"/>',
-  bodycare: '<path d="M5 12h14v2.5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V12Z"/><path d="M3.5 12h17M8 19.2 7 21M16 19.2l1 1.8M8 8.5a1.3 1.3 0 1 0 0-.1M12.5 6a1 1 0 1 0 0-.1M15.5 9a.8.8 0 1 0 0-.1"/>',
-  hands_lips: '<path d="M8 10h8l1 9.5a1.4 1.4 0 0 1-1.4 1.5H8.4A1.4 1.4 0 0 1 7 19.5L8 10Z"/><path d="M9.5 10V6.8c0-1.4 1.5-2.8 2.5-3.3 1 .5 2.5 1.900 2.500 3.300V10M10 14.500h4"/>',
-  grooming: '<rect x="5" y="4" width="14" height="5" rx="1.500"/><path d="M8 6.500h8M12 9v11.500M10.500 13h3"/>',
-  fragrance: '<rect x="6" y="10" width="12" height="11" rx="2.500"/><path d="M10 10V7h4v3M9.500 4.500h5V7h-5zM6 15h12"/>',
-  makeup: '<path d="M9 12h6v9H9z"/><path d="M10 12V6.500L14 4v8M9 16h6"/>',
+/* Every product is drawn as plain packaging on a 100×150 grid, standing on the bottom edge.
+   .b is the body, .k the cap, .l the label. Colours come from the category tone in CSS. */
+const PACK_SHAPES = {
+  tube: '<path class="b" d="M24 30h52l-9 101H33z"/><path class="k" d="M23 22h54v9H23zM33 131h34v15a4 4 0 0 1-4 4H37a4 4 0 0 1-4-4z"/><path class="l" d="M37 56h26v34H37z"/>',
+  pump: '<path class="k" d="M39 14h30a4 4 0 0 1 4 4v4H53v14h7v12H40V36h7V22h-8z"/><rect class="b" x="24" y="48" width="52" height="102" rx="11"/><rect class="l" x="34" y="78" width="32" height="42" rx="3"/>',
+  bottle: '<rect class="k" x="37" y="12" width="26" height="24" rx="4"/><rect class="b" x="26" y="36" width="48" height="114" rx="13"/><rect class="l" x="35" y="70" width="30" height="46" rx="3"/>',
+  tottle: '<path class="b" d="M26 22a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8l-4 106H30z"/><path class="k" d="M29 128h42v16a6 6 0 0 1-6 6H35a6 6 0 0 1-6-6z"/><rect class="l" x="36" y="44" width="28" height="46" rx="3"/>',
+  jar: '<rect class="k" x="15" y="80" width="70" height="22" rx="5"/><path class="b" d="M19 102h62v34a14 14 0 0 1-14 14H33a14 14 0 0 1-14-14z"/><rect class="l" x="33" y="114" width="34" height="18" rx="3"/>',
+  dropper: '<path class="k" d="M43 28a7 7 0 0 1 14 0v14h7v18H36V42h7z"/><rect class="b" x="28" y="60" width="44" height="90" rx="9"/><rect class="l" x="36" y="84" width="28" height="38" rx="3"/>',
+  cylinder: '<rect class="k" x="33" y="16" width="34" height="24" rx="3"/><rect class="b" x="26" y="40" width="48" height="110" rx="7"/><rect class="l" x="26" y="74" width="48" height="40"/>',
+  spray: '<path class="k" d="M36 16h24a5 5 0 0 1 5 5v3h7v7h-7v5h-7v9H42v-9h-6z"/><rect class="b" x="30" y="45" width="40" height="105" rx="10"/><rect class="l" x="37" y="76" width="26" height="42" rx="3"/>',
+  can: '<path class="k" d="M30 50V34c0-11 9-18 20-18s20 7 20 18v16z"/><rect class="b" x="28" y="52" width="44" height="98" rx="5"/><rect class="l" x="28" y="84" width="44" height="34"/>',
+  rollon: '<path class="k" d="M30 96V74c0-11 9-18 20-18s20 7 20 18v22z"/><rect class="b" x="27" y="98" width="46" height="52" rx="10"/><rect class="l" x="36" y="112" width="28" height="18" rx="3"/>',
+  stick: '<rect class="k" x="38" y="66" width="24" height="44" rx="5"/><rect class="b" x="36" y="110" width="28" height="40" rx="4"/><rect class="l" x="36" y="122" width="28" height="12"/>',
+  perfume: '<rect class="k" x="38" y="56" width="24" height="24" rx="3"/><rect class="b" x="19" y="82" width="62" height="68" rx="9"/><rect class="l" x="35" y="104" width="30" height="24" rx="2"/>',
+  lipstick: '<path class="b" d="M41 92V70l18-14v36z"/><path class="l" d="M39 92h22v16H39z"/><rect class="k" x="36" y="108" width="28" height="42" rx="3"/>',
+  mascara: '<rect class="k" x="41" y="30" width="18" height="58" rx="5"/><rect class="b" x="40" y="90" width="20" height="60" rx="5"/><rect class="l" x="40" y="108" width="20" height="18"/>',
+  foundation: '<rect class="k" x="36" y="44" width="28" height="36" rx="3"/><rect class="b" x="28" y="82" width="44" height="68" rx="8"/><rect class="l" x="37" y="102" width="26" height="26" rx="2"/>',
+  sunscreen: '<rect class="k" x="36" y="32" width="28" height="20" rx="4"/><rect class="b" x="25" y="52" width="50" height="98" rx="18"/><circle class="l" cx="50" cy="98" r="14"/>',
+  sponge: '<path class="line" d="M50 80C36 60 40 34 50 34s14 26 0 46"/><path class="b" d="M50 76c8 0 11 6 17 8s13 3 15 10-1 11 0 17-1 14-8 17-9 8-15 12-12 2-18 2-13-1-17-7-11-6-13-13 2-11 2-17 0-14 7-17 10-4 15-8 9-4 15-4z"/><circle class="l" cx="40" cy="104" r="5"/><circle class="l" cx="60" cy="112" r="6"/><circle class="l" cx="46" cy="126" r="4"/>',
 };
+const PACK_BY_CATEGORY = {
+  makeup_remover: "cylinder", cleanser: "tube", toner_exfoliant: "cylinder", serum_treatment: "dropper", moisturizer: "jar", sunscreen: "sunscreen",
+  shampoo: "bottle", conditioner: "tottle", hair_treatment: "jar", heat_protectant: "spray", hair_styling: "can",
+  body_cleanser: "pump", bath_tools: "sponge", body_moisturizer: "pump", deodorant: "rollon", body_treatment: "jar",
+  lip_balm: "stick", hand_cream: "tube", foot_care: "tube",
+  shaving_prep: "can", aftershave: "perfume", beard_care: "dropper",
+  fragrance: "perfume", base_makeup: "foundation", brow_lash: "mascara", lip_makeup: "lipstick",
+};
+// Larger volumes are drawn slightly taller, so a 750 ml bottle reads as the big one.
+function packScale(item) {
+  const size = Number(item.size_ml) || 0;
+  if (size < 60) return 0.86;
+  return Math.min(1.08, 0.8 + Math.log10(size) * 0.1);
+}
+// Volume and name refine the default shape: big cleansers have a pump, spray deodorants are cans.
+function packShape(item) {
+  const category = item.category || item.slot;
+  const size = Number(item.size_ml) || 0;
+  const name = (item.name || "").toLowerCase();
+  if (category === "deodorant") return /спрей/.test(name) || size >= 100 ? "can" : /стик/.test(name) ? "stick" : "rollon";
+  if (category === "cleanser" && size >= 230) return "pump";
+  if (category === "moisturizer" && /lotion|лосьон/.test(name)) return "pump";
+  if (category === "body_cleanser" && size > 0 && size < 300) return "tottle";
+  if (category === "body_moisturizer" && size > 0 && size < 150) return "tube";
+  if (category === "sunscreen" && /крем|cream/.test(name)) return "tube";
+  if (category === "aftershave" && /крем/.test(name)) return "tube";
+  return PACK_BY_CATEGORY[category] || "bottle";
+}
+function renderPack(item) {
+  const shape = PACK_SHAPES[packShape(item)];
+  return `<svg class="pack tone-${escapeHtml(item.domain || "skincare")}" style="--scale:${packScale(item).toFixed(2)}" viewBox="0 0 100 150" aria-hidden="true">${shape}</svg>`;
+}
+function renderPackTile(item, cls = "") {
+  return `<span class="pack-tile tone-${escapeHtml(item.domain || "skincare")} ${cls}">${renderPack(item)}</span>`;
+}
 
-function domainIconSvg(domain, size = 24) {
-  const paths = DOMAIN_ICON_PATHS[domain] || DOMAIN_ICON_PATHS.haircare;
-  return `<svg class="domain-icon" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+/* Products standing on one line, left to right in the order of use. */
+function renderShelfRow(items) {
+  return items.map((it) => `
+    <li>
+      <span class="shelf-stand">${renderPack(it)}</span>
+      <span class="shelf-name">${escapeHtml(it.name)}</span>
+      <span class="shelf-note">${escapeHtml(it.note || "")}</span>
+    </li>`).join("");
 }
 
 function getUserInitials(name) {
@@ -268,41 +307,24 @@ function renderAvatarInner(avatarUrl, name) {
   return escapeHtml(getUserInitials(name));
 }
 
-function renderUserAvatarHtml(sizeClass = "avatar-sm") {
-  return `<span class="avatar ${sizeClass}" aria-hidden="true">${renderAvatarInner(state.avatarDataUrl, state.displayName)}</span>`;
-}
 
 function renderVariantLine(item) {
-  if (item.variant_label) return item.variant_label;
+  if (item.variant_label) return item.variant_label.replaceAll(" · ", ", ");
   if (item.size_ml) return `${item.size_ml} мл`;
   return "";
 }
 
-function renderProductThumbHtml(item, sizeClass = "", eager = false) {
-  const cls = ["product-thumb", sizeClass, item.image_url ? "" : "no-photo"].filter(Boolean).join(" ");
-  const loadAttr = eager ? "" : ' loading="lazy"';
-  const imgTag = item.image_url
-    ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}"${loadAttr} onerror="this.parentElement.classList.add('img-fallback')" />`
-    : "";
-  return `
-    <div class="${cls}">
-      ${imgTag}
-      <div class="thumb-fallback">
-        ${domainIconSvg(item.domain, sizeClass === "product-thumb-lg" ? 40 : 30)}
-      </div>
-    </div>
-  `;
+function renderPhoto(item) {
+  if (!item.image_url) return "";
+  return `<img class="product-photo" src="${escapeHtml(item.image_url)}" alt="Фото: ${escapeHtml(item.name)}" loading="lazy" onerror="this.remove()" />`;
 }
 
-function renderStoreLinkHtml(item) {
+function renderStoreLinkHtml(item, cls = "btn-secondary btn-sm") {
   if (!item.product_url) return "";
   const store = item.store_name || "магазине";
-  const label = item.link_type === "direct_product" ? "Посмотреть товар ↗" : `Найти в ${store} ↗`;
-  const title =
-    item.link_type === "direct_product"
-      ? `Открыть страницу этого товара в ${store}`
-      : `Поиск этой версии товара в ${store}`;
-  return `<a href="${escapeHtml(item.product_url)}" target="_blank" rel="noopener noreferrer" class="btn-store" title="${escapeHtml(title)}">${escapeHtml(label)}</a>`;
+  const direct = item.link_type === "direct_product";
+  const title = direct ? `Страница товара в ${store}, откроется в новой вкладке` : `Поиск в ${store}, откроется в новой вкладке`;
+  return `<a href="${escapeHtml(item.product_url)}" target="_blank" rel="noopener noreferrer" class="${cls}" title="${escapeHtml(title)}">${direct ? "Купить" : "Найти"}</a>`;
 }
 
 const DEMO_PRESETS = {
@@ -395,12 +417,8 @@ async function init() {
     populateCategorySelects();
     bindEvents();
 
-    if (!state.routine) {
-      openWizard(1);
-    } else {
-      state.wizardOpen = false;
-      renderAll();
-    }
+    state.wizardOpen = false;
+    renderAll();
 
   } catch (err) {
     showToast(`Не удалось загрузить данные: ${err.message}`);
@@ -487,6 +505,22 @@ function renderAll() {
   renderProfileView();
 }
 
+/* ==================== START SCREEN ==================== */
+const START_SHELF_IDS = ["sk-cln-12", "sk-moi-12", "sk-spf-09", "hr-shp-11", "hr-cnd-12", "bd-cln-08", "hl-lip-05", "hl-hnd-07"];
+function renderStartScreen() {
+  const visible = !state.wizardOpen && !state.routine;
+  document.getElementById("start-screen").classList.toggle("hidden", !visible);
+  if (!visible) return;
+  const picked = START_SHELF_IDS.map((id) => state.catalog.find((p) => p.id === id)).filter(Boolean);
+  const items = picked.length >= 5 ? picked : state.catalog.slice(0, 7);
+  document.getElementById("start-shelf-items").innerHTML = renderShelfRow(
+    items.map((p) => ({ ...p, name: slotLabel(p.category), note: formatMoneyFromUsd(p.price_usd) }))
+  );
+  const total = items.reduce((sum, p) => sum + p.price_usd, 0);
+  document.getElementById("start-shelf-note").textContent =
+    `Пример: базовый набор на ${formatMoneyFromUsd(total)} по ценам каталога.`;
+}
+
 /* ==================== 4-STEP WIZARD ==================== */
 function openWizard(startStep = 1) {
   state.draft = state.profile
@@ -507,10 +541,10 @@ function renderWizard() {
 
   const step = state.wizardStep;
   const titles = {
-    1: ["Какие категории вам интересны?", "Выберите только нужные направления. Парфюм и макияж не обязательны."],
-    2: ["Особенности и цели", "Показаны вопросы только по выбранным категориям. Можно выбрать «Не знаю» или пропустить."],
-    3: ["Что у вас уже есть?", "Добавьте имеющиеся средства — они войдут в план без повторных расходов."],
-    4: ["Бюджет и сложность рутины", "Укажите комфортный бюджет и сколько шагов вы готовы делать каждый день."],
+    1: ["Что подбираем?", "Выберите одно или несколько направлений."],
+    2: ["Расскажите о себе", "Чем точнее ответы, тем точнее подбор. Любой вопрос можно пропустить."],
+    3: ["Что уже есть дома?", "Эти средства войдут в план, и тратить на них бюджет не придётся."],
+    4: ["Сколько готовы потратить?", "Мы не выйдем за эту сумму."],
   };
 
   document.getElementById("wizard-step-label").textContent = `Шаг ${step} из 4`;
@@ -524,14 +558,20 @@ function renderWizard() {
   }
 
   document.getElementById("wizard-back-btn").classList.toggle("hidden", step === 1);
+  document.getElementById("wizard-goto-chat-btn").classList.toggle("hidden", step !== 1);
   document.getElementById("wizard-skip-btn").classList.toggle("hidden", step !== 2 && step !== 3);
-  document.getElementById("wizard-next-btn").textContent = step === 4 ? "Составить рутину" : "Далее";
+  document.getElementById("wizard-next-btn").textContent = step === 4 ? "Собрать план" : "Далее";
 
   if (step === 1) renderWizardStep1();
   if (step === 2) renderWizardStep2();
   if (step === 3) renderWizardStep3();
   if (step === 4) renderWizardStep4();
 }
+
+const DOMAIN_PACK = {
+  skincare: "moisturizer", haircare: "shampoo", bodycare: "body_cleanser", hands_lips: "hand_cream",
+  grooming: "shaving_prep", fragrance: "fragrance", makeup: "lip_makeup",
+};
 
 function renderWizardStep1() {
   const grid = document.getElementById("wiz-domains-grid");
@@ -540,9 +580,9 @@ function renderWizardStep1() {
     const selected = state.draft.domains.includes(dom.id);
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `domain-card ${selected ? "selected" : ""}`;
+    btn.className = `domain-card tone-${dom.id} ${selected ? "selected" : ""}`;
     btn.setAttribute("aria-pressed", String(selected));
-    btn.innerHTML = `${domainIconSvg(dom.id)}<span class="domain-card-text"><strong>${escapeHtml(dom.label)}</strong><span>${escapeHtml(dom.hint)}</span></span>`;
+    btn.innerHTML = `${renderPack({ domain: dom.id, category: DOMAIN_PACK[dom.id], size_ml: dom.id === "bodycare" ? 400 : 200 })}<span class="domain-card-text"><strong>${escapeHtml(dom.label)}</strong><span>${escapeHtml(dom.hint)}</span></span>`;
     btn.addEventListener("click", () => {
       toggleInArray(state.draft.domains, dom.id);
       if (state.draft.domains.length === 0) state.draft.domains.push(dom.id);
@@ -588,11 +628,8 @@ function renderWizardStep2() {
 
   // General personalization (optional): gender + independent shaving, beard & makeup habits
   const personalBox = document.createElement("div");
-  personalBox.className = "subcard stack-sm";
-  personalBox.innerHTML = `
-    <h3>Персонализация и привычки</h3>
-    <p class="muted small">Все пункты необязательны. Универсальные средства никогда не исключаются из подбора.</p>
-  `;
+  personalBox.className = "question-group";
+  personalBox.innerHTML = "<h2>Привычки</h2>";
   personalBox.appendChild(
     buildChipSection(
       "Гендер (по желанию)",
@@ -645,12 +682,11 @@ function renderWizardStep2() {
     mkNote.textContent = "Если выбрано лицо, в вечерний уход добавится шаг снятия макияжа.";
     personalBox.appendChild(mkNote);
   }
-  host.appendChild(personalBox);
 
   if (d.domains.includes("skincare")) {
     const box = document.createElement("div");
-    box.className = "subcard stack-sm";
-    box.innerHTML = "<h3>Лицо</h3>";
+    box.className = "question-group";
+    box.innerHTML = "<h2>Лицо</h2>";
     box.appendChild(buildChipSection("Тип кожи лица", m.skin_types, (id) => d.skin_type === id, (id) => { d.skin_type = id; }));
     box.appendChild(buildChipSection("Задачи ухода за лицом", m.skincare_goals, (id) => d.skincare_goals.includes(id), (id) => toggleInArray(d.skincare_goals, id)));
     host.appendChild(box);
@@ -658,8 +694,8 @@ function renderWizardStep2() {
 
   if (d.domains.includes("haircare")) {
     const box = document.createElement("div");
-    box.className = "subcard stack-sm";
-    box.innerHTML = "<h3>Волосы и кожа головы</h3>";
+    box.className = "question-group";
+    box.innerHTML = "<h2>Волосы и кожа головы</h2>";
     box.appendChild(buildChipSection("Текстура волос", m.hair_types, (id) => d.hair_type === id, (id) => { d.hair_type = id; }));
     box.appendChild(buildChipSection("Особенности кожи головы и волос", m.hair_traits, (id) => d.hair_traits.includes(id), (id) => toggleInArray(d.hair_traits, id)));
     box.appendChild(buildChipSection("Цели для волос", m.haircare_goals, (id) => d.haircare_goals.includes(id), (id) => toggleInArray(d.haircare_goals, id)));
@@ -668,8 +704,8 @@ function renderWizardStep2() {
 
   if (d.domains.includes("bodycare")) {
     const box = document.createElement("div");
-    box.className = "subcard stack-sm";
-    box.innerHTML = "<h3>Тело</h3>";
+    box.className = "question-group";
+    box.innerHTML = "<h2>Тело</h2>";
     box.appendChild(buildChipSection("Кожа тела", m.body_skin_types, (id) => d.body_skin_type === id, (id) => { d.body_skin_type = id; }));
     box.appendChild(buildChipSection("Задачи ухода за телом", m.bodycare_goals, (id) => d.bodycare_goals.includes(id), (id) => toggleInArray(d.bodycare_goals, id)));
     host.appendChild(box);
@@ -677,16 +713,16 @@ function renderWizardStep2() {
 
   if (d.domains.includes("hands_lips")) {
     const box = document.createElement("div");
-    box.className = "subcard stack-sm";
-    box.innerHTML = "<h3>Руки, губы и ноги</h3>";
+    box.className = "question-group";
+    box.innerHTML = "<h2>Руки, губы и ноги</h2>";
     box.appendChild(buildChipSection("Что подобрать", m.hands_lips_goals, (id) => d.hands_lips_goals.includes(id), (id) => toggleInArray(d.hands_lips_goals, id)));
     host.appendChild(box);
   }
 
   if (d.domains.includes("grooming")) {
     const box = document.createElement("div");
-    box.className = "subcard stack-sm";
-    box.innerHTML = "<h3>Бритьё и борода</h3>";
+    box.className = "question-group";
+    box.innerHTML = "<h2>Бритьё и борода</h2>";
     box.appendChild(
       buildChipSection(
         "Задачи ухода при бритье и для бороды",
@@ -703,8 +739,8 @@ function renderWizardStep2() {
 
   if (d.domains.includes("fragrance")) {
     const box = document.createElement("div");
-    box.className = "subcard stack-sm";
-    box.innerHTML = "<h3>Парфюмерия и ароматы</h3>";
+    box.className = "question-group";
+    box.innerHTML = "<h2>Парфюмерия и ароматы</h2>";
     box.appendChild(buildChipSection("Предпочитаемые направления аромата", m.fragrance_families, (id) => d.fragrance_families.includes(id), (id) => toggleInArray(d.fragrance_families, id)));
     box.appendChild(buildChipSection("Интенсивность", m.fragrance_intensities, (id) => d.fragrance_intensity === id, (id) => { d.fragrance_intensity = id; }));
     box.appendChild(buildChipSection("Ситуация использования", m.fragrance_occasions, (id) => d.fragrance_occasions.includes(id), (id) => toggleInArray(d.fragrance_occasions, id)));
@@ -713,8 +749,8 @@ function renderWizardStep2() {
 
   if (d.domains.includes("makeup")) {
     const box = document.createElement("div");
-    box.className = "subcard stack-sm";
-    box.innerHTML = "<h3>Декоративная косметика</h3>";
+    box.className = "question-group";
+    box.innerHTML = "<h2>Декоративная косметика</h2>";
     box.appendChild(buildChipSection("Желаемый результат", m.makeup_goals, (id) => d.makeup_goals.includes(id), (id) => toggleInArray(d.makeup_goals, id)));
     box.appendChild(buildChipSection("Финиш", m.makeup_finishes, (id) => d.makeup_finish === id, (id) => { d.makeup_finish = id; }));
     box.appendChild(buildChipSection("Покрытие", m.makeup_coverages, (id) => d.makeup_coverage === id, (id) => { d.makeup_coverage = id; }));
@@ -733,6 +769,8 @@ function renderWizardStep2() {
   }
 
   // Avoidances with honest scope descriptions
+  host.appendChild(personalBox);
+
   const avHost = document.getElementById("wiz-avoidances-chips");
   avHost.innerHTML = "";
   const selectedScopes = [];
@@ -762,7 +800,7 @@ function renderWizardStep3() {
   const list = document.getElementById("wiz-owned-list");
   const usingItems = state.shelf.filter((it) => it.status === "using");
   if (!usingItems.length) {
-    list.innerHTML = '<p class="muted small">Пока ничего не добавлено. Можно нажать «Пропустить» и добавить средства позже на «Моей полке».</p>';
+    list.innerHTML = '<p class="muted">Пока пусто. Можно пропустить и добавить средства позже на полке.</p>';
     return;
   }
   list.innerHTML = usingItems
@@ -814,7 +852,8 @@ function renderWizardStep4() {
   const presetsUsd = [30, 50, 75, 115];
   const presetsHost = document.getElementById("wiz-budget-presets");
   presetsHost.innerHTML = "";
-  for (const usd of presetsUsd) {
+  const presetsKzt = [10000, 15000, 25000, 40000];
+  for (const usd of state.currency === "KZT" ? presetsKzt.map((v) => v / state.kztRate) : presetsUsd) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "chip";
@@ -854,7 +893,7 @@ async function submitWizard() {
     showToast(err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = "Составить рутину";
+    btn.textContent = "Собрать план";
   }
 }
 
@@ -874,8 +913,91 @@ async function copyShoppingList() {
   }
 }
 
+function capitalize(text) {
+  const value = String(text || "");
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+function renderFacts(facts, cls = "facts") {
+  const rows = facts.filter(([, value]) => value);
+  return `<dl class="${cls}">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(capitalize(v))}</dd></div>`).join("")}</dl>`;
+}
+
+function pluralRu(n, one, few, many) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return one;
+  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+}
+
+const openItems = new Set();
+function bindItemToggles(host) {
+  host.querySelectorAll("[data-toggle-item]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.toggleItem;
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+      btn.closest(".item").classList.toggle("open", open);
+      if (open) openItems.add(key); else openItems.delete(key);
+    });
+  });
+}
+
+/* One product line: drawing, name, price, main action. Everything else opens below it. */
+function renderItem({ key, item, title, sub, price, quick = "", body }) {
+  const open = openItems.has(key);
+  return `
+    <article class="item ${open ? "open" : ""}">
+      <div class="item-row">
+        ${renderPackTile(item)}
+        <button type="button" class="item-toggle" data-toggle-item="${escapeHtml(key)}" aria-expanded="${open}">
+          <span class="item-title">${escapeHtml(title)}</span>
+          <span class="item-sub">${escapeHtml(sub)}</span>
+        </button>
+        <span class="item-price">${price}</span>
+        <div class="item-quick">${quick}</div>
+      </div>
+      <div class="item-body">${body}</div>
+    </article>`;
+}
+
+function renderRoutineItem(s) {
+  const owned = s.status === "owned";
+  const typeNote = /тип (кожи|волос).*не указан/i;
+  const reason = (s.match_reasons || []).find((text) => !typeNote.test(text));
+  const limits = (s.data_limitations || []).filter((text) => !typeNote.test(text));
+  const variant = renderVariantLine(s);
+  const known = state.catalog.find((p) => p.id === s.product_id);
+  const ingredients = s.ingredients_known ? (known?.key_ingredients_ru || s.key_ingredients || []).join(", ") : "";
+  const facts = [
+    ["Когда", s.usage_time],
+    ["Почему", owned ? "Уже есть у вас" : (reason || "").replace(/^Для чего: /, "")],
+    ["В составе", ingredients || (s.ingredients_known ? "" : "Не указан, совместимость не проверена")],
+    ["Хватит", s.estimated_days_supply ? `Примерно на ${s.estimated_days_supply} дн.` : ""],
+    ["Магазин", s.store_name],
+  ];
+  const ownBtn = owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="mark-owned" data-pid="${escapeHtml(s.product_id)}">Уже есть</button>`;
+  return renderItem({
+    key: `step-${s.slot}`,
+    item: s,
+    title: s.name,
+    sub: [s.slot_label, variant, s.is_pinned ? "закреплено" : ""].filter(Boolean).join(", "),
+    price: owned ? '<span class="muted">Есть</span>' : formatMoneyFromUsd(s.effective_cost_usd),
+    quick: ownBtn + (owned ? "" : renderStoreLinkHtml(s)),
+    body: `
+      ${renderPhoto(s)}
+      ${renderFacts(facts)}
+      ${limits.map((text) => `<p class="limitation-note">${escapeHtml(text)}</p>`).join("")}
+      <div class="item-actions">
+        <span class="only-mobile">${renderStoreLinkHtml(s, "btn-primary btn-sm")}${ownBtn}</span>
+        <button type="button" class="btn-ghost btn-sm" data-action="replace" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить</button>
+        ${owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="pin" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-pinned="${s.is_pinned ? "1" : "0"}">${s.is_pinned ? "Открепить" : "Закрепить"}</button>`}
+        <button type="button" class="btn-ghost btn-sm" data-action="dislike" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}">Не подошло</button>
+      </div>`,
+  });
+}
+
 function renderRoutineView() {
   renderWizard();
+  renderStartScreen();
   if (state.wizardOpen || !state.routine) return;
 
   const r = state.routine;
@@ -905,34 +1027,24 @@ function renderRoutineView() {
     unresAlert.classList.add("hidden");
   }
 
-  // Top 3 questions summary
-  document.getElementById("routine-summary-text").textContent =
-    [formatMoneyFromUsd(r.total_new_spend_usd) + " из " + formatMoneyFromUsd(r.budget_usd),
-     "Остаток " + formatMoneyFromUsd(r.remaining_budget_usd), "Средств:\u00a0" + r.steps.length].join(" · ");
+  // Headline: what it costs and what is left
+  const buyCount = r.steps.filter((s) => s.status === "recommended").length;
+  const ownedCount = r.steps.length - buyCount;
+  document.getElementById("routine-summary-text").textContent = buyCount
+    ? `${formatMoneyFromUsd(r.total_new_spend_usd)} за ${buyCount}\u00a0${pluralRu(buyCount, "средство", "средства", "средств")}`
+    : "Докупать ничего не нужно";
+  document.getElementById("plan-remaining").textContent = [
+    `Бюджет ${formatMoneyFromUsd(r.budget_usd)}, останется ${formatMoneyFromUsd(r.remaining_budget_usd)}.`,
+    ownedCount ? `Ещё ${ownedCount}\u00a0${pluralRu(ownedCount, "средство", "средства", "средств")} уже есть у вас.` : "",
+  ].filter(Boolean).join(" ");
   const spentShare = r.budget_usd > 0 ? Math.min(100, (r.total_new_spend_usd / r.budget_usd) * 100) : 0;
   document.getElementById("budget-meter-fill").style.width = `${spentShare}%`;
-  const buyCount = r.steps.filter((s) => s.status === "recommended").length;
-  const ownedCount = r.steps.filter((s) => s.status === "owned").length;
-
-  document.getElementById("sum-buy-cost").textContent = formatMoneyFromUsd(r.total_new_spend_usd);
-  document.getElementById("sum-buy-sub").textContent =
-    buyCount === 0 ? "докупать ничего не нужно" : `${buyCount} поз. · разовая покупка`;
-
-  document.getElementById("sum-owned-count").textContent = `${ownedCount} поз.`;
-  document.getElementById("sum-owned-sub").textContent =
-    ownedCount > 0 ? `экономия ~${formatMoneyFromUsd(r.owned_savings_usd)}` : "можно добавить на «Моей полке»";
-
-  document.getElementById("sum-budget-cap").textContent = formatMoneyFromUsd(r.budget_usd);
-  document.getElementById("sum-monthly-sub").textContent = `~${formatMoneyFromUsd(r.estimated_monthly_cost_usd)} / мес (прибл.)`;
 
   // Budget rebalance input
   const rebInput = document.getElementById("live-budget-input");
   rebInput.step = "any";
   rebInput.value = usdToDisplayNumber(r.budget_usd, state.currency);
   readBudget(rebInput.id, false);
-  document.getElementById("fx-disclosure-inline").textContent =
-    state.currency === "KZT" ? "ориентировочный демо-курс: 1 USD ≈ 500 ₸" : "ориентир каталога в USD";
-
   // Budget diff
   const diffBox = document.getElementById("budget-diff-box");
   const realDiffs = (r.budget_diff || []).filter((d) => d.action !== "kept");
@@ -952,7 +1064,7 @@ function renderRoutineView() {
               <strong>${escapeHtml(title)}</strong>
               <div class="muted small">${escapeHtml(d.reason)}</div>
             </div>
-            <span style="white-space:nowrap;font-weight:600;">${escapeHtml(d.display_delta || "")}</span>
+            <span class="diff-delta">${escapeHtml(d.display_delta || "")}</span>
           </div>
         `;
       })
@@ -970,27 +1082,15 @@ function renderRoutineView() {
     ["Тело", [...(r.schedule?.body_hands || []), ...(r.schedule?.grooming || []), ...(r.schedule?.optional_extras || [])]],
   ].filter(([, items]) => items && items.length > 0);
 
+  const stepBySlot = new Map(r.steps.map((s) => [s.slot, s]));
   schedHost.innerHTML = blocks
-    .map(
-      ([heading, items]) => `
-      <div class="schedule-block">
-        <h4>${escapeHtml(heading)}</h4>
-        <ol class="schedule-ol">
-          ${items
-            .map(
-              (it) => `
-              <li>
-                <strong>${escapeHtml(it.product_name)}</strong>
-                ${it.status === "owned" ? '<span class="status-badge badge-owned">Уже есть</span>' : ""}
-                <span class="schedule-meta">${escapeHtml(it.slot_label)} · ${escapeHtml(it.usage_note)}</span>
-              </li>
-            `
-            )
-            .join("")}
-        </ol>
-      </div>
-    `
-    )
+    .map(([heading, items]) => `
+      <ol class="shelf-row" aria-label="${escapeHtml(heading)}">
+        ${renderShelfRow(items.map((it) => {
+          const step = stepBySlot.get(it.slot) || {};
+          return { slot: it.slot, domain: step.domain, size_ml: step.size_ml, name: it.product_name, note: it.usage_note };
+        }))}
+      </ol>`)
     .join("");
 
   const tabs = document.getElementById("schedule-tabs");
@@ -1005,128 +1105,47 @@ function renderRoutineView() {
   }
   blocks.forEach(([name], i) => {
     const button = document.createElement("button");
-    button.className = "chip";
+    button.type = "button";
+    button.className = "pill";
     button.textContent = name;
     button.onclick = () => selectTime(i);
     tabs.append(button);
   });
   selectTime(Math.max(0, blocks.findIndex(([name]) => name === state.scheduleTime)));
-  schedHost.closest(".card").hidden = blocks.length === 0;
+  schedHost.closest(".plan-section").hidden = blocks.length === 0;
 
-  // Routine Cards
+  // Shopping list grouped by area
   const grid = document.getElementById("routine-cards-grid");
   const filteredSteps = r.steps.filter((s) =>
     state.routineFilter === "all" ? true : s.status === state.routineFilter
   );
-
-  if (!filteredSteps.length) {
-    grid.innerHTML = '<p class="muted">В выбранном фильтре средств нет.</p>';
-  } else {
-    grid.innerHTML = filteredSteps
-      .map((s) => {
-        const isOwned = s.status === "owned";
-        const statusBadge = isOwned
-          ? '<span class="status-badge badge-owned">Уже есть</span>'
-          : '<span class="status-badge badge-buy">Нужно купить</span>';
-        const pinBadge = s.is_pinned ? ' <span class="status-badge badge-pinned">Закреплено</span>' : "";
-        const priceHtml = isOwned
-          ? `<span class="price-strong">${formatMoneyFromUsd(0)}</span><span class="muted small">уже на полке</span>`
-          : `<span class="price-strong">${formatMoneyFromUsd(s.effective_cost_usd)}</span>`;
-
-        const typeNote = /тип (кожи|волос).*не указан/i;
-        const reasons = (s.match_reasons || []).filter(reason => !typeNote.test(reason)).slice(0, 1);
-        if (!reasons.length) reasons.push(isOwned ? "Уже на вашей полке" : `Шаг «${s.slot_label}» в вашем плане`);
-        const limitationsHtml = (s.data_limitations || []).filter(lim => !typeNote.test(lim))
-          .map((lim) => `<div class="limitation-note">${escapeHtml(lim)}</div>`)
-          .join("");
-
-        const variantLine = renderVariantLine(s);
-        const storeBadge = s.store_name ? `<span class="store-pill">${escapeHtml(s.store_name)}</span>` : "";
-        const storeLink = renderStoreLinkHtml(s);
-
+  const groups = [...new Set(filteredSteps.map((s) => s.domain))];
+  grid.innerHTML = groups.length
+    ? groups.map((domain) => {
+        const steps = filteredSteps.filter((s) => s.domain === domain);
+        const cost = steps.reduce((sum, s) => sum + s.effective_cost_usd, 0);
         return `
-          <article class="product-card ${isOwned ? "owned-card" : ""}">
-            <details class="product-fold" ${window.matchMedia("(min-width: 769px)").matches ? "open" : ""}>
-            <summary class="product-fold-title"><span>${escapeHtml(s.name)}</span> ${priceHtml}</summary>
-            <div class="product-card-top">
-              <span class="category-tag">${escapeHtml(s.domain_label || domainLabel(s.domain))} · ${escapeHtml(s.slot_label)}</span>
-              <div>${statusBadge}${pinBadge}</div>
-            </div>
-
-            <div class="product-main-row">
-              ${renderProductThumbHtml(s, "", true)}
-              <div class="product-meta-col">
-                <span class="product-brand">${escapeHtml(s.brand)}</span>
-                <div class="product-name">${escapeHtml(s.name)}</div>
-                ${variantLine ? `<div class="product-variant">${escapeHtml(variantLine)}</div>` : ""}
-                <div class="product-price-line">${priceHtml} ${storeBadge}</div>
-              </div>
-            </div>
-
-            <div class="muted small">Когда использовать: ${escapeHtml(s.usage_time)}</div>
-
-            <ul class="reason-list">
-              ${reasons.map((rs) => `<li>${escapeHtml(rs)}</li>`).join("")}
-            </ul>
-
-            ${limitationsHtml}
-
-            <div class="product-details-drawer hidden" id="details-${escapeHtml(s.slot)}-${escapeHtml(s.product_id)}">
-              <div><strong>Бренд:</strong> ${escapeHtml(s.brand)}</div>
-              ${variantLine ? `<div><strong>Вариант / объём:</strong> ${escapeHtml(variantLine)}</div>` : ""}
-              ${s.size_ml && s.estimated_days_supply ? `<div><strong>Расход:</strong> ${s.size_ml} мл · ориентировочно на ~${s.estimated_days_supply} дн.</div>` : ""}
-              ${s.store_name ? `<div><strong>Магазин:</strong> ${escapeHtml(s.store_name)}</div>` : ""}
-              <div><strong>Ключевые компоненты:</strong> ${
-                s.ingredients_known
-                  ? escapeHtml((state.catalog.find(p => p.id === s.product_id)?.key_ingredients_ru || s.key_ingredients || []).join(", ") || "не указаны")
-                  : "состав не указан (проверка совместимости не выполнялась)"
-              }</div>
-              ${s.status === "owned" && s.description ? `<div>${escapeHtml(s.description)}</div>` :
-                `<div>${escapeHtml(slotLabel(s.slot))} · ${escapeHtml(s.rationale || s.usage_time)}</div>`}
-            </div>
-
-            <div class="card-actions">
-              ${storeLink.replace("Посмотреть товар", "Купить")}
-              ${
-                !isOwned
-                  ? `<button type="button" class="btn-secondary btn-sm" data-action="mark-owned" data-pid="${escapeHtml(s.product_id)}">Уже есть</button>`
-                  : ""
-              }
-              <details class="extra-actions"><summary aria-label="Ещё действия: ${escapeHtml(s.name)}" title="Ещё действия">⋯</summary>
-              <div class="extra-menu">
-              <button type="button" class="btn-ghost btn-sm" data-action="replace" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить</button>
-              ${
-                !isOwned
-                  ? `<button type="button" class="btn-ghost btn-sm" data-action="pin" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-pinned="${s.is_pinned ? "1" : "0"}">${s.is_pinned ? "Открепить" : "Закрепить"}</button>`
-                  : ""
-              }
-              <button type="button" class="btn-ghost btn-sm" data-action="dislike" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}">Не подошло</button>
-              <button type="button" class="btn-ghost btn-sm" data-action="details" data-target="details-${escapeHtml(s.slot)}-${escapeHtml(s.product_id)}">Подробнее</button>
-              </div></details>
-            </div>
-            </details>
-          </article>
-        `;
-      })
-      .join("");
-
-    grid.querySelectorAll("[data-action]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        btn.closest(".extra-actions")?.removeAttribute("open");
-        handleCardAction(btn);
-      });
-    });
-  }
+          <div class="item-group">
+            <div class="item-group-head"><h3>${escapeHtml(domainLabel(domain))}</h3><span>${formatMoneyFromUsd(cost)}</span></div>
+            ${steps.map(renderRoutineItem).join("")}
+          </div>`;
+      }).join("")
+    : '<p class="muted">В этом фильтре средств нет.</p>';
+  bindItemToggles(grid);
+  grid.querySelectorAll("[data-action]").forEach((btn) => {
+    btn.addEventListener("click", () => handleCardAction(btn));
+  });
 
   // Compatibility & Notices
   const compatCard = document.getElementById("compatibility-card");
   const compatContent = document.getElementById("compatibility-content");
   const itemsHtml = [];
 
-  for (const [domain, key, label] of [["skincare", "skin_type", "кожи"], ["haircare", "hair_type", "волос"]]) {
-    if (state.profile?.domains?.includes(domain) && (!state.profile[key] || state.profile[key] === "unknown")) {
-      itemsHtml.push(`<div class="plan-note">Тип ${label} не указан — подбор универсальный <button type="button" class="btn-link" data-specify>Указать</button></div>`);
-    }
+  const unknown = [["skincare", "skin_type", "кожи"], ["haircare", "hair_type", "волос"]]
+    .filter(([domain, key]) => state.profile?.domains?.includes(domain) && (!state.profile[key] || state.profile[key] === "unknown"))
+    .map(([, , label]) => label);
+  if (unknown.length) {
+    itemsHtml.push(`<p class="plan-note">Тип ${unknown.join(" и ")} не указан, поэтому подбор универсальный. <button type="button" class="btn-link" data-specify>Указать</button></p>`);
   }
   for (const c of r.conflicts || []) {
     itemsHtml.push(`
@@ -1144,7 +1163,7 @@ function renderRoutineView() {
   for (const w of r.warnings || []) {
     if (w.startsWith("Неполный набор")) continue; // already shown in the banner above
     const resolved = w.startsWith("Для совместимости");
-    itemsHtml.push(`<div class="${resolved ? "plan-note" : "alert alert-warning"}">${escapeHtml(w)}</div>`);
+    itemsHtml.push(`<p class="${resolved ? "plan-note" : "alert alert-warning"}">${escapeHtml(w)}</p>`);
   }
   const notices = document.getElementById("plan-notices");
   notices.innerHTML = itemsHtml.join("");
@@ -1153,10 +1172,7 @@ function renderRoutineView() {
   itemsHtml.length = 0;
   for (const syn of r.synergies || []) {
     itemsHtml.push(`
-      <div class="alert alert-success">
-        <div class="alert-title">${escapeHtml(syn.title)}</div>
-        <div>${escapeHtml(syn.explanation)}</div>
-      </div>
+      <p class="pairing"><strong>${escapeHtml(syn.title)}.</strong> ${escapeHtml(syn.explanation)}</p>
     `);
   }
 
@@ -1170,15 +1186,6 @@ function renderRoutineView() {
 
 async function handleCardAction(btn) {
   const action = btn.dataset.action;
-  if (action === "details") {
-    const drawer = document.getElementById(btn.dataset.target);
-    if (drawer) {
-      const hidden = drawer.classList.toggle("hidden");
-      btn.textContent = hidden ? "Подробнее" : "Скрыть";
-    }
-    return;
-  }
-
   if (action === "replace") {
     await openReplaceModal(btn.dataset.slot, btn.dataset.pid);
     return;
@@ -1268,24 +1275,15 @@ async function openReplaceModal(slot, currentPid) {
       .map(
         (a) => `
         <div class="alt-card">
-          <div class="product-main-row" style="flex:1;min-width:0;">
-            ${renderProductThumbHtml(a, "product-thumb-sm")}
-            <div class="stack-xs" style="min-width:0;flex:1;">
-              <div>
-                <span class="product-brand">${escapeHtml(a.brand)}</span>
-                <strong style="display:block;">${escapeHtml(a.name)}</strong>
-                ${renderVariantLine(a) ? `<span class="product-variant">${escapeHtml(renderVariantLine(a))}</span>` : ""}
-              </div>
-              <div class="muted small">${escapeHtml(a.display_price)} (${escapeHtml(a.display_delta)}) · ${escapeHtml(a.usage_time)}${
-          a.store_name ? ` · ${escapeHtml(a.store_name)}` : ""
-        }</div>
-              <div class="small">${(a.differences || []).map(escapeHtml).join(" · ")}</div>
-              ${a.match_reasons?.length ? `<div class="muted small">${a.match_reasons.map(escapeHtml).join(". ")}</div>` : ""}
-              ${a.data_limitations?.length ? `<div class="limitation-note">${escapeHtml(a.data_limitations[0])}</div>` : ""}
-            </div>
+          ${renderPackTile({ ...a, slot, domain: state.metadata.slots[slot]?.domain })}
+          <div class="alt-main">
+            <strong>${escapeHtml(a.name)}</strong>
+            <span class="muted">${escapeHtml([renderVariantLine(a), ...(a.differences || []).map((d) => d.charAt(0).toLowerCase() + d.slice(1))].filter(Boolean).join(", "))}</span>
+            ${(a.data_limitations || []).filter((text) => !/не указан/i.test(text)).slice(0, 1).map((text) => `<span class="muted">${escapeHtml(text)}</span>`).join("")}
+            <span>${renderStoreLinkHtml(a, "btn-link").replace("Купить", "Смотреть в магазине").replace("Найти", "Найти в магазине")}</span>
           </div>
-          <div class="inline-actions" style="flex-shrink:0;">
-            ${renderStoreLinkHtml(a)}
+          <span class="item-price">${escapeHtml(a.display_price)}</span>
+          <div class="item-quick">
             <button type="button" class="btn-primary btn-sm" data-choose-alt="${escapeHtml(a.product_id)}">Выбрать</button>
           </div>
         </div>
@@ -1326,7 +1324,7 @@ function computePaoText(item) {
     if (!Number.isNaN(dt.getTime())) {
       dt.setMonth(dt.getMonth() + Number(item.pao_months));
       const until = dt.toISOString().slice(0, 10);
-      return `Открыто: ${item.opened_date} · PAO ${item.pao_months} мес. (до ${until})`;
+      return `Открыто: ${item.opened_date}, хранить до ${until} (${item.pao_months} мес.)`;
     }
   }
   return `Открыто: ${item.opened_date}`;
@@ -1340,10 +1338,8 @@ function renderShelfView() {
 
   if (!filtered.length) {
     host.innerHTML = `
-      <div class="subcard">
-        <p class="muted">В разделе «${escapeHtml(
-          state.shelfFilter === "all" ? "Вся история" : STATUS_LABELS_RU[state.shelfFilter]
-        )}» пока пусто. Добавьте то, что уже есть, чтобы исключить повторные покупки.</p>
+      <div class="empty">
+        <p class="lead">Здесь пока пусто. Добавьте средства, которыми пользуетесь, и план станет дешевле.</p>
         <button type="button" class="btn-secondary" id="empty-shelf-add">Добавить средство</button>
       </div>
     `;
@@ -1356,81 +1352,41 @@ function renderShelfView() {
       const paoStr = computePaoText(it);
       const supplyStr =
         !paoStr && it.estimated_days_supply
-          ? `Ориентировочный расход: ~${it.estimated_days_supply} дн. (приблизительно)`
+          ? `Примерно на ${it.estimated_days_supply} дн.`
           : "";
-      const badgeClass =
-        it.status === "using"
-          ? "badge-owned"
-          : it.status === "disliked"
-          ? "badge-danger"
-          : it.status === "finished"
-          ? "badge-warn"
-          : "badge-buy";
-
-      return `
-        <div class="shelf-card">
-          <div class="shelf-card-head">
-            <div class="product-main-row" style="flex:1;min-width:0;">
-              ${it.product_id ? renderProductThumbHtml(it, "product-thumb-sm") : ""}
-              <div style="min-width:0;flex:1;">
-                <strong>${escapeHtml(it.name)}</strong>
-                <div class="muted small">${escapeHtml(domainLabel(it.domain))} · ${escapeHtml(slotLabel(it.category))}${
-        it.brand ? ` · ${escapeHtml(it.brand)}` : ""
-      }</div>
-                ${renderVariantLine(it) ? `<div class="product-variant">${escapeHtml(renderVariantLine(it))}</div>` : ""}
-              </div>
-            </div>
-            <div>
-              <span class="status-badge ${badgeClass}">${escapeHtml(STATUS_LABELS_RU[it.status] || it.status)}</span>
-              ${
-                it.status === "using" && !it.in_active_routine
-                  ? ' <span class="status-badge badge-buy">Вне активной рутины</span>'
-                  : ""
-              }
-            </div>
-          </div>
-
-          <div class="shelf-meta-row">
-            ${it.price_usd != null ? `<span>Ориентир цены: ${formatMoneyFromUsd(it.price_usd)}</span>` : ""}
-            ${it.store_name ? `<span class="store-pill">${escapeHtml(it.store_name)}</span>` : ""}
-            ${paoStr ? `<span>${escapeHtml(paoStr)}</span>` : ""}
-            ${supplyStr ? `<span>${escapeHtml(supplyStr)}</span>` : ""}
-          </div>
-
-          ${
-            !it.ingredients_known
-              ? '<div class="limitation-note">Состав не указан — проверка совместимости активов для этого средства не выполнялась.</div>'
-              : ""
-          }
-          ${it.notes ? `<p class="small">Заметка: ${escapeHtml(it.notes)}</p>` : ""}
-
-          <div class="card-actions">
-            ${renderStoreLinkHtml(it)}
-            ${
-              it.status !== "using"
-                ? `<button type="button" class="btn-secondary btn-sm" data-shelf-status="using" data-id="${it.id}">Использую</button>`
-                : `<button type="button" class="btn-secondary btn-sm" data-shelf-toggle-active="${it.in_active_routine ? "0" : "1"}" data-id="${it.id}">${
-                    it.in_active_routine ? "Убрать из активной рутины" : "Вернуть в рутину"
-                  }</button>`
-            }
-            ${
-              it.status !== "finished"
-                ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="finished" data-id="${it.id}">Закончился</button>`
-                : ""
-            }
-            ${
-              it.status !== "disliked"
-                ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="disliked" data-id="${it.id}">Не подошёл</button>`
-                : ""
-            }
-            <button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">Изменить</button>
+      const facts = [
+        ["Цена", it.price_usd != null ? formatMoneyFromUsd(it.price_usd) : ""],
+        ["Срок", paoStr || supplyStr],
+        ["Магазин", it.store_name],
+        ["Состав", it.ingredients_known ? "" : "Не указан, совместимость не проверена"],
+        ["Заметка", it.notes],
+      ];
+      const paused = it.status === "using" && !it.in_active_routine;
+      return renderItem({
+        key: `shelf-${it.id}`,
+        item: it,
+        title: it.name,
+        sub: [slotLabel(it.category), renderVariantLine(it)].filter(Boolean).join(", "),
+        price: `<span class="muted">${escapeHtml(paused ? "Не в плане" : STATUS_LABELS_RU[it.status] || it.status)}</span>`,
+        quick: `<button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">Изменить</button>`,
+        body: `
+          ${renderPhoto(it)}
+          ${renderFacts(facts)}
+          <div class="item-actions">
+            ${it.status !== "using"
+              ? `<button type="button" class="btn-secondary btn-sm" data-shelf-status="using" data-id="${it.id}">Снова использую</button>`
+              : `<button type="button" class="btn-secondary btn-sm" data-shelf-toggle-active="${it.in_active_routine ? "0" : "1"}" data-id="${it.id}">${it.in_active_routine ? "Убрать из плана" : "Вернуть в план"}</button>`}
+            ${it.status !== "finished" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="finished" data-id="${it.id}">Закончилось</button>` : ""}
+            ${it.status !== "disliked" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="disliked" data-id="${it.id}">Не подошло</button>` : ""}
+            <span class="only-mobile"><button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">Изменить</button></span>
+            ${renderStoreLinkHtml(it, "btn-ghost btn-sm")}
             <button type="button" class="btn-ghost btn-sm danger-text" data-shelf-delete="${it.id}">Удалить</button>
-          </div>
-        </div>
-      `;
+          </div>`,
+      });
     })
     .join("");
 
+  bindItemToggles(host);
   host.querySelectorAll("[data-shelf-status]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const status = btn.dataset.shelfStatus;
@@ -1590,7 +1546,7 @@ function renderAddCatalogList() {
 
   if (!cq.items.length) {
     list.innerHTML =
-      '<p class="muted small" style="grid-column:1/-1;">По выбранным фильтрам ничего не найдено. Сбросьте фильтры или нажмите «Проверить / Своё», чтобы добавить средство вручную.</p>';
+      '<p class="muted">Ничего не нашлось. Измените фильтры или нажмите «Добавить своё».</p>';
     loadMoreBtn.classList.add("hidden");
     return;
   }
@@ -1603,22 +1559,15 @@ function renderAddCatalogList() {
       const variant = renderVariantLine(p);
       return `
         <article class="catalog-card">
-          ${renderProductThumbHtml(p, "product-thumb-lg")}
-          <span class="category-tag">${escapeHtml(p.domain_label)} · ${escapeHtml(p.category_label)}</span>
-          <span class="product-brand">${escapeHtml(p.brand)}</span>
+          <div class="catalog-art tone-${escapeHtml(p.domain)}">${renderPack(p)}${renderPhoto(p)}</div>
           <div class="catalog-card-title">${escapeHtml(p.name)}</div>
-          ${variant ? `<div class="product-variant">${escapeHtml(variant)}</div>` : ""}
-          <div class="product-price-line">
-            <span class="price-strong">${escapeHtml(p.display_price || formatMoneyFromUsd(p.price_usd))}</span>
-            ${p.store_name ? `<span class="store-pill">${escapeHtml(p.store_name)}</span>` : ""}
-          </div>
+          <div class="muted">${escapeHtml([p.category_label, variant].filter(Boolean).join(", "))}</div>
           <div class="catalog-card-actions">
-            ${
-              onShelf
-                ? '<span class="status-badge badge-owned">Уже на полке</span>'
-                : `<button type="button" class="btn-primary btn-sm" data-quick-add="${escapeHtml(p.id)}">+ На полку</button>`
-            }
-            ${renderStoreLinkHtml(p)}
+            <span class="item-price">${escapeHtml(p.display_price || formatMoneyFromUsd(p.price_usd))}</span>
+            ${renderStoreLinkHtml(p, "btn-ghost btn-sm").replace("Купить", "Смотреть").replace("Найти", "Смотреть")}
+            ${onShelf
+              ? '<span class="muted">На полке</span>'
+              : `<button type="button" class="btn-secondary btn-sm" data-quick-add="${escapeHtml(p.id)}">На полку</button>`}
           </div>
         </article>
       `;
@@ -1676,7 +1625,7 @@ async function checkTypedProduct() {
       box.innerHTML = `
         <div class="alert alert-success">
           <div class="alert-title">${escapeHtml(res.message)}</div>
-          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="inline-actions">
             <button type="button" class="btn-primary btn-sm" id="res-confirm-exact">Добавить на полку</button>
             <button type="button" class="btn-secondary btn-sm" id="res-open-manual">Это другое средство — добавить вручную</button>
           </div>
@@ -1792,22 +1741,19 @@ function openEditShelfModal(itemId) {
 function renderChatView() {
   const banner = document.getElementById("chat-status-banner");
   if (state.llmConfigured && state.llmProvider === "ollama") {
-    banner.textContent = `Подключена локальная ИИ-модель · ответы опираются на вашу рутину и каталог; изменения только после «Применить».`;
+    banner.textContent = "План изменится только после вашего подтверждения.";
   } else if (state.llmConfigured) {
-    banner.textContent = `Подключена ИИ-модель · ответы опираются на вашу рутину и каталог; изменения только после «Применить».`;
+    banner.textContent = "План изменится только после вашего подтверждения.";
   } else {
-    banner.textContent = "ИИ-модель не подключена — работает локальный помощник по каталогу. Изменения применяются только после подтверждения.";
+    banner.textContent = "ИИ-модель не подключена, отвечает помощник по каталогу.";
   }
 
+  document.getElementById("chat-clear-btn").classList.toggle("hidden", !state.chat.length);
   const box = document.getElementById("chat-messages");
   if (!state.chat.length && !state.chatSending) {
     box.innerHTML = `
-      <div class="chat-row assistant">
-        ${ASSISTANT_AVATAR_SVG}
-        <div class="chat-bubble assistant">
-          <span class="chat-source-tag">${state.llmConfigured ? `RoutineMatch AI` : "Локальный помощник по каталогу"}</span>
-          Напишите мне ваши данные и бюджет (например: тип кожи/волос, нужные категории — лицо, волосы, тело, мочалка, крем для рук, бритьё — и сумму в ₸), и я подберу полный набор со ссылками на маркетплейсы. Также можно спросить «чего не хватает?» для советов или попросить обновить отдельные средства.
-        </div>
+      <div class="chat-empty">
+        <p class="lead">Опишите кожу, волосы и бюджет. Например: «Сухая кожа, нужен крем, шампунь и гель для душа на 15 000 ₸».</p>
       </div>
     `;
     return;
@@ -1819,18 +1765,11 @@ function renderChatView() {
         return `
           <div class="chat-row user">
             <div class="chat-bubble user"><div class="chat-msg-text">${escapeHtml(m.content)}</div></div>
-            ${renderUserAvatarHtml("avatar-sm")}
           </div>
         `;
       }
       const sourceLabel =
-        m.ai_source === "llm_ollama"
-          ? `RoutineMatch AI`
-          : m.ai_source === "llm"
-          ? `RoutineMatch AI`
-          : m.ai_source === "llm_unavailable"
-          ? "Модель недоступна · локальный расчёт"
-          : "Локальный помощник по каталогу";
+        m.ai_source === "llm_unavailable" ? "Модель недоступна, ответ рассчитан по каталогу" : "";
 
       let proposalHtml = "";
       if (m.proposal) {
@@ -1847,7 +1786,7 @@ function renderChatView() {
               <div class="proposal-action-item">
                 <strong>${escapeHtml(headline || a.reason)}</strong>
                 ${a.display_delta ? `<span class="muted"> (${escapeHtml(a.display_delta)})</span>` : ""}
-                ${product ? renderStoreLinkHtml(product) : ""}
+                ${product ? renderStoreLinkHtml(product, "btn-link") : ""}
                 ${showReason && headline ? `<div class="muted small">${escapeHtml(a.reason)}</div>` : ""}
               </div>
             `;
@@ -1862,9 +1801,7 @@ function renderChatView() {
                 <button type="button" class="btn-secondary btn-sm" data-apply-proposal="${m.id}" data-decision="reject">Отклонить</button>
               </div>
             `
-            : `<div class="small" style="margin-top:6px;font-weight:600;color:${
-                pStatus === "applied" ? "var(--success-ink)" : "var(--ink-muted)"
-              };">${pStatus === "applied" ? "Изменения применены" : "Предложение отклонено"}</div>`;
+            : `<div class="muted">${pStatus === "applied" ? "Изменения применены" : "Предложение отклонено"}</div>`;
 
         proposalHtml = `
           <div class="proposal-card">
@@ -1878,9 +1815,8 @@ function renderChatView() {
 
       return `
         <div class="chat-row assistant">
-          ${ASSISTANT_AVATAR_SVG}
-          <div class="chat-bubble assistant">
-            <span class="chat-source-tag">${escapeHtml(sourceLabel)}</span>
+            <div class="chat-bubble assistant">
+            ${sourceLabel ? `<span class="chat-source-tag">${escapeHtml(sourceLabel)}</span>` : ""}
             <div class="chat-msg-text">${escapeHtml(m.content)}</div>
             ${proposalHtml}
           </div>
@@ -1892,11 +1828,10 @@ function renderChatView() {
   const typingHtml = state.chatSending
     ? `
       <div class="chat-row assistant">
-        ${ASSISTANT_AVATAR_SVG}
         <div class="chat-bubble assistant typing">
           <span id="chat-preview"></span>
-          <div class="chat-progress">Готовлю ответ · <span id="chat-clock">0</span> с
-          <button type="button" class="btn-secondary" id="chat-stop">Остановить</button></div>
+          <div class="chat-progress">Готовлю ответ, <span id="chat-clock">0</span> с
+          <button type="button" class="btn-link" id="chat-stop">Остановить</button></div>
         </div>
       </div>
     `
@@ -2018,10 +1953,10 @@ function renderAccountCard() {
   if (!card) return;
   if (!state.account) {
     card.innerHTML = `
-      <div class="account-card-head">
+      <div class="section-head">
         <div>
-          <div class="field-label" style="margin-bottom:2px;">Личный аккаунт</div>
-          <p class="muted small" style="margin:0;">Вы используете гостевую локальную сессию. Войдите или зарегистрируйтесь, чтобы закрепить данные за личным аккаунтом.</p>
+          <h2>Аккаунт</h2>
+          <p class="muted">Сейчас план привязан к этому браузеру.</p>
         </div>
         <div class="inline-actions">
           <button type="button" id="profile-open-register-btn" class="btn-primary btn-sm">Регистрация</button>
@@ -2051,22 +1986,19 @@ function renderAccountCard() {
     .join("");
 
   card.innerHTML = `
-    <div class="account-card-head">
+    <div class="section-head">
       <div>
-        <div class="field-label" style="margin-bottom:4px;">Личный аккаунт</div>
-        <div class="inline-actions" style="gap:8px;align-items:center;">
-          <strong>${escapeHtml(acc.login)}</strong>
-          <span class="account-pill-meta">Профиль: ${escapeHtml(acc.gender_profile_label)}</span>
-        </div>
+        <h2>Аккаунт</h2>
+        <p class="muted">${escapeHtml(acc.login)}</p>
       </div>
-      <button type="button" id="profile-logout-btn" class="btn-secondary btn-sm">Выйти из аккаунта</button>
+      <button type="button" id="profile-logout-btn" class="btn-secondary btn-sm">Выйти</button>
     </div>
     <div class="field-block">
       <span class="field-label">Вариант профиля</span>
       <div class="chip-grid">${modeChips}</div>
     </div>
     <details>
-      <summary style="cursor:pointer">Сменить пароль</summary>
+      <summary>Сменить пароль</summary>
       <form id="password-change" class="field-block">
         <label>Текущий пароль<input name="current" type="password" autocomplete="current-password" required maxlength="128"></label>
         <label>Новый пароль (от 6 символов)<input name="next" type="password" autocomplete="new-password" required minlength="6" maxlength="128"></label>
@@ -2158,12 +2090,8 @@ async function submitRegister(e) {
     setAuthToken(res.token);
     applyWorkspaceState(res.workspace);
     closeModal("auth-modal");
-    if (!state.routine) {
-      openWizard(1);
-    } else {
-      state.wizardOpen = false;
-      renderAll();
-    }
+    state.wizardOpen = false;
+    renderAll();
     showToast(`Аккаунт создан: ${res.user.display_name} (${res.user.gender_profile_label})`);
   } catch (err) {
     showAuthError(err.message);
@@ -2234,7 +2162,7 @@ function renderProfileView() {
   renderAccountCard();
   const host = document.getElementById("profile-summary-body");
   if (!state.profile) {
-    host.innerHTML = '<p class="muted">Анкета ещё не заполнена. Нажмите «Редактировать анкету», чтобы начать.</p>';
+    host.innerHTML = '<p class="muted">Анкета ещё не заполнена.</p>';
     return;
   }
   const p = state.profile;
@@ -2249,37 +2177,20 @@ function renderProfileView() {
   const makeupLabel = lookupMetaLabel("makeup_usage_options", p.uses_makeup, "Не указано");
 
   host.innerHTML = `
-    <div class="profile-kv-grid">
-      <div class="subcard">
-        <div class="field-label">Выбранные категории</div>
-        <strong>${escapeHtml(domLabels || "—")}</strong>
-      </div>
-      <div class="subcard">
-        <div class="field-label">Сложность рутины</div>
-        <strong>${escapeHtml(compLabel)}</strong>
-      </div>
-      <div class="subcard">
-        <div class="field-label">Бюджет и валюта</div>
-        <strong>${formatMoneyFromUsd(p.budget_usd)} (${escapeHtml(state.currency)})</strong>
-      </div>
-      <div class="subcard">
-        <div class="field-label">Гендер (мягкий учёт)</div>
-        <strong>${escapeHtml(genderLabel)}</strong>
-      </div>
-      <div class="subcard">
-        <div class="field-label">Бритьё и борода</div>
-        <strong>${escapeHtml(shavingLabel)} · ${escapeHtml(beardLabel)}</strong>
-      </div>
-      <div class="subcard">
-        <div class="field-label">Использование макияжа</div>
-        <strong>${escapeHtml(makeupLabel)}</strong>
-      </div>
-      <div class="subcard">
-        <div class="field-label">Фильтры ограничений</div>
-        <strong>${escapeHtml(avLabels || "Не заданы")}</strong>
-      </div>
-    </div>
-    ${p.concerns_text ? `<div class="subcard"><div class="field-label">Комментарий</div><p>${escapeHtml(p.concerns_text)}</p></div>` : ""}
+    ${renderFacts([
+
+        ["Категории", domLabels || "Не выбраны"],
+        ["Бюджет", formatMoneyFromUsd(p.budget_usd)],
+        ["Сложность", compLabel],
+        ["Тип кожи", lookupMetaLabel("skin_types", p.skin_type, "Не указан")],
+        ["Волосы", lookupMetaLabel("hair_types", p.hair_type, "Не указано")],
+        ["Пол", genderLabel],
+        ["Бритьё", shavingLabel],
+        ["Борода", beardLabel],
+        ["Макияж", makeupLabel],
+        ["Ограничения", avLabels || "Нет"],
+        ["Пожелания", p.concerns_text],
+      ], "facts facts-wide")}
   `;
 }
 
@@ -2558,6 +2469,18 @@ function bindEvents() {
   // Open catalog button on Routine dashboard
   document.getElementById("open-catalog-btn")?.addEventListener("click", () => openAddProductModal());
 
+  document.getElementById("start-wizard-btn").addEventListener("click", () => openWizard(1));
+  document.getElementById("start-chat-btn").addEventListener("click", () => {
+    switchView("chat");
+    document.getElementById("chat-input").focus();
+  });
+  document.getElementById("brand-home").addEventListener("click", () => {
+    state.wizardOpen = false;
+    switchView("routine");
+    renderAll();
+    window.scrollTo(0, 0);
+  });
+
   // Main 4-tab navigation
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
@@ -2589,6 +2512,7 @@ function bindEvents() {
     if (state.wizardStep > 1) {
       state.wizardStep -= 1;
       renderWizard();
+      window.scrollTo(0, 0);
     }
   });
 
@@ -2596,6 +2520,7 @@ function bindEvents() {
     if (state.wizardStep < 4) {
       state.wizardStep += 1;
       renderWizard();
+      window.scrollTo(0, 0);
     }
   });
 
@@ -2606,6 +2531,7 @@ function bindEvents() {
     if (state.wizardStep < 4) {
       state.wizardStep += 1;
       renderWizard();
+      window.scrollTo(0, 0);
     } else {
       submitWizard();
     }
@@ -2816,9 +2742,10 @@ function bindEvents() {
   document.getElementById("profile-reset-btn").addEventListener("click", async () => {
     if (!confirm("Сбросить профиль, полку, текущую рутину и историю чата?")) return;
     await api("/api/workspace/reset", { method: "POST" });
+    state.wizardOpen = false;
     await reloadWorkspace();
-    openWizard(1);
-    showToast("Локальные данные сброшены");
+    switchView("routine");
+    showToast("Данные сброшены");
   });
 
   // Demo & Diagnostics modal
@@ -2831,19 +2758,8 @@ function bindEvents() {
   document.querySelectorAll("[data-close-modal]").forEach((el) => {
     el.addEventListener("click", () => closeModal(el.dataset.closeModal));
   });
-  // Card menus close on an outside click or Escape
-  document.addEventListener("click", (e) => {
-    document.querySelectorAll(".extra-actions[open]").forEach((menu) => {
-      if (!menu.contains(e.target)) menu.removeAttribute("open");
-    });
-  });
   document.addEventListener("keydown", (e) => {
     const modal = [...dialogs.keys()].at(-1);
-    if (!modal && e.key === "Escape") {
-      const menu = document.querySelector(".extra-actions[open]");
-      menu?.removeAttribute("open");
-      menu?.querySelector("summary").focus();
-    }
     if (!modal) return;
     if (e.key === "Escape") {
       e.preventDefault();
@@ -2859,7 +2775,4 @@ function bindEvents() {
   });
 }
 
-window.matchMedia("(min-width: 769px)").addEventListener("change", event => {
-  if (event.matches) document.querySelectorAll(".product-fold").forEach(fold => fold.open = true);
-});
 init();

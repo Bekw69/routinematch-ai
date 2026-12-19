@@ -4,48 +4,46 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RoutineMatch AI — Помощник по уходу и косметике</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23255243'/><text x='50%25' y='56%25' text-anchor='middle' fill='white' font-family='Georgia,serif' font-size='28' font-weight='700'>RM</text></svg>" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='14' y='26' width='14' height='26' rx='3' fill='%237FA8D6'/><rect x='17' y='17' width='8' height='8' rx='2' fill='%23000'/><rect x='34' y='36' width='18' height='16' rx='4' fill='%23F7BFC8'/><rect x='6' y='52' width='52' height='4' fill='%23000'/></svg>" />
+  <link rel="preload" href="/static/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">RM</span>
-        <div>
-          <h1 class="brand-title">RoutineMatch <span class="brand-accent">AI</span></h1>
-          <p class="brand-sub">Уход, полка и подбор в рамках бюджета</p>
-        </div>
-      </div>
+      <button type="button" class="brand" id="brand-home" aria-label="RoutineMatch, перейти к рутине">RoutineMatch</button>
+
+      <nav class="main-nav" role="tablist" aria-label="Основные разделы">
+        <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-view="routine">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20v-8h4v8M7 12V9h2v3M13 20v-5.500h6V20"/></svg>
+          <span>Рутина</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="shelf">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M4 11h16M4 19h16M8 11V7h3v4M14 19v-4h3v4"/></svg>
+          <span>Полка</span><span id="nav-shelf-badge" class="nav-badge hidden">0</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="chat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 17h-7l-4.500 3.500V17H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 5Z"/></svg>
+          <span>Ассистент</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="profile">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg>
+          <span>Профиль</span>
+        </button>
+      </nav>
 
       <div class="topbar-right">
         <div class="currency-toggle" role="group" aria-label="Выбор валюты">
-          <button type="button" class="currency-btn active" data-currency="KZT" aria-pressed="true">₸ KZT</button>
-          <button type="button" class="currency-btn" data-currency="USD" aria-pressed="false">$ USD</button>
+          <button type="button" class="currency-btn active" data-currency="KZT" aria-pressed="true" aria-label="Тенге">₸</button>
+          <button type="button" class="currency-btn" data-currency="USD" aria-pressed="false" aria-label="Доллары">$</button>
         </div>
-        <button type="button" id="topbar-user-btn" class="user-pill" title="Открыть профиль">
+        <button type="button" id="topbar-user-btn" class="user-pill">
           <span id="topbar-user-avatar" class="avatar avatar-sm" aria-hidden="true">Я</span>
           <span id="topbar-user-name" class="user-pill-name">Профиль</span>
         </button>
       </div>
     </div>
-
-    <nav class="main-nav" role="tablist" aria-label="Основные разделы">
-      <div class="main-nav-inner">
-        <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-view="routine">
-          Моя рутина
-        </button>
-        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="shelf">
-          <span class="nav-label">Моя полка</span> <span id="nav-shelf-badge" class="nav-badge hidden">0</span>
-        </button>
-        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="chat">
-          ИИ-ассистент
-        </button>
-        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="profile">
-          Профиль
-        </button>
-      </div>
-    </nav>
   </header>
 
   <main class="container">
@@ -53,21 +51,29 @@
 
     <!-- ==================== VIEW 1: МОЯ РУТИНА ==================== -->
     <section id="view-routine" class="view active" aria-label="Моя рутина">
-      <!-- 4-Step Guided Onboarding Wizard -->
-      <div id="wizard-container" class="card wizard-card hidden">
-        <div class="wizard-header">
-          <div>
-            <span id="wizard-step-label" class="eyebrow">Шаг 1 из 4</span>
-            <h2 id="wizard-title">Какие категории вам интересны?</h2>
-            <p id="wizard-subtitle" class="muted">Выберите только то, что сейчас актуально. Остальное можно добавить позже.</p>
-          </div>
-          <button type="button" id="wizard-cancel-btn" class="btn-ghost hidden">Вернуться к рутине</button>
-          <button type="button" id="wizard-goto-chat-btn" class="btn-secondary btn-sm">Собрать через ИИ-чат →</button>
+      <!-- First visit -->
+      <div id="start-screen" class="start hidden">
+        <h1>Уход, который помещается в&nbsp;бюджет</h1>
+        <p class="start-lead">Ответьте на несколько вопросов. Мы соберём рутину из товаров, которые продаются в Казахстане, и покажем, в каком порядке их использовать.</p>
+        <div class="inline-actions">
+          <button type="button" id="start-wizard-btn" class="btn-primary btn-lg">Подобрать уход</button>
+          <button type="button" id="start-chat-btn" class="btn-ghost btn-lg">Описать словами</button>
         </div>
+        <figure class="start-shelf">
+          <ol id="start-shelf-items" class="shelf-row"></ol>
+          <figcaption id="start-shelf-note"></figcaption>
+        </figure>
+      </div>
 
-        <div class="wizard-progress" aria-hidden="true">
-          <div id="wizard-progress-bar" class="wizard-progress-fill" style="width: 25%;"></div>
+      <!-- 4-step questionnaire -->
+      <div id="wizard-container" class="wizard hidden">
+        <div class="wizard-top">
+          <div class="wizard-progress" aria-hidden="true"><div id="wizard-progress-bar" class="wizard-progress-fill"></div></div>
+          <span id="wizard-step-label">Шаг 1 из 4</span>
+          <button type="button" id="wizard-cancel-btn" class="btn-link hidden">Вернуться к плану</button>
         </div>
+        <h1 id="wizard-title">Что подбираем?</h1>
+        <p id="wizard-subtitle" class="lead"></p>
 
         <!-- Step 1: Categories -->
         <div id="wizard-step-1" class="wizard-step">
@@ -78,9 +84,9 @@
         <div id="wizard-step-2" class="wizard-step hidden">
           <div id="wiz-dynamic-questions" class="stack-lg"></div>
 
-          <div class="subcard">
-            <h3>Ограничения и фильтры</h3>
-            <p class="muted small">Необязательно — можно пропустить, если ограничений нет.</p>
+          <div class="question-group">
+            <h2>Ограничения</h2>
+            <p class="muted">Отметьте, чего в составе быть не должно.</p>
             <div id="wiz-avoidances-chips" class="chip-grid"></div>
             <p id="wiz-avoidance-note" class="helper-note hidden"></p>
           </div>
@@ -93,10 +99,8 @@
 
         <!-- Step 3: Owned Products -->
         <div id="wizard-step-3" class="wizard-step hidden">
-          <p class="muted">Добавьте средства, которые уже есть дома — мы учтём их в рутине и не будем закладывать на них бюджет. Этот шаг можно пропустить.</p>
-
           <div class="inline-actions">
-            <button type="button" id="wiz-open-add-modal-btn" class="btn-secondary">+ Добавить средство</button>
+            <button type="button" id="wiz-open-add-modal-btn" class="btn-secondary">Добавить средство</button>
           </div>
 
           <div id="wiz-owned-list" class="stack-sm"></div>
@@ -105,13 +109,12 @@
         <!-- Step 4: Budget & Complexity -->
         <div id="wizard-step-4" class="wizard-step hidden">
           <div class="field-block">
-            <span class="field-label">Сложность рутины</span>
-            <p class="muted small">Дополнительные шаги не добавляются автоматически, если вы выбрали минимальный уход.</p>
-            <div id="wiz-complexity-grid" class="complexity-grid"></div>
+            <span class="field-label">Сколько шагов</span>
+                        <div id="wiz-complexity-grid" class="complexity-grid"></div>
           </div>
 
           <div class="field-block">
-            <label for="wiz-budget-input" class="field-label">Ориентировочный бюджет на докупку (<span class="currency-unit-text">₸</span>)</label>
+            <label for="wiz-budget-input" class="field-label">Бюджет на покупки, <span class="currency-unit-text">₸</span></label>
             <div class="budget-row">
               <input type="number" id="wiz-budget-input" aria-describedby="wiz-budget-input-hint" min="0" step="500" value="30000" />
               <div id="wiz-budget-presets" class="chip-grid"></div>
@@ -123,6 +126,7 @@
 
         <div class="wizard-footer">
           <button type="button" id="wizard-back-btn" class="btn-secondary">Назад</button>
+          <button type="button" id="wizard-goto-chat-btn" class="btn-ghost">Описать словами</button>
           <div class="wizard-footer-right">
             <button type="button" id="wizard-skip-btn" class="btn-ghost hidden">Пропустить</button>
             <button type="button" id="wizard-next-btn" class="btn-primary">Далее</button>
@@ -130,162 +134,109 @@
         </div>
       </div>
 
-      <!-- Active Routine Dashboard -->
-      <div id="routine-dashboard" class="stack-lg hidden">
-        <!-- Incomplete Routine Alert (only when budget is insufficient) -->
+      <!-- Care plan -->
+      <div id="routine-dashboard" class="plan hidden">
+        <header class="plan-head">
+          <div>
+            <h1 id="routine-summary-text"></h1>
+            <p id="plan-remaining" class="lead"></p>
+          </div>
+          <div class="inline-actions">
+            <button type="button" id="copy-shopping-list" class="btn-primary">Скопировать список</button>
+            <button type="button" id="edit-wizard-btn" class="btn-secondary">Изменить анкету</button>
+          </div>
+        </header>
+
+        <div class="budget-meter" aria-hidden="true"><div id="budget-meter-fill" class="budget-meter-fill"></div></div>
+
+        <div class="plan-tools">
+          <details class="budget-edit">
+            <summary>Изменить бюджет</summary>
+            <div class="rebalance-controls">
+              <label for="live-budget-input" class="sr-only">Новый бюджет</label>
+              <input type="number" id="live-budget-input" aria-describedby="live-budget-input-hint" min="0" step="500" />
+              <button type="button" id="rebalance-btn" class="btn-primary">Пересчитать</button>
+            </div>
+            <p class="helper-note" aria-live="polite" id="live-budget-input-hint"></p>
+          </details>
+          <button type="button" id="open-catalog-btn" class="btn-link">Открыть каталог</button>
+          <button type="button" id="save-guest-plan" class="btn-link hidden">Сохранить в аккаунте</button>
+        </div>
+
         <div id="incomplete-alert" class="alert alert-warning hidden" role="alert">
-          <div class="alert-title">Неполный набор — бюджета недостаточно для всех базовых шагов</div>
+          <div class="alert-title">Бюджета не хватило на все базовые шаги</div>
           <p id="incomplete-missing-text"></p>
           <ul id="incomplete-solutions-list" class="clean-list"></ul>
         </div>
-
-        <!-- Strategy & 3 Core Questions Summary -->
-        <div class="card">
-          <div class="card-head-row">
-            <div>
-              <h2>Ваш план ухода</h2>
-              <p id="routine-summary-text" class="strategy-text"></p>
-            </div>
-            <div class="inline-actions">
-              <button type="button" id="copy-shopping-list" class="btn-primary">Скопировать покупки</button>
-              <button type="button" id="open-catalog-btn" class="btn-secondary">Каталог</button>
-              <button type="button" id="edit-wizard-btn" class="btn-secondary">Изменить анкету</button>
-            </div>
-          </div>
-
-          <div class="budget-meter" aria-hidden="true"><div id="budget-meter-fill" class="budget-meter-fill"></div></div>
-          <button id="save-guest-plan" type="button" class="btn-link hidden">Сохранить план в аккаунте</button>
-          <div id="plan-notices" class="stack-xs"></div>
-          <details class="plan-breakdown"><summary>Подробнее о расходах</summary>
-          <div class="answer-grid">
-            <div class="answer-box">
-              <span class="answer-label">Что нужно докупить</span>
-              <strong id="sum-buy-cost" class="answer-value">0 ₸</strong>
-              <span id="sum-buy-sub" class="answer-sub">разовая покупка</span>
-            </div>
-            <div class="answer-box">
-              <span class="answer-label">Что уже есть</span>
-              <strong id="sum-owned-count" class="answer-value answer-green">0 средств</strong>
-              <span id="sum-owned-sub" class="answer-sub">исключено из новых трат</span>
-            </div>
-            <div class="answer-box">
-              <span class="answer-label">Ориентир бюджета</span>
-              <strong id="sum-budget-cap" class="answer-value">0 ₸</strong>
-              <span id="sum-monthly-sub" class="answer-sub">~0 ₸ / мес (приблизительно)</span>
-            </div>
-          </div>
-
-          </details>
-          <!-- Calm inline budget adjustment -->
-          <div class="rebalance-bar">
-            <div class="rebalance-top">
-              <label for="live-budget-input" class="field-label" style="margin:0;">Скорректировать бюджет (<span class="currency-unit-text">₸</span>)</label>
-              <span id="fx-disclosure-inline" class="helper-note" style="margin:0;"></span>
-            </div>
-            <div class="rebalance-controls">
-              <input type="number" id="live-budget-input" aria-describedby="live-budget-input-hint" min="0" step="500" aria-label="Новый бюджет" />
-              <button type="button" id="rebalance-btn" class="btn-secondary">Пересчитать</button>
-            </div>
-            <p class="helper-note" aria-live="polite" id="live-budget-input-hint"></p>
-            <div id="budget-diff-box" class="diff-box hidden">
-              <div class="diff-box-head">
-                <strong>Что изменилось после перерасчёта</strong>
-                <button type="button" id="hide-diff-btn" class="btn-link">Скрыть</button>
-              </div>
-              <div id="budget-diff-list" class="stack-xs"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Unresolved owned items warning -->
+        <div id="plan-notices" class="notices"></div>
         <div id="unresolved-owned-alert" class="alert alert-warning hidden">
-          <div class="alert-title">Средства, требующие подтверждения категории</div>
+          <div class="alert-title">Уточните категорию этих средств</div>
           <ul id="unresolved-owned-list" class="clean-list"></ul>
         </div>
-
-        <!-- Daily Sequence -->
-        <div class="card">
-          <div class="card-head-row">
-            <h3>Порядок использования</h3>
-            <span class="muted small">Что и когда применять</span>
+        <div id="budget-diff-box" class="diff-box hidden">
+          <div class="diff-box-head">
+            <h2>Что изменилось</h2>
+            <button type="button" id="hide-diff-btn" class="btn-link">Скрыть</button>
           </div>
-          <div id="schedule-tabs" class="chip-grid" role="group" aria-label="Период ухода"></div><div id="schedule-sections"></div>
+          <div id="budget-diff-list"></div>
         </div>
 
-        <!-- Routine Cards -->
-        <div class="stack-md">
-          <div class="card-head-row">
-            <h3>Средства в вашей рутине</h3>
-            <div class="filter-pills" id="routine-filter-pills">
+        <section class="plan-section" aria-labelledby="order-title">
+          <div class="section-head">
+            <h2 id="order-title">Порядок ухода</h2>
+            <div id="schedule-tabs" class="segmented" role="group" aria-label="Период ухода"></div>
+          </div>
+          <div id="schedule-sections"></div>
+        </section>
+
+        <section class="plan-section" aria-labelledby="list-title">
+          <div class="section-head">
+            <h2 id="list-title">Список средств</h2>
+            <div class="segmented" id="routine-filter-pills" role="group" aria-label="Фильтр списка">
               <button type="button" class="pill active" data-rfilter="all">Все</button>
-              <button type="button" class="pill" data-rfilter="recommended">Нужно купить</button>
+              <button type="button" class="pill" data-rfilter="recommended">Купить</button>
               <button type="button" class="pill" data-rfilter="owned">Уже есть</button>
             </div>
           </div>
-          <div id="routine-cards-grid" class="routine-grid"></div>
-        </div>
+          <div id="routine-cards-grid"></div>
+        </section>
 
-        <!-- Interactions & Notices (only shown if relevant) -->
-        <div id="compatibility-card" class="card hidden">
-          <h3>Удачные сочетания</h3>
-          <div id="compatibility-content" class="stack-sm"></div>
-        </div>
+        <section id="compatibility-card" class="plan-section hidden">
+          <h2>Хорошо сочетается</h2>
+          <div id="compatibility-content"></div>
+        </section>
       </div>
     </section>
 
     <!-- ==================== VIEW 2: МОЯ ПОЛКА ==================== -->
     <section id="view-shelf" class="view hidden" aria-label="Моя полка">
-      <div class="card">
-        <div class="card-head-row">
-          <div>
-            <h2>Моя полка</h2>
-            <p class="muted">Средства со статусом «Использую» учитываются в рутине без повторных расходов, а «Не подошёл» исключаются из новых рекомендаций.</p>
-          </div>
-          <button type="button" id="shelf-add-btn" class="btn-primary">+ Добавить средство</button>
+      <header class="plan-head">
+        <div>
+          <h1>Моя полка</h1>
+          <p class="lead">Средства, которые у вас уже есть, войдут в план бесплатно. То, что не подошло, мы больше не предложим.</p>
         </div>
-
-        <div class="filter-pills" id="shelf-filter-pills" role="tablist" aria-label="Фильтр полки">
-          <button type="button" class="pill active" data-sfilter="using">Уже есть</button>
-          <button type="button" class="pill" data-sfilter="wishlist">Хочу купить</button>
-          <button type="button" class="pill" data-sfilter="finished">Закончился</button>
-          <button type="button" class="pill" data-sfilter="disliked">Не подошёл</button>
-          <button type="button" class="pill" data-sfilter="all">Вся история</button>
-        </div>
-
-        <div id="shelf-items-list" class="stack-md" style="margin-top: 16px;"></div>
+        <button type="button" id="shelf-add-btn" class="btn-primary">Добавить средство</button>
+      </header>
+      <div class="segmented" id="shelf-filter-pills" role="group" aria-label="Фильтр полки">
+        <button type="button" class="pill active" data-sfilter="using">Уже есть</button>
+        <button type="button" class="pill" data-sfilter="wishlist">Хочу купить</button>
+        <button type="button" class="pill" data-sfilter="finished">Закончилось</button>
+        <button type="button" class="pill" data-sfilter="disliked">Не подошло</button>
+        <button type="button" class="pill" data-sfilter="all">Всё</button>
       </div>
+      <div id="shelf-items-list"></div>
     </section>
 
-    <!-- ==================== VIEW 3: ИИ-АССИСТЕНТ ==================== -->
-    <section id="view-chat" class="view hidden" aria-label="ИИ-ассистент">
-      <div class="card chat-shell">
-        <div class="chat-header">
-          <div class="chat-header-identity">
-            <span class="assistant-avatar avatar-md" aria-hidden="true">
-              <svg viewBox="0 0 40 40" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="20" cy="20" r="20" fill="#255243"/>
-                <path d="M20 9C15.5 14 13 18.2 13 22.2C13 26.2 16.1 29.2 20 29.2C23.9 29.2 27 26.2 27 22.2C27 18.2 24.5 14 20 9Z" fill="#E8F1ED"/>
-                <path d="M20 13.5V27.5" stroke="#255243" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M20 20.5L23.5 17.5" stroke="#255243" stroke-width="1.5" stroke-linecap="round"/>
-                <circle cx="28.5" cy="12" r="3.2" fill="#C26643"/>
-              </svg>
-            </span>
-            <div>
-              <h2>Ассистент RoutineMatch AI</h2>
-              <p id="chat-status-banner" class="muted small">Проверка состояния модели...</p>
-            </div>
+    <!-- ==================== VIEW 3: АССИСТЕНТ ==================== -->
+    <section id="view-chat" class="view hidden" aria-label="Ассистент">
+      <div class="chat-shell">
+        <header class="chat-header">
+          <div>
+            <h1>Ассистент</h1>
+            <p id="chat-status-banner" class="muted"></p>
           </div>
-          <button type="button" id="chat-clear-btn" class="btn-ghost">Очистить диалог</button>
-        </div>
-
-        <div id="chat-quick-prompts" class="chip-grid chat-prompts">
-          <button type="button" class="chip" data-prompt="Подбери базовый уход для лица, тела, рук и мочалку на 25 000 ₸">Набор на 25 000 ₸ + мочалка</button>
-          <button type="button" class="chip" data-prompt="Чего не хватает в моей рутине? Дай советы по уходу">Чего не хватает + советы</button>
-          <button type="button" class="chip" data-prompt="Сделай дешевле">Сделай дешевле</button>
-          <button type="button" class="chip" data-prompt="Добавь мочалку для душа">Добавь мочалку</button>
-          <button type="button" class="chip" data-prompt="Хочу меньше шагов">Хочу меньше шагов</button>
-          <button type="button" class="chip" data-prompt="У меня уже есть этот крем">У меня уже есть этот крем</button>
-        </div>
+          <button type="button" id="chat-clear-btn" class="btn-link">Очистить диалог</button>
+        </header>
 
         <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
 
@@ -294,6 +245,13 @@
           <button type="button" id="chat-retry-btn" class="btn-secondary">Повторить</button>
         </div>
 
+        <div id="chat-quick-prompts" class="chip-grid chat-prompts">
+          <button type="button" class="chip" data-prompt="Подбери базовый уход для лица, тела, рук и мочалку на 25 000 ₸">Набор на 25 000 ₸</button>
+          <button type="button" class="chip" data-prompt="Чего не хватает в моей рутине? Дай советы по уходу">Чего не хватает?</button>
+          <button type="button" class="chip" data-prompt="Сделай дешевле">Сделай дешевле</button>
+          <button type="button" class="chip" data-prompt="Добавь мочалку для душа">Добавь мочалку</button>
+          <button type="button" class="chip" data-prompt="Хочу меньше шагов">Меньше шагов</button>
+        </div>
         <form id="chat-form" class="chat-composer">
           <label for="chat-input" class="sr-only">Сообщение ассистенту</label>
           <textarea
@@ -308,45 +266,40 @@
 
     <!-- ==================== VIEW 4: ПРОФИЛЬ ==================== -->
     <section id="view-profile" class="view hidden" aria-label="Профиль">
-      <div class="card stack-lg">
-        <div class="card-head-row">
-          <div>
-            <h2>Ваш профиль</h2>
-            <p class="muted">Имя, фото и сохранённые предпочтения автоматически восстанавливаются после перезагрузки.</p>
-          </div>
-          <button type="button" id="profile-edit-wizard-btn" class="btn-primary">Редактировать анкету</button>
-        </div>
+      <div class="profile">
+        <header class="plan-head">
+          <h1>Профиль</h1>
+        </header>
 
-        <!-- Personal Account Card (Login / Mode / Logout) -->
-        <div id="profile-account-card" class="subcard account-card"></div>
-
-        <!-- User Name & Avatar Identity Block -->
-        <div class="subcard identity-card">
-          <div class="identity-avatar-col">
-            <div id="profile-avatar-preview" class="avatar avatar-lg" aria-label="Аватар пользователя">Я</div>
-            <input type="file" id="avatar-file-input" class="hidden" accept="image/png,image/jpeg,image/webp" />
-          </div>
-          <div class="identity-info-col stack-sm">
-            <div class="field-block">
-              <label for="profile-name-input" class="field-label">Имя в профиле</label>
-              <div class="inline-form">
-                <input type="text" id="profile-name-input" maxlength="60" placeholder="Как к вам обращаться? (необязательно)" />
-                <button type="button" id="profile-save-name-btn" class="btn-secondary">Сохранить имя</button>
-              </div>
+        <section class="identity-card" aria-label="Имя и фото">
+          <div id="profile-avatar-preview" class="avatar avatar-lg" aria-label="Аватар пользователя">Я</div>
+          <input type="file" id="avatar-file-input" class="hidden" accept="image/png,image/jpeg,image/webp" />
+          <div class="identity-info-col">
+            <label for="profile-name-input" class="field-label">Имя</label>
+            <div class="inline-form">
+              <input type="text" id="profile-name-input" maxlength="60" placeholder="Как к вам обращаться" />
+              <button type="button" id="profile-save-name-btn" class="btn-secondary">Сохранить</button>
             </div>
             <div class="inline-actions">
-              <button type="button" id="avatar-upload-btn" class="btn-secondary btn-sm">Загрузить фото</button>
-              <button type="button" id="avatar-delete-btn" class="btn-ghost btn-sm danger-text hidden">Удалить фото</button>
-              <span class="muted small">Поддерживаются PNG, JPG, WebP с обрезкой 1:1. Без фото показываются инициалы.</span>
+              <button type="button" id="avatar-upload-btn" class="btn-link">Загрузить фото</button>
+              <button type="button" id="avatar-delete-btn" class="btn-link danger-text hidden">Удалить фото</button>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div id="profile-summary-body" class="stack-md"></div>
+        <section id="profile-account-card" class="plan-section account-card" aria-label="Аккаунт"></section>
+
+        <section class="plan-section">
+          <div class="section-head">
+            <h2>Анкета</h2>
+            <button type="button" id="profile-edit-wizard-btn" class="btn-secondary">Изменить</button>
+          </div>
+          <div id="profile-summary-body"></div>
+        </section>
 
         <div class="profile-actions-row">
-          <button type="button" id="profile-rebuild-btn" class="btn-secondary">Пересобрать рутину по профилю</button>
-          <button type="button" id="profile-reset-btn" class="btn-ghost danger-text">Сбросить все локальные данные</button>
+          <button type="button" id="profile-rebuild-btn" class="btn-secondary">Собрать план заново</button>
+          <button type="button" id="profile-reset-btn" class="btn-link danger-text">Сбросить все данные</button>
         </div>
       </div>
     </section>
@@ -355,7 +308,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <span id="footer-fx-note" class="muted small"></span>
-      <button type="button" id="open-demo-modal-btn" class="btn-link">Режим демонстрации и диагностики</button>
+      <button type="button" id="open-demo-modal-btn" class="btn-link">Демо и диагностика</button>
     </div>
   </footer>
 
@@ -365,18 +318,17 @@
     <div class="modal-panel modal-panel-wide">
       <div class="modal-head">
         <div>
-          <h3 id="add-modal-title">Каталог и добавление средства</h3>
-          <p class="muted small">Ищите по названию, бренду и цене, смотрите карточки товаров или добавляйте своё средство вручную.</p>
+          <h2 id="add-modal-title">Каталог</h2>
         </div>
         <button type="button" class="icon-close" data-close-modal="add-product-modal" aria-label="Закрыть">&times;</button>
       </div>
 
       <div class="modal-body stack-md">
         <div class="field-block">
-          <label for="add-search-input" class="field-label">Поиск в каталоге или добавление своего средства</label>
+          <label for="add-search-input" class="sr-only">Поиск по каталогу или название своего средства</label>
           <div class="inline-form">
-            <input type="text" id="add-search-input" placeholder="Например: CeraVe, Proraso, Dior Sauvage или название своей баночки" />
-            <button type="button" id="add-check-btn" class="btn-secondary">Проверить / Своё</button>
+            <input type="text" id="add-search-input" placeholder="Название или бренд" />
+            <button type="button" id="add-check-btn" class="btn-secondary">Добавить своё</button>
           </div>
         </div>
 
@@ -478,7 +430,7 @@
     <div class="modal-backdrop" data-close-modal="avatar-crop-modal"></div>
     <div class="modal-panel modal-panel-sm">
       <div class="modal-head">
-        <h3 id="crop-modal-title">Обрезка фотографии профиля</h3>
+        <h2 id="crop-modal-title">Обрезка фотографии профиля</h2>
         <button type="button" class="icon-close" data-close-modal="avatar-crop-modal" aria-label="Закрыть">&times;</button>
       </div>
       <div class="modal-body stack-md">
@@ -504,7 +456,7 @@
     <div class="modal-backdrop" data-close-modal="replace-modal"></div>
     <div class="modal-panel">
       <div class="modal-head">
-        <h3 id="replace-modal-title">Заменить средство</h3>
+        <h2 id="replace-modal-title">Заменить средство</h2>
         <button type="button" class="icon-close" data-close-modal="replace-modal" aria-label="Закрыть">&times;</button>
       </div>
       <div class="modal-body stack-md">
@@ -519,7 +471,7 @@
     <div class="modal-backdrop" data-close-modal="edit-shelf-modal"></div>
     <div class="modal-panel">
       <div class="modal-head">
-        <h3 id="edit-shelf-title">Редактировать средство</h3>
+        <h2 id="edit-shelf-title">Редактировать средство</h2>
         <button type="button" class="icon-close" data-close-modal="edit-shelf-modal" aria-label="Закрыть">&times;</button>
       </div>
       <form id="edit-shelf-form" class="modal-body stack-sm">
@@ -577,10 +529,9 @@
     <div class="modal-backdrop" id="auth-modal-backdrop"></div>
     <div class="modal-panel auth-panel">
       <div class="auth-brand-row">
-        <span class="brand-mark" aria-hidden="true">RM</span>
         <div>
-          <h3 id="auth-modal-title">Личный аккаунт RoutineMatch AI</h3>
-          <p class="muted small">Ваш профиль, полка, рутина и диалог с ИИ-ассистентом сохраняются приватно в вашем аккаунте.</p>
+          <h2 id="auth-modal-title">Аккаунт</h2>
+          <p class="muted">План, полка и диалог сохранятся в вашем аккаунте.</p>
         </div>
       </div>
 
@@ -606,8 +557,8 @@
           <input type="password" id="reg-password" minlength="6" maxlength="128" placeholder="Придумайте пароль" required autocomplete="new-password" />
         </div>
         <div class="field-block">
-          <span class="field-label">Вариант профиля при регистрации</span>
-          <p class="muted small" style="margin:0 0 6px;">Влияет на стартовые категории; универсальные средства всегда доступны, а режим можно поменять в любой момент.</p>
+          <span class="field-label">Вариант профиля</span>
+          <p class="muted small">Влияет только на стартовые категории, его можно сменить позже.</p>
           <div id="reg-gender-cards" class="gender-profile-grid" role="radiogroup" aria-label="Вариант профиля">
             <button type="button" class="gender-card" data-gprofile="male" aria-pressed="false">
               <strong>Мужской</strong>
@@ -640,7 +591,7 @@
       </form>
 
       <div class="auth-footer">
-        <button type="button" id="auth-guest-btn" class="btn-link">Продолжить без аккаунта (гостевой режим)</button>
+        <button type="button" id="auth-guest-btn" class="btn-link">Продолжить без аккаунта</button>
       </div>
     </div>
   </div>
@@ -650,7 +601,7 @@
     <div class="modal-backdrop" data-close-modal="demo-modal"></div>
     <div class="modal-panel">
       <div class="modal-head">
-        <h3 id="demo-modal-title">Режим демонстрации и диагностики</h3>
+        <h2 id="demo-modal-title">Режим демонстрации и диагностики</h2>
         <button type="button" class="icon-close" data-close-modal="demo-modal" aria-label="Закрыть">&times;</button>
       </div>
       <div class="modal-body stack-md">

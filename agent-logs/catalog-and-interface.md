@@ -7,3 +7,9 @@ The audit found stale cached assets, a medicated shampoo in an empty questionnai
 A first version allowed salicylic acid for the face when only dandruff was mentioned. The rule now depends on the area of use. Card spacing was set with a grid gap that Chromium ignores inside `<details>`, which a screenshot revealed; margins replaced it.
 
 Checked with pytest, the 20-case benchmark and Chromium at 1200 and 375 px. The assistant's Ollama replies were not retested after the prompt change.
+
+## Second pass: interface 3.0
+
+The owner reported that the first pass looked unchanged and asked for a different, minimal style. Claude rewrote the markup, the rendering code and the stylesheet. Screenshots led to several fixes: the footer bar cut through wizard cards, shelf labels overlapped on phones, and the replacement dialog squeezed its text into a narrow column.
+
+Checked with pytest, the 20-case benchmark and Chromium at 1280 and 375 px: questionnaire, plan, replacement, pinning, dislikes, budget editor, shelf, catalog, chat without a model, profile and reload. Not checked: Safari, Firefox and replies from a running Ollama model.

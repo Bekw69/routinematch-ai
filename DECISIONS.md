@@ -109,3 +109,10 @@ This log records key technical decisions made during the development of **Routin
 - Cover budget steps by tier: essentials, supporting steps, extras. Equal weights previously let a deodorant and a lip balm displace sunscreen at 15 000 KZT.
 - Require a stated concern for ketoconazole, zinc pyrithione, benzoyl peroxide and salicylic acid. A larger budget used to select a ketoconazole shampoo for an empty questionnaire.
 - Serve the interface with `Cache-Control: no-cache` and ETag. Browsers were showing an outdated version after an update.
+
+## 2026-12-20 · Interface 3.0
+
+- Replace the beige and green card layout with a white page where only products carry colour. The earlier polish kept the same structure, and the project owner saw no real difference.
+- Draw packaging as inline SVG from category, volume and name. Most catalog items have no photo we may use, and mixed user photos made lists look uneven. The drawings show the product type and do not imitate real packs.
+- Ship Onest (OFL) with the app instead of loading it from a font CDN, so the interface works offline and sends no requests to third parties.
+- Open on a start screen with a sample shelf instead of the questionnaire, so a new user sees the result first.
