@@ -13,28 +13,29 @@
   <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
     <linearGradient id="pack-shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".18" stop-color="#fff" stop-opacity=".38"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient>
   </defs></svg>
+  <a id="skip-link" class="skip-link" href="#main">Перейти к содержанию</a>
   <header class="topbar">
     <div class="topbar-inner">
       <button type="button" class="brand" id="brand-home" aria-label="MySelfCare, на главную">MySelfCare</button>
 
-      <nav class="main-nav" role="tablist" aria-label="Основные разделы">
-        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="today">
+      <nav class="main-nav" aria-label="Основные разделы">
+        <button type="button" class="nav-tab" data-view="today">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16V20H4zM4 10.500h16M8 4v4M16 4v4M9 15l2.200 2.200L15.500 13"/></svg>
           <span>Сегодня</span>
         </button>
-        <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-view="routine">
+        <button type="button" class="nav-tab active" data-view="routine">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20v-8h4v8M7 12V9h2v3M13 20v-5.500h6V20"/></svg>
           <span>План</span>
         </button>
-        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="shelf">
+        <button type="button" class="nav-tab" data-view="shelf">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M4 11h16M4 19h16M8 11V7h3v4M14 19v-4h3v4"/></svg>
           <span>Полка</span>
         </button>
-        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="chat">
+        <button type="button" class="nav-tab" data-view="chat">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 17h-7l-4.500 3.500V17H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 5Z"/></svg>
           <span>Ассистент</span>
         </button>
-        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="profile">
+        <button type="button" class="nav-tab" data-view="profile">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg>
           <span>Профиль</span>
         </button>
@@ -46,7 +47,7 @@
     </div>
   </header>
 
-  <main class="container">
+  <main id="main" class="container">
     <div id="global-toast" class="toast hidden" role="status" aria-live="polite"></div>
 
     <!-- ==================== VIEW 0: СЕГОДНЯ ==================== -->
@@ -238,13 +239,13 @@
           <div class="section-head">
             <h2 id="list-title">Список средств</h2>
             <div class="segmented" id="routine-filter-pills" role="group" aria-label="Фильтр списка">
-              <button type="button" class="pill active" data-rfilter="all">Все</button>
-              <button type="button" class="pill" data-rfilter="recommended">Купить</button>
-              <button type="button" class="pill" data-rfilter="owned">Уже есть</button>
+              <button type="button" class="pill active" aria-pressed="true" data-rfilter="all">Все</button>
+              <button type="button" class="pill" aria-pressed="false" data-rfilter="recommended">Купить</button>
+              <button type="button" class="pill" aria-pressed="false" data-rfilter="owned">Уже есть</button>
             </div>
           </div>
           <div id="routine-cards-grid"></div>
-          <p class="price-note">Цены ориентировочные, проверьте их в магазине.</p>
+          <p class="price-note" data-price-note></p>
         </section>
 
         <details id="compatibility-card" class="fold hidden">
@@ -264,10 +265,10 @@
         <button type="button" id="shelf-add-btn" class="btn-primary">Добавить средство</button>
       </header>
       <div class="segmented" id="shelf-filter-pills" role="group" aria-label="Фильтр полки">
-        <button type="button" class="pill active" data-sfilter="using">Уже есть</button>
-        <button type="button" class="pill" data-sfilter="wishlist">Хочу купить</button>
-        <button type="button" class="pill" data-sfilter="finished">Закончилось</button>
-        <button type="button" class="pill" data-sfilter="disliked">Не подошло</button>
+        <button type="button" class="pill active" aria-pressed="true" data-sfilter="using">Уже есть</button>
+        <button type="button" class="pill" aria-pressed="false" data-sfilter="wishlist">Хочу купить</button>
+        <button type="button" class="pill" aria-pressed="false" data-sfilter="finished">Закончилось</button>
+        <button type="button" class="pill" aria-pressed="false" data-sfilter="disliked">Не подошло</button>
       </div>
       <div id="shelf-cabinet"></div>
       <div id="shelf-items-list"></div>
@@ -338,8 +339,12 @@
           </div>
           <div class="inline-actions">
             <button type="submit" class="btn-primary">Сохранить</button>
+            <button type="button" id="profile-cancel-btn" class="btn-ghost">Отмена</button>
+          </div>
+          <div class="inline-actions">
             <button type="button" id="avatar-upload-btn" class="btn-ghost">Загрузить фото</button>
             <button type="button" id="avatar-delete-btn" class="btn-ghost danger-text hidden">Удалить фото</button>
+            <span class="helper-note">Фото сохраняется сразу.</span>
           </div>
         </form>
 
@@ -530,6 +535,7 @@
             <button type="button" id="cat-reset-filters-btn" class="btn-link hidden">Сбросить фильтры</button>
           </div>
 
+          <p class="small muted" data-price-note></p>
           <div id="add-catalog-list" class="catalog-visual-grid"></div>
 
           <div class="catalog-more-wrap">
@@ -667,6 +673,20 @@
         <button type="button" class="icon-close" data-close-modal="photos-modal" aria-label="Закрыть">&times;</button>
       </div>
       <div id="photos-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: UNSAVED PROFILE ==================== -->
+  <div id="leave-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="leave-title">
+    <div class="modal-backdrop" data-close-modal="leave-modal"></div>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-head"><h2 id="leave-title">Сохранить изменения?</h2></div>
+      <p>Вы изменили имя или «О себе» и ещё не сохранили.</p>
+      <div class="leave-actions">
+        <button type="button" id="leave-save-btn" class="btn-primary">Сохранить</button>
+        <button type="button" id="leave-drop-btn" class="btn-secondary">Не сохранять</button>
+        <button type="button" class="btn-ghost" data-close-modal="leave-modal">Остаться</button>
+      </div>
     </div>
   </div>
 
@@ -815,7 +835,7 @@
 
       <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
         <button type="button" class="auth-tab active" data-auth-tab="register" role="tab" aria-selected="true">Регистрация</button>
-        <button type="button" class="auth-tab" data-auth-tab="login" role="tab" aria-selected="false">Вход</button>
+        <button type="button" class="auth-tab" data-auth-tab="login" role="tab" aria-selected="false" tabindex="-1">Вход</button>
       </div>
 
       <div id="auth-error-box" class="alert alert-danger hidden" role="alert"></div>
@@ -918,6 +938,7 @@
   <script src="/static/cabinet.js"></script>
   <script src="/static/today.js"></script>
   <script src="/static/tools.js"></script>
+  <script src="/static/navigation.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

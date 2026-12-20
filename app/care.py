@@ -76,7 +76,7 @@ def streak(complete_days: set[str], today: date) -> int:
     return count
 
 
-def _parse_day(value: Optional[str]) -> Optional[date]:
+def parse_day(value: Optional[str]) -> Optional[date]:
     try:
         return date.fromisoformat((value or "")[:10])
     except ValueError:
@@ -96,7 +96,7 @@ def forecast(item: dict[str, Any], marks: list[dict[str, Any]], today: date) -> 
     Days without any mark count as ordinary use. On days when the tracker was used,
     a daily face or teeth product counts only as often as it was marked.
     """
-    opened, supply = _parse_day(item.get("opened_date")), item.get("estimated_days_supply")
+    opened, supply = parse_day(item.get("opened_date")), item.get("estimated_days_supply")
     if not opened:
         return {"missing": "opened_date"}
     expires = _add_months(opened, int(item["pao_months"])) if item.get("pao_months") else None
@@ -145,8 +145,23 @@ def _spf(name: str) -> int:
     return int(found[1]) if found else 0
 
 
+def estimated_monthly(items: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    """What the products in use cost per 30 days by estimate. Products without a price or supply are counted, not guessed."""
+    costs = [monthly_cost(it.get("price_usd"), it.get("estimated_days_supply")) for it in items]
+    known = [c for c in costs if c is not None]
+    return {"total_usd": round(sum(known), 4), "counted": len(known), "skipped": len(costs) - len(known)}
+
+
+def best_saving(analogs: Iterable[dict[str, Any]]) -> float:
+    """The largest monthly saving among the analogues the user is shown."""
+    return max((a["monthly_saving_usd"] for a in analogs), default=0.0)
+
+
 def rank_analogs(reference: dict[str, Any], candidates: Iterable[Product], limit: int = 4) -> list[dict[str, Any]]:
-    """Products of the same type that cost less per month and share ingredients or purpose."""
+    """Products of the same type that cost less per month and share ingredients or purpose.
+
+    The most alike come first. The one that saves the most is always in the list, so "up to" can be reached.
+    """
     base = monthly_cost(reference.get("price_usd"), reference.get("estimated_days_supply"))
     if base is None:
         return []
@@ -176,7 +191,12 @@ def rank_analogs(reference: dict[str, Any], candidates: Iterable[Product], limit
             "monthly_saving_usd": round(base - cost, 4),
         })
     found.sort(key=lambda a: (-round(a["similarity"], 1), -a["monthly_saving_usd"]))
-    return found[:limit]
+    top = found[:limit]
+    if found:
+        cheapest = max(found, key=lambda a: a["monthly_saving_usd"])
+        if cheapest not in top:
+            top[-1] = cheapest
+    return top
 
 
 def purchase_saving(old_item: dict[str, Any], price_usd: float, days_supply: Optional[int]) -> float:

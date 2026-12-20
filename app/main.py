@@ -60,8 +60,11 @@ from app.currency import (
 from app.care import (
     SOON_DAYS,
     active_items,
+    best_saving,
+    estimated_monthly,
     forecast,
     period_complete,
+    parse_day,
     periods_for,
     purchase_saving,
     rank_analogs,
@@ -1277,12 +1280,12 @@ def get_today(
     done_today = {(m["period"], m["item_id"]) for m in marks if m["day"] == day.isoformat()}
     week = [day - timedelta(days=i) for i in range(6, -1, -1)]
     ends = []
-    saving = 0.0
-    for it in (i for i in shelf if i["status"] == "using"):
-        best = _find_analogs(it, store, ws_id, limit=1)
-        saving += best[0]["monthly_saving_usd"] if best else 0.0
+    using = [it for it in shelf if it["status"] == "using"]
+    for it in using:
+        # The same list that "Варианты" opens, so the summary never disagrees with it.
         ends.append({"item_id": it["id"], **forecast(it, marks, day),
-                     "analog_saving_usd": best[0]["monthly_saving_usd"] if best else 0.0})
+                     "analog_saving_usd": best_saving(_find_analogs(it, store, ws_id))})
+    saving = sum(e["analog_saving_usd"] for e in ends)
     ends.sort(key=lambda e: e.get("days_left", 10**6))
     return {
         "day": day.isoformat(),
@@ -1300,7 +1303,8 @@ def get_today(
         "streak": streak({f["day"] for f in finished}, day),
         "soon_days": SOON_DAYS,
         "ends": ends,
-        "spending": {**spending(store.list_purchases(ws_id), day), "possible_saving_usd": round(saving, 4)},
+        "spending": {**spending(store.list_purchases(ws_id), day), "possible_saving_usd": round(saving, 4),
+                     "estimate": estimated_monthly(using)},
     }
 
 
@@ -1571,13 +1575,13 @@ def get_diary(
     """Entries with the products opened shortly before them, which helps to notice a connection."""
     store = _get_store()
     ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
-    shelf = [it for it in store.list_shelf_items(ws_id) if it["opened_date"]]
+    opened = [(it, parse_day(it["opened_date"])) for it in store.list_shelf_items(ws_id)]
     entries = store.list_diary(ws_id)
     for entry in entries:
         day = date.fromisoformat(entry["day"])
         entry["new_products"] = [
-            it["name"] for it in shelf
-            if it["domain"] in ("skincare", "makeup", "grooming") and 0 <= (day - date.fromisoformat(it["opened_date"][:10])).days <= 14
+            it["name"] for it, start in opened
+            if start and it["domain"] in ("skincare", "makeup", "grooming") and 0 <= (day - start).days <= 14
         ]
     return {"entries": entries}
 

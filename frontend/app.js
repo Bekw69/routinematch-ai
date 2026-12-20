@@ -3,6 +3,7 @@
 const WORKSPACE_STORAGE_KEY = "routinematch_workspace_id";
 const AUTH_TOKEN_STORAGE_KEY = "routinematch_auth_token";
 const GUEST_MODE_STORAGE_KEY = "routinematch_guest_mode";
+const LOGGED_OUT_KEY = "myselfcare_logged_out";
 
 function getWorkspaceId() {
   let id = localStorage.getItem(WORKSPACE_STORAGE_KEY);
@@ -200,6 +201,11 @@ function showToast(text) {
   el.classList.remove("hidden");
   clearTimeout(showToast._timer);
   showToast._timer = setTimeout(() => el.classList.add("hidden"), 3200);
+}
+
+function pressPill(btn, active) {
+  btn.classList.toggle("active", active);
+  btn.setAttribute("aria-pressed", String(active));
 }
 
 function toggleInArray(arr, value) {
@@ -449,13 +455,14 @@ async function init() {
     document.getElementById("fx-note").textContent = state.fxDisclosure;
     populateCategorySelects();
     bindEvents();
+    bindNavigation();
     bindTodayEvents();
     bindToolEvents();
 
     state.wizardOpen = false;
-    renderAll();
-    if (state.activeView !== homeView()) switchView(homeView());
+    startNavigation(renderAll());
     loadWeather();
+    greetAfterLogout();
 
   } catch (err) {
     showToast(`Не удалось загрузить данные: ${err.message}`);
@@ -484,6 +491,7 @@ function applyWorkspaceState(ws) {
   }
   if (ws.llm_provider) state.llmProvider = ws.llm_provider;
   if ("llm_model" in ws) state.llmModel = ws.llm_model;
+  document.querySelectorAll("[data-price-note]").forEach((el) => { el.textContent = catalogPriceNote(); });
   updateCurrencyUI();
   renderIdentityUI();
 }
@@ -505,17 +513,6 @@ function renderIdentityUI() {
   document.getElementById("avatar-delete-btn").classList.toggle("hidden", !state.avatarDataUrl);
 }
 
-function toggleProfileEditor(open) {
-  document.getElementById("profile-editor").classList.toggle("hidden", !open);
-  const btn = document.getElementById("profile-edit-btn");
-  btn.setAttribute("aria-expanded", String(open));
-  btn.classList.toggle("hidden", open);
-  if (!open) return;
-  document.getElementById("profile-name-input").value = state.displayName;
-  document.getElementById("profile-bio-input").value = state.bio;
-  document.getElementById("profile-name-input").focus();
-}
-
 function updateCurrencyUI() {
   document.querySelectorAll(".currency-btn").forEach((btn) => {
     const active = btn.dataset.currency === state.currency;
@@ -527,29 +524,20 @@ function updateCurrencyUI() {
   });
 }
 
-function switchView(viewName) {
-  state.activeView = viewName;
-  document.querySelectorAll(".nav-tab").forEach((btn) => {
-    const active = btn.dataset.view === viewName;
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-selected", String(active));
-  });
-  document.querySelectorAll(".view").forEach((sec) => {
-    sec.classList.toggle("hidden", sec.id !== `view-${viewName}`);
-    sec.classList.toggle("active", sec.id === `view-${viewName}`);
-  });
-  if (viewName === "chat") {
-    scrollChatToBottom();
-  }
-}
-
 function renderAll() {
   renderRoutineView();
   renderShelfView();
   renderChatView();
   renderProfileView();
-  loadToday();
-  loadDiary();
+  return Promise.all([loadToday(), loadDiary()]);
+}
+
+/* Catalog prices are an estimate. The note says so wherever prices are compared. */
+const rateNote = () => `Пересчёт валюты условный: 1 $ = ${state.kztRate} ₸.`;
+const catalogPriceNote = () => `Цены — ориентир каталога, а не сегодняшняя цена магазина. ${rateNote()}`;
+function ownPriceLabel(it) {
+  const listed = state.catalog.find((p) => p.id === it.product_id)?.price_usd;
+  return `${formatMoneyFromUsd(it.price_usd)}, ${listed != null && Math.abs(listed - it.price_usd) < 0.005 ? "ориентир каталога" : "ваша цена"}`;
 }
 
 /* ==================== START SCREEN ==================== */
@@ -563,7 +551,7 @@ function renderStartScreen() {
     groupByZone(items.map((p) => ({ ...p, tag: tagLabel(p.category), tagNote: formatMoneyFromUsd(p.price_usd) })))
   );
   const total = items.reduce((sum, p) => sum + p.price_usd, 0);
-  document.getElementById("start-shelf-note").textContent = `Пример полки на ${formatMoneyFromUsd(total)}`;
+  document.getElementById("start-shelf-note").textContent = `Пример полки, примерно на ${formatMoneyFromUsd(total)}`;
 }
 
 /* ==================== 4-STEP WIZARD ==================== */
@@ -1049,7 +1037,8 @@ function describeRoutineItem(s) {
     ["Почему", owned ? "Уже есть у вас" : (reason || "").replace(/^Для чего: /, "")],
     ["В составе", ingredients || (s.ingredients_known ? "" : "Не указан, совместимость не проверена")],
     ["Для кого", s.gender_focus && s.gender_focus !== "unisex" ? FOCUS_LABELS[s.gender_focus] : ""],
-    ["Хватит", s.estimated_days_supply ? `Примерно на ${s.estimated_days_supply} дн.` : ""],
+    ["Цена", owned ? "" : ["Ориентир каталога", s.store_name].filter(Boolean).join(", ")],
+    ["Хватит", s.estimated_days_supply ? `Примерно на ${s.estimated_days_supply} дн.${!owned && s.monthly_cost_usd ? `, это ${formatMoneyFromUsd(s.monthly_cost_usd)} в месяц` : ""}` : ""],
   ];
   const ownBtn = owned ? "" : `
     <button type="button" class="btn-ghost btn-sm" data-action="bought" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}" data-price="${s.price_usd}">Куплено</button>
@@ -1398,7 +1387,7 @@ async function openReplaceModal(slot, currentPid) {
         </div>
       `
       )
-      .join("");
+      .join("") + `<p class="price-note">${catalogPriceNote()}</p>`;
 
     list.querySelectorAll("[data-choose-alt]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -1435,7 +1424,7 @@ function renderShelfView() {
     state.shelfFilter = filled[0].dataset.sfilter;
   }
   tabs.forEach((b) => {
-    b.classList.toggle("active", b.dataset.sfilter === state.shelfFilter);
+    pressPill(b, b.dataset.sfilter === state.shelfFilter);
     b.classList.toggle("hidden", !filled.includes(b));
   });
   const onlyOwned = filled.length === 1 && filled[0].dataset.sfilter === "using";
@@ -1479,7 +1468,7 @@ function renderShelfView() {
 function describeShelfItem(it) {
   const left = it.status === "using" ? endText(endOf(it.id)) : "";
   const facts = [
-    ["Цена", it.price_usd != null ? formatMoneyFromUsd(it.price_usd) : ""],
+    ["Цена", it.price_usd != null ? ownPriceLabel(it) : ""],
     ["Открыто", it.opened_date ? dayText(it.opened_date) : ""],
     ["Запас", left || (it.estimated_days_supply ? `Примерно на ${daysText(it.estimated_days_supply)}` : "")],
     ["Аллергия", it.allergy_hits?.length ? `Есть «${it.allergy_hits.join(", ")}» из вашего списка` : ""],
@@ -1950,6 +1939,7 @@ function renderChatView() {
             <strong>${escapeHtml(p.title)}</strong>
             <div class="small">${escapeHtml(p.summary)}</div>
             ${actionsList}
+            ${p.projected_spend_usd != null ? `<div class="muted small">${catalogPriceNote()}</div>` : ""}
             ${controls}
           </div>
         `;
@@ -2155,7 +2145,7 @@ function renderAccountCard() {
       button.disabled = false;
     }
   });
-  card.querySelector("#profile-logout-btn")?.addEventListener("click", logoutAccount);
+  card.querySelector("#profile-logout-btn")?.addEventListener("click", () => guardProfile(logoutAccount));
 }
 
 function openAuthModal(tab = "register") {
@@ -2175,6 +2165,7 @@ function setAuthTab(tab) {
     const active = btn.dataset.authTab === tab;
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-selected", String(active));
+    btn.tabIndex = active ? 0 : -1;
   });
   document.getElementById("auth-register-form")?.classList.toggle("hidden", tab !== "register");
   document.getElementById("auth-login-form")?.classList.toggle("hidden", tab !== "login");
@@ -2252,11 +2243,22 @@ async function submitLogin(e) {
 async function logoutAccount() {
   try {
     await api("/api/auth/logout", { method: "POST" });
-  } catch (_) {}
+  } catch {
+    if (!confirm("Нет связи с сервером, сессия там ещё не закрыта. Выйти только в этом браузере?")) return;
+  }
   setAuthToken("");
   localStorage.removeItem(GUEST_MODE_STORAGE_KEY);
-  state.account = null;
-  await reloadWorkspace();
+  // A fresh page keeps nothing of the previous person: plans, notes and photos are gone from memory too.
+  try { sessionStorage.setItem(LOGGED_OUT_KEY, "1"); } catch { /* private mode */ }
+  history.replaceState(null, "", "/");
+  window.location.reload();
+}
+
+function greetAfterLogout() {
+  try {
+    if (!sessionStorage.getItem(LOGGED_OUT_KEY)) return;
+    sessionStorage.removeItem(LOGGED_OUT_KEY);
+  } catch { return; }
   openAuthModal("login");
   showToast("Вы вышли из аккаунта");
 }
@@ -2386,7 +2388,7 @@ async function saveCroppedAvatar() {
 }
 
 async function saveProfileIdentity(event) {
-  event.preventDefault();
+  event?.preventDefault();
   try {
     const res = await api("/api/workspace/identity", {
       method: "PUT",
@@ -2402,8 +2404,10 @@ async function saveProfileIdentity(event) {
     renderChatView();
     toggleProfileEditor(false);
     showToast("Профиль сохранён");
+    return true;
   } catch (err) {
     showToast(err.message);
+    return false; // the typed text stays in the form
   }
 }
 
@@ -2609,6 +2613,7 @@ async function applyDemoPreset(key) {
     }
     if (preset.city) await api("/api/workspace/city", { method: "PUT", body: JSON.stringify({ city: preset.city }) });
     closeModal("demo-modal");
+    toggleProfileEditor(false);
     state.wizardOpen = false;
     await reloadWorkspace();
     loadWeather();
@@ -2641,7 +2646,9 @@ function closeModal(id) {
   dialogs.delete(modal);
   modal.classList.add("hidden");
   if (!dialogs.size) document.body.classList.remove("dialog-open");
-  opener?.focus();
+  if (id === "photos-modal") document.getElementById("photos-body").innerHTML = ""; // no photo stays in a hidden window
+  opener?.focus({ preventScroll: true });
+  if (!dialogs.size) keepFocusVisible(); // the opener may have been redrawn
 }
 
 function populateCategorySelects() {
@@ -2710,17 +2717,6 @@ function bindEvents() {
   });
 
   document.getElementById("start-wizard-btn").addEventListener("click", () => openWizard(1));
-  document.getElementById("brand-home").addEventListener("click", () => {
-    state.wizardOpen = false;
-    switchView(homeView());
-    renderAll();
-    window.scrollTo(0, 0);
-  });
-
-  // Main 4-tab navigation
-  document.querySelectorAll(".nav-tab").forEach((btn) => {
-    btn.addEventListener("click", () => switchView(btn.dataset.view));
-  });
 
   // Currency toggle (unified across entire app & persisted)
   document.querySelectorAll(".currency-btn").forEach((btn) => {
@@ -2768,6 +2764,8 @@ function bindEvents() {
   document.getElementById("wizard-cancel-btn").addEventListener("click", () => {
     state.wizardOpen = false;
     renderAll();
+    window.scrollTo(0, 0);
+    keepFocusVisible();
   });
 
   document.getElementById("wiz-budget-input").addEventListener("input", (e) => {
@@ -2777,7 +2775,7 @@ function bindEvents() {
 
   document.getElementById("wiz-open-add-modal-btn").addEventListener("click", openAddProductModal);
   document.getElementById("edit-wizard-btn").addEventListener("click", () => openWizard(1));
-  document.getElementById("profile-edit-wizard-btn").addEventListener("click", () => openWizard(1));
+  document.getElementById("profile-edit-wizard-btn").addEventListener("click", () => guardProfile(() => openWizard(1)));
 
   document.getElementById("live-budget-input").addEventListener("input", e => readBudget(e.target.id));
   // Routine rebalance
@@ -2813,7 +2811,7 @@ function bindEvents() {
   document.querySelectorAll("#routine-filter-pills .pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.routineFilter = btn.dataset.rfilter;
-      document.querySelectorAll("#routine-filter-pills .pill").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("#routine-filter-pills .pill").forEach((b) => pressPill(b, b === btn));
       renderRoutineView();
     });
   });
@@ -2823,7 +2821,7 @@ function bindEvents() {
   document.querySelectorAll("#shelf-filter-pills .pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.shelfFilter = btn.dataset.sfilter;
-      document.querySelectorAll("#shelf-filter-pills .pill").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("#shelf-filter-pills .pill").forEach((b) => pressPill(b, b === btn));
       renderShelfView();
     });
   });
@@ -2859,7 +2857,6 @@ function bindEvents() {
 
   // Profile Identity & Avatar Cropper bindings
   document.getElementById("profile-editor").addEventListener("submit", saveProfileIdentity);
-  document.getElementById("profile-edit-btn").addEventListener("click", () => toggleProfileEditor(true));
   document.getElementById("profile-share-btn").addEventListener("click", openShareModal);
   document.getElementById("share-picture-btn").addEventListener("click", saveSharePicture);
   document.querySelectorAll("[data-share]").forEach((el) => el.addEventListener("change", () => { if (state.share) saveShare(); }));
@@ -2963,6 +2960,7 @@ function bindEvents() {
   document.getElementById("profile-reset-btn").addEventListener("click", async () => {
     if (!confirm("Сбросить профиль, полку, текущую рутину и историю чата?")) return;
     await api("/api/workspace/reset", { method: "POST" });
+    toggleProfileEditor(false);
     state.wizardOpen = false;
     await reloadWorkspace();
     switchView("routine");

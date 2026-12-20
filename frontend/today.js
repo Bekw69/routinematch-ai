@@ -186,7 +186,8 @@ function renderSpending() {
   section.classList.toggle("hidden", !s.purchases.length && !state.shelf.length);
   const monthName = (key) => dayOf(`${key}-01`).toLocaleDateString("ru-RU", { month: "long" });
   const top = Math.max(...s.months.map((m) => m.total_usd), 0.01);
-  const wasOpen = host.querySelector("details")?.open;
+  const opened = (id) => (host.querySelector(id)?.open ? "open" : "");
+  const purchasesOpen = opened("#spend-purchases"), howOpen = opened("#spend-how");
   host.innerHTML = `
     <p class="spend-total">${formatMoneyFromUsd(s.month_total_usd)} <span>за ${monthName(s.month)}</span></p>
     ${s.months.length > 1 ? `
@@ -196,17 +197,19 @@ function renderSpending() {
           <i style="height:${Math.round((m.total_usd / top) * 96) + 2}px"></i>
           <span>${dayOf(`${m.month}-01`).toLocaleDateString("ru-RU", { month: "short" }).replace(".", "")}</span>
         </li>`).join("")}</ol>` : ""}
-    ${s.saved_usd ? `<p>Сэкономлено на заменах: <strong>${formatMoneyFromUsd(s.saved_usd)}</strong></p>` : ""}
+    ${s.estimate.counted ? `<p>Уход по расчёту стоит примерно <strong>${formatMoneyFromUsd(s.estimate.total_usd)}</strong> в месяц</p>` : ""}
+    ${s.saved_usd ? `<p>Замены сберегут по расчёту <strong>${formatMoneyFromUsd(s.saved_usd)}</strong> за весь срок средств</p>` : ""}
     ${s.possible_saving_usd ? `<p class="muted">Похожие средства дешевле могут экономить до ${formatMoneyFromUsd(s.possible_saving_usd)} в месяц. <button type="button" class="btn-link" id="show-savings">Показать</button></p>` : ""}
     ${s.purchases.length ? `
-      <details class="fold" ${wasOpen ? "open" : ""}><summary>Все покупки</summary>
+      <details id="spend-purchases" class="fold" ${purchasesOpen}><summary>Все покупки</summary>
         ${s.purchases.map((p) => `
           <div class="pick-row">
             <div class="pick-row-info"><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml([dayText(p.purchased_on), p.store_name].filter(Boolean).join(", "))}</span></div>
             <span class="item-price">${formatMoneyFromUsd(p.price_usd)}</span>
             <button type="button" class="icon-close" data-drop-purchase="${p.id}" aria-label="Удалить запись о покупке «${escapeHtml(p.name)}»">&times;</button>
           </div>`).join("")}
-      </details>` : '<p class="muted">Нажимайте «Куплено» у средства в плане или на полке, и здесь появятся траты по месяцам.</p>'}`;
+      </details>` : '<p class="muted">Нажимайте «Куплено» у средства в плане или на полке, и здесь появятся траты по месяцам.</p>'}
+    <details id="spend-how" class="fold" ${howOpen}><summary>Как это считается</summary>${renderHowCounted(s)}</details>`;
   host.querySelector("#show-savings")?.addEventListener("click", openSavings);
   host.querySelectorAll("[data-drop-purchase]").forEach((btn) => btn.addEventListener("click", async () => {
     try {
@@ -215,6 +218,21 @@ function renderSpending() {
       showToast("Запись удалена, средство осталось на полке");
     } catch (err) { showToast(err.message); }
   }));
+}
+
+/* Three sums are easy to mix up: what was paid, what care costs by estimate, and what could be saved. */
+function renderHowCounted(s) {
+  const it = state.shelf.find((i) => i.status === "using" && i.price_usd && i.estimated_days_supply);
+  const example = it
+    ? ` Например, «${it.name}»: ${formatMoneyFromUsd(it.price_usd)} ÷ ${it.estimated_days_supply} × 30 = ${formatMoneyFromUsd((it.price_usd * 30) / it.estimated_days_supply)}.` : "";
+  const skipped = s.estimate.skipped
+    ? ` Не вошли ${s.estimate.skipped}\u00a0${pluralRu(s.estimate.skipped, "средство", "средства", "средств")} без цены или срока.` : "";
+  return renderFacts([
+    ["Расходы", "Покупки за месяц, которые вы отметили кнопкой «Куплено». Это настоящие траты по вашим ценам."],
+    ["Уход в месяц", `Оценка для средств на полке: цена ÷ на сколько дней хватает × 30.${example}${skipped}`],
+    ["Экономия", "На сколько меньше стоил бы месяц, если заменить каждое средство самым выгодным из похожих. Это возможность, а не сбережённые деньги."],
+    ["Цены", `Если вы не указали свою цену, берём ориентир каталога. Сегодня в магазине может быть иначе. ${rateNote()}`],
+  ], "facts facts-wide");
 }
 
 /* ---------- Purchase dialog ---------- */
@@ -287,7 +305,7 @@ async function openAnalogs(shelfId) {
           </div>
           <span class="item-price">${formatMoneyFromUsd(a.price_usd)}</span>
           <div class="item-quick"><button type="button" class="btn-link" data-take="${escapeHtml(a.product_id)}">Куплено</button></div>
-        </div>`).join("") + '<p class="price-note">Сравниваем известные компоненты, назначение и цену за месяц. Полный состав может отличаться.</p>'}`;
+        </div>`).join("") + `<p class="price-note">Сначала самые похожие. Сравниваем известные компоненты, назначение и стоимость за месяц: цена ÷ дни × 30. Полный состав может отличаться. ${catalogPriceNote()}</p>`}`;
   host.querySelectorAll("[data-take]").forEach((btn) => btn.addEventListener("click", () => {
     const a = data.analogs.find((x) => x.product_id === btn.dataset.take);
     closeModal("analogs-modal");
@@ -307,7 +325,7 @@ function openSavings() {
         <div class="end-main"><strong>${escapeHtml(it.name)}</strong><span class="muted">До ${formatMoneyFromUsd(e.analog_saving_usd)} в месяц</span></div>
         <div class="end-actions"><button type="button" class="btn-secondary btn-sm" data-analogs="${it.id}">Варианты</button></div>
       </div>`;
-  }).join("");
+  }).join("") + `<p class="price-note">Вместе до ${formatMoneyFromUsd(state.today.spending.possible_saving_usd)} в месяц, если заменить всё. Это расчёт по ориентировочным ценам.</p>`;
   host.querySelectorAll("[data-analogs]").forEach((btn) => btn.addEventListener("click", () => openAnalogs(btn.dataset.analogs)));
   openModal("analogs-modal");
 }
