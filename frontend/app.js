@@ -115,17 +115,14 @@ const state = {
   draft: null,
 };
 
+const starterDomains = (gender) => ["skincare", "haircare", "bodycare", "hands_lips", ...(gender === "male" ? ["grooming"] : [])];
 function defaultDraft() {
   const gp = state.account?.gender_profile || "individual";
   const mappedGender = gp === "male" ? "male" : gp === "female" ? "female" : "unspecified";
-  const starterDomains =
-    gp === "male"
-      ? ["skincare", "haircare", "bodycare", "hands_lips", "grooming"]
-      : ["skincare", "haircare", "bodycare", "hands_lips"];
   return {
     display_name: state.displayName || state.account?.display_name || "",
     gender: mappedGender,
-    domains: starterDomains,
+    domains: starterDomains(mappedGender),
     routine_complexity: "standard",
     currency: state.currency,
     skin_type: "unknown",
@@ -248,6 +245,7 @@ const PACK_SHAPES = {
   toothpaste: '<path class="b" d="M22 22h56l-8 104H30z"/><rect class="k" x="21" y="14" width="58" height="9" rx="2"/><path class="k" d="M34 126h32v20a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4z"/><path class="l" d="M33 44h34l-3 46H36z"/>',
   toothbrush: '<rect class="b" x="45" y="44" width="10" height="106" rx="5"/><rect class="b" x="43" y="10" width="11" height="40" rx="5"/><path class="k" d="M54 13h11v30H54z"/><path class="l" d="M47 96h6v34h-6z"/>',
   floss: '<path class="line" d="M62 100c12-6 18 2 24-4"/><rect class="b" x="22" y="92" width="50" height="58" rx="12"/><circle class="l" cx="47" cy="124" r="15"/><circle class="k" cx="47" cy="124" r="5"/>',
+  razor: '<path class="k" d="M22 14h56a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/><path class="l" d="M25 20h50v3H25zM25 27h50v3H25z"/><path class="b" d="M42 36h16l-2 18c4 30 3 66 0 90a6 6 0 0 1-12 0c-3-24-4-60 0-90z"/><path class="l" d="M47 70h6v44h-6z"/>',
   polish: '<path class="k" d="M41 44a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5l3 52H38z"/><path class="b" d="M32 96h36a8 8 0 0 1 8 8v36a10 10 0 0 1-10 10H34a10 10 0 0 1-10-10v-36a8 8 0 0 1 8-8z"/><rect class="l" x="36" y="112" width="28" height="18" rx="3"/>',
   sponge: '<path class="line" d="M50 80C36 60 40 34 50 34s14 26 0 46"/><path class="b" d="M50 76c8 0 11 6 17 8s13 3 15 10-1 11 0 17-1 14-8 17-9 8-15 12-12 2-18 2-13-1-17-7-11-6-13-13 2-11 2-17 0-14 7-17 10-4 15-8 9-4 15-4z"/><circle class="l" cx="40" cy="104" r="5"/><circle class="l" cx="60" cy="112" r="6"/><circle class="l" cx="46" cy="126" r="4"/>',
 };
@@ -256,7 +254,7 @@ const PACK_BY_CATEGORY = {
   shampoo: "bottle", conditioner: "tottle", hair_treatment: "jar", heat_protectant: "spray", hair_styling: "can",
   body_cleanser: "pump", bath_tools: "sponge", body_moisturizer: "pump", deodorant: "rollon", body_treatment: "jar",
   lip_balm: "stick", hand_cream: "tube", foot_care: "tube",
-  shaving_prep: "can", aftershave: "perfume", beard_care: "dropper",
+  razor: "razor", hair_removal: "tube", shaving_prep: "can", aftershave: "perfume", beard_care: "dropper",
   fragrance: "perfume", base_makeup: "foundation", brow_lash: "mascara", lip_makeup: "lipstick",
   toothpaste: "toothpaste", toothbrush: "toothbrush", dental_floss: "floss", mouthwash: "cylinder",
   nail_care: "dropper", nail_polish: "polish", nail_polish_remover: "bottle",
@@ -280,7 +278,7 @@ function packShape(item) {
   if (category === "body_cleanser" && size > 0 && size < 300) return "tottle";
   if (category === "body_moisturizer" && size > 0 && size < 150) return "tube";
   if (category === "sunscreen" && /крем|cream/.test(name)) return "tube";
-  if (category === "aftershave" && /крем/.test(name)) return "tube";
+  if (category === "aftershave" && /крем|гель/.test(name)) return "tube";
   return PACK_BY_CATEGORY[category] || "bottle";
 }
 // The same outline again with a soft light-to-dark gradient, so a drawing looks round.
@@ -357,6 +355,8 @@ const DEMO_PRESETS = {
     memories: [{ kind: "allergy", text: "ланолин" }, { kind: "like", text: "лёгкие текстуры" }],
     // product, days ago, price paid in dollars
     bought: [["hr-shp-11", 75, 4.1], ["sk-moi-03", 52, 19], ["or-brs-01", 48, 0.7], ["or-pst-02", 48, 2.6], ["sk-cln-09", 34, 17], ["sk-spf-02", 8, 16]],
+    city: "almaty",
+    diary: [[21, ["dry"], "Стянутость после умывания"], [9, ["dry", "redness"], "Покраснели щёки после прогулки"], [1, ["calm"], "Стало спокойнее"]],
     marks: [[6, "am"], [6, "pm"], [5, "am"], [5, "pm"], [4, "am"], [3, "am"], [3, "pm"], [2, "am"], [2, "pm"], [1, "am"], [1, "pm"]],
   },
   student_acne: {
@@ -450,10 +450,12 @@ async function init() {
     populateCategorySelects();
     bindEvents();
     bindTodayEvents();
+    bindToolEvents();
 
     state.wizardOpen = false;
     renderAll();
     if (state.activeView !== homeView()) switchView(homeView());
+    loadWeather();
 
   } catch (err) {
     showToast(`Не удалось загрузить данные: ${err.message}`);
@@ -469,6 +471,7 @@ function applyWorkspaceState(ws) {
   state.displayName = ws.display_name || ws.account?.display_name || ws.profile?.display_name || "";
   state.avatarDataUrl = ws.avatar_data_url || null;
   state.bio = ws.bio || "";
+  state.city = ws.city || null;
   state.share = ws.share || null;
   state.memories = ws.memories || [];
   state.profile = ws.profile || null;
@@ -546,6 +549,7 @@ function renderAll() {
   renderChatView();
   renderProfileView();
   loadToday();
+  loadDiary();
 }
 
 /* ==================== START SCREEN ==================== */
@@ -614,6 +618,14 @@ const DOMAIN_PACK = {
 };
 
 function renderWizardStep1() {
+  const d = state.draft;
+  renderAudience(document.getElementById("wiz-audience"), audienceOf(d.gender), (gender) => {
+    // Until the user picks zones, start with the ones people usually choose.
+    const untouched = !state.profile && d.domains.join() === starterDomains(d.gender).join();
+    d.gender = gender;
+    if (untouched) d.domains = starterDomains(gender);
+    renderWizardStep1();
+  });
   const grid = document.getElementById("wiz-domains-grid");
   grid.innerHTML = "";
   for (const dom of state.metadata.domains) {
@@ -670,20 +682,11 @@ function renderWizardStep2() {
   const personalBox = document.createElement("div");
   personalBox.className = "question-group";
   personalBox.innerHTML = "<h2>Привычки</h2>";
-  personalBox.appendChild(
-    buildChipSection(
-      "Гендер (по желанию)",
-      m.genders || [],
-      (id) => (d.gender || "unspecified") === id,
-      (id) => {
-        d.gender = id;
-      }
-    )
-  );
+  const women = d.gender === "female";
   personalBox.appendChild(
     buildChipSection(
       "Бритьё",
-      m.shaving_habits || [],
+      women ? [{ id: "unknown", label: "Пропустить" }, { id: "none", label: "Не бреюсь" }, { id: "body", label: "Бреюсь" }] : m.shaving_habits,
       (id) => (d.shaving_habit || "unknown") === id,
       (id) => {
         d.shaving_habit = id;
@@ -693,7 +696,7 @@ function renderWizardStep2() {
       }
     )
   );
-  personalBox.appendChild(
+  if (!women) personalBox.appendChild(
     buildChipSection(
       "Борода и щетина",
       m.beard_options || [],
@@ -706,7 +709,7 @@ function renderWizardStep2() {
       }
     )
   );
-  personalBox.appendChild(
+  if (d.gender !== "male" || d.domains.includes("makeup")) personalBox.appendChild(
     buildChipSection(
       "Использование макияжа",
       m.makeup_usage_options || [],
@@ -771,11 +774,11 @@ function renderWizardStep2() {
   if (d.domains.includes("grooming")) {
     const box = document.createElement("div");
     box.className = "question-group";
-    box.innerHTML = "<h2>Бритьё и борода</h2>";
+    box.innerHTML = `<h2>${women ? "Бритьё и депиляция" : "Бритьё и борода"}</h2>`;
     box.appendChild(
       buildChipSection(
-        "Задачи ухода при бритье и для бороды",
-        m.grooming_goals || [],
+        "Что важно",
+        m.grooming_goals.filter((goal) => !women || !goal.id.startsWith("beard")),
         (id) => (d.grooming_goals || []).includes(id),
         (id) => {
           d.grooming_goals = d.grooming_goals || [];
@@ -1045,6 +1048,7 @@ function describeRoutineItem(s) {
     ["Когда", s.usage_time],
     ["Почему", owned ? "Уже есть у вас" : (reason || "").replace(/^Для чего: /, "")],
     ["В составе", ingredients || (s.ingredients_known ? "" : "Не указан, совместимость не проверена")],
+    ["Для кого", s.gender_focus && s.gender_focus !== "unisex" ? FOCUS_LABELS[s.gender_focus] : ""],
     ["Хватит", s.estimated_days_supply ? `Примерно на ${s.estimated_days_supply} дн.` : ""],
   ];
   const ownBtn = owned ? "" : `
@@ -1064,6 +1068,7 @@ function describeRoutineItem(s) {
         <span class="only-mobile">${owned ? "" : renderStoreLinkHtml(s, "btn-primary btn-sm")}</span>
         ${ownBtn}
         <button type="button" class="btn-ghost btn-sm" data-action="replace" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить</button>
+        ${owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="prices" data-pid="${escapeHtml(s.product_id)}">Сравнить цены</button>`}
         ${owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="pin" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-pinned="${s.is_pinned ? "1" : "0"}">${s.is_pinned ? "Открепить" : "Закрепить"}</button>`}
         <button type="button" class="btn-ghost btn-sm" data-action="dislike" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}">Не подошло</button>
       </div>`,
@@ -1286,6 +1291,7 @@ function renderRoutineView() {
 
 async function handleCardAction(btn) {
   const action = btn.dataset.action;
+  if (action === "prices") return openPrices({ product_id: btn.dataset.pid });
   if (action === "bought") {
     openPurchase({ productId: btn.dataset.pid, name: btn.dataset.name, priceUsd: Number(btn.dataset.price) });
     return;
@@ -1491,6 +1497,8 @@ function describeShelfItem(it) {
       ${renderFacts(facts)}
       <div class="item-actions">
         ${it.status === "using" && endOf(it.id)?.analog_saving_usd ? `<button type="button" class="btn-ghost btn-sm" data-analogs="${it.id}">Найти дешевле</button>` : ""}
+        <button type="button" class="btn-ghost btn-sm" data-composition="${it.id}">Разобрать состав</button>
+        <button type="button" class="btn-ghost btn-sm" data-prices="${it.id}">Сравнить цены</button>
         <button type="button" class="btn-ghost btn-sm" data-bought="${it.id}">${it.status === "wishlist" ? "Куплено" : "Куплено снова"}</button>
         ${it.status !== "using"
           ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="using" data-id="${it.id}">Снова использую</button>`
@@ -1506,6 +1514,8 @@ function describeShelfItem(it) {
 
 function bindShelfActions(host) {
   host.querySelectorAll("[data-analogs]").forEach((btn) => btn.addEventListener("click", () => openAnalogs(btn.dataset.analogs)));
+  host.querySelectorAll("[data-composition]").forEach((btn) => btn.addEventListener("click", () => openComposition(shelfItem(btn.dataset.composition))));
+  host.querySelectorAll("[data-prices]").forEach((btn) => btn.addEventListener("click", () => openPrices({ shelf_item_id: btn.dataset.prices })));
   host.querySelectorAll("[data-bought]").forEach((btn) => btn.addEventListener("click", () => {
     const it = shelfItem(btn.dataset.bought);
     openPurchase({ shelfId: it.id, name: it.name, priceUsd: it.price_usd });
@@ -1567,6 +1577,10 @@ function openAddProductModal(initialCategoryValue = "") {
   document.getElementById("cat-brand-filter").value = "";
   document.getElementById("cat-price-filter").value = "";
   document.getElementById("cat-sort-filter").value = "default";
+  document.getElementById("cat-audience-filter").value = currentAudience();
+  document.getElementById("scan-status").textContent = "";
+  document.getElementById("barcode-input").value = "";
+  scannedIngredients = "";
 
   openModal("add-product-modal");
   loadCatalogPage(false);
@@ -1606,6 +1620,7 @@ async function loadCatalogPage(append = false) {
   if (document.getElementById("cat-direct-only").checked) params.set("direct_only", "true");
   const storeFilter = document.getElementById("cat-store-filter").value;
   if (storeFilter) params.set("store", storeFilter);
+  params.set("gender", document.getElementById("cat-audience-filter").value);
   if (cq.brand) params.set("brand", cq.brand);
   if (cq.maxPrice !== "" && Number(cq.maxPrice) >= 0) {
     params.set("max_price_display", String(Number(cq.maxPrice)));
@@ -1682,7 +1697,7 @@ function renderAddCatalogList() {
     .map((p) => {
       const onShelf = shelfUsingIds.has(p.id);
       const variant = renderVariantLine(p).split(", ")[0];
-      const metaLine = [p.category_label, variant].filter(Boolean).join(" · ");
+      const metaLine = [p.category_label, variant, p.gender_focus === "unisex" ? "" : FOCUS_LABELS[p.gender_focus].toLowerCase()].filter(Boolean).join(" · ");
       return `
         <article class="catalog-card">
           <div class="catalog-art tone-${escapeHtml(p.domain)}">${renderPack(p)}</div>
@@ -1825,7 +1840,7 @@ async function saveManualShelfItem() {
   const notes = document.getElementById("manual-notes-input").value.trim();
 
   try {
-    await api("/api/shelf", {
+    const saved = await api("/api/shelf", {
       method: "POST",
       body: JSON.stringify({
         name,
@@ -1839,9 +1854,12 @@ async function saveManualShelfItem() {
       }),
     });
     closeModal("add-product-modal");
+    if (scannedIngredients) {
+      await api("/api/composition", { method: "POST", body: JSON.stringify({ text: scannedIngredients, shelf_item_id: saved.item.id }) });
+    }
     await reloadWorkspace();
     if (state.wizardOpen && state.wizardStep === 3) renderWizardStep3();
-    showToast("Средство добавлено вручную (состав не указан)");
+    showToast(scannedIngredients ? "Средство добавлено вместе с составом" : "Средство добавлено вручную (состав не указан)");
   } catch (err) {
     showToast(err.message);
   }
@@ -2093,21 +2111,6 @@ function renderAccountCard() {
   }
 
   const acc = state.account;
-  const modes = [
-    { id: "male", label: "Мужской" },
-    { id: "female", label: "Женский" },
-    { id: "individual", label: "Индивидуальный" },
-  ];
-  const modeChips = modes
-    .map(
-      (m) => `
-      <button type="button" class="chip ${acc.gender_profile === m.id ? "selected" : ""}" data-switch-gprofile="${m.id}" aria-pressed="${acc.gender_profile === m.id}">
-        ${escapeHtml(m.label)}
-      </button>
-    `
-    )
-    .join("");
-
   card.innerHTML = `
     <div class="section-head">
       <div>
@@ -2115,10 +2118,6 @@ function renderAccountCard() {
         <p class="muted">${escapeHtml(acc.login)}</p>
       </div>
       <button type="button" id="profile-logout-btn" class="btn-link">Выйти</button>
-    </div>
-    <div class="field-block">
-      <span class="field-label">Вариант профиля</span>
-      <div class="chip-grid">${modeChips}</div>
     </div>
     <details>
       <summary>Сменить пароль</summary>
@@ -2157,9 +2156,6 @@ function renderAccountCard() {
     }
   });
   card.querySelector("#profile-logout-btn")?.addEventListener("click", logoutAccount);
-  card.querySelectorAll("[data-switch-gprofile]").forEach((btn) => {
-    btn.addEventListener("click", () => switchAccountProfileMode(btn.dataset.switchGprofile));
-  });
 }
 
 function openAuthModal(tab = "register") {
@@ -2265,25 +2261,12 @@ async function logoutAccount() {
   showToast("Вы вышли из аккаунта");
 }
 
-async function switchAccountProfileMode(mode) {
-  if (!state.account || state.account.gender_profile === mode) return;
-  try {
-    const res = await api("/api/auth/profile-mode", {
-      method: "PATCH",
-      body: JSON.stringify({ gender_profile: mode }),
-    });
-    applyWorkspaceState(res.workspace);
-    renderAll();
-    showToast(`Вариант профиля обновлён: ${res.user.gender_profile_label}`);
-  } catch (err) {
-    showToast(err.message);
-  }
-}
-
 function renderProfileView() {
   renderIdentityUI();
   renderAccountCard();
   renderMemories();
+  renderAudience(document.getElementById("profile-audience"), currentAudience(), saveAudience);
+  document.getElementById("profile-audience-section").classList.toggle("hidden", !state.profile && !state.account);
   renderStoreChips(document.getElementById("profile-stores"), state.profile?.stores, saveStores);
   document.getElementById("profile-stores").closest(".plan-section").classList.toggle("hidden", !state.profile);
   const host = document.getElementById("profile-summary-body");
@@ -2307,7 +2290,6 @@ function renderProfileView() {
         ["Сложность", compLabel],
         ["Тип кожи", answer("skin_types", p.skin_type)],
         ["Волосы", answer("hair_types", p.hair_type)],
-        ["Пол", answer("genders", p.gender)],
         ["Бритьё", answer("shaving_habits", p.shaving_habit)],
         ["Борода", answer("beard_options", p.has_beard)],
         ["Макияж", answer("makeup_usage_options", p.uses_makeup)],
@@ -2622,9 +2604,14 @@ async function applyDemoPreset(key) {
     for (const [days, period] of preset.marks || []) {
       await api("/api/today/marks", { method: "PUT", body: JSON.stringify({ day: back(days), period, done: true }) });
     }
+    for (const [days, tags, note] of preset.diary || []) {
+      await api("/api/diary", { method: "POST", body: JSON.stringify({ day: back(days), tags, note }) });
+    }
+    if (preset.city) await api("/api/workspace/city", { method: "PUT", body: JSON.stringify({ city: preset.city }) });
     closeModal("demo-modal");
     state.wizardOpen = false;
     await reloadWorkspace();
+    loadWeather();
     switchView(preset.marks ? "today" : "routine");
     showToast("Демо-сценарий загружен");
   } catch (err) {
@@ -2850,6 +2837,7 @@ function bindEvents() {
     }
   });
   document.getElementById("cat-direct-only").addEventListener("change", () => loadCatalogPage(false));
+  document.getElementById("cat-audience-filter").addEventListener("change", () => loadCatalogPage(false));
   document.getElementById("cat-store-filter").addEventListener("change", () => loadCatalogPage(false));
   document.getElementById("add-catalog-domain-filter").addEventListener("change", () => loadCatalogPage(false));
   document.getElementById("cat-brand-filter").addEventListener("change", () => loadCatalogPage(false));

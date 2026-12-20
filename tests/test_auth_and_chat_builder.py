@@ -67,7 +67,7 @@ def test_personal_account_register_login_logout_isolation_and_gender_modes(tmp_p
     d2 = reg2.json()
     token2 = d2["token"]
     assert d2["user"]["gender_profile"] == "individual"
-    assert d2["user"]["gender_profile_label"] == "Индивидуальный"
+    assert d2["user"]["gender_profile_label"] == "Все средства"
 
     # 4. Add shelf item under account 1 -> must NOT leak into account 2
     sh1 = client.post(

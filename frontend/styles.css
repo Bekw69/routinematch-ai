@@ -208,6 +208,35 @@ button.stand:hover img, a.stand:hover img, button.stand:hover .pack, a.stand:hov
 #memory-list { margin-top: var(--gap-3); }
 #memory-list .price-note { margin-top: var(--gap-3); }
 
+/* ---------- Weather, scan, ingredients, prices, diary ---------- */
+.weather { margin-top: var(--gap-4); color: var(--muted); }
+.weather p { margin-top: var(--gap-1); color: var(--ink); }
+.weather-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--gap-3); }
+.weather select { width: auto; field-sizing: content; min-height: 44px; padding: 0 26px 0 0; border: 0; border-radius: 0; appearance: none; color: var(--ink); font-weight: 500; background: no-repeat right 8px center / 9px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
+.scan-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-2) var(--gap-4); }
+#barcode-form { display: flex; align-items: center; }
+#barcode-form input { width: 210px; min-height: 40px; padding: 6px 12px; }
+#scan-status:empty { display: none; }
+#scan-status code { padding: 2px 6px; border-radius: 6px; background: var(--well); color: var(--ink); font-size: 0.875rem; }
+#composition-result, .price-look { margin-top: var(--gap-5); }
+#price-form { margin-top: var(--gap-5); }
+.inci-group dl { margin-top: var(--gap-2); }
+.inci-group dl > div { padding: var(--gap-2) 0; }
+.inci-group dt { font-weight: 500; }
+.inci-group dt span { color: var(--muted); font-size: 0.875rem; font-weight: 400; }
+.price-row { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: var(--gap-2); }
+.price-best { margin-top: var(--gap-4); }
+a.chip { display: inline-flex; align-items: center; text-decoration: none; }
+.icon-space { width: 34px; flex: none; }
+.diary-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: start; gap: var(--gap-4); padding: var(--gap-4) 0; border-bottom: 1px solid var(--line); }
+.diary-row.no-photo { grid-template-columns: minmax(0, 1fr) auto; }
+.diary-row strong { font-weight: 500; } .diary-row strong + span { margin-left: var(--gap-2); color: var(--muted); }
+.diary-thumb { width: 72px; height: 72px; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--well); }
+.diary-thumb img { width: 100%; height: 100%; object-fit: cover; }
+#diary-list { margin-top: var(--gap-3); }
+#photos-body img { display: block; width: 100%; margin-top: var(--gap-2); border-radius: 14px; }
+.photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-3); }
+
 /* ---------- One product sheet, sharing ---------- */
 .item-sheet { display: flex; flex-direction: column; gap: var(--gap-4); }
 .item-sheet-top { display: flex; align-items: center; gap: var(--gap-5); }
@@ -298,7 +327,7 @@ input[type=number] { appearance: textfield; } input::-webkit-inner-spin-button {
 .alert-danger { background: #fde9e7; color: #7d1a14; }
 .alert-title { font-weight: 600; }
 .alert-actions { display: flex; flex-wrap: wrap; gap: var(--gap-2); margin-top: var(--gap-1); }
-.alert .btn-secondary { background: var(--paper); color: var(--ink); }
+.alert .btn-secondary { background: var(--paper); color: var(--ink); white-space: normal; }
 .clean-list { margin: 0; padding-left: 20px; }
 .limitation-note { font-size: 0.9375rem; color: var(--muted); }
 .diff-box-head { display: flex; justify-content: space-between; align-items: baseline; }
@@ -467,6 +496,11 @@ a.alt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   .end-actions .btn-ghost:first-child { margin-left: -8px; }
   .end-ask { flex-wrap: wrap; gap: var(--gap-2); }
   #today-week { display: block; }
+  .price-row { grid-template-columns: 1fr 1fr; }
+  .price-row button { grid-column: 1 / -1; }
+  #barcode-form { width: 100%; }
+  #barcode-form input { flex: 1; width: auto; min-height: 44px; }
+  .diary-row { gap: var(--gap-3); }
   .week { width: 100%; margin-top: var(--gap-4); }
   .week th { min-width: 0; }
   .spend-bars { gap: var(--gap-2); }

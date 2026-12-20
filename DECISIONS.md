@@ -151,3 +151,14 @@ Catalog records require a local photo and source. Two legacy bath accessories us
 - Treat an allergy as a hard exclusion and a dislike as a taste. When a phrase is ambiguous, exclude more rather than less. Always say that catalog records hold key ingredients only.
 - Let the assistant offer to remember something, but save it only after approval, like any other change.
 - Move share links to the account when a guest registers. They used to point at the abandoned guest workspace.
+
+## 2026-12-20 · Women's and men's products, scanning, ingredients, prices, weather, diary
+
+- Replace the soft gender weight with a filter. A women's plan could hold beard oil, because the weight only moved scores and almost every shaving product in the catalog was made for men. Unisex products always stay, and "All" hides nothing.
+- Keep one setting for the questionnaire, the profile and the account. Changing it rebuilds the plan and drops pins that no longer fit. Old plans are repaired on the next visit. The answer about a beard is kept but ignored for women's products.
+- Add razors and hair removal as steps, and 26 listings read from Kaspi.kz on 2026-12-20, so the shaving zone works for everyone. New listings have no photos. Remove one photo that showed the men's version of a women's deodorant.
+- Read a barcode locally with zxing-cpp and look it up in Open Beauty Facts. Use a vision model only when one is installed. Both give a name that the user confirms.
+- Explain ingredients from our own dictionary, not from a language model, so the text is the same every time and unknown names stay unknown.
+- Do not collect prices from stores automatically: Gold Apple answered with a device check, and scraping may break store rules. Compare the catalog price, purchases and prices the user wrote down.
+- Send only the coordinates of the chosen city to Open-Meteo. Do not ask for the location.
+- Keep diary photos in the local database, shrink them in the browser and never show them on the shared page. Suggest a dermatologist when redness or itching repeats, and make no diagnosis.

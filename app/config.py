@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:3b"
     ollama_timeout_seconds: float = 65.0
+    # Photo recognition. Empty means: take any installed model that can read images.
+    ollama_vision_model: str = ""
+    ollama_vision_timeout_seconds: float = 90.0
 
     host: str = "127.0.0.1"
     port: int = 8000
@@ -75,6 +78,21 @@ class Settings(BaseSettings):
         _ollama_probe_cache["available"] = bool(chosen_model)
         _ollama_probe_cache["model"] = chosen_model
         return chosen_model
+
+    def detect_vision_model(self) -> str | None:
+        """Installed Ollama model that can read images, or None."""
+        if not self.ollama_enabled:
+            return None
+        try:
+            with httpx.Client(timeout=1.5) as client:
+                models = client.get(self.ollama_base_url.rstrip("/") + "/api/tags").json().get("models", [])
+        except (httpx.HTTPError, ValueError, AttributeError):
+            return None
+        names = [m.get("name", "") for m in models]
+        if self.ollama_vision_model:
+            return next((n for n in names if n.startswith(self.ollama_vision_model)), None)
+        known = ("qwen2.5vl", "qwen3-vl", "minicpm-v", "llama3.2-vision", "gemma3", "granite3.2-vision", "llava", "moondream")
+        return next((n for family in known for n in names if n.startswith(family)), None)
 
     def resolve_chat_llm(self, force_probe: bool = False) -> dict[str, Any]:
         """Resolve the active LLM provider for chat: cloud API key first, then local Ollama."""

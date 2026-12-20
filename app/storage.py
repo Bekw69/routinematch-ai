@@ -27,7 +27,7 @@ class LocalStore:
     """Thread-safe SQLite store isolated per workspace_id (zero external DB dependencies)."""
 
     # Cleared on reset and moved to the account when a guest registers.
-    WORKSPACE_TABLES = ("shares", "care_marks", "care_days", "purchases", "memories")
+    WORKSPACE_TABLES = ("shares", "care_marks", "care_days", "purchases", "memories", "price_notes", "diary")
 
     def __init__(self, db_path: Optional[Path] = None):
         self.db_path = db_path or DEFAULT_DB_PATH
@@ -135,6 +135,32 @@ class LocalStore:
                 CREATE INDEX IF NOT EXISTS idx_purchases_workspace
                     ON purchases(workspace_id, purchased_on);
 
+                CREATE TABLE IF NOT EXISTS price_notes (
+                    id TEXT PRIMARY KEY,
+                    workspace_id TEXT NOT NULL,
+                    item_key TEXT NOT NULL,
+                    store TEXT NOT NULL,
+                    price_usd REAL NOT NULL,
+                    seen_on TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_price_notes_workspace
+                    ON price_notes(workspace_id, item_key);
+
+                CREATE TABLE IF NOT EXISTS diary (
+                    id TEXT PRIMARY KEY,
+                    workspace_id TEXT NOT NULL,
+                    day TEXT NOT NULL,
+                    tags_json TEXT NOT NULL DEFAULT '[]',
+                    note TEXT NOT NULL DEFAULT '',
+                    photo TEXT,
+                    thumb TEXT,
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_diary_workspace
+                    ON diary(workspace_id, day);
+
                 CREATE TABLE IF NOT EXISTS memories (
                     id TEXT PRIMARY KEY,
                     workspace_id TEXT NOT NULL,
@@ -176,6 +202,8 @@ class LocalStore:
                 conn.execute("ALTER TABLE workspaces ADD COLUMN avatar_data_url TEXT")
             if "bio" not in cols:
                 conn.execute("ALTER TABLE workspaces ADD COLUMN bio TEXT NOT NULL DEFAULT ''")
+            if "city" not in cols:
+                conn.execute("ALTER TABLE workspaces ADD COLUMN city TEXT")
 
     def _ensure_workspace(self, conn: sqlite3.Connection, workspace_id: str) -> None:
         conn.execute(
@@ -206,6 +234,7 @@ class LocalStore:
                 "display_name": display_name,
                 "avatar_data_url": row["avatar_data_url"] if row else None,
                 "bio": row["bio"] if row else "",
+                "city": row["city"] if row else None,
                 "currency": row["currency"] if row else "KZT",
                 "profile": profile_obj,
                 "pinned_slots": json.loads(row["pinned_slots_json"]) if row and row["pinned_slots_json"] else {},
@@ -276,6 +305,20 @@ class LocalStore:
                 (json.dumps(profile, ensure_ascii=False), _utc_now(), workspace_id),
             )
             return profile
+
+    def set_gender(self, workspace_id: str, gender: str) -> None:
+        with self._connect() as conn:
+            self._ensure_workspace(conn, workspace_id)
+            row = conn.execute("SELECT profile_json FROM workspaces WHERE workspace_id = ?", (workspace_id,)).fetchone()
+            if row["profile_json"]:
+                profile = {**json.loads(row["profile_json"]), "gender": gender}
+                conn.execute("UPDATE workspaces SET profile_json = ?, updated_at = ? WHERE workspace_id = ?",
+                             (json.dumps(profile, ensure_ascii=False), _utc_now(), workspace_id))
+
+    def set_city(self, workspace_id: str, city: Optional[str]) -> None:
+        with self._connect() as conn:
+            self._ensure_workspace(conn, workspace_id)
+            conn.execute("UPDATE workspaces SET city = ?, updated_at = ? WHERE workspace_id = ?", (city, _utc_now(), workspace_id))
 
     # --- Public profile link ---
 
@@ -594,6 +637,62 @@ class LocalStore:
             cur = conn.execute("DELETE FROM purchases WHERE workspace_id = ? AND id = ?", (workspace_id, purchase_id))
             return cur.rowcount > 0
 
+    # --- Prices seen in stores ---
+
+    def list_price_notes(self, workspace_id: str, item_key: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT id, store, price_usd, seen_on FROM price_notes WHERE workspace_id = ? AND item_key = ? ORDER BY price_usd",
+                (workspace_id, item_key),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def save_price_note(self, workspace_id: str, item_key: str, store: str, price_usd: float, seen_on: str) -> None:
+        """One current price per store: a new one replaces the old one."""
+        with self._connect() as conn:
+            self._ensure_workspace(conn, workspace_id)
+            conn.execute("DELETE FROM price_notes WHERE workspace_id = ? AND item_key = ? AND store = ?", (workspace_id, item_key, store))
+            conn.execute(
+                "INSERT INTO price_notes (id, workspace_id, item_key, store, price_usd, seen_on) VALUES (?, ?, ?, ?, ?, ?)",
+                (f"pr-{uuid.uuid4().hex[:10]}", workspace_id, item_key, store, price_usd, seen_on),
+            )
+
+    def delete_price_note(self, workspace_id: str, note_id: str) -> bool:
+        with self._connect() as conn:
+            return conn.execute("DELETE FROM price_notes WHERE workspace_id = ? AND id = ?", (workspace_id, note_id)).rowcount > 0
+
+    # --- Skin diary ---
+
+    def add_diary_entry(self, workspace_id: str, entry: dict[str, Any]) -> str:
+        entry_id = f"day-{uuid.uuid4().hex[:10]}"
+        with self._connect() as conn:
+            self._ensure_workspace(conn, workspace_id)
+            conn.execute(
+                "INSERT INTO diary (id, workspace_id, day, tags_json, note, photo, thumb, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (entry_id, workspace_id, entry["day"], json.dumps(entry["tags"]), entry["note"], entry["photo"], entry["thumb"], _utc_now()),
+            )
+        return entry_id
+
+    def list_diary(self, workspace_id: str, limit: int = 60) -> list[dict[str, Any]]:
+        """Full photos are large, so the list carries only thumbnails."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT id, day, tags_json, note, thumb, photo IS NOT NULL AS has_photo FROM diary "
+                "WHERE workspace_id = ? ORDER BY day DESC, created_at DESC LIMIT ?",
+                (workspace_id, limit),
+            ).fetchall()
+            return [{"id": r["id"], "day": r["day"], "tags": json.loads(r["tags_json"]), "note": r["note"],
+                     "thumb": r["thumb"], "has_photo": bool(r["has_photo"])} for r in rows]
+
+    def get_diary_photo(self, workspace_id: str, entry_id: str) -> Optional[str]:
+        with self._connect() as conn:
+            row = conn.execute("SELECT photo FROM diary WHERE workspace_id = ? AND id = ?", (workspace_id, entry_id)).fetchone()
+            return row["photo"] if row else None
+
+    def delete_diary_entry(self, workspace_id: str, entry_id: str) -> bool:
+        with self._connect() as conn:
+            return conn.execute("DELETE FROM diary WHERE workspace_id = ? AND id = ?", (workspace_id, entry_id)).rowcount > 0
+
     # --- Memory: allergies, dislikes, likes ---
 
     def list_memories(self, workspace_id: str) -> list[dict[str, Any]]:
@@ -721,7 +820,7 @@ class LocalStore:
             "login": row["login"],
             "display_name": row["display_name"] or row["login"],
             "gender_profile": gp,
-            "gender_profile_label": GENDER_PROFILE_LABELS_RU.get(gp, "Индивидуальный"),
+            "gender_profile_label": GENDER_PROFILE_LABELS_RU[gp],
             "workspace_id": row["workspace_id"],
             "created_at": row["created_at"],
         }

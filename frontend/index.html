@@ -57,6 +57,7 @@
           <p id="today-date" class="lead"></p>
         </div>
       </header>
+      <div id="today-weather" class="weather"></div>
       <div id="today-alerts" class="notices"></div>
 
       <div id="today-empty" class="empty hidden">
@@ -82,6 +83,17 @@
       <section id="today-spending-section" class="plan-section">
         <h2>Расходы</h2>
         <div id="today-spending" class="stack-sm"></div>
+      </section>
+
+      <section class="plan-section">
+        <div class="section-head">
+          <h2>Дневник кожи</h2>
+          <div class="inline-actions">
+            <button type="button" id="diary-compare-btn" class="btn-ghost btn-sm hidden">Сравнить фото</button>
+            <button type="button" id="diary-add-btn" class="btn-secondary btn-sm">Добавить запись</button>
+          </div>
+        </div>
+        <div id="diary-list"></div>
       </section>
     </section>
 
@@ -112,6 +124,10 @@
 
         <!-- Step 1: Categories -->
         <div id="wizard-step-1" class="wizard-step">
+          <div class="field-block">
+            <span class="field-label">Какие средства показывать</span>
+            <div id="wiz-audience" class="chip-grid"></div>
+          </div>
           <div id="wiz-domains-grid" class="domain-cards-grid"></div>
         </div>
 
@@ -327,6 +343,11 @@
           </div>
         </form>
 
+        <section id="profile-audience-section" class="plan-section">
+          <h2>Какие средства показывать</h2>
+          <div id="profile-audience" class="chip-grid"></div>
+        </section>
+
         <section class="plan-section">
           <h2>Что учитывать</h2>
           <p class="muted section-note">Аллергии и вкусы. Можно написать и ассистенту: «У меня аллергия на ланолин».</p>
@@ -398,6 +419,15 @@
             <input type="text" id="add-search-input" placeholder="Название или бренд" />
             <button type="button" id="add-check-btn" class="btn-ghost">Добавить своё</button>
           </div>
+          <div class="scan-row">
+            <input type="file" id="scan-file" class="hidden" accept="image/*" capture="environment" />
+            <button type="button" id="scan-btn" class="btn-secondary btn-sm">Сканировать фото</button>
+            <form id="barcode-form">
+              <input type="text" id="barcode-input" inputmode="numeric" maxlength="16" placeholder="или цифры штрихкода" aria-label="Цифры штрихкода" />
+              <button type="submit" class="btn-ghost btn-sm">Найти</button>
+            </form>
+          </div>
+          <p id="scan-status" class="muted" aria-live="polite"></p>
         </div>
 
         <!-- Recognition status & disambiguation -->
@@ -478,6 +508,14 @@
               <input type="number" id="cat-price-filter" min="0" step="any" placeholder="Любая" />
             </div>
             <div class="field-block">
+              <label for="cat-audience-filter" class="field-label">Для кого</label>
+              <select id="cat-audience-filter">
+                <option value="female">Женские и унисекс</option>
+                <option value="male">Мужские и унисекс</option>
+                <option value="unspecified">Все</option>
+              </select>
+            </div>
+            <div class="field-block">
               <label for="cat-store-filter" class="field-label">Магазин</label>
               <select id="cat-store-filter"><option value="">Все магазины</option></select>
             </div>
@@ -547,6 +585,88 @@
         <button type="button" class="icon-close" data-close-modal="analogs-modal" aria-label="Закрыть">&times;</button>
       </div>
       <div id="analogs-list" class="stack-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS: COMPOSITION, PRICES, DIARY ==================== -->
+  <div id="composition-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="composition-title">
+    <div class="modal-backdrop" data-close-modal="composition-modal"></div>
+    <div class="modal-panel ">
+      <div class="modal-head">
+        <h2 id="composition-title">Разбор состава</h2>
+        <button type="button" class="icon-close" data-close-modal="composition-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <p id="composition-name" class="muted"></p>
+      <form id="composition-form" class="stack-sm">
+        <label for="composition-text" class="field-label">Список с упаковки, после слова Ingredients</label>
+        <textarea id="composition-text" rows="4" maxlength="6000" placeholder="Aqua, Glycerin, Niacinamide…"></textarea>
+        <button type="submit" class="btn-primary">Объяснить</button>
+      </form>
+      <div id="composition-result" class="stack-md"></div>
+    </div>
+  </div>
+
+  <div id="prices-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="prices-title">
+    <div class="modal-backdrop" data-close-modal="prices-modal"></div>
+    <div class="modal-panel ">
+      <div class="modal-head">
+        <h2 id="prices-title">Сравнить цены</h2>
+        <button type="button" class="icon-close" data-close-modal="prices-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <p id="prices-name" class="muted"></p>
+      <div id="prices-table"></div>
+      <div class="field-block price-look">
+        <span class="field-label">Посмотреть в магазине</span>
+        <div id="price-links" class="chip-grid"></div>
+      </div>
+      <form id="price-form" class="field-block">
+        <span class="field-label">Записать цену, которую увидели, <span class="currency-unit-text">₸</span></span>
+        <div class="price-row">
+          <select id="price-store" aria-label="Магазин"></select>
+          <input type="number" id="price-value" aria-label="Цена" min="1" step="any" inputmode="decimal" required />
+          <button type="submit" class="btn-secondary">Записать</button>
+        </div>
+        <p class="helper-note">Магазины не дают читать цены автоматически, поэтому сравнение строится по вашим записям.</p>
+      </form>
+    </div>
+  </div>
+
+  <div id="diary-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="diary-title">
+    <div class="modal-backdrop" data-close-modal="diary-modal"></div>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-head">
+        <h2 id="diary-title">Запись в дневник</h2>
+        <button type="button" class="icon-close" data-close-modal="diary-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <form id="diary-form" class="stack-md">
+        <div class="field-block"><span class="field-label">Какая кожа</span><div id="diary-tags" class="chip-grid"></div></div>
+        <div class="field-block">
+          <label for="diary-note" class="field-label">Заметка</label>
+          <textarea id="diary-note" rows="2" maxlength="500" placeholder="Например, начал пользоваться новым кремом"></textarea>
+        </div>
+        <div class="field-block">
+          <label for="diary-day" class="field-label">Дата</label>
+          <input type="date" id="diary-day" required />
+        </div>
+        <div class="inline-actions">
+          <input type="file" id="diary-file" class="hidden" accept="image/*" />
+          <button type="button" id="diary-photo-btn" class="btn-secondary">Добавить фото</button>
+          <span id="diary-photo-name" class="muted small"></span>
+        </div>
+        <p class="helper-note">Фото хранятся в базе этого приложения и не попадают на страницу, которой вы делитесь.</p>
+        <button type="submit" class="btn-primary">Сохранить</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="photos-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="photos-title">
+    <div class="modal-backdrop" data-close-modal="photos-modal"></div>
+    <div class="modal-panel ">
+      <div class="modal-head">
+        <h2 id="photos-title">Фото</h2>
+        <button type="button" class="icon-close" data-close-modal="photos-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <div id="photos-body"></div>
     </div>
   </div>
 
@@ -715,20 +835,20 @@
           <input type="password" id="reg-password" minlength="6" maxlength="128" placeholder="Придумайте пароль" required autocomplete="new-password" />
         </div>
         <div class="field-block">
-          <span class="field-label">Вариант профиля</span>
-          <p class="muted small">Влияет только на стартовые категории, его можно сменить позже.</p>
-          <div id="reg-gender-cards" class="gender-profile-grid" role="radiogroup" aria-label="Вариант профиля">
+          <span class="field-label">Какие средства показывать</span>
+          <p class="muted small">Можно изменить в профиле.</p>
+          <div id="reg-gender-cards" class="gender-profile-grid" role="radiogroup" aria-label="Какие средства показывать">
             <button type="button" class="gender-card" data-gprofile="male" aria-pressed="false">
-              <strong>Мужской</strong>
-              <span>Лицо, волосы, тело, руки и бритьё/борода</span>
+              <strong>Мужские</strong>
+              <span>Мужские и унисекс, включая бритьё и бороду</span>
             </button>
             <button type="button" class="gender-card" data-gprofile="female" aria-pressed="false">
-              <strong>Женский</strong>
-              <span>Лицо, волосы, тело, руки/губы, макияж и парфюм</span>
+              <strong>Женские</strong>
+              <span>Женские и унисекс</span>
             </button>
             <button type="button" class="gender-card selected" data-gprofile="individual" aria-pressed="true">
-              <strong>Индивидуальный</strong>
-              <span>Свободный подбор любых категорий без шаблона</span>
+              <strong>Все средства</strong>
+              <span>Женские, мужские и унисекс</span>
             </button>
           </div>
         </div>
@@ -797,6 +917,7 @@
   <script src="/static/shopping-list.js"></script>
   <script src="/static/cabinet.js"></script>
   <script src="/static/today.js"></script>
+  <script src="/static/tools.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@ const STANDING_HEIGHT = {
   makeup_remover: 0.88, cleanser: 0.84, toner_exfoliant: 0.82, serum_treatment: 0.6, moisturizer: 0.56, sunscreen: 0.68,
   shampoo: 0.96, conditioner: 0.94, hair_treatment: 0.62, heat_protectant: 0.88, hair_styling: 0.9,
   body_cleanser: 0.97, bath_tools: 0.62, body_moisturizer: 0.97, deodorant: 0.66, body_treatment: 0.58,
-  lip_balm: 0.5, hand_cream: 0.7, foot_care: 0.7, shaving_prep: 0.8, aftershave: 0.68, beard_care: 0.6,
+  lip_balm: 0.5, hand_cream: 0.7, foot_care: 0.7, razor: 0.74, hair_removal: 0.76, shaving_prep: 0.8, aftershave: 0.68, beard_care: 0.6,
   fragrance: 0.66, base_makeup: 0.6, brow_lash: 0.62, lip_makeup: 0.5,
   toothpaste: 0.78, toothbrush: 0.9, dental_floss: 0.42, mouthwash: 0.88,
   nail_care: 0.5, nail_polish: 0.48, nail_polish_remover: 0.74,
@@ -27,7 +27,7 @@ function standingHeight(item) {
 const TAG_LABELS = {
   cleanser: "Умывание", moisturizer: "Крем для лица", sunscreen: "Защита SPF", toner_exfoliant: "Тонер", serum_treatment: "Сыворотка",
   hair_treatment: "Маска", hair_styling: "Укладка", body_cleanser: "Гель для душа", body_moisturizer: "Крем для тела", bath_tools: "Мочалка",
-  body_treatment: "Скраб", foot_care: "Крем для ног", shaving_prep: "Для бритья", aftershave: "После бритья", beard_care: "Для бороды",
+  body_treatment: "Скраб", foot_care: "Крем для ног", razor: "Станок", hair_removal: "Депиляция", shaving_prep: "Для бритья", aftershave: "После бритья", beard_care: "Для бороды",
   base_makeup: "Тон", brow_lash: "Тушь", lip_makeup: "Для губ", nail_care: "Для ногтей",
 };
 const tagLabel = (category) => TAG_LABELS[category] || slotLabel(category);
@@ -35,7 +35,7 @@ const tagLabel = (category) => TAG_LABELS[category] || slotLabel(category);
 // Where each drawing starts inside its 150-high canvas. Cropping there makes heights comparable with photos.
 const DRAWING_TOP = {
   tube: 22, pump: 14, bottle: 12, tottle: 14, jar: 80, dropper: 21, cylinder: 16, spray: 16, can: 16, rollon: 56, stick: 66, perfume: 56,
-  lipstick: 56, mascara: 30, foundation: 44, sunscreen: 32, sponge: 30, toothpaste: 14, toothbrush: 10, floss: 92, polish: 39,
+  lipstick: 56, mascara: 30, foundation: 44, sunscreen: 32, sponge: 30, toothpaste: 14, toothbrush: 10, floss: 92, polish: 39, razor: 14,
 };
 function renderStandingPicture(item) {
   const top = DRAWING_TOP[packShape(item)] || 0;

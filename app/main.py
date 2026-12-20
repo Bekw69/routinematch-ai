@@ -13,6 +13,7 @@ import httpx
 from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from datetime import date, datetime, timedelta, timezone
+from urllib.parse import quote
 from typing import Any, Optional
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
@@ -22,7 +23,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.ai.agent import RoutineMatchAgent, _build_schedule, _steps_to_refs
 from app.ai.assistant import RoutineAssistant
-from app.ai.compatibility import owned_to_ref, product_to_ref
+from app.ai.compatibility import RoutineItemRef, owned_to_ref, product_to_ref
 from app.ai.optimizer import compute_budget_diff
 from app.ai.retriever import humanize_ingredient
 from app.auth import (
@@ -44,6 +45,7 @@ from app.catalog import (
     ProductCatalog,
     get_catalog,
     localize_usage_time,
+    suits_gender,
 )
 from app.config import FRONTEND_DIR, settings
 from app.currency import count_ru
@@ -69,7 +71,15 @@ from app.care import (
     weekly_uses,
 )
 from app.memory import blocked_ids, describe, liked_text, own_item_hits
+from app import composition, scan, weather
 from app.models import (
+    AudienceUpdate,
+    CityUpdate,
+    CompositionRequest,
+    DiaryEntryCreate,
+    GenderOption,
+    PriceNoteCreate,
+    ScanRequest,
     CareMarkRequest,
     MemoryCreate,
     PurchaseCreate,
@@ -409,17 +419,18 @@ def metadata() -> dict:
             {"id": "haircare", "label": "Волосы и кожа головы", "hint": "Шампунь, кондиционер, маски, термозащита, укладка"},
             {"id": "bodycare", "label": "Тело", "hint": "Очищение, мочалки и щётки, увлажнение, дезодорант"},
             {"id": "hands_lips", "label": "Руки, губы и ноги", "hint": "Бальзам для губ, крем для рук и уход за стопами"},
-            {"id": "grooming", "label": "Бритьё и борода", "hint": "Средства для и после бритья, уход за бородой"},
+            {"id": "grooming", "label": "Бритьё и депиляция", "hint": "Станок, средства до и после, уход за бородой"},
             {"id": "fragrance", "label": "Парфюмерия", "hint": "По желанию — не обязательный шаг ухода"},
             {"id": "makeup", "label": "Декоративная косметика", "hint": "По желанию — тон, тушь, губы"},
             {"id": "oral", "label": "Зубы", "hint": "Щётка, паста, нить и ополаскиватель"},
             {"id": "nails", "label": "Ногти", "hint": "Уход за ногтями и кутикулой, лак"},
         ],
+        "cities": [{"id": key, "label": value[0]} for key, value in weather.CITIES.items()],
         "stores": [{"id": key, "label": label} for key, label in STORE_NAMES.items()],
         "slots": SLOT_METADATA,
         "domain_labels": DOMAIN_LABELS_RU,
         "genders": [
-            {"id": "unspecified", "label": "Индивидуальный (без шаблона)"},
+            {"id": "unspecified", "label": "Все средства"},
             {"id": "female", "label": "Женский"},
             {"id": "male", "label": "Мужской"},
             {"id": "other", "label": "Другой"},
@@ -439,8 +450,8 @@ def metadata() -> dict:
             },
             {
                 "id": "individual",
-                "label": "Индивидуальный",
-                "hint": "Полная свобода подбора и категорий без привязки к шаблону.",
+                "label": "Все средства",
+                "hint": "Женские, мужские и унисекс.",
                 "starter_domains": GENDER_PROFILE_STARTER_DOMAINS["individual"],
             },
         ],
@@ -460,6 +471,7 @@ def metadata() -> dict:
         "grooming_goals": [
             {"id": "shaving_comfort", "label": "Мягкое бритьё без порезов"},
             {"id": "aftershave_soothing", "label": "Успокоение после бритья"},
+            {"id": "hair_removal", "label": "Депиляция кремом"},
             {"id": "beard_softening", "label": "Смягчение бороды / щетины"},
             {"id": "beard_styling", "label": "Аккуратная форма бороды"},
         ],
@@ -647,6 +659,7 @@ def list_catalog(
     q: Optional[str] = Query(default=None),
     direct_only: bool = Query(default=False),
     store: Optional[StoreId] = Query(default=None),
+    gender: Optional[GenderOption] = Query(default=None),
     sort: Optional[str] = Query(default="default"),
     offset: int = Query(default=0, ge=0),
     limit: Optional[int] = Query(default=None, ge=1, le=200),
@@ -666,6 +679,7 @@ def list_catalog(
         max_price=effective_max_usd,
         query=q,
         stores={STORE_NAMES[store]} if store else None,
+        gender=gender,
     )
     if direct_only:
         items = [p for p in items if p.link_type == "direct_product" and p.product_url]
@@ -813,6 +827,7 @@ def update_account_profile_mode(
     if not user:
         raise HTTPException(status_code=401, detail="Войдите в аккаунт, чтобы изменить режим профиля.")
     updated = store.update_user_gender_profile(user["id"], payload.gender_profile)
+    _rebuild_plan(store, user["workspace_id"])
     return {
         "user": updated,
         "workspace": _build_workspace_payload(store, user["workspace_id"], account=updated),
@@ -851,7 +866,49 @@ def get_workspace(
 ) -> dict:
     store = _get_store()
     ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    state = store.get_workspace_state(ws_id)
+    if state["profile"] and state["routine"]:
+        # Plans saved before the filter existed can still hold products for the other gender.
+        catalog, gender = get_catalog(), state["profile"].get("gender")
+        products = (catalog.by_id.get(s["product_id"]) for s in state["routine"]["steps"] if s["status"] == "recommended")
+        if any(p and not suits_gender(p, gender) and state["pinned_slots"].get(p.category) != p.id for p in products):
+            _rebuild_plan(store, ws_id)
     return _build_workspace_payload(store, ws_id, account=user)
+
+
+@app.put("/api/workspace/audience")
+def update_audience(
+    payload: AudienceUpdate,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    """Whose products to show: women's, men's or all. Unisex ones are always included."""
+    store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    store.set_gender(ws_id, payload.gender)
+    if user:
+        mode = payload.gender if payload.gender in ("male", "female") else "individual"
+        user = store.update_user_gender_profile(user["id"], mode)
+    catalog = get_catalog()
+    pins = {slot: pid for slot, pid in store.get_pinned_slots(ws_id).items()
+            if pid not in catalog.by_id or suits_gender(catalog.by_id[pid], payload.gender)}
+    store.set_pinned_slots(ws_id, pins)
+    _rebuild_plan(store, ws_id)
+    return _build_workspace_payload(store, ws_id, account=user)
+
+
+@app.put("/api/workspace/city")
+def update_city(
+    payload: CityUpdate,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    if payload.city and payload.city not in weather.CITIES:
+        raise HTTPException(status_code=400, detail="Такого города нет в списке.")
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    store.set_city(ws_id, payload.city or None)
+    return {"city": payload.city or None}
 
 
 @app.put("/api/workspace/identity")
@@ -1373,22 +1430,220 @@ def delete_purchase(
     return {"deleted": True}
 
 
+# --- Weather, photo and barcode, ingredient list, prices, skin diary ---
+
+@app.get("/api/weather")
+def get_weather(
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    state = store.get_workspace_state(ws_id)
+    city = state["city"]
+    values = weather.load(city) if city in weather.CITIES else None
+    owned = {it["category"] for it in state["shelf"] if it["status"] == "using"}
+    return {"city": city, "city_label": weather.CITIES[city][0] if city in weather.CITIES else "",
+            "values": values, "tips": weather.tips(values, owned) if values else []}
+
+
+@app.post("/api/scan")
+def scan_product(
+    req: ScanRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    """Read the product name from a photo or a barcode. Nothing is added without the user."""
+    _resolve_workspace(authorization, x_workspace_id, _get_store())
+    try:
+        return scan.scan(req.image, req.code)
+    except scan.ScanError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/composition")
+def explain_composition(
+    req: CompositionRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    state = store.get_workspace_state(ws_id)
+    allergies = [m["text"] for m in store.list_memories(ws_id) if m["kind"] == "allergy"]
+    result = composition.explain(req.text, allergies, (state["profile"] or {}).get("avoidances", []))
+    others = [it for it in state["shelf"] if it["status"] == "using" and it["id"] != req.shelf_item_id]
+    item = store.get_shelf_item(ws_id, req.shelf_item_id) if req.shelf_item_id else None
+    if req.shelf_item_id and not item:
+        raise HTTPException(status_code=404, detail="Средство на полке не найдено.")
+    if item and result["recognized"] and not item["product_id"]:
+        # A product typed in by hand had no ingredients, so compatibility could not be checked.
+        item = store.upsert_shelf_item(ws_id, {**item, "key_ingredients": result["ingredient_ids"], "ingredients_known": True})
+        result["saved"] = True
+    resolved, _ = get_catalog().resolve_owned_products(_shelf_to_owned_inputs(others), currency=state["currency"])
+    this = RoutineItemRef(
+        product_id="scanned", name=item["name"] if item else "Это средство", domain=item["domain"] if item else "skincare",
+        category=item["category"] if item else "moisturizer", usage_time=item["usage_time"] if item else "",
+        key_ingredients=result["ingredient_ids"], is_owned=True, ingredients_known=True)
+    conflicts, _, _ = _get_agent().compatibility.evaluate_routine([this, *(owned_to_ref(o) for o in resolved)])
+    result["alerts"] += [
+        {"level": "danger" if c.severity == "high" else "warning", "text": f"{c.title}. {c.resolution or c.explanation}"}
+        for c in conflicts if this.name in c.products
+    ]
+    return result
+
+
+PRICE_LINKS = [
+    ("Kaspi.kz", "https://kaspi.kz/shop/search/?text="),
+    ("Золотое Яблоко", "https://goldapple.kz/catalogsearch/result?q="),
+    ("Wildberries", "https://www.wildberries.ru/catalog/0/search.aspx?search="),
+    ("Ozon", "https://ozon.kz/search/?text="),
+]
+
+
+def _price_subject(store: LocalStore, ws_id: str, product_id: Optional[str], shelf_item_id: Optional[str]):
+    item = store.get_shelf_item(ws_id, shelf_item_id) if shelf_item_id else None
+    product = get_catalog().by_id.get((item or {}).get("product_id") or product_id or "")
+    if not item and not product:
+        raise HTTPException(status_code=404, detail="Средство не найдено.")
+    return product, item, product.id if product else item["id"]
+
+
+def _price_table(store: LocalStore, ws_id: str, product, item, key: str) -> dict:
+    """Catalog price, prices the user saw and the last purchase. Stores are not read automatically."""
+    name = product.name if product else item["name"]
+    rows = [{"source": "note", **n} for n in store.list_price_notes(ws_id, key)]
+    if product:
+        rows.append({"source": "catalog", "id": None, "store": product.store_name, "price_usd": product.price_usd, "seen_on": None,
+                     "url": product.product_url})
+    bought = next((p for p in store.list_purchases(ws_id)
+                   if (product and p["product_id"] == product.id) or (item and p["shelf_item_id"] == item["id"])), None)
+    if bought:
+        rows.append({"source": "purchase", "id": None, "store": bought["store_name"], "price_usd": bought["price_usd"], "seen_on": bought["purchased_on"]})
+    rows.sort(key=lambda r: r["price_usd"])
+    return {"name": name, "rows": rows, "links": [{"store": label, "url": url + quote(name)} for label, url in PRICE_LINKS]}
+
+
+@app.get("/api/prices")
+def get_prices(
+    product_id: Optional[str] = Query(default=None),
+    shelf_item_id: Optional[str] = Query(default=None),
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    return _price_table(store, ws_id, *_price_subject(store, ws_id, product_id, shelf_item_id))
+
+
+@app.post("/api/prices")
+def add_price(
+    req: PriceNoteCreate,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    _check_day(req.seen_on, back_days=365)
+    product, item, key = _price_subject(store, ws_id, req.product_id, req.shelf_item_id)
+    store.save_price_note(ws_id, key, " ".join(req.store.split()), req.price_usd, req.seen_on.isoformat())
+    return _price_table(store, ws_id, product, item, key)
+
+
+@app.delete("/api/prices/{note_id}")
+def delete_price(
+    note_id: str,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    if not store.delete_price_note(ws_id, note_id):
+        raise HTTPException(status_code=404, detail="Цена не найдена.")
+    return {"deleted": True}
+
+
+@app.get("/api/diary")
+def get_diary(
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    """Entries with the products opened shortly before them, which helps to notice a connection."""
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    shelf = [it for it in store.list_shelf_items(ws_id) if it["opened_date"]]
+    entries = store.list_diary(ws_id)
+    for entry in entries:
+        day = date.fromisoformat(entry["day"])
+        entry["new_products"] = [
+            it["name"] for it in shelf
+            if it["domain"] in ("skincare", "makeup", "grooming") and 0 <= (day - date.fromisoformat(it["opened_date"][:10])).days <= 14
+        ]
+    return {"entries": entries}
+
+
+@app.post("/api/diary")
+def add_diary_entry(
+    req: DiaryEntryCreate,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    _check_day(req.day, back_days=365)
+    store.add_diary_entry(ws_id, {**req.model_dump(), "day": req.day.isoformat(), "note": req.note.strip()})
+    return get_diary(authorization, x_workspace_id)
+
+
+@app.get("/api/diary/{entry_id}/photo")
+def get_diary_photo(
+    entry_id: str,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    photo = store.get_diary_photo(ws_id, entry_id)
+    if not photo:
+        raise HTTPException(status_code=404, detail="Фото не найдено.")
+    return {"photo": photo}
+
+
+@app.delete("/api/diary/{entry_id}")
+def delete_diary_entry(
+    entry_id: str,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    if not store.delete_diary_entry(ws_id, entry_id):
+        raise HTTPException(status_code=404, detail="Запись не найдена.")
+    return get_diary(authorization, x_workspace_id)
+
+
 # --- Memory ---
 
-def _rebuild_after_memory(store: LocalStore, ws_id: str) -> bool:
-    """Drop pins that became unsafe and rebuild the plan. Returns whether a plan was rebuilt."""
+def _rebuild_after_memory(store: LocalStore, ws_id: str) -> None:
+    """Drop pins that became unsafe and rebuild the plan."""
     state = store.get_workspace_state(ws_id)
     blocked = blocked_ids(get_catalog(), store.list_memories(ws_id))
     pins = {slot: pid for slot, pid in state["pinned_slots"].items() if pid not in blocked}
     store.set_pinned_slots(ws_id, pins)
+    _rebuild_plan(store, ws_id)
+
+
+def _rebuild_plan(store: LocalStore, ws_id: str) -> None:
+    """Build the saved plan again after a setting changed."""
+    state = store.get_workspace_state(ws_id)
     if not state["profile"] or not state["routine"]:
-        return False
+        return
     old = RoutineResponse(**state["routine"])
     profile = _enrich_profile_with_workspace(UserProfile(**state["profile"]), store, ws_id, merge_shelf=True)
     routine = _get_agent().build_routine(
         profile, previous_steps=old.steps, previous_budget_usd=old.budget_usd, force_fast_local=True)
+    routine.budget_diff = []  # it explains a new budget, and the budget did not change here
     store.save_routine(ws_id, routine.model_dump())
-    return True
 
 
 @app.post("/api/memories")
@@ -1430,7 +1685,7 @@ def generate_routine(
     x_workspace_id: Optional[str] = Header(default=None),
 ) -> RoutineResponse:
     store = _get_store()
-    ws_id, _, use_workspace = _resolve_workspace(authorization, x_workspace_id, store, stateless=True)
+    ws_id, user, use_workspace = _resolve_workspace(authorization, x_workspace_id, store, stateless=True)
     agent = _get_agent()
 
     # Save profile & merge persisted shelf/pins/dislikes when workspace header or auth session is used
@@ -1443,6 +1698,8 @@ def generate_routine(
 
     if use_workspace:
         store.save_profile(ws_id, profile.model_dump())
+        if user:  # one answer in the questionnaire and in the account
+            store.update_user_gender_profile(user["id"], profile.gender if profile.gender in ("male", "female") else "individual")
         store.save_routine(ws_id, response.model_dump())
     return response
 

@@ -3339,7 +3339,7 @@
     ],
     "description": "Everyday anti-stain antiperspirant roll-on designed for reliable odor and sweat control without white marks on dark clothing.",
     "variant_label": "50 г",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "image_url": "/static/images/products/bd-deo-01.jpg",
     "image_source": "https://kaspi.kz/shop/p/nivea-chernoe-i-beloe-nevidimyi-clear-rolik-antiperspirant-dlja-zhenschin-50-ml-100189716/",
     "obf_url": null,
@@ -6088,8 +6088,8 @@
       "fragrance_sensitive"
     ],
     "description": "Антиперспирант-спрей, не оставляет следов на чёрной и белой одежде.",
-    "image_url": "/static/images/products/bd-deo-03.jpg",
-    "image_source": "https://incidecoder.com/products/rexona-men-advanced-protect-invisible-dry-black-white-antiperspirant-spray",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/rexona-invisible-on-black-white-antiperspirant-dlja-zhenschin-150-ml-112605233/",
@@ -10129,6 +10129,888 @@
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/89270100012-atoderm-hands-repairing-cream",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-rzr-01",
+    "name": "Gillette Venus Smooth станок",
+    "brand": "Gillette",
+    "domain": "grooming",
+    "category": "razor",
+    "variant_label": "1 станок, 1 кассета",
+    "gender_focus": "feminine",
+    "price_usd": 8.7,
+    "size_ml": 1,
+    "estimated_days_supply": 45,
+    "rating": 4.8,
+    "usage_time": "Во время бритья",
+    "target_goals": [
+      "shaving_comfort"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Многоразовый женский станок со сменными кассетами.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/gillette-venus-smooth-britvennyi-stanok-1-sht-101002038/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-rzr-02",
+    "name": "Gillette Simply Venus одноразовые станки",
+    "brand": "Gillette",
+    "domain": "grooming",
+    "category": "razor",
+    "variant_label": "4 шт",
+    "gender_focus": "feminine",
+    "price_usd": 3.6,
+    "size_ml": 4,
+    "estimated_days_supply": 60,
+    "rating": 4.9,
+    "usage_time": "Во время бритья",
+    "target_goals": [
+      "shaving_comfort"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Одноразовые женские станки, 4 штуки.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/gillette-simply-venus-britvennyi-stanok-4-sht-100190084/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-rzr-03",
+    "name": "Gillette Venus ComfortGlide Breeze станок",
+    "brand": "Gillette",
+    "domain": "grooming",
+    "category": "razor",
+    "variant_label": "1 станок, 2 сменные кассеты",
+    "gender_focus": "feminine",
+    "price_usd": 9.9,
+    "size_ml": 1,
+    "estimated_days_supply": 120,
+    "rating": 4.9,
+    "usage_time": "Во время бритья",
+    "target_goals": [
+      "shaving_comfort"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Женский станок с полосками геля и двумя запасными кассетами.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/gillette-venus-comfortglide-breeze-britvennyi-stanok-1-sht-smennye-kassety-2-sht-101593011/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-rzr-04",
+    "name": "Gillette Mach3 станок",
+    "brand": "Gillette",
+    "domain": "grooming",
+    "category": "razor",
+    "variant_label": "1 станок, 1 кассета",
+    "gender_focus": "masculine",
+    "price_usd": 5.8,
+    "size_ml": 1,
+    "estimated_days_supply": 30,
+    "rating": 4.8,
+    "usage_time": "Во время бритья",
+    "target_goals": [
+      "shaving_comfort"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Мужской станок с тремя лезвиями.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/gillette-mach3-britvennyi-stanok-1-sht-103760571/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-rzr-05",
+    "name": "Gillette Mach3 станок с запасными кассетами",
+    "brand": "Gillette",
+    "domain": "grooming",
+    "category": "razor",
+    "variant_label": "1 станок, 2 сменные кассеты",
+    "gender_focus": "masculine",
+    "price_usd": 9.8,
+    "size_ml": 1,
+    "estimated_days_supply": 90,
+    "rating": 5.0,
+    "usage_time": "Во время бритья",
+    "target_goals": [
+      "shaving_comfort"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Мужской станок с тремя лезвиями и двумя запасными кассетами.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/gillette-mach3-britvennyi-stanok-1-sht-smennye-kassety-2-sht-105283684/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-shv-10",
+    "name": "Gillette Satin Care Avocado Twist гель для бритья",
+    "brand": "Gillette",
+    "domain": "grooming",
+    "category": "shaving_prep",
+    "variant_label": "200 мл",
+    "gender_focus": "feminine",
+    "price_usd": 8.0,
+    "size_ml": 200,
+    "estimated_days_supply": 80,
+    "rating": 4.9,
+    "usage_time": "Во время бритья",
+    "suitable_skin_types": [
+      "normal",
+      "sensitive",
+      "combination",
+      "oily",
+      "dry"
+    ],
+    "target_goals": [
+      "shaving_comfort"
+    ],
+    "key_ingredients": [
+      "avocado_oil"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Женский гель для бритья тела с ароматом авокадо.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/gillette-satin-care-avocado-twist-gel-dlja-brit-ja-200-ml-120085845/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-shv-11",
+    "name": "Gillette Satin Care Shea Butter Silk гель для бритья",
+    "brand": "Gillette",
+    "domain": "grooming",
+    "category": "shaving_prep",
+    "variant_label": "200 мл",
+    "gender_focus": "feminine",
+    "price_usd": 6.5,
+    "size_ml": 200,
+    "estimated_days_supply": 80,
+    "rating": 4.9,
+    "usage_time": "Во время бритья",
+    "suitable_skin_types": [
+      "normal",
+      "sensitive",
+      "combination",
+      "oily",
+      "dry"
+    ],
+    "target_goals": [
+      "shaving_comfort"
+    ],
+    "key_ingredients": [
+      "shea_butter"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Женский гель для бритья тела с маслом ши.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/gillette-satin-care-shea-butter-silk-gel-dlja-brit-ja-200-ml-120878292/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-shv-12",
+    "name": "Balea гель для бритья для чувствительной кожи",
+    "brand": "Balea",
+    "domain": "grooming",
+    "category": "shaving_prep",
+    "variant_label": "200 мл",
+    "gender_focus": "feminine",
+    "price_usd": 4.0,
+    "size_ml": 200,
+    "estimated_days_supply": 80,
+    "rating": 5.0,
+    "usage_time": "Во время бритья",
+    "suitable_skin_types": [
+      "normal",
+      "sensitive",
+      "combination",
+      "oily",
+      "dry"
+    ],
+    "target_goals": [
+      "shaving_comfort",
+      "soothing"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Женский гель для бритья для чувствительной кожи.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/balea-dlja-chuvstvitel-noi-kozhi-zhenskii-gel-dlja-brit-ja-200-ml-137865985/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-dep-01",
+    "name": "Veet Minima крем для депиляции, чувствительная кожа",
+    "brand": "Veet",
+    "domain": "grooming",
+    "category": "hair_removal",
+    "variant_label": "100 мл",
+    "gender_focus": "unisex",
+    "price_usd": 10.0,
+    "size_ml": 100,
+    "estimated_days_supply": 60,
+    "rating": 4.8,
+    "usage_time": "По инструкции",
+    "suitable_skin_types": [
+      "sensitive",
+      "normal",
+      "dry"
+    ],
+    "target_goals": [
+      "hair_removal"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Крем для депиляции чувствительной кожи. Сначала проверьте на небольшом участке.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/veet-minima-krem-dlja-depiljatsii-dlja-chuvstvitel-noi-kozhi-100-ml-103486667/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-dep-02",
+    "name": "Veet Minima крем для депиляции, нормальная кожа",
+    "brand": "Veet",
+    "domain": "grooming",
+    "category": "hair_removal",
+    "variant_label": "100 мл",
+    "gender_focus": "unisex",
+    "price_usd": 10.0,
+    "size_ml": 100,
+    "estimated_days_supply": 60,
+    "rating": 4.7,
+    "usage_time": "По инструкции",
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hair_removal"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Крем для депиляции нормальной кожи. Сначала проверьте на небольшом участке.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/veet-minima-dlja-depiljatsii-dlja-normal-noi-kozhi-100ml-103426440/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-dep-03",
+    "name": "Fito Косметик крем для депиляции бикини",
+    "brand": "Fito Косметик",
+    "domain": "grooming",
+    "category": "hair_removal",
+    "variant_label": "100 мл",
+    "gender_focus": "feminine",
+    "price_usd": 2.3,
+    "size_ml": 100,
+    "estimated_days_supply": 60,
+    "rating": 4.9,
+    "usage_time": "По инструкции",
+    "suitable_skin_types": [
+      "normal",
+      "sensitive",
+      "combination",
+      "oily",
+      "dry"
+    ],
+    "target_goals": [
+      "hair_removal"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Крем для депиляции зоны бикини. Сначала проверьте на небольшом участке.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/fito-kosmetik-krem-dlja-depiljatsii-dlja-zony-bikini-100-ml-101724316/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-dep-04",
+    "name": "Veet крем для депиляции",
+    "brand": "Veet",
+    "domain": "grooming",
+    "category": "hair_removal",
+    "variant_label": "200 мл",
+    "gender_focus": "unisex",
+    "price_usd": 16.4,
+    "size_ml": 200,
+    "estimated_days_supply": 120,
+    "rating": 4.8,
+    "usage_time": "По инструкции",
+    "suitable_skin_types": [
+      "normal",
+      "sensitive",
+      "combination",
+      "oily",
+      "dry"
+    ],
+    "target_goals": [
+      "hair_removal"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Крем для депиляции для всех зон, большой объём. Сначала проверьте на небольшом участке.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/veet-krem-dlja-depiljatsii-dlja-vseh-zon-200-ml-112641028/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-aft-06",
+    "name": "Floresan крем-гель после депиляции",
+    "brand": "Floresan",
+    "domain": "grooming",
+    "category": "aftershave",
+    "variant_label": "150 мл · замедляет рост волос",
+    "gender_focus": "feminine",
+    "price_usd": 2.4,
+    "size_ml": 150,
+    "estimated_days_supply": 75,
+    "rating": 4.9,
+    "usage_time": "После бритья или депиляции",
+    "suitable_skin_types": [
+      "normal",
+      "sensitive",
+      "combination",
+      "oily",
+      "dry"
+    ],
+    "target_goals": [
+      "aftershave_soothing",
+      "soothing"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Крем-гель после бритья и депиляции.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/floresan-f-124-krem-gel-posle-depiljatsii-zamedljajuschii-rost-volos-150-ml-105998842/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-aft-07",
+    "name": "ITALWAX охлаждающий гель после депиляции",
+    "brand": "ITALWAX",
+    "domain": "grooming",
+    "category": "aftershave",
+    "variant_label": "250 мл",
+    "gender_focus": "feminine",
+    "price_usd": 8.0,
+    "size_ml": 250,
+    "estimated_days_supply": 125,
+    "rating": 4.9,
+    "usage_time": "После бритья или депиляции",
+    "suitable_skin_types": [
+      "normal",
+      "sensitive",
+      "combination",
+      "oily",
+      "dry"
+    ],
+    "target_goals": [
+      "aftershave_soothing",
+      "soothing"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Охлаждающий гель после депиляции.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/italwax-ohlazhdajuschii-gel-posle-depiljatsii-250-ml-101984450/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "gr-aft-08",
+    "name": "Sugarlife гель после депиляции",
+    "brand": "Sugarlife",
+    "domain": "grooming",
+    "category": "aftershave",
+    "variant_label": "200 мл",
+    "gender_focus": "feminine",
+    "price_usd": 4.6,
+    "size_ml": 200,
+    "estimated_days_supply": 100,
+    "rating": 4.9,
+    "usage_time": "После бритья или депиляции",
+    "suitable_skin_types": [
+      "normal",
+      "sensitive",
+      "combination",
+      "oily",
+      "dry"
+    ],
+    "target_goals": [
+      "aftershave_soothing",
+      "soothing",
+      "hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Гель после депиляции для всех зон.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/sugarlife-gel-posle-depiljatsii-dlja-vseh-zon-200-ml-100985359/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-moi-17",
+    "name": "Nivea Men крем для лица",
+    "brand": "Nivea Men",
+    "domain": "skincare",
+    "category": "moisturizer",
+    "variant_label": "75 мл",
+    "gender_focus": "masculine",
+    "price_usd": 3.8,
+    "size_ml": 75,
+    "estimated_days_supply": 60,
+    "rating": 4.9,
+    "usage_time": "AM/PM",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination"
+    ],
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [
+      "glycerin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Увлажняющий мужской крем на каждый день.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/nivea-krem-men-dlja-litsa-75-ml-102763175/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-cln-16",
+    "name": "Qazaq Qyzy Men гель для умывания с церамидами",
+    "brand": "Qazaq Qyzy",
+    "domain": "skincare",
+    "category": "cleanser",
+    "variant_label": "250 мл · церамиды 2%",
+    "gender_focus": "masculine",
+    "price_usd": 16.0,
+    "size_ml": 250,
+    "estimated_days_supply": 125,
+    "rating": 4.9,
+    "usage_time": "AM/PM",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "sensitive"
+    ],
+    "target_goals": [
+      "barrier_repair",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "ceramides"
+    ],
+    "avoid_for": [],
+    "description": "Мужской гель для ежедневного умывания с церамидами.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/qazaq-qyzy-men-250-ml-k-ndel-kt-oldanu-a-arnal-an-bet-tazala-yshy-keramidter-2-169750585/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-cln-17",
+    "name": "Qazaq Qyzy Men гель для умывания с ниацинамидом",
+    "brand": "Qazaq Qyzy",
+    "domain": "skincare",
+    "category": "cleanser",
+    "variant_label": "250 мл · ниацинамид 3%",
+    "gender_focus": "masculine",
+    "price_usd": 16.0,
+    "size_ml": 250,
+    "estimated_days_supply": 125,
+    "rating": 4.8,
+    "usage_time": "AM/PM",
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "oil_control",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "niacinamide"
+    ],
+    "avoid_for": [],
+    "description": "Мужской очищающий гель с ниацинамидом.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/qazaq-qyzy-men-250-ml-niatsianamid-3-tazart-ysh-ter-n-tepe-te-d-g-n-sa-taityn-tazart-ysh-gel--169750445/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-cln-18",
+    "name": "Qazaq Qyzy Men гель для умывания с салициловой кислотой",
+    "brand": "Qazaq Qyzy",
+    "domain": "skincare",
+    "category": "cleanser",
+    "variant_label": "250 мл · салициловая кислота 2%",
+    "gender_focus": "masculine",
+    "price_usd": 16.0,
+    "size_ml": 250,
+    "estimated_days_supply": 125,
+    "rating": 4.7,
+    "usage_time": "PM",
+    "suitable_skin_types": [
+      "acne_prone",
+      "oily",
+      "combination"
+    ],
+    "target_goals": [
+      "acne_control",
+      "pore_refining",
+      "oil_control"
+    ],
+    "key_ingredients": [
+      "salicylic_acid"
+    ],
+    "avoid_for": [
+      "pregnancy_unsafe"
+    ],
+    "description": "Мужской гель для кожи, склонной к высыпаниям.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/qazaq-qyzy-men-250-ml-bezeulerge-arsy-bet-tazala-yshy-salitsil-ysh-yly-2-169750259/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-cln-19",
+    "name": "MIXIT Men Energy Boost гель для умывания",
+    "brand": "MIXIT",
+    "domain": "skincare",
+    "category": "cleanser",
+    "variant_label": "150 мл",
+    "gender_focus": "masculine",
+    "price_usd": 7.0,
+    "size_ml": 150,
+    "estimated_days_supply": 75,
+    "rating": 4.6,
+    "usage_time": "AM/PM",
+    "suitable_skin_types": [
+      "normal",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "oil_control"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Мужской гель для умывания.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/muzhskoi-gel-dlja-umyvanija-litsa-mixit-men-energy-boost-150-ml-170628779/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "bd-cln-16",
+    "name": "Old Spice Captain 3 в 1 гель-шампунь",
+    "brand": "Old Spice",
+    "domain": "bodycare",
+    "category": "body_cleanser",
+    "variant_label": "400 мл",
+    "gender_focus": "masculine",
+    "price_usd": 3.9,
+    "size_ml": 400,
+    "estimated_days_supply": 70,
+    "rating": 5.0,
+    "usage_time": "Ежедневно в душе",
+    "suitable_body_types": [
+      "normal",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "sulfate_sensitive"
+    ],
+    "description": "Мужской гель-шампунь для тела, лица и волос.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/old-spice-3-in-1-captain-gel--shampun-400-ml-100638374/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "bd-cln-17",
+    "name": "Nivea Men Cool Kick гель-шампунь",
+    "brand": "Nivea Men",
+    "domain": "bodycare",
+    "category": "body_cleanser",
+    "variant_label": "250 мл",
+    "gender_focus": "masculine",
+    "price_usd": 3.5,
+    "size_ml": 250,
+    "estimated_days_supply": 45,
+    "rating": 4.8,
+    "usage_time": "Ежедневно в душе",
+    "suitable_body_types": [
+      "normal",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "sulfate_sensitive"
+    ],
+    "description": "Мужской освежающий гель для тела и волос.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/nivea-gel--shampun-men-cool-kick-gel--shampun-250-ml-101238022/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "fr-prf-09",
+    "name": "Antonio Banderas Blue Seduction Eau de Toilette",
+    "brand": "Antonio Banderas",
+    "domain": "fragrance",
+    "category": "fragrance",
+    "variant_label": "100 мл · Eau de Toilette",
+    "gender_focus": "masculine",
+    "price_usd": 24.9,
+    "size_ml": 100,
+    "estimated_days_supply": 300,
+    "rating": 4.7,
+    "usage_time": "Днём / офис (1–2 распыления)",
+    "fragrance_families": [
+      "fresh"
+    ],
+    "fragrance_intensity": "light",
+    "fragrance_occasions": [
+      "daily_office",
+      "sport_casual"
+    ],
+    "target_goals": [
+      "daily_office",
+      "sport_casual",
+      "fresh"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Мужская туалетная вода.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/antonio-banderas-blue-seduction-tualetnaja-voda-edt-100-ml-dlja-muzhchin-17300817/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "fr-prf-10",
+    "name": "Avon Individual Blue Eau de Toilette",
+    "brand": "Avon",
+    "domain": "fragrance",
+    "category": "fragrance",
+    "variant_label": "100 мл · Eau de Toilette",
+    "gender_focus": "masculine",
+    "price_usd": 8.2,
+    "size_ml": 100,
+    "estimated_days_supply": 300,
+    "rating": 4.8,
+    "usage_time": "Днём / офис (1–2 распыления)",
+    "fragrance_families": [
+      "fresh"
+    ],
+    "fragrance_intensity": "light",
+    "fragrance_occasions": [
+      "daily_office"
+    ],
+    "target_goals": [
+      "daily_office",
+      "fresh"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Мужская туалетная вода.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/avon-individual-blue-tualetnaja-voda-edt-100-ml-dlja-muzhchin-102136814/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "fr-prf-11",
+    "name": "Versace Man Eau Fraiche Eau de Toilette",
+    "brand": "Versace",
+    "domain": "fragrance",
+    "category": "fragrance",
+    "variant_label": "100 мл · Eau de Toilette",
+    "gender_focus": "masculine",
+    "price_usd": 64.3,
+    "size_ml": 100,
+    "estimated_days_supply": 300,
+    "rating": 4.7,
+    "usage_time": "Днём / офис (1–2 распыления)",
+    "fragrance_families": [
+      "fresh",
+      "citrus",
+      "woody"
+    ],
+    "fragrance_intensity": "light",
+    "fragrance_occasions": [
+      "daily_office",
+      "sport_casual"
+    ],
+    "target_goals": [
+      "daily_office",
+      "sport_casual",
+      "fresh",
+      "citrus",
+      "woody"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Мужская туалетная вода.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/versace-man-eau-fraiche-tualetnaja-voda-edt-100-ml-dlja-muzhchin-17300752/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "fr-prf-12",
+    "name": "Paco Rabanne Invictus Eau de Toilette",
+    "brand": "Paco Rabanne",
+    "domain": "fragrance",
+    "category": "fragrance",
+    "variant_label": "100 мл · Eau de Toilette",
+    "gender_focus": "masculine",
+    "price_usd": 66.8,
+    "size_ml": 100,
+    "estimated_days_supply": 300,
+    "rating": 4.8,
+    "usage_time": "Днём / офис (1–2 распыления)",
+    "fragrance_families": [
+      "fresh",
+      "woody"
+    ],
+    "fragrance_intensity": "moderate",
+    "fragrance_occasions": [
+      "sport_casual",
+      "evening"
+    ],
+    "target_goals": [
+      "sport_casual",
+      "evening",
+      "fresh",
+      "woody"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Мужская туалетная вода.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/paco-rabanne-invictus-tualetnaja-voda-edt-100-ml-dlja-muzhchin-17300468/",
     "link_type": "direct_product"
   }
 ]

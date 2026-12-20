@@ -24,7 +24,7 @@ DOMAIN_LABELS_RU: dict[str, str] = {
     "haircare": "Волосы и кожа головы",
     "bodycare": "Тело",
     "hands_lips": "Руки, губы и ноги",
-    "grooming": "Бритьё и борода",
+    "grooming": "Бритьё и депиляция",
     "fragrance": "Парфюмерия",
     "makeup": "Декоративная косметика",
     "oral": "Зубы",
@@ -65,8 +65,10 @@ SLOT_METADATA: dict[str, dict] = {
     "nail_polish": {"label": "Лак для ногтей", "domain": "nails", "is_core": False, "order": 19.6},
     "nail_polish_remover": {"label": "Снятие лака", "domain": "nails", "is_core": False, "order": 19.7},
     # Grooming (shaving & beard)
+    "razor": {"label": "Станок", "domain": "grooming", "is_core": False, "order": 19.9},
     "shaving_prep": {"label": "Средство для бритья", "domain": "grooming", "is_core": True, "order": 20},
     "aftershave": {"label": "Средство после бритья", "domain": "grooming", "is_core": True, "order": 21},
+    "hair_removal": {"label": "Депиляция", "domain": "grooming", "is_core": False, "order": 20.5},
     "beard_care": {"label": "Уход за бородой", "domain": "grooming", "is_core": False, "order": 22},
     # Optional non-care categories
     "fragrance": {"label": "Аромат", "domain": "fragrance", "is_core": True, "order": 23},
@@ -79,7 +81,7 @@ SKINCARE_SLOTS = ["makeup_remover", "cleanser", "toner_exfoliant", "serum_treatm
 HAIRCARE_SLOTS = ["shampoo", "conditioner", "hair_treatment", "heat_protectant", "hair_styling"]
 BODYCARE_SLOTS = ["body_cleanser", "bath_tools", "body_moisturizer", "deodorant", "body_treatment"]
 HANDS_LIPS_SLOTS = ["lip_balm", "hand_cream", "foot_care"]
-GROOMING_SLOTS = ["shaving_prep", "aftershave", "beard_care"]
+GROOMING_SLOTS = ["razor", "shaving_prep", "aftershave", "hair_removal", "beard_care"]
 FRAGRANCE_SLOTS = ["fragrance"]
 MAKEUP_SLOTS = ["base_makeup", "brow_lash", "lip_makeup"]
 ORAL_SLOTS = ["toothbrush", "toothpaste", "dental_floss", "mouthwash"]
@@ -109,6 +111,8 @@ UNAMBIGUOUS_CATEGORY_HINTS: list[tuple[str, DomainType, list[str]]] = [
     ("nail_polish", "nails", ["nail polish", "nail colour", "nail color", "лак для ногтей"]),
     ("fragrance", "fragrance", ["eau de parfum", "eau de toilette", "cologne", "parfum", "духи", "парфюм", "туалетная вода", "одеколон", " edp", " edt"]),
     ("aftershave", "grooming", ["after shave", "aftershave", "post shave", "после бритья"]),
+    ("hair_removal", "grooming", ["депиляц", "depilat", "hair removal"]),
+    ("razor", "grooming", ["станок", "бритва", "razor", "сменные кассеты"]),
     ("shaving_prep", "grooming", ["shaving gel", "shave gel", "shaving cream", "shaving foam", "для бритья", "пена для бритья", "гель для бритья"]),
     ("beard_care", "grooming", ["beard oil", "beard balm", "масло для бороды", "бальзам для бороды", "для бороды"]),
     ("makeup_remover", "skincare", ["micellar", "cleansing balm", "cleansing oil", "makeup remover", "мицелляр", "гидрофильн", "бальзам для снятия макияжа", "снятие макияжа"]),
@@ -168,6 +172,8 @@ DEFAULT_SLOT_VALUE_USD: dict[str, float] = {
     "lip_balm": 6.0,
     "hand_cream": 9.0,
     "foot_care": 12.0,
+    "razor": 6.0,
+    "hair_removal": 10.0,
     "shaving_prep": 8.0,
     "aftershave": 14.0,
     "beard_care": 14.0,
@@ -208,6 +214,12 @@ def localize_usage_time(usage_time: str) -> str:
     return USAGE_TIME_RU.get(usage_time, usage_time)
 
 
+def suits_gender(product: Product, gender: Optional[str]) -> bool:
+    """Unisex products suit everyone. Without a choice, or with "other", nothing is hidden."""
+    hidden = {"female": "masculine", "male": "feminine"}.get(gender or "")
+    return product.gender_focus != hidden
+
+
 class ProductCatalog:
     """In-memory repository for multi-category products, rules, and safe owned-item recognition."""
 
@@ -238,6 +250,7 @@ class ProductCatalog:
         query: Optional[str] = None,
         exclude_ids: Optional[set[str]] = None,
         stores: Optional[set[str]] = None,
+        gender: Optional[str] = None,
     ) -> list[Product]:
         avoid_set = set(avoidances or [])
         avoid_ing_map = self.rules.get("avoidance_ingredient_map", {})
@@ -251,6 +264,8 @@ class ProductCatalog:
         results: list[Product] = []
         for p in self.products:
             if p.id in excluded:
+                continue
+            if not suits_gender(p, gender):
                 continue
             if stores and p.store_name not in stores:
                 continue
@@ -378,6 +393,8 @@ class ProductCatalog:
             return "Утром"
         if category == "foot_care":
             return "Вечером на чистые стопы"
+        if category in ("razor", "hair_removal"):
+            return "По необходимости"
         if category == "shaving_prep":
             return "Во время бритья"
         if category == "aftershave":

@@ -50,6 +50,8 @@ OPTIONAL_SLOT_BASE_BONUS: dict[str, float] = {
     "body_treatment": 52.0,
     "foot_care": 88.0,
     "beard_care": 120.0,
+    "razor": 110.0,
+    "hair_removal": 100.0,
     "base_makeup": 110.0,
     "brow_lash": 100.0,
     "lip_makeup": 95.0,
@@ -71,6 +73,7 @@ GOAL_SLOT_BOOST: dict[str, set[str]] = {
     "body_treatment": {"rough_texture", "body_acne"},
     "foot_care": {"foot_care"},
     "beard_care": {"beard_softening", "beard_styling"},
+    "hair_removal": {"hair_removal"},
     "base_makeup": {"even_tone", "matte_finish", "dewy_glow", "natural_look"},
     "brow_lash": {"defined_eyes", "natural_look"},
     "lip_makeup": {"lip_color", "dewy_glow"},
@@ -245,18 +248,22 @@ class BudgetOptimizer:
                 or "shaving_prep" in owned_s
                 or "aftershave" in owned_s
             )
-            wants_beard = (
+            wants_removal = "hair_removal" in gr_goals or "hair_removal" in owned_s
+            # An old answer about a beard must not bring beard products into a women's plan.
+            wants_beard = profile.gender != "female" and (
                 profile.has_beard in ("stubble", "beard")
                 or bool(gr_goals.intersection({"beard_softening", "beard_styling"}))
                 or "beard_care" in owned_s
             )
-            if wants_shaving:
-                slots.extend(["shaving_prep", "aftershave"])
+            if wants_removal:
+                slots.extend(["hair_removal", "aftershave"])
             if wants_beard:
                 slots.append("beard_care")
-            if not wants_shaving and not wants_beard:
-                # Default calm starter if user enabled Grooming without ticking specific sub-habits
+            if wants_shaving or not (wants_beard or wants_removal):
+                # Also the calm default when the zone is chosen without details
                 slots.extend(["shaving_prep", "aftershave"])
+                if complexity != "minimal" or "razor" in owned_s:
+                    slots.append("razor")
 
         if "fragrance" in profile.domains:
             slots.append("fragrance")

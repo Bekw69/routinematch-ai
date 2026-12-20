@@ -82,6 +82,7 @@ CONCERN_EXPANSION_MAP: dict[str, list[str]] = {
     "вечер": ["evening", "strong"],
     "брить": ["shaving_comfort", "aftershave_soothing", "soothing", "chamomile", "aloe_vera"],
     "раздражен": ["aftershave_soothing", "soothing", "panthenol", "bisabolol", "chamomile"],
+    "депиляц": ["hair_removal", "aftershave_soothing"],
     "бород": ["beard_softening", "beard_styling", "cedarwood_oil", "jojoba_oil", "avocado_oil"],
     "щетин": ["shaving_comfort", "beard_softening", "soothing"],
     "термозащит": ["heat_protection", "damage_repair", "antioxidants"],
@@ -155,6 +156,7 @@ GOAL_LABELS_RU: dict[str, str] = {
     "clean_musk": "чистый мускус",
     "shaving_comfort": "комфортное бритьё",
     "aftershave_soothing": "успокоение кожи после бритья",
+    "hair_removal": "удаление волос",
     "beard_softening": "смягчение бороды и щетины",
     "beard_styling": "форма и аккуратность бороды",
     "heat_protection": "термозащита при сушке/укладке",
@@ -467,6 +469,7 @@ class HybridRetriever:
             avoidances=list(effective_avoidances),
             exclude_ids=all_excluded,
             stores=profile.store_names,
+            gender=profile.gender,
         )
         if not eligible:
             return []
@@ -703,20 +706,13 @@ class HybridRetriever:
 
             rating_norm = np.clip((p.rating - 4.0) / 1.0, 0.0, 1.0)
 
-            # Soft gender relevance: NEVER exclude unisex products; only gently weight gender-focused items
-            # alongside concrete needs (most noticeable in fragrance & grooming).
+            # Products made for the other gender are filtered out above. Among the rest, one made
+            # for the chosen gender gets a small preference; unisex products always stay.
             gender_adj = 0.03 if profile.gender not in ("male", "female") and p.gender_focus == "unisex" else 0.0
             if profile.gender in ("male", "female") and p.gender_focus != "unisex":
                 desired_focus = "masculine" if profile.gender == "male" else "feminine"
                 if p.gender_focus == desired_focus:
                     gender_adj = 0.04 if p.domain in ("fragrance", "grooming", "haircare") else 0.02
-                else:
-                    if p.domain == "fragrance":
-                        # Only down-rank opposite gender-targeted perfume if user did not explicitly pick its family
-                        explicit_fam_hit = bool(set(profile.fragrance_families).intersection(p.fragrance_families))
-                        gender_adj = -0.04 if explicit_fam_hit else -0.14
-                    elif p.domain == "haircare":
-                        gender_adj = -0.05
 
             composite = 100.0 * (
                 0.26 * sem_score

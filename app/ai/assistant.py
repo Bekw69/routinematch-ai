@@ -55,6 +55,8 @@ SLOT_TEXT_ALIASES: dict[str, list[str]] = {
     "foot_care": ["крем для ног", "крем для стоп", "для стоп", "для пяток", "уход за ногами", "foot"],
     "lip_balm": ["бальзам для губ", "губ"],
     "hand_cream": ["крем для рук", "рук"],
+    "razor": ["станок", "бритв", "razor"],
+    "hair_removal": ["депиляц", "удаление волос"],
     "shaving_prep": ["для бритья", "гель для бритья", "крем для бритья", "пена для бритья", "shaving"],
     "aftershave": ["после бритья", "бальзам после бритья", "aftershave", "after shave"],
     "beard_care": ["для бороды", "масло для бороды", "бальзам для бороды", "бород", "щетин", "beard"],
@@ -169,7 +171,7 @@ def _extract_profile_patch_from_text(
         "haircare": ("волос", "шампун", "кондиционер", "перхот", "головы", "термозащит", "фен", "укладк"),
         "bodycare": ("тел", "душ", "мочалк", "губк", "щётк", "щетк", "дезодорант", "гель для душа", "лосьон для тела"),
         "hands_lips": ("рук", "губ", "ног", "стоп", "пятк", "бальзам для губ", "крем для рук"),
-        "grooming": ("брить", "бород", "щетин", "после бритья"),
+        "grooming": ("брить", "бород", "щетин", "депиляц", "станок"),
         "fragrance": ("парфюм", "аромат", "духи", "туалетн"),
         "makeup": ("макияж", "тушь", "помад", "тональн", "bb крем", "бб крем"),
     }
@@ -292,8 +294,11 @@ def _extract_profile_patch_from_text(
     # Grooming
     gr_goals = set(patch.get("grooming_goals", []))
     if any(k in lower for k in ("бреюсь", "брить", "после бритья")):
-        patch["shaving_habit"] = "face"
+        patch["shaving_habit"] = "body" if patch["gender"] == "female" else "face"
         gr_goals.update({"shaving_comfort", "aftershave_soothing"})
+        signals += 1
+    if "депиляц" in lower:
+        gr_goals.add("hair_removal")
         signals += 1
     if any(k in lower for k in ("бород", "щетин")):
         patch["has_beard"] = "beard" if "бород" in lower else "stubble"

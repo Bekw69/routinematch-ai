@@ -17,7 +17,7 @@ AccountGenderProfile = Literal["male", "female", "individual"]
 GENDER_PROFILE_LABELS_RU: dict[str, str] = {
     "male": "Мужской",
     "female": "Женский",
-    "individual": "Индивидуальный",
+    "individual": "Все средства",
 }
 
 GENDER_PROFILE_TO_USER_GENDER: dict[str, str] = {

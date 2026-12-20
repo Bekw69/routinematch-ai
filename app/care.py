@@ -20,7 +20,7 @@ PERIODS = ("am", "pm", "any")
 # The same order as in the plan: teeth, then the face from the thinnest to the thickest texture.
 CARE_ORDER = ["dental_floss", "toothbrush", "toothpaste", "mouthwash", "makeup_remover", "cleanser", "toner_exfoliant",
               "serum_treatment", "moisturizer", "sunscreen"]
-REPLACE_BY_TIME = {"toothbrush", "bath_tools"}  # worn out by age, not used up
+REPLACE_BY_TIME = {"toothbrush", "bath_tools", "razor"}  # worn out by age, not used up
 SOON_DAYS = 21
 # Here the active ingredient is the point of the product, so a shared goal is not enough to call it an analogue.
 ACTIVE_CATEGORIES = {"serum_treatment", "toner_exfoliant", "body_treatment", "hair_treatment"}

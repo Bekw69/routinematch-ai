@@ -464,6 +464,55 @@ class MemoryCreate(BaseModel):
     text: str = Field(min_length=2, max_length=80)
 
 
+class AudienceUpdate(BaseModel):
+    gender: GenderOption
+
+
+class CityUpdate(BaseModel):
+    city: Optional[str] = None
+
+
+class ScanRequest(BaseModel):
+    image: Optional[str] = Field(default=None, max_length=6_000_000)
+    code: Optional[str] = Field(default=None, max_length=20)
+
+    @model_validator(mode="after")
+    def need_something(self) -> "ScanRequest":
+        if not self.image and not self.code:
+            raise ValueError("Нужно фото или штрихкод.")
+        return self
+
+
+class CompositionRequest(BaseModel):
+    text: str = Field(min_length=3, max_length=6000)
+    shelf_item_id: Optional[str] = None  # save the recognized ingredients to this product
+
+
+class PriceNoteCreate(BaseModel):
+    product_id: Optional[str] = None
+    shelf_item_id: Optional[str] = None
+    store: str = Field(min_length=2, max_length=40)
+    price_usd: float = Field(gt=0.0, le=2000.0)
+    seen_on: date
+
+
+DiaryTag = Literal["calm", "dry", "oily", "breakouts", "redness", "itch"]
+
+
+class DiaryEntryCreate(BaseModel):
+    day: date
+    tags: list[DiaryTag] = Field(default_factory=list, max_length=6)
+    note: str = Field(default="", max_length=500)
+    photo: Optional[str] = Field(default=None, max_length=900_000, pattern=r"^data:image/jpeg;base64,[A-Za-z0-9+/=]+$")
+    thumb: Optional[str] = Field(default=None, max_length=60_000, pattern=r"^data:image/jpeg;base64,[A-Za-z0-9+/=]+$")
+
+    @model_validator(mode="after")
+    def need_something(self) -> "DiaryEntryCreate":
+        if not (self.tags or self.note.strip() or self.photo):
+            raise ValueError("Добавьте отметку, заметку или фото.")
+        return self
+
+
 class ShareSettings(BaseModel):
     """What a visitor with the link can see. Budget, login and avoidances are never shared."""
 

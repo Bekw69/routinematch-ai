@@ -115,7 +115,7 @@ def _build_schedule(steps: list[RoutineStep]) -> RoutineSchedule:
     skincare_order = {"makeup_remover": 0, "cleanser": 1, "toner_exfoliant": 2, "serum_treatment": 3, "moisturizer": 4, "sunscreen": 5}
     hair_order = {"shampoo": 1, "conditioner": 2, "hair_treatment": 3, "heat_protectant": 4, "hair_styling": 5}
     body_order = {"body_cleanser": 1, "bath_tools": 2, "body_moisturizer": 3, "deodorant": 4, "body_treatment": 5, "lip_balm": 6, "hand_cream": 7, "foot_care": 8, "nail_care": 9, "nail_polish": 10, "nail_polish_remover": 11}
-    grooming_order = {"shaving_prep": 1, "aftershave": 2, "beard_care": 3}
+    grooming_order = {"razor": 0, "shaving_prep": 1, "hair_removal": 2, "aftershave": 3, "beard_care": 4}
     opt_order = {"fragrance": 1, "base_makeup": 2, "brow_lash": 3, "lip_makeup": 4}
 
     skincare = sorted([s for s in steps if s.domain == "skincare"], key=lambda s: skincare_order.get(s.slot, 9))
@@ -285,6 +285,7 @@ class RoutineMatchAgent:
                 avoidances=profile.avoidances,
                 exclude_ids=set(profile.blocked_product_ids),
                 stores=profile.store_names,
+                gender=profile.gender,
             )
         ]
 
@@ -299,6 +300,7 @@ class RoutineMatchAgent:
                 avoidances=profile.avoidances,
                 exclude_ids=set(profile.disliked_product_ids) | set(profile.blocked_product_ids),
                 stores=profile.store_names,
+                gender=profile.gender,
             )
             if pool:
                 min_extra_usd += min(p.price_usd for p in pool)

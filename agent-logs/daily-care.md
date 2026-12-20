@@ -10,3 +10,9 @@ Found and fixed while testing:
 - After a purchase the new product looked unused today although its predecessor was already marked.
 
 Checked with pytest, the evaluation set and Chrome at 1280 and 375 px. Replies of the Ollama model with the memory context were not checked.
+
+## Audience filter and tools
+
+Found by looking at product photos side by side: one women's deodorant had a picture of the men's version, and one women's deodorant was marked as unisex.
+
+Open-Meteo, Open Beauty Facts and the vision model were replaced with stand-ins in tests and in the browser check, because the development environment cannot reach them. Their real answers still have to be checked on a computer with internet access.
