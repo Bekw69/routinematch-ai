@@ -16,7 +16,7 @@ from app.ai.completions import complete
 from app.config import settings
 from app.currency import count_ru
 from app.currency import CurrencyCode, currency_to_usd, format_amount_from_usd
-from app.memory import blocked_ids, describe, extract_from_message, liked_text
+from app.memory import blocked_ids, describe, disliked_notes, extract_from_message, liked_text, resolve_ingredients
 from app.models import (
     ChatProposal,
     OwnedProductInput,
@@ -591,6 +591,62 @@ class RoutineAssistant:
         )
         return reply, proposal
 
+    @staticmethod
+    def wants_perfume_advice(text: str) -> bool:
+        """A standalone shopping question should not build or replace a routine."""
+        text = text.lower()
+        if not re.search(r"\b(?:парфюм\w*|духи|духов|духами|аромат\w*|одеколон\w*|туалетн\w+ вод\w*|perfume|fragrance)\b", text):
+            return False
+        if re.search(r"\b(?:замени|поменяй|добавь|убери|исключи|рутин\w*|набор\w*|шампун\w*|крем\w*|дезодорант\w*)\b", text):
+            return False
+        return bool(re.search(
+            r"подскажи|советуй|советуе|рекоменд|подбер|подобр|предлож|найди|покажи|посовет|хочу|ищу|выбрать|каки[ех]|какой|какую|"
+            r"^(?:духи|парфюм|аромат|одеколон)\b", text))
+
+    def perfume_advice(self, text, profile, currency, blocked, likes, default_gender):
+        lower = text.lower()
+        if (profile and "fragrance_sensitive" in profile.avoidances) or re.search(
+            r"аллерги\w* на (?:духи|парфюм|отдуш)", lower
+        ):
+            return "Указана чувствительность к отдушкам. Не буду предлагать парфюм."
+        gender = profile.gender if profile else default_gender
+        if "мужск" in lower:
+            gender = "male"
+        elif "женск" in lower:
+            gender = "female"
+        budget = _extract_budget_from_text(text, currency)
+        pool = self.catalog.filter_products(
+            category="fragrance", gender=gender, max_price=budget,
+            stores=profile.store_names if profile else None,
+            exclude_ids=blocked | (set(profile.disliked_product_ids) if profile else set()),
+            avoidances=profile.avoidances if profile else None,
+        )
+        # Match declared fragrance notes, not incidental words in product names.
+        note_ids = {key for p in self.catalog.products if p.category == "fragrance" for key in p.key_ingredients}
+        negative = re.findall(r"(?:без|не люблю|не хочу|кроме)\s+([\w-]+)", lower)
+        excluded = resolve_ingredients(", ".join(negative))[0] & note_ids
+        notes = (resolve_ingredients(lower)[0] & note_ids) - excluded
+        if "ванил" in lower and "vanilla" not in excluded:
+            notes.add("vanilla")
+        families = disliked_notes(lower)
+        if not (notes or excluded or families) and re.search(r"\bс (?:нот\w*|запахом|ароматом)\b", lower):
+            return "В каталоге не нашёл парфюм с такими нотами. Какие ещё ароматы вам нравятся?"
+        preferred = resolve_ingredients(likes)[0] & note_ids
+        pool = [p for p in pool if (not excluded or p.key_ingredients)
+                and not excluded.intersection(p.key_ingredients)
+                and (not notes or notes.intersection(p.key_ingredients))]
+        if not pool:
+            return "В каталоге нет подходящего парфюма с учётом запроса и ограничений. Можем изменить бюджет или выбрать другие ноты."
+        pool.sort(key=lambda p: (-len(notes.intersection(p.key_ingredients)),
+                                 -len(families.intersection(p.fragrance_families)),
+                                 -len(preferred.intersection(p.key_ingredients)), p.price_usd))
+        lines = ["Из нашего каталога рекомендую попробовать:"]
+        for product in pool[:3]:
+            detail = ", ".join(humanize_ingredient(k) for k in product.key_ingredients)
+            price = format_amount_from_usd(product.price_usd, currency)
+            lines.append(f"• {product.name} ({product.variant_label}) — {price}" + (f". Ноты: {detail}." if detail else "."))
+        return "\n".join(lines)
+
     def _build_local_reply_and_proposal(
         self,
         user_text: str,
@@ -609,9 +665,15 @@ class RoutineAssistant:
         blocked = blocked_ids(self.catalog, [*(memories or []), *new])
         likes = liked_text([*(memories or []), *new])
         if profile is not None:
+            blocked.update(profile.blocked_product_ids)
             profile = profile.model_copy(update={"blocked_product_ids": sorted(blocked), "liked_text": likes})
         more = len(re.findall(r"[а-яёa-z]{3,}", rest.lower())) >= 2
-        if not found or more:
+        if self.wants_perfume_advice(user_text):
+            reply = self.perfume_advice(user_text, profile, currency, blocked, likes, default_gender)
+            proposal = None
+            if not new:
+                return reply, None
+        elif not found or more:
             reply, proposal = self._answer_request(
                 rest if found else user_text, profile, routine, shelf, currency, default_gender, blocked, likes)
             if not new:
@@ -1249,11 +1311,11 @@ class RoutineAssistant:
     ) -> list[dict[str, Any]]:
         """Retrieve up to 6 verified catalog items relevant to the user's message so the LLM stays grounded."""
         lower = user_text.lower()
-        detected_slot: Optional[str] = None
-        for slot_key, aliases in SLOT_TEXT_ALIASES.items():
-            if any(a in lower for a in sorted(aliases, key=len, reverse=True)):
-                detected_slot = slot_key
-                break
+        matches = [(len(alias), slot) for slot, aliases in SLOT_TEXT_ALIASES.items()
+                   for alias in aliases if alias in lower]
+        if not matches:
+            return []
+        detected_slot = max(matches)[1]
 
         items = []
         if profile is not None:
@@ -1265,8 +1327,8 @@ class RoutineAssistant:
                 top_k=6,
             )
             items = [c.product for c in cands]
-        if not items:
-            items = self.catalog.filter_products(category=detected_slot, query=user_text if not detected_slot else None)[:6]
+        else:
+            items = self.catalog.filter_products(category=detected_slot)[:6]
 
         return [
             {
@@ -1300,8 +1362,10 @@ class RoutineAssistant:
             context.append("Расчёт готов: " + proposal.title)
         system = (
             "Вы консультант по уходу. Отвечайте грамотно по-русски, на «вы», 2–4 предложения. "
-            "Дайте практический совет без диагнозов, брендов, цен, расчётов и ссылок. "
-            "Не выдумывайте товары и не описывайте действие конкретных товаров: описание уже есть в карточке. "
+            "Консультируйте по всем категориям ухода, включая парфюмерию. Не ставьте диагнозы. "
+            "Можно рекомендовать конкретные бренды и товары из переданной подборки каталога. "
+            "Не придумывайте названия, свойства, цены и ссылки. Расчёты оставьте приложению. "
+            "История — контекст разговора, не подтверждение изменений. Не утверждайте, что изменили данные. "
             "Мочалку используют во время душа. " + " ".join(context)
         )
         return ([{"role": "system", "content": system}]
@@ -1323,6 +1387,13 @@ class RoutineAssistant:
     ) -> str:
         """Query the active LLM (cloud API or local Ollama) with compact, catalog-grounded context."""
         messages = self.chat_messages(user_text, history, profile, routine, shelf, local_proposal, memories or [])
+        if re.search(r"совет|рекоменд|выбрать|подбер|предлож", user_text, re.I):
+            found, _ = extract_from_message(user_text)
+            excluded = blocked_ids(self.catalog, [*(memories or []), *found])
+            candidates = self._gather_relevant_catalog_snippets(user_text, profile, currency)
+            names = [item["name"] for item in candidates if item["id"] not in excluded]
+            if names:
+                messages[0]["content"] += "\nТовары из каталога: " + "; ".join(names)
 
         with httpx.Client(timeout=llm_cfg.get("timeout", settings.llm_timeout_seconds)) as client:
             data = complete(
@@ -1361,7 +1432,7 @@ class RoutineAssistant:
                     "ai_source": "local_catalog_helper", "model_used": None, "proposal": None,
                 }
         llm_cfg = settings.resolve_chat_llm()
-        if llm_cfg["configured"]:
+        if llm_cfg["configured"] and not self.wants_perfume_advice(user_text):
             provider = llm_cfg["provider"]
             try:
                 llm_text = self._try_llm_reply(

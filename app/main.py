@@ -1981,7 +1981,7 @@ def stream_chat(req: ChatRequest, authorization: Optional[str] = Header(default=
 
     async def events():
         try:
-            if cfg["configured"] and cfg["provider"] == "ollama":
+            if cfg["configured"] and cfg["provider"] == "ollama" and not assistant.wants_perfume_advice(args["user_text"]):
                 local, proposal = await run_in_threadpool(
                     assistant._build_local_reply_and_proposal,
                     **{k: v for k, v in args.items() if k != "history"})
