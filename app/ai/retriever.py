@@ -403,6 +403,8 @@ class HybridRetriever:
 
         if profile.concerns_text:
             raw_parts.append(profile.concerns_text)
+        if profile.liked_text:
+            raw_parts.append(profile.liked_text)
         if extra_query:
             raw_parts.append(extra_query)
 
@@ -456,7 +458,7 @@ class HybridRetriever:
         if "fungal acne" in lower_concerns:
             effective_avoidances.add("fungal_acne")
 
-        all_excluded = set(profile.disliked_product_ids or []).union(exclude_ids or set())
+        all_excluded = set(profile.disliked_product_ids) | set(profile.blocked_product_ids) | (exclude_ids or set())
 
         eligible = self.catalog.filter_products(
             domain=domain,

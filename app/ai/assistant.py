@@ -15,6 +15,7 @@ from app.catalog import DOMAIN_LABELS_RU, SLOT_METADATA, ProductCatalog
 from app.config import settings
 from app.currency import count_ru
 from app.currency import CurrencyCode, currency_to_usd, format_amount_from_usd
+from app.memory import blocked_ids, describe, extract_from_message, liked_text
 from app.models import (
     ChatProposal,
     OwnedProductInput,
@@ -371,6 +372,8 @@ class RoutineAssistant:
         shelf: list[dict[str, Any]],
         currency: CurrencyCode,
         default_gender: str = "unspecified",
+        blocked_ids: Optional[set[str]] = None,
+        likes: str = "",
     ) -> tuple[str, ChatProposal]:
         patch, _ = _extract_profile_patch_from_text(
             user_text,
@@ -399,6 +402,8 @@ class RoutineAssistant:
                 **patch,
                 "owned_products": [o.model_dump() for o in owned_from_shelf],
                 "disliked_product_ids": sorted(set(patch.get("disliked_product_ids", []) + disliked_ids)),
+                "blocked_product_ids": sorted(blocked_ids or ()),
+                "liked_text": likes,
             }
         )
         sim_res = self.agent.build_routine(candidate_profile, force_fast_local=True)
@@ -464,7 +469,7 @@ class RoutineAssistant:
         reply = (
             f"Подобрал для вас персональный набор из {count_ru(len(sim_res.steps))} по категориям ({dom_list}) "
             f"на сумму **{sim_res.display_total_spend}** в рамках бюджета {sim_res.display_budget}.{incomplete_note}"
-            f"{tip_block} Проверьте состав набора в карточке ниже и нажмите «Применить», чтобы сохранить его в «Моей рутине»."
+            f"{tip_block} Проверьте состав набора в карточке ниже и нажмите «Применить», чтобы сохранить его в плане."
         )
         return reply, proposal
 
@@ -588,6 +593,64 @@ class RoutineAssistant:
         shelf: list[dict[str, Any]],
         currency: CurrencyCode,
         default_gender: str = "unspecified",
+        memories: Optional[list[dict[str, Any]]] = None,
+    ) -> tuple[str, Optional[ChatProposal]]:
+        """Answer a message and offer to remember allergies and tastes mentioned in it."""
+        found, rest = extract_from_message(user_text)
+        known = {(m["kind"], m["text"].lower()) for m in memories or []}
+        new = [e for e in found if (e["kind"], e["text"].lower()) not in known]
+        # What was just said already applies to the set offered in the same reply.
+        blocked = blocked_ids(self.catalog, [*(memories or []), *new])
+        likes = liked_text([*(memories or []), *new])
+        if profile is not None:
+            profile = profile.model_copy(update={"blocked_product_ids": sorted(blocked), "liked_text": likes})
+        more = len(re.findall(r"[а-яёa-z]{3,}", rest.lower())) >= 2
+        if not found or more:
+            reply, proposal = self._answer_request(
+                rest if found else user_text, profile, routine, shelf, currency, default_gender, blocked, likes)
+            if not new:
+                return reply, proposal
+        else:
+            if not new:
+                return "Это уже записано в вашем профиле, в разделе «Что учитывать».", None
+            reply, proposal = "", None
+
+        labels = {"allergy": "Аллергия", "dislike": "Не люблю", "like": "Люблю"}
+        actions = []
+        for entry in describe(self.catalog, new):
+            count = len(entry["product_ids"])
+            effect = (
+                f"Не буду предлагать {count_ru(count, ('товар', 'товара', 'товаров'))} каталога."
+                if count
+                else "В составах каталога такого компонента нет, проверяйте упаковку."
+                if entry["kind"] == "allergy"
+                else "Учту в ответах и подборе."
+            )
+            actions.append(ProposalAction(
+                action_type="remember", memory_kind=entry["kind"], memory_text=entry["text"],
+                product_name=f"{labels[entry['kind']]}: {entry['text']}", reason=effect))
+        caution = (
+            " В каталоге указаны только ключевые компоненты, поэтому полный состав всегда проверяйте на упаковке."
+            if any(e["kind"] == "allergy" for e in new)
+            else ""
+        )
+        if proposal:
+            proposal.actions = actions + proposal.actions
+            return f"{reply}{caution}", proposal
+        ask = "Запомнить это? Запись появится в профиле, её можно удалить в любой момент." + caution
+        return f"{reply}\n\n{ask}".strip(), ChatProposal(
+            title="Запомнить", summary="Буду учитывать это при подборе.", actions=actions)
+
+    def _answer_request(
+        self,
+        user_text: str,
+        profile: Optional[UserProfile],
+        routine: Optional[RoutineResponse],
+        shelf: list[dict[str, Any]],
+        currency: CurrencyCode,
+        default_gender: str,
+        blocked: set[str],
+        likes: str,
     ) -> tuple[str, Optional[ChatProposal]]:
         lower = user_text.lower().strip()
 
@@ -623,11 +686,13 @@ class RoutineAssistant:
                     shelf=shelf,
                     currency=currency,
                     default_gender=default_gender,
+                    blocked_ids=blocked,
+                    likes=likes,
                 )
             return (
                 "Расскажите прямо здесь о себе — например: пол или тип кожи/волос, какие средства нужны "
                 "(лицо, волосы, тело, мочалка, крем для рук, бритьё) и ваш бюджет в ₸ — и я сразу соберу набор с советами. "
-                "Либо пройдите короткую анкету в разделе «Моя рутина».",
+                "Либо пройдите короткую анкету в разделе «План».",
                 None,
             )
 
@@ -639,6 +704,8 @@ class RoutineAssistant:
                 shelf=shelf,
                 currency=currency,
                 default_gender=default_gender,
+                blocked_ids=blocked,
+                    likes=likes,
             )
 
         steps = routine.steps
@@ -858,7 +925,7 @@ class RoutineAssistant:
                 for p in self.catalog.products
                 if p.category == "fragrance"
                 and p.id != frag_step.product_id
-                and p.id not in set(profile.disliked_product_ids)
+                and p.id not in set(profile.disliked_product_ids) | set(profile.blocked_product_ids)
             ]
             if wants_lighter:
                 lighter = [p for p in pool if INTENSITY_RANK.get(p.fragrance_intensity or "moderate", 2) < cur_rank]
@@ -1210,8 +1277,13 @@ class RoutineAssistant:
         ]
 
     @staticmethod
-    def chat_messages(user_text, history, profile, routine, shelf, proposal):
+    def chat_messages(user_text, history, profile, routine, shelf, proposal, memories=()):
         context = []
+        # A short model loses a long context, so only the latest entries go in.
+        for kind, label in (("allergy", "Аллергия"), ("dislike", "Не любит"), ("like", "Любит")):
+            texts = [m["text"] for m in memories if m["kind"] == kind][-6:]
+            if texts:
+                context.append(f"{label}: {', '.join(texts)}.")
         if profile:
             context.append(f"Кожа: {profile.skin_type}, волосы: {profile.hair_type}. Исключить: {', '.join(profile.avoidances)}")
         if routine:
@@ -1241,6 +1313,7 @@ class RoutineAssistant:
         shelf: list[dict[str, Any]],
         local_proposal: Optional[ChatProposal],
         currency: CurrencyCode,
+        memories: Optional[list[dict[str, Any]]] = None,
     ) -> str:
         """Query the active LLM (cloud API or local Ollama) with compact, catalog-grounded context."""
         url = llm_cfg["base_url"].rstrip("/") + "/chat/completions"
@@ -1249,7 +1322,7 @@ class RoutineAssistant:
             "Content-Type": "application/json",
         }
 
-        messages = self.chat_messages(user_text, history, profile, routine, shelf, local_proposal)
+        messages = self.chat_messages(user_text, history, profile, routine, shelf, local_proposal, memories or [])
 
         with httpx.Client(timeout=llm_cfg.get("timeout", settings.llm_timeout_seconds)) as client:
             resp = client.post(
@@ -1275,6 +1348,7 @@ class RoutineAssistant:
         shelf: list[dict[str, Any]],
         currency: CurrencyCode,
         default_gender: str = "unspecified",
+        memories: Optional[list[dict[str, Any]]] = None,
     ) -> dict[str, Any]:
         """Return assistant reply, honest `ai_source`, `model_used`, and optional catalog-grounded proposal."""
         local_reply, proposal = self._build_local_reply_and_proposal(
@@ -1284,6 +1358,7 @@ class RoutineAssistant:
             shelf=shelf,
             currency=currency,
             default_gender=default_gender,
+            memories=memories,
         )
 
         if proposal and profile and proposal.projected_spend_usd is not None:
@@ -1306,6 +1381,7 @@ class RoutineAssistant:
                     shelf=shelf,
                     local_proposal=proposal,
                     currency=currency,
+                    memories=memories,
                 )
                 if llm_text and proposal:
                     if re.search(r"[₸$]|\d\s*(?:тг|тенге|USD|KZT|доллар)|https?://", llm_text):

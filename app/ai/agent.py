@@ -82,7 +82,7 @@ AGENT_TOOL_SCHEMAS: list[dict[str, Any]] = [
     },
 ]
 
-SYSTEM_PROMPT = """Ты — MyselfCare, персональный помощник по подбору ухода, парфюмерии и косметики в рамках бюджета.
+SYSTEM_PROMPT = """Ты — MySelfCare, персональный помощник по подбору ухода, парфюмерии и косметики в рамках бюджета.
 Обязательно вызови инструменты:
 1. `analyze_owned_products` — учесть средства с полки без повторных расходов.
 2. `search_catalog` — посмотреть подходящие позиции каталога.
@@ -274,13 +274,18 @@ class RoutineMatchAgent:
         return settings.cloud_llm_configured
 
     def _unavailable_slots(self, profile: UserProfile, missing_slots: list[str]) -> list[str]:
-        """Missing steps that the chosen stores do not cover at all, whatever the budget is."""
-        if not profile.stores:
+        """Missing steps that no allowed product covers, whatever the budget is."""
+        if not profile.stores and not profile.blocked_product_ids:
             return []
         return [
             slot
             for slot in missing_slots
-            if not self.catalog.filter_products(category=slot, avoidances=profile.avoidances, stores=profile.store_names)
+            if not self.catalog.filter_products(
+                category=slot,
+                avoidances=profile.avoidances,
+                exclude_ids=set(profile.blocked_product_ids),
+                stores=profile.store_names,
+            )
         ]
 
     def _compute_budget_solutions(self, profile: UserProfile, missing_slots: list[str]) -> list[str]:
@@ -292,14 +297,14 @@ class RoutineMatchAgent:
             pool = self.catalog.filter_products(
                 category=slot,
                 avoidances=profile.avoidances,
-                exclude_ids=set(profile.disliked_product_ids),
+                exclude_ids=set(profile.disliked_product_ids) | set(profile.blocked_product_ids),
                 stores=profile.store_names,
             )
             if pool:
                 min_extra_usd += min(p.price_usd for p in pool)
 
         solutions: list[str] = []
-        if self._unavailable_slots(profile, missing_slots):
+        if profile.stores and self._unavailable_slots(profile, missing_slots):
             solutions.append("Добавьте ещё один магазин в профиле, чтобы закрыть эти шаги.")
         if min_extra_usd > 0:
             solutions.append(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
@@ -20,6 +21,8 @@ MakeupUsageOption = Literal["unknown", "no", "sometimes", "daily"]
 GenderFocus = Literal["unisex", "feminine", "masculine"]
 LinkType = Literal["direct_product", "store_search"]
 StoreId = Literal["kaspi", "goldapple"]
+MemoryKind = Literal["allergy", "dislike", "like"]
+CarePeriod = Literal["am", "pm", "any"]
 
 # Stable ids are saved in profiles; names are what the catalog and the interface show.
 STORE_NAMES: dict[str, str] = {"kaspi": "Kaspi.kz", "goldapple": "Золотое Яблоко"}
@@ -176,6 +179,9 @@ class UserProfile(BaseModel):
     pinned_slots: dict[str, str] = Field(default_factory=dict)
     # Where the user is ready to buy. An empty list means any store.
     stores: list[StoreId] = Field(default_factory=list)
+    # Catalog products ruled out by remembered allergies and dislikes. Filled by the server for each request.
+    blocked_product_ids: list[str] = Field(default_factory=list, exclude=True)
+    liked_text: str = Field(default="", exclude=True)
     ai_mode: AIModeOption = "auto"
 
     @property
@@ -339,6 +345,7 @@ class ShelfItemCreate(BaseModel):
     in_active_routine: Optional[bool] = None
     opened_date: Optional[str] = None
     pao_months: Optional[int] = Field(default=None, ge=1, le=60)
+    estimated_days_supply: Optional[int] = Field(default=None, ge=1, le=1500)
     notes: str = ""
     price_usd: Optional[float] = Field(default=None, ge=0.0)
     ingredients_known: Optional[bool] = None
@@ -355,7 +362,9 @@ class ShelfItemUpdate(BaseModel):
     in_active_routine: Optional[bool] = None
     opened_date: Optional[str] = None
     pao_months: Optional[int] = Field(default=None, ge=1, le=60)
+    estimated_days_supply: Optional[int] = Field(default=None, ge=1, le=1500)
     notes: Optional[str] = None
+    price_usd: Optional[float] = Field(default=None, ge=0.0)
     key_ingredients: Optional[list[str]] = None
     ingredients_known: Optional[bool] = None
 
@@ -370,7 +379,10 @@ class ProposalAction(BaseModel):
         "remove_slot",
         "add_wishlist",
         "build_routine",
+        "remember",
     ]
+    memory_kind: Optional[MemoryKind] = None
+    memory_text: Optional[str] = Field(default=None, max_length=80)
     slot: Optional[str] = None
     product_id: Optional[str] = None
     product_name: Optional[str] = None
@@ -429,6 +441,27 @@ class WorkspaceIdentityUpdate(BaseModel):
 
 class StoresUpdate(BaseModel):
     stores: list[StoreId] = Field(default_factory=list)
+
+
+class CareMarkRequest(BaseModel):
+    day: date
+    period: CarePeriod
+    item_id: Optional[str] = None  # None marks the whole part of the day
+    done: bool = True
+
+
+class PurchaseCreate(BaseModel):
+    product_id: Optional[str] = None
+    shelf_item_id: Optional[str] = None
+    price_usd: float = Field(ge=0.0, le=2000.0)
+    purchased_on: date
+    opened: bool = False
+    replaces_item_id: Optional[str] = None  # the shelf item that a cheaper analogue takes over from
+
+
+class MemoryCreate(BaseModel):
+    kind: MemoryKind
+    text: str = Field(min_length=2, max_length=80)
 
 
 class ShareSettings(BaseModel):

@@ -313,7 +313,7 @@ class BudgetOptimizer:
             meta = SLOT_METADATA[slot]
             # If user pinned a specific catalog product for this slot, keep ONLY that pinned product (if within budget)
             pinned_pid = profile.pinned_slots.get(slot)
-            if pinned_pid and pinned_pid in self.catalog.by_id:
+            if pinned_pid in self.catalog.by_id and pinned_pid not in profile.blocked_product_ids:
                 pinned_prod = self.catalog.by_id[pinned_pid]
                 if pinned_prod.category == slot and pinned_prod.price_usd <= profile.budget_usd + 1e-6:
                     # Score it via retriever to obtain match_reasons & limitations

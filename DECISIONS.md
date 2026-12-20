@@ -139,3 +139,15 @@ Catalog records require a local photo and source. Two legacy bath accessories us
 - Share a profile through a random, revocable token on a read-only page. Budget, login, notes and ingredient restrictions are never returned. Questionnaire answers are hidden until the user turns them on.
 - Add 50 listings with prices read from kaspi.kz and goldapple.kz listing pages. Gold Apple started a device check while we were reading, so we stopped. Its nail polish, remover and deodorants are therefore missing.
 - Remove 19 photos: 18 carried another store's watermark, two of them also showed the wrong product, and one more did not match its listing. This replaces the earlier rule that every record needs a local photo. Records without one use a drawing.
+
+## 2026-12-20 · Daily use: tracker, run-out forecast, analogues, spending, memory
+
+- Spell the name MySelfCare, as the project owner decided after comparing other options.
+- Build the five features that work on data we already have. Photo recognition, live price comparison and a skin diary wait: the local model cannot read images, and stores do not offer their prices for automatic use.
+- Base the tracker on the shelf, not on the plan, because nobody can use a product they have not bought. Keep a finished morning or evening as its own record, so later shelf changes do not rewrite the streak.
+- Forecast from the opening date and the supply in days. A day without any mark counts as ordinary use; on tracked days a daily product counts as often as it was marked. Otherwise a person who forgets the tracker would see products that never end.
+- Compare analogues by cost per month, not by pack price. For active categories require a shared ingredient. The first version offered retinol instead of vitamin C because both target skin tone; strong actives and weaker SPF are now excluded.
+- Store the price really paid in purchases, separate from the catalog price.
+- Treat an allergy as a hard exclusion and a dislike as a taste. When a phrase is ambiguous, exclude more rather than less. Always say that catalog records hold key ingredients only.
+- Let the assistant offer to remember something, but save it only after approval, like any other change.
+- Move share links to the account when a guest registers. They used to point at the abandoned guest workspace.

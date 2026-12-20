@@ -1,4 +1,4 @@
-/* MyselfCare — Russian UI, Guided 4-Step Wizard, Persistent Shelf, Single-Slot Replace & Assistant */
+/* MySelfCare — Russian UI, Guided 4-Step Wizard, Persistent Shelf, Single-Slot Replace & Assistant */
 
 const WORKSPACE_STORAGE_KEY = "routinematch_workspace_id";
 const AUTH_TOKEN_STORAGE_KEY = "routinematch_auth_token";
@@ -343,6 +343,22 @@ function renderStoreLinkHtml(item, cls = "btn-secondary btn-sm") {
 }
 
 const DEMO_PRESETS = {
+  daily_use: {
+    profile: {
+      domains: ["skincare", "oral", "haircare", "bodycare"],
+      routine_complexity: "standard",
+      skin_type: "dry",
+      skincare_goals: ["hydration"],
+      avoidances: [],
+      concerns_text: "",
+      budget_usd: 60,
+    },
+    shelf: [],
+    memories: [{ kind: "allergy", text: "ланолин" }, { kind: "like", text: "лёгкие текстуры" }],
+    // product, days ago, price paid in dollars
+    bought: [["hr-shp-11", 75, 4.1], ["sk-moi-03", 52, 19], ["or-brs-01", 48, 0.7], ["or-pst-02", 48, 2.6], ["sk-cln-09", 34, 17], ["sk-spf-02", 8, 16]],
+    marks: [[6, "am"], [6, "pm"], [5, "am"], [5, "pm"], [4, "am"], [3, "am"], [3, "pm"], [2, "am"], [2, "pm"], [1, "am"], [1, "pm"]],
+  },
   student_acne: {
     profile: {
       domains: ["skincare", "haircare"],
@@ -433,9 +449,11 @@ async function init() {
     document.getElementById("fx-note").textContent = state.fxDisclosure;
     populateCategorySelects();
     bindEvents();
+    bindTodayEvents();
 
     state.wizardOpen = false;
     renderAll();
+    if (state.activeView !== homeView()) switchView(homeView());
 
   } catch (err) {
     showToast(`Не удалось загрузить данные: ${err.message}`);
@@ -452,6 +470,7 @@ function applyWorkspaceState(ws) {
   state.avatarDataUrl = ws.avatar_data_url || null;
   state.bio = ws.bio || "";
   state.share = ws.share || null;
+  state.memories = ws.memories || [];
   state.profile = ws.profile || null;
   state.routine = ws.routine || null;
   state.shelf = ws.shelf || [];
@@ -526,6 +545,7 @@ function renderAll() {
   renderShelfView();
   renderChatView();
   renderProfileView();
+  loadToday();
 }
 
 /* ==================== START SCREEN ==================== */
@@ -1027,7 +1047,9 @@ function describeRoutineItem(s) {
     ["В составе", ingredients || (s.ingredients_known ? "" : "Не указан, совместимость не проверена")],
     ["Хватит", s.estimated_days_supply ? `Примерно на ${s.estimated_days_supply} дн.` : ""],
   ];
-  const ownBtn = owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="mark-owned" data-pid="${escapeHtml(s.product_id)}">Уже есть</button>`;
+  const ownBtn = owned ? "" : `
+    <button type="button" class="btn-ghost btn-sm" data-action="bought" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}" data-price="${s.price_usd}">Куплено</button>
+    <button type="button" class="btn-ghost btn-sm" data-action="mark-owned" data-pid="${escapeHtml(s.product_id)}">Уже есть</button>`;
   return {
     key: `step-${s.slot}`,
     item: s,
@@ -1079,7 +1101,7 @@ function renderRoutineView() {
     const absent = r.unavailable_slot_labels || [];
     const allAbsent = absent.length === (r.missing_slot_labels || []).length;
     document.getElementById("incomplete-title").textContent = allAbsent
-      ? "Не всё есть в выбранных магазинах"
+      ? "Для некоторых шагов нет подходящих средств"
       : "Бюджета не хватило на все базовые шаги";
     document.getElementById("incomplete-missing-text").textContent =
       `Не вошли: ${(r.missing_slot_labels || []).join(", ").toLowerCase().replace("spf", "SPF")}.`;
@@ -1214,6 +1236,9 @@ function renderRoutineView() {
   const compatContent = document.getElementById("compatibility-content");
   const itemsHtml = [];
 
+  if (allergies().length) {
+    itemsHtml.push(`<p class="plan-note">Учтены аллергии: ${escapeHtml(allergies().map((m) => m.text).join(", "))}. В каталоге указаны не все компоненты, проверьте состав на упаковке.</p>`);
+  }
   const unknown = [["skincare", "skin_type", "кожи"], ["haircare", "hair_type", "волос"]]
     .filter(([domain, key]) => state.profile?.domains?.includes(domain) && (!state.profile[key] || state.profile[key] === "unknown"))
     .map(([, , label]) => label);
@@ -1261,6 +1286,10 @@ function renderRoutineView() {
 
 async function handleCardAction(btn) {
   const action = btn.dataset.action;
+  if (action === "bought") {
+    openPurchase({ productId: btn.dataset.pid, name: btn.dataset.name, priceUsd: Number(btn.dataset.price) });
+    return;
+  }
   if (action === "replace") {
     await openReplaceModal(btn.dataset.slot, btn.dataset.pid);
     return;
@@ -1391,19 +1420,6 @@ async function openReplaceModal(slot, currentPid) {
 }
 
 /* ==================== SHELF VIEW ==================== */
-function computePaoText(item) {
-  if (!item.opened_date) return "";
-  if (item.pao_months) {
-    const dt = new Date(item.opened_date + "T00:00:00");
-    if (!Number.isNaN(dt.getTime())) {
-      dt.setMonth(dt.getMonth() + Number(item.pao_months));
-      const until = dt.toISOString().slice(0, 10);
-      return `Открыто: ${item.opened_date}, хранить до ${until} (${item.pao_months} мес.)`;
-    }
-  }
-  return `Открыто: ${item.opened_date}`;
-}
-
 function renderShelfView() {
   const host = document.getElementById("shelf-items-list");
   // Only statuses that hold something get a tab.
@@ -1432,7 +1448,8 @@ function renderShelfView() {
       title: ZONE_LABELS[domain],
       items: [
         ...filtered.filter((it) => it.domain === domain).map((it) => ({
-          ...it, key: it.id, tag: tagLabel(it.category), tagNote: it.status === "using" && !it.in_active_routine ? "Не в плане" : "",
+          ...it, key: it.id, tag: tagLabel(it.category), tagNote: it.status !== "using" ? "" : !it.in_active_routine ? "Не в плане"
+            : endOf(it.id)?.days_left <= state.today?.soon_days ? (endOf(it.id).days_left ? `Ещё ${endOf(it.id).days_left} дн.` : "Закончилось") : "",
         })),
         ...(state.shelfFilter === "using" ? [{ add: true, domain }] : []),
       ],
@@ -1454,14 +1471,12 @@ function renderShelfView() {
 }
 
 function describeShelfItem(it) {
-  const paoStr = computePaoText(it);
-  const supplyStr =
-    !paoStr && it.estimated_days_supply
-      ? `Примерно на ${it.estimated_days_supply} дн.`
-      : "";
+  const left = it.status === "using" ? endText(endOf(it.id)) : "";
   const facts = [
     ["Цена", it.price_usd != null ? formatMoneyFromUsd(it.price_usd) : ""],
-    ["Срок", paoStr || supplyStr],
+    ["Открыто", it.opened_date ? dayText(it.opened_date) : ""],
+    ["Запас", left || (it.estimated_days_supply ? `Примерно на ${daysText(it.estimated_days_supply)}` : "")],
+    ["Аллергия", it.allergy_hits?.length ? `Есть «${it.allergy_hits.join(", ")}» из вашего списка` : ""],
     ["Состав", it.ingredients_known ? "" : "Не указан, совместимость не проверена"],
     ["Заметка", it.notes],
   ];
@@ -1475,6 +1490,8 @@ function describeShelfItem(it) {
     body: `
       ${renderFacts(facts)}
       <div class="item-actions">
+        ${it.status === "using" && endOf(it.id)?.analog_saving_usd ? `<button type="button" class="btn-ghost btn-sm" data-analogs="${it.id}">Найти дешевле</button>` : ""}
+        <button type="button" class="btn-ghost btn-sm" data-bought="${it.id}">${it.status === "wishlist" ? "Куплено" : "Куплено снова"}</button>
         ${it.status !== "using"
           ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="using" data-id="${it.id}">Снова использую</button>`
           : `<button type="button" class="btn-ghost btn-sm" data-shelf-toggle-active="${it.in_active_routine ? "0" : "1"}" data-id="${it.id}">${it.in_active_routine ? "Убрать из плана" : "Вернуть в план"}</button>`}
@@ -1488,6 +1505,11 @@ function describeShelfItem(it) {
 }
 
 function bindShelfActions(host) {
+  host.querySelectorAll("[data-analogs]").forEach((btn) => btn.addEventListener("click", () => openAnalogs(btn.dataset.analogs)));
+  host.querySelectorAll("[data-bought]").forEach((btn) => btn.addEventListener("click", () => {
+    const it = shelfItem(btn.dataset.bought);
+    openPurchase({ shelfId: it.id, name: it.name, priceUsd: it.price_usd });
+  }));
   host.querySelectorAll("[data-shelf-status]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const status = btn.dataset.shelfStatus;
@@ -1665,7 +1687,7 @@ function renderAddCatalogList() {
         <article class="catalog-card">
           <div class="catalog-art tone-${escapeHtml(p.domain)}">${renderPack(p)}</div>
           <div class="catalog-card-title">${p.product_url ? `<a href="${escapeHtml(p.product_url)}" target="_blank" rel="noopener noreferrer" title="Открыть в магазине">${escapeHtml(p.name)}</a>` : escapeHtml(p.name)}</div>
-          <div class="catalog-card-meta">${escapeHtml(metaLine)}</div>
+          <div class="catalog-card-meta">${escapeHtml(metaLine)}${blockReason(p.id) ? `<br /><span class="danger-text">Вам не подходит: ${escapeHtml(blockReason(p.id))}</span>` : ""}</div>
           <div class="catalog-card-actions">
             <span class="item-price">${escapeHtml(p.display_price || formatMoneyFromUsd(p.price_usd))}</span>
             ${onShelf
@@ -1836,6 +1858,8 @@ function openEditShelfModal(itemId) {
   document.getElementById("edit-shelf-opened").value = it.opened_date || "";
   document.getElementById("edit-shelf-pao").value = it.pao_months || "";
   document.getElementById("edit-shelf-notes").value = it.notes || "";
+  document.getElementById("edit-shelf-price").value = it.price_usd != null ? usdToDisplayNumber(it.price_usd) : "";
+  document.getElementById("edit-shelf-supply").value = it.estimated_days_supply || "";
   openModal("edit-shelf-modal");
 }
 
@@ -1955,7 +1979,8 @@ function renderChatView() {
           state.wizardOpen = false;
         }
         renderAll();
-        showToast(btn.dataset.decision === "apply" ? "Изменения применены к рутине" : "Предложение отклонено");
+        const onlyMemory = res.message.proposal.actions.every((a) => a.action_type === "remember");
+        showToast(btn.dataset.decision !== "apply" ? "Предложение отклонено" : onlyMemory ? "Запомнили" : "Изменения применены к плану");
       } catch (err) {
         showToast(err.message);
       }
@@ -2258,6 +2283,7 @@ async function switchAccountProfileMode(mode) {
 function renderProfileView() {
   renderIdentityUI();
   renderAccountCard();
+  renderMemories();
   renderStoreChips(document.getElementById("profile-stores"), state.profile?.stores, saveStores);
   document.getElementById("profile-stores").closest(".plan-section").classList.toggle("hidden", !state.profile);
   const host = document.getElementById("profile-summary-body");
@@ -2508,7 +2534,7 @@ async function showSharedProfile(token) {
       lookupMetaLabel("skin_types", shared.about.skin_type, ""),
       lookupMetaLabel("hair_types", shared.about.hair_type, ""),
     ].filter(Boolean);
-    document.title = `${shared.display_name || "Полка"}. MyselfCare`;
+    document.title = `${shared.display_name || "Полка"}. MySelfCare`;
     host.innerHTML = `
       <header class="profile-hero">
         <div class="avatar avatar-lg" aria-hidden="true">${renderAvatarInner(shared.avatar_data_url, shared.display_name)}</div>
@@ -2582,14 +2608,24 @@ async function applyDemoPreset(key) {
     for (const sh of preset.shelf) {
       await api("/api/shelf", { method: "POST", body: JSON.stringify(sh) });
     }
+    for (const entry of preset.memories || []) {
+      await api("/api/memories", { method: "POST", body: JSON.stringify(entry) });
+    }
     await api("/api/routine/generate", {
       method: "POST",
       body: JSON.stringify({ ...defaultDraft(), ...preset.profile, currency: state.currency }),
     });
+    const back = (days) => { const d = new Date(); d.setDate(d.getDate() - days); return localDay(d); };
+    for (const [productId, days, priceUsd] of preset.bought || []) {
+      await api("/api/purchases", { method: "POST", body: JSON.stringify({ product_id: productId, price_usd: priceUsd, purchased_on: back(days), opened: true }) });
+    }
+    for (const [days, period] of preset.marks || []) {
+      await api("/api/today/marks", { method: "PUT", body: JSON.stringify({ day: back(days), period, done: true }) });
+    }
     closeModal("demo-modal");
     state.wizardOpen = false;
     await reloadWorkspace();
-    switchView("routine");
+    switchView(preset.marks ? "today" : "routine");
     showToast("Демо-сценарий загружен");
   } catch (err) {
     showToast(err.message);
@@ -2689,7 +2725,7 @@ function bindEvents() {
   document.getElementById("start-wizard-btn").addEventListener("click", () => openWizard(1));
   document.getElementById("brand-home").addEventListener("click", () => {
     state.wizardOpen = false;
-    switchView("routine");
+    switchView(homeView());
     renderAll();
     window.scrollTo(0, 0);
   });
@@ -2839,7 +2875,7 @@ function bindEvents() {
   document.getElementById("profile-share-btn").addEventListener("click", openShareModal);
   document.getElementById("share-picture-btn").addEventListener("click", saveSharePicture);
   document.querySelectorAll("[data-share]").forEach((el) => el.addEventListener("change", () => { if (state.share) saveShare(); }));
-  phoneWidth.addEventListener("change", () => { renderRoutineView(); renderShelfView(); });
+  phoneWidth.addEventListener("change", () => { renderRoutineView(); renderShelfView(); renderTodayView(); });
   document.getElementById("avatar-upload-btn")?.addEventListener("click", () => {
     const fileInput = document.getElementById("avatar-file-input");
     fileInput.value = "";
@@ -2883,6 +2919,7 @@ function bindEvents() {
     e.preventDefault();
     const id = document.getElementById("edit-shelf-id").value;
     const paoRaw = document.getElementById("edit-shelf-pao").value;
+    const priceRaw = document.getElementById("edit-shelf-price").value;
     try {
       await api(`/api/shelf/${id}`, {
         method: "PATCH",
@@ -2893,6 +2930,8 @@ function bindEvents() {
           in_active_routine: document.getElementById("edit-shelf-active").checked,
           opened_date: document.getElementById("edit-shelf-opened").value || null,
           pao_months: paoRaw ? Number(paoRaw) : null,
+          price_usd: priceRaw === "" ? null : Number(priceRaw) / (state.currency === "KZT" ? state.kztRate : 1),
+          estimated_days_supply: Number(document.getElementById("edit-shelf-supply").value) || null,
           notes: document.getElementById("edit-shelf-notes").value.trim(),
         }),
       });

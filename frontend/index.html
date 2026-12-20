@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyselfCare. Уход в рамках бюджета</title>
+  <title>MySelfCare. Уход в рамках бюджета</title>
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='14' y='26' width='14' height='26' rx='3' fill='%237FA8D6'/><rect x='17' y='17' width='8' height='8' rx='2' fill='%23000'/><rect x='34' y='36' width='18' height='16' rx='4' fill='%23F7BFC8'/><rect x='6' y='52' width='52' height='4' fill='%23000'/></svg>" />
   <link rel="preload" href="/static/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -15,12 +15,16 @@
   </defs></svg>
   <header class="topbar">
     <div class="topbar-inner">
-      <button type="button" class="brand" id="brand-home" aria-label="MyselfCare, перейти к рутине">MyselfCare</button>
+      <button type="button" class="brand" id="brand-home" aria-label="MySelfCare, на главную">MySelfCare</button>
 
       <nav class="main-nav" role="tablist" aria-label="Основные разделы">
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="today">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16V20H4zM4 10.500h16M8 4v4M16 4v4M9 15l2.200 2.200L15.500 13"/></svg>
+          <span>Сегодня</span>
+        </button>
         <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-view="routine">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20v-8h4v8M7 12V9h2v3M13 20v-5.500h6V20"/></svg>
-          <span>Рутина</span>
+          <span>План</span>
         </button>
         <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="shelf">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M4 11h16M4 19h16M8 11V7h3v4M14 19v-4h3v4"/></svg>
@@ -45,8 +49,44 @@
   <main class="container">
     <div id="global-toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+    <!-- ==================== VIEW 0: СЕГОДНЯ ==================== -->
+    <section id="view-today" class="view hidden" aria-label="Сегодня">
+      <header class="plan-head">
+        <div>
+          <h1>Сегодня</h1>
+          <p id="today-date" class="lead"></p>
+        </div>
+      </header>
+      <div id="today-alerts" class="notices"></div>
+
+      <div id="today-empty" class="empty hidden">
+        <p class="lead">Здесь появится уход на день. Отметьте в плане то, что у вас уже есть, или добавьте средства на полку.</p>
+        <button type="button" id="today-empty-btn" class="btn-primary"></button>
+      </div>
+
+      <section id="today-care" class="today-care" aria-label="Уход на сегодня">
+        <div id="today-tabs" class="segmented" role="group" aria-label="Часть дня"></div>
+        <div id="today-cabinet"></div>
+        <div class="today-foot">
+          <p id="today-progress" class="muted" aria-live="polite"></p>
+          <button type="button" id="today-all-btn" class="btn-secondary">Отметить всё</button>
+        </div>
+      </section>
+      <div id="today-week"></div>
+
+      <section id="today-ends-section" class="plan-section">
+        <h2>Скоро закончится</h2>
+        <div id="today-ends"></div>
+      </section>
+
+      <section id="today-spending-section" class="plan-section">
+        <h2>Расходы</h2>
+        <div id="today-spending" class="stack-sm"></div>
+      </section>
+    </section>
+
     <!-- ==================== VIEW 1: МОЯ РУТИНА ==================== -->
-    <section id="view-routine" class="view active" aria-label="Моя рутина">
+    <section id="view-routine" class="view active" aria-label="План">
       <!-- First visit -->
       <div id="start-screen" class="start hidden">
         <h1>Уход, который помещается в&nbsp;бюджет</h1>
@@ -288,6 +328,20 @@
         </form>
 
         <section class="plan-section">
+          <h2>Что учитывать</h2>
+          <p class="muted section-note">Аллергии и вкусы. Можно написать и ассистенту: «У меня аллергия на ланолин».</p>
+          <div id="memory-list"></div>
+          <form id="memory-form" class="memory-form">
+            <div id="memory-kinds" class="chip-grid" role="group" aria-label="Что записать"></div>
+            <div class="inline-form">
+              <label for="memory-text" class="sr-only">Что запомнить</label>
+              <input type="text" id="memory-text" maxlength="80" autocomplete="off" />
+              <button type="submit" class="btn-secondary">Запомнить</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="plan-section">
           <h2>Где покупать</h2>
           <p class="muted section-note">План собирается из товаров выбранных магазинов.</p>
           <div id="profile-stores" class="chip-grid"></div>
@@ -460,6 +514,42 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: PURCHASE ==================== -->
+  <div id="purchase-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="purchase-title">
+    <div class="modal-backdrop" data-close-modal="purchase-modal"></div>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-head">
+        <h2 id="purchase-title">Куплено</h2>
+        <button type="button" class="icon-close" data-close-modal="purchase-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <form id="purchase-form" class="stack-md">
+        <p id="purchase-name"></p>
+        <div class="field-block">
+          <label for="purchase-price" class="field-label">Сколько заплатили, <span class="currency-unit-text">₸</span></label>
+          <input type="number" id="purchase-price" min="0" max="1000000" step="any" inputmode="decimal" required />
+        </div>
+        <div class="field-block">
+          <label for="purchase-day" class="field-label">Когда</label>
+          <input type="date" id="purchase-day" required />
+        </div>
+        <label class="checkbox-row"><input type="checkbox" id="purchase-opened" /> Открываю сразу</label>
+        <button type="submit" class="btn-primary">Сохранить</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHEAPER ANALOGUES ==================== -->
+  <div id="analogs-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="analogs-title">
+    <div class="modal-backdrop" data-close-modal="analogs-modal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="analogs-title"></h2>
+        <button type="button" class="icon-close" data-close-modal="analogs-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <div id="analogs-list" class="stack-sm"></div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: SHARE PROFILE ==================== -->
   <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
     <div class="modal-backdrop" data-close-modal="share-modal"></div>
@@ -469,7 +559,7 @@
         <button type="button" class="icon-close" data-close-modal="share-modal" aria-label="Закрыть">&times;</button>
       </div>
       <div class="modal-body stack-md">
-        <p class="muted">Имя, фото и «О себе» видны всегда. Бюджет, логин и ограничения по составу не видны никогда.</p>
+        <p class="muted">Имя, фото и «О себе» видны всегда. Бюджет, логин, траты, аллергии и ограничения не видны никогда.</p>
         <div>
           <label class="checkbox-row"><input type="checkbox" data-share="show_shelf" checked> Моя полка</label>
           <label class="checkbox-row"><input type="checkbox" data-share="show_plan" checked> План покупок</label>
@@ -570,6 +660,16 @@
             <input type="number" id="edit-shelf-pao" min="1" max="60" placeholder="Например, 12" />
           </div>
         </div>
+        <div class="two-col">
+          <div class="field-block">
+            <label for="edit-shelf-price" class="field-label">Цена, <span class="currency-unit-text">₸</span></label>
+            <input type="number" id="edit-shelf-price" min="0" step="any" inputmode="decimal" />
+          </div>
+          <div class="field-block">
+            <label for="edit-shelf-supply" class="field-label">На сколько дней хватает</label>
+            <input type="number" id="edit-shelf-supply" min="1" max="1500" placeholder="Например, 60" />
+          </div>
+        </div>
         <div class="field-block">
           <label for="edit-shelf-notes" class="field-label">Заметка</label>
           <textarea id="edit-shelf-notes" rows="2"></textarea>
@@ -667,6 +767,9 @@
           <h4>Готовые демо-сценарии (для презентации)</h4>
           <p class="muted small">Загружают готовый профиль и набор, заменяя текущую локальную сессию.</p>
           <div class="stack-xs">
+            <button type="button" class="btn-secondary demo-preset-btn" data-preset="daily_use">
+              Неделя использования: отметки, расход, траты и аллергия (30 000 ₸)
+            </button>
             <button type="button" class="btn-secondary demo-preset-btn" data-preset="student_acne">
               Студент: лицо + волосы на ограниченном бюджете (22 500 ₸)
             </button>
@@ -693,6 +796,7 @@
 
   <script src="/static/shopping-list.js"></script>
   <script src="/static/cabinet.js"></script>
+  <script src="/static/today.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

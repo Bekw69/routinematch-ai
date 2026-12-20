@@ -12,6 +12,7 @@ import re
 import httpx
 from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
@@ -21,6 +22,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.ai.agent import RoutineMatchAgent, _build_schedule, _steps_to_refs
 from app.ai.assistant import RoutineAssistant
+from app.ai.compatibility import owned_to_ref, product_to_ref
 from app.ai.optimizer import compute_budget_diff
 from app.ai.retriever import humanize_ingredient
 from app.auth import (
@@ -53,7 +55,24 @@ from app.currency import (
     format_amount_from_usd,
     price_source_label,
 )
+from app.care import (
+    SOON_DAYS,
+    active_items,
+    forecast,
+    period_complete,
+    periods_for,
+    purchase_saving,
+    rank_analogs,
+    required_ids,
+    spending,
+    streak,
+    weekly_uses,
+)
+from app.memory import blocked_ids, describe, liked_text, own_item_hits
 from app.models import (
+    CareMarkRequest,
+    MemoryCreate,
+    PurchaseCreate,
     STORE_NAMES,
     ShareSettings,
     StoreId,
@@ -81,7 +100,7 @@ from app.storage import LocalStore, get_store
 
 
 app = FastAPI(
-    title="MyselfCare",
+    title="MySelfCare",
     description="Персональный помощник по уходу и косметике в рамках бюджета.",
     version="0.5.0",
 )
@@ -177,6 +196,7 @@ def _enrich_profile_with_workspace(
         if it["status"] == "disliked" and it.get("product_id"):
             disliked.add(it["product_id"])
 
+    memories = store.list_memories(ws_id)
     merged_pins = {**pins, **profile.pinned_slots}
     merged_owned = list(profile.owned_products)
     if merge_shelf and not merged_owned:
@@ -187,6 +207,8 @@ def _enrich_profile_with_workspace(
             "disliked_product_ids": sorted(disliked),
             "pinned_slots": merged_pins,
             "owned_products": merged_owned,
+            "blocked_product_ids": sorted(blocked_ids(get_catalog(), memories)),
+            "liked_text": liked_text(memories),
         }
     )
 
@@ -816,6 +838,9 @@ def _build_workspace_payload(
     state["demo_kzt_per_usd"] = DEMO_KZT_PER_USD
     state["account"] = account or store.get_user_by_workspace(ws_id)
     state["share"] = store.get_share(ws_id)
+    state["memories"] = describe(catalog, store.list_memories(ws_id))
+    for item in state["shelf"]:
+        item["allergy_hits"] = own_item_hits(item, state["memories"], catalog.by_id.get(item.get("product_id") or ""))
     return state
 
 
@@ -1017,7 +1042,7 @@ def create_shelf_item(
             "pao_months": payload.pao_months,
             "notes": payload.notes,
             "price_usd": payload.price_usd if payload.price_usd is not None else p.price_usd,
-            "estimated_days_supply": p.estimated_days_supply,
+            "estimated_days_supply": payload.estimated_days_supply or p.estimated_days_supply,
             "ingredients_known": True,
             "key_ingredients": list(p.key_ingredients),
             "usage_time": payload.usage_time or localize_usage_time(p.usage_time),
@@ -1045,7 +1070,7 @@ def create_shelf_item(
             "pao_months": payload.pao_months,
             "notes": payload.notes,
             "price_usd": payload.price_usd,
-            "estimated_days_supply": None,
+            "estimated_days_supply": payload.estimated_days_supply,
             "ingredients_known": ing_known,
             "key_ingredients": ings,
             "usage_time": payload.usage_time or "По необходимости",
@@ -1117,7 +1142,26 @@ def update_shelf_item(
         updates.setdefault("domain", SLOT_METADATA[updates["category"]]["domain"])
     merged = {**existing, **updates}
     saved = store.upsert_shelf_item(ws_id, merged)
+    if existing["status"] == "using" and saved["status"] != "using":
+        _refill_plan(store, ws_id)
     return {"item": saved}
+
+
+def _refill_plan(store: LocalStore, ws_id: str) -> None:
+    """A product left the shelf: put its step back on the shopping list and keep the other choices."""
+    state = store.get_workspace_state(ws_id)
+    if not state["profile"] or not state["routine"]:
+        return
+    old = RoutineResponse(**state["routine"])
+    profile = _enrich_profile_with_workspace(UserProfile(**state["profile"]), store, ws_id, merge_shelf=True)
+    kept = {s.slot: s.product_id for s in old.steps if s.status == "recommended"}
+    routine = _get_agent().build_routine(
+        profile.model_copy(update={"pinned_slots": {**kept, **state["pinned_slots"]}}), force_fast_local=True)
+    for step in routine.steps:
+        step.is_pinned = state["pinned_slots"].get(step.slot) == step.product_id
+        if not step.is_pinned:
+            step.match_reasons = [r for r in step.match_reasons if r != "Закреплено вами"]
+    store.save_routine(ws_id, routine.model_dump())
 
 
 @app.delete("/api/shelf/{item_id}")
@@ -1132,6 +1176,249 @@ def delete_shelf_item(
     if not ok:
         raise HTTPException(status_code=404, detail="Средство на полке не найдено.")
     return {"deleted": True, "id": item_id}
+
+
+# --- Today: marks, running out, purchases, analogues ---
+
+def _check_day(day: date, back_days: int) -> None:
+    """The browser sends its local date, so allow the neighbouring day of another time zone."""
+    today = datetime.now(timezone.utc).date()
+    if not today - timedelta(days=back_days) <= day <= today + timedelta(days=1):
+        raise HTTPException(status_code=400, detail="Проверьте дату: она слишком далеко от сегодняшней.")
+
+
+def _find_analogs(reference: dict[str, Any], store: LocalStore, ws_id: str, limit: int = 4) -> list[dict[str, Any]]:
+    """Cheaper products that also pass the user's stores, allergies, restrictions and compatibility checks."""
+    state = store.get_workspace_state(ws_id)
+    profile = UserProfile(**state["profile"]) if state["profile"] else UserProfile(currency=state["currency"])
+    profile = _enrich_profile_with_workspace(profile, store, ws_id, merge_shelf=True)
+    agent, catalog = _get_agent(), get_catalog()
+    own = catalog.by_id.get(reference.get("product_id") or "")
+    allowed = agent.retriever.retrieve(
+        profile=profile, domain=reference["domain"], category=reference["category"], top_k=200,
+        exclude_ids={own.id} if own else None,
+    )
+    others = [o for o in profile.owned_products if o.shelf_item_id != reference.get("id") and o.category != reference["category"]]
+    resolved, _ = catalog.resolve_owned_products(others, currency=profile.currency)
+    refs = [owned_to_ref(o) for o in resolved]
+    safe = [c.product for c in allowed if not agent.compatibility.has_high_conflict_with_any(product_to_ref(c.product), refs)]
+    return rank_analogs({**reference, "target_goals": own.target_goals if own else []}, safe, limit)
+
+
+@app.get("/api/today")
+def get_today(
+    day: date = Query(...),
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    _check_day(day, back_days=7)
+    shelf = _enrich_shelf_items(store.list_shelf_items(ws_id), get_catalog())
+    items, marks = active_items(shelf), store.list_care_marks(ws_id)
+    finished = store.list_care_days(ws_id)
+    done_today = {(m["period"], m["item_id"]) for m in marks if m["day"] == day.isoformat()}
+    week = [day - timedelta(days=i) for i in range(6, -1, -1)]
+    ends = []
+    saving = 0.0
+    for it in (i for i in shelf if i["status"] == "using"):
+        best = _find_analogs(it, store, ws_id, limit=1)
+        saving += best[0]["monthly_saving_usd"] if best else 0.0
+        ends.append({"item_id": it["id"], **forecast(it, marks, day),
+                     "analog_saving_usd": best[0]["monthly_saving_usd"] if best else 0.0})
+    ends.sort(key=lambda e: e.get("days_left", 10**6))
+    return {
+        "day": day.isoformat(),
+        "periods": {
+            period: [
+                {"item_id": it["id"], "done": (period, it["id"]) in done_today, "weekly": weekly_uses(it) is not None}
+                for it in items if period in periods_for(it)
+            ]
+            for period in ("am", "pm", "any")
+        },
+        "week": [
+            {"day": d.isoformat(), **{p: any(f["day"] == d.isoformat() and f["period"] == p for f in finished) for p in ("am", "pm")}}
+            for d in week
+        ],
+        "streak": streak({f["day"] for f in finished}, day),
+        "soon_days": SOON_DAYS,
+        "ends": ends,
+        "spending": {**spending(store.list_purchases(ws_id), day), "possible_saving_usd": round(saving, 4)},
+    }
+
+
+@app.put("/api/today/marks")
+def set_marks(
+    req: CareMarkRequest,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    _check_day(req.day, back_days=7)
+    items = active_items(store.list_shelf_items(ws_id))
+    in_period = [it["id"] for it in items if req.period in periods_for(it)]
+    if req.item_id and req.item_id not in in_period:
+        raise HTTPException(status_code=404, detail="Этого средства нет в этой части дня.")
+    # "Mark all" covers the daily products; a twice-a-week mask is marked by hand.
+    group = in_period if not req.done else required_ids(items, req.period) or in_period
+    day = req.day.isoformat()
+    store.set_care_marks(ws_id, day, req.period, [req.item_id] if req.item_id else group, req.done)
+    if req.period != "any":
+        marked = {m["item_id"] for m in store.list_care_marks(ws_id) if m["day"] == day and m["period"] == req.period}
+        store.set_care_day(ws_id, day, req.period, period_complete(items, req.period, marked))
+    return get_today(req.day, authorization, x_workspace_id)
+
+
+@app.get("/api/analogs")
+def get_analogs(
+    product_id: Optional[str] = Query(default=None),
+    shelf_item_id: Optional[str] = Query(default=None),
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    catalog = get_catalog()
+    if shelf_item_id:
+        reference = store.get_shelf_item(ws_id, shelf_item_id)
+    else:
+        product = catalog.by_id.get(product_id or "")
+        reference = {**product.model_dump(), "id": None, "product_id": product.id} if product else None
+    if not reference:
+        raise HTTPException(status_code=404, detail="Средство не найдено.")
+    comparable = bool(reference.get("price_usd") and reference.get("estimated_days_supply"))
+    found = _find_analogs(reference, store, ws_id)
+    return {
+        "comparable": comparable,
+        "ingredients_known": bool(reference.get("key_ingredients")),
+        "analogs": [
+            {
+                **{key: getattr(a["product"], key) for key in (
+                    "name", "domain", "category", "size_ml", "variant_label", "image_url", "store_name",
+                    "product_url", "link_type", "price_usd", "estimated_days_supply")},
+                "product_id": a["product"].id,
+                **{key: value for key, value in a.items() if key != "product"},
+            }
+            for a in found
+        ],
+    }
+
+
+@app.post("/api/purchases")
+def add_purchase(
+    req: PurchaseCreate,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    """Record a purchase with the price really paid and put the product on the shelf."""
+    store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    _check_day(req.purchased_on, back_days=730)
+    catalog = get_catalog()
+    shelf = store.list_shelf_items(ws_id)
+    item = next((it for it in shelf if it["id"] == req.shelf_item_id or (req.product_id and it["product_id"] == req.product_id)), None)
+    product = catalog.by_id.get((item or {}).get("product_id") or req.product_id or "")
+    if not item and not product:
+        raise HTTPException(status_code=404, detail="Средство не найдено.")
+
+    old = store.get_shelf_item(ws_id, req.replaces_item_id) if req.replaces_item_id else None
+    supply = (item or {}).get("estimated_days_supply") or (product.estimated_days_supply if product else None)
+    saved = purchase_saving(old, req.price_usd, supply) if old else 0.0
+    if old:
+        update_shelf_item(old["id"], ShelfItemUpdate(status="finished", in_active_routine=False), authorization, x_workspace_id)
+
+    opened = req.purchased_on.isoformat() if req.opened else (item["opened_date"] if item and item["status"] == "using" else None)
+    if product:
+        create_shelf_item(
+            ShelfItemCreate(
+                product_id=product.id, status="using", price_usd=req.price_usd, opened_date=opened,
+                pao_months=(item or {}).get("pao_months"), estimated_days_supply=supply, notes=(item or {}).get("notes") or "",
+            ),
+            authorization, x_workspace_id)
+    else:
+        store.upsert_shelf_item(ws_id, {**item, "status": "using", "in_active_routine": True,
+                                        "price_usd": req.price_usd, "opened_date": opened})
+    on_shelf = next(it for it in store.list_shelf_items(ws_id)
+                    if (product and it["product_id"] == product.id) or (item and it["id"] == item["id"]))
+    if old:  # what was marked today with the old product stays marked
+        for m in store.list_care_marks(ws_id):
+            if m["item_id"] == old["id"] and m["day"] == req.purchased_on.isoformat():
+                store.set_care_marks(ws_id, m["day"], m["period"], [on_shelf["id"]], True)
+    purchase = store.add_purchase(ws_id, {
+        "shelf_item_id": on_shelf["id"],
+        "product_id": on_shelf["product_id"],
+        "name": on_shelf["name"],
+        "domain": on_shelf["domain"],
+        "category": on_shelf["category"],
+        "store_name": product.store_name if product else "",
+        "price_usd": req.price_usd,
+        "saved_usd": saved,
+        "purchased_on": req.purchased_on.isoformat(),
+    })
+    return {"purchase": purchase, "workspace": _build_workspace_payload(store, ws_id, account=user)}
+
+
+@app.delete("/api/purchases/{purchase_id}")
+def delete_purchase(
+    purchase_id: str,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    """Remove a spending record. The product stays on the shelf."""
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    if not store.delete_purchase(ws_id, purchase_id):
+        raise HTTPException(status_code=404, detail="Покупка не найдена.")
+    return {"deleted": True}
+
+
+# --- Memory ---
+
+def _rebuild_after_memory(store: LocalStore, ws_id: str) -> bool:
+    """Drop pins that became unsafe and rebuild the plan. Returns whether a plan was rebuilt."""
+    state = store.get_workspace_state(ws_id)
+    blocked = blocked_ids(get_catalog(), store.list_memories(ws_id))
+    pins = {slot: pid for slot, pid in state["pinned_slots"].items() if pid not in blocked}
+    store.set_pinned_slots(ws_id, pins)
+    if not state["profile"] or not state["routine"]:
+        return False
+    old = RoutineResponse(**state["routine"])
+    profile = _enrich_profile_with_workspace(UserProfile(**state["profile"]), store, ws_id, merge_shelf=True)
+    routine = _get_agent().build_routine(
+        profile, previous_steps=old.steps, previous_budget_usd=old.budget_usd, force_fast_local=True)
+    store.save_routine(ws_id, routine.model_dump())
+    return True
+
+
+@app.post("/api/memories")
+def add_memory(
+    req: MemoryCreate,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    try:
+        store.add_memory(ws_id, req.kind, req.text)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    _rebuild_after_memory(store, ws_id)
+    return _build_workspace_payload(store, ws_id, account=user)
+
+
+@app.delete("/api/memories/{memory_id}")
+def delete_memory(
+    memory_id: str,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    if not store.delete_memory(ws_id, memory_id):
+        raise HTTPException(status_code=404, detail="Запись не найдена.")
+    _rebuild_after_memory(store, ws_id)
+    return _build_workspace_payload(store, ws_id, account=user)
 
 
 # --- Routine Generation, Rebalance, Replace & Pin ---
@@ -1403,6 +1690,7 @@ def _chat_context(req, authorization, x_workspace_id):
     return store, ws_id, assistant, llm_cfg, dict(
         user_text=req.message.strip(), history=history, profile=profile, routine=routine,
         shelf=state["shelf"], currency=currency, default_gender=default_gender,
+        memories=store.list_memories(ws_id),
     )
 
 
@@ -1444,7 +1732,7 @@ def stream_chat(req: ChatRequest, authorization: Optional[str] = Header(default=
                         proposal = None
                         local = "Вариант превышает бюджет. Попробуйте пересобрать набор."
                 messages = assistant.chat_messages(args["user_text"], args["history"], profile,
-                                                   args["routine"], args["shelf"], proposal)
+                                                   args["routine"], args["shelf"], proposal, args["memories"])
                 body = dict(model=cfg["model"], messages=messages, stream=True, keep_alive="15m",
                             options={"temperature": 0.3, "num_predict": 96})
                 url = cfg["base_url"].rstrip("/").removesuffix("/v1") + "/api/chat"
@@ -1507,6 +1795,14 @@ def apply_chat_proposal(
     state = store.get_workspace_state(ws_id)
     actions = msg["proposal"].get("actions", [])
     has_build_routine = any(a.get("action_type") == "build_routine" for a in actions)
+
+    remembered = [a for a in actions if a.get("action_type") == "remember"]
+    for act in remembered:
+        store.add_memory(ws_id, act["memory_kind"], act["memory_text"])
+    if remembered and len(remembered) == len(actions):
+        _rebuild_after_memory(store, ws_id)
+        updated_msg = store.update_chat_proposal_status(ws_id, req.message_id, "applied")
+        return {"message": updated_msg, "workspace": _build_workspace_payload(store, ws_id, account=user)}
 
     if not state["profile"] and not has_build_routine:
         raise HTTPException(status_code=400, detail="Профиль не найден.")

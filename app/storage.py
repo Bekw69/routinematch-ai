@@ -26,6 +26,9 @@ def _utc_now() -> str:
 class LocalStore:
     """Thread-safe SQLite store isolated per workspace_id (zero external DB dependencies)."""
 
+    # Cleared on reset and moved to the account when a guest registers.
+    WORKSPACE_TABLES = ("shares", "care_marks", "care_days", "purchases", "memories")
+
     def __init__(self, db_path: Optional[Path] = None):
         self.db_path = db_path or DEFAULT_DB_PATH
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -98,6 +101,50 @@ class LocalStore:
                     settings_json TEXT NOT NULL DEFAULT '{}',
                     created_at TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS care_marks (
+                    workspace_id TEXT NOT NULL,
+                    day TEXT NOT NULL,
+                    period TEXT NOT NULL,
+                    item_id TEXT NOT NULL,
+                    PRIMARY KEY (workspace_id, day, period, item_id)
+                );
+
+                CREATE TABLE IF NOT EXISTS care_days (
+                    workspace_id TEXT NOT NULL,
+                    day TEXT NOT NULL,
+                    period TEXT NOT NULL,
+                    PRIMARY KEY (workspace_id, day, period)
+                );
+
+                CREATE TABLE IF NOT EXISTS purchases (
+                    id TEXT PRIMARY KEY,
+                    workspace_id TEXT NOT NULL,
+                    shelf_item_id TEXT,
+                    product_id TEXT,
+                    name TEXT NOT NULL,
+                    domain TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    store_name TEXT NOT NULL DEFAULT '',
+                    price_usd REAL NOT NULL,
+                    saved_usd REAL NOT NULL DEFAULT 0,
+                    purchased_on TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_purchases_workspace
+                    ON purchases(workspace_id, purchased_on);
+
+                CREATE TABLE IF NOT EXISTS memories (
+                    id TEXT PRIMARY KEY,
+                    workspace_id TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    text TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_memories_workspace
+                    ON memories(workspace_id);
 
                 CREATE TABLE IF NOT EXISTS users (
                     id TEXT PRIMARY KEY,
@@ -332,7 +379,8 @@ class LocalStore:
         with self._connect() as conn:
             conn.execute("DELETE FROM shelf_items WHERE workspace_id = ?", (workspace_id,))
             conn.execute("DELETE FROM chat_messages WHERE workspace_id = ?", (workspace_id,))
-            conn.execute("DELETE FROM shares WHERE workspace_id = ?", (workspace_id,))
+            for table in self.WORKSPACE_TABLES:
+                conn.execute(f"DELETE FROM {table} WHERE workspace_id = ?", (workspace_id,))
             conn.execute("DELETE FROM workspaces WHERE workspace_id = ?", (workspace_id,))
             self._ensure_workspace(conn, workspace_id)
 
@@ -482,6 +530,103 @@ class LocalStore:
             )
             return cur.rowcount > 0
 
+    # --- Daily marks ---
+
+    def set_care_marks(self, workspace_id: str, day: str, period: str, item_ids: list[str], done: bool) -> None:
+        with self._connect() as conn:
+            self._ensure_workspace(conn, workspace_id)
+            sql = (
+                "INSERT OR IGNORE INTO care_marks (workspace_id, day, period, item_id) VALUES (?, ?, ?, ?)"
+                if done
+                else "DELETE FROM care_marks WHERE workspace_id = ? AND day = ? AND period = ? AND item_id = ?"
+            )
+            conn.executemany(sql, [(workspace_id, day, period, item_id) for item_id in item_ids])
+
+    def list_care_marks(self, workspace_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT day, period, item_id FROM care_marks WHERE workspace_id = ? ORDER BY day", (workspace_id,)
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def set_care_day(self, workspace_id: str, day: str, period: str, complete: bool) -> None:
+        """Remember a finished morning or evening, so later shelf changes do not rewrite history."""
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR IGNORE INTO care_days (workspace_id, day, period) VALUES (?, ?, ?)"
+                if complete
+                else "DELETE FROM care_days WHERE workspace_id = ? AND day = ? AND period = ?",
+                (workspace_id, day, period),
+            )
+
+    def list_care_days(self, workspace_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT day, period FROM care_days WHERE workspace_id = ?", (workspace_id,)).fetchall()
+            return [dict(r) for r in rows]
+
+    # --- Purchases ---
+
+    def add_purchase(self, workspace_id: str, purchase: dict[str, Any]) -> dict[str, Any]:
+        row = {"id": f"buy-{uuid.uuid4().hex[:10]}", "workspace_id": workspace_id, "created_at": _utc_now(), **purchase}
+        with self._connect() as conn:
+            self._ensure_workspace(conn, workspace_id)
+            conn.execute(
+                """
+                INSERT INTO purchases (id, workspace_id, shelf_item_id, product_id, name, domain, category,
+                                       store_name, price_usd, saved_usd, purchased_on, created_at)
+                VALUES (:id, :workspace_id, :shelf_item_id, :product_id, :name, :domain, :category,
+                        :store_name, :price_usd, :saved_usd, :purchased_on, :created_at)
+                """,
+                row,
+            )
+        return row
+
+    def list_purchases(self, workspace_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM purchases WHERE workspace_id = ? ORDER BY purchased_on DESC, created_at DESC",
+                (workspace_id,),
+            ).fetchall()
+            return [{k: r[k] for k in r.keys() if k != "workspace_id"} for r in rows]
+
+    def delete_purchase(self, workspace_id: str, purchase_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM purchases WHERE workspace_id = ? AND id = ?", (workspace_id, purchase_id))
+            return cur.rowcount > 0
+
+    # --- Memory: allergies, dislikes, likes ---
+
+    def list_memories(self, workspace_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT id, kind, text FROM memories WHERE workspace_id = ? ORDER BY created_at, rowid", (workspace_id,)
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def add_memory(self, workspace_id: str, kind: str, text: str) -> dict[str, Any]:
+        """Save one entry. The same phrase again only changes its kind."""
+        clean = " ".join(text.split())[:80]
+        with self._connect() as conn:
+            self._ensure_workspace(conn, workspace_id)
+            rows = conn.execute("SELECT id, text FROM memories WHERE workspace_id = ?", (workspace_id,)).fetchall()
+            same = next((r["id"] for r in rows if r["text"].lower() == clean.lower()), None)
+            if same:
+                conn.execute("UPDATE memories SET kind = ? WHERE id = ?", (kind, same))
+            elif len(rows) >= 40:
+                raise ValueError("Можно сохранить не больше 40 записей. Удалите лишние.")
+            else:
+                same = f"mem-{uuid.uuid4().hex[:10]}"
+                conn.execute(
+                    "INSERT INTO memories (id, workspace_id, kind, text, created_at) VALUES (?, ?, ?, ?, ?)",
+                    (same, workspace_id, kind, clean, _utc_now()),
+                )
+        return {"id": same, "kind": kind, "text": clean}
+
+    def delete_memory(self, workspace_id: str, memory_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM memories WHERE workspace_id = ? AND id = ?", (workspace_id, memory_id))
+            return cur.rowcount > 0
+
     # --- Chat CRUD ---
 
     @staticmethod
@@ -614,6 +759,8 @@ class LocalStore:
                 )
                 conn.execute("UPDATE shelf_items SET workspace_id=? WHERE workspace_id=?", (ws_id, guest_id))
                 conn.execute("UPDATE chat_messages SET workspace_id=? WHERE workspace_id=?", (ws_id, guest_id))
+                for table in self.WORKSPACE_TABLES:
+                    conn.execute(f"UPDATE {table} SET workspace_id=? WHERE workspace_id=?", (ws_id, guest_id))
             conn.execute(
                 """
                 INSERT OR IGNORE INTO workspaces (workspace_id, display_name, currency, pinned_slots_json, updated_at)

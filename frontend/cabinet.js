@@ -88,7 +88,9 @@ function renderStandingItem(it) {
   }
   const label = escapeHtml([it.name, it.tagNote].filter(Boolean).join(", "));
   const picture = renderStandingPicture(it);
-  const stand = it.key
+  const stand = it.mark
+    ? `<button type="button" class="stand" data-mark="${escapeHtml(it.mark)}" aria-pressed="${it.done}" aria-label="${escapeHtml(it.name)}" title="${escapeHtml(it.name)}">${picture}</button>`
+    : it.key
     ? `<button type="button" class="stand" data-open-item="${escapeHtml(it.key)}" aria-label="${label}" title="${escapeHtml(it.name)}">${picture}</button>`
     : it.href
     ? `<a class="stand" href="${escapeHtml(it.href)}" target="_blank" rel="noopener noreferrer" aria-label="${label}" title="${escapeHtml(it.name)}">${picture}</a>`
@@ -96,7 +98,7 @@ function renderStandingItem(it) {
   return `
     <li class="standing" style="--h:${standingHeight(it).toFixed(2)}">
       ${stand}
-      <span class="price-tag">
+      <span class="price-tag ${it.done ? "price-tag-done" : ""}">
         <span>${it.order ? `${it.order}. ` : ""}${escapeHtml(it.tag)}</span>
         ${it.tagNote ? `<strong>${escapeHtml(it.tagNote)}</strong>` : ""}
       </span>
@@ -249,6 +251,6 @@ async function drawShelfPicture({ title, subtitle, zones }) {
   }
   ctx.fillStyle = "#666";
   ctx.font = "400 26px Onest";
-  ctx.fillText("MyselfCare", margin, height - 50);
+  ctx.fillText("MySelfCare", margin, height - 50);
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }

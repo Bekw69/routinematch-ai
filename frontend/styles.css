@@ -1,4 +1,4 @@
-/* MyselfCare visual system 4.0 — see DESIGN.md.
+/* MySelfCare visual system 4.0 — see DESIGN.md.
    White page, black type. Colour belongs to the products and the wooden cabinet they stand in. */
 
 @font-face { font-family: Onest; font-weight: 100 900; font-display: swap; src: url("/static/fonts/onest-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -168,6 +168,45 @@ button.stand:hover img, a.stand:hover img, button.stand:hover .pack, a.stand:hov
 .stand-add span { position: relative; z-index: 1; display: grid; place-items: center; width: 52px; height: 68px; margin-bottom: 4px; border: 1.5px dashed #a78a63; border-radius: 10px; color: #6b5233; font-size: 1.5rem; font-weight: 400; line-height: 1; }
 .stand-add:hover span { border-style: solid; background: #fff; }
 .start-shelf .cabinet { margin-top: 0; }
+
+/* ---------- Today ---------- */
+.price-tag-done { background: var(--ink); color: var(--paper); }
+.price-tag-done strong::before { content: ""; display: inline-block; width: 9px; height: 5px; margin: 0 6px 3px 0; border: solid currentColor; border-width: 0 0 2px 2px; rotate: -45deg; }
+.today-care { margin-top: var(--gap-5); }
+.today-care .cabinet { margin-top: var(--gap-2); }
+.today-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-4); min-height: 48px; margin-top: var(--gap-5); }
+#today-week { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-4) var(--gap-6); margin-top: var(--gap-7); }
+.week-streak { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; max-width: 20ch; }
+.week { border-collapse: collapse; }
+.week th { padding: 4px; color: var(--muted); font-size: 0.875rem; font-weight: 400; text-align: center; min-width: 40px; }
+.week th[scope=row] { padding-right: var(--gap-3); text-align: left; }
+.week th.now { color: var(--ink); font-weight: 600; }
+.week td { padding: 4px; text-align: center; }
+.week-dot { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--well); vertical-align: middle; }
+.week-dot.on { background: var(--ink); }
+.end-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: var(--gap-4); padding: var(--gap-3) 0; }
+#today-ends { margin-top: var(--gap-3); }
+#today-ends .fold, #today-spending .fold { margin-top: var(--gap-3); }
+.end-main { display: flex; flex-direction: column; gap: 4px; }
+.end-main strong { font-weight: 500; line-height: 1.3; }
+.end-main .muted { font-size: 0.9375rem; }
+.end-bar { display: block; height: 4px; max-width: 320px; margin-top: 4px; border-radius: 2px; background: var(--line); }
+.end-bar i { display: block; height: 100%; border-radius: 2px; background: var(--ink); }
+.end-bar i.low { background: var(--danger); }
+.end-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--gap-1); }
+.end-ask { display: flex; align-items: center; gap: var(--gap-3); color: var(--muted); font-size: 0.9375rem; }
+.end-ask input { width: auto !important; }
+.spend-total { margin-top: var(--gap-3); font-size: 2.25rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+.spend-total span { color: var(--muted); font-size: 1.125rem; font-weight: 400; letter-spacing: 0; }
+.spend-bars { display: flex; align-items: flex-end; gap: var(--gap-4); margin: var(--gap-4) 0 var(--gap-2); }
+.spend-bars li { display: flex; flex: 0 1 96px; flex-direction: column; align-items: center; gap: var(--gap-1); color: var(--muted); font-size: 0.875rem; }
+.spend-bars i { width: 100%; border-radius: 4px 4px 0 0; background: var(--line); }
+.spend-bars .now { color: var(--ink); } .spend-bars .now i { background: var(--ink); }
+.spend-value { white-space: nowrap; }
+.pick-row .item-price { margin-left: auto; }
+.memory-form { display: flex; flex-direction: column; gap: var(--gap-3); margin-top: var(--gap-4); }
+#memory-list { margin-top: var(--gap-3); }
+#memory-list .price-note { margin-top: var(--gap-3); }
 
 /* ---------- One product sheet, sharing ---------- */
 .item-sheet { display: flex; flex-direction: column; gap: var(--gap-4); }
@@ -402,7 +441,7 @@ a.alt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   .container { padding: var(--gap-5) var(--gap-4) calc(96px + env(safe-area-inset-bottom)); }
 
   /* Navigation moves to the thumb */
-  .main-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--paper); border-top: 1px solid var(--line); }
+  .main-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--paper); border-top: 1px solid var(--line); }
   .nav-tab { flex-direction: column; justify-content: center; gap: 2px; height: 60px; font-size: 0.75rem; }
   .nav-tab svg { display: block; }
   .nav-tab.active::after { left: 50%; right: auto; bottom: auto; top: -1px; width: 32px; margin-left: -16px; }
@@ -418,6 +457,20 @@ a.alt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   .wizard-step { margin-top: var(--gap-5); }
   .cabinet { --wall: 172px; --lip: 10px; --front: 58px; margin-inline: calc(var(--gap-4) * -1 + 4px); padding: 0 8px; }
   .start-shelf .cabinet { margin-inline: 4px; }
+  .end-row { grid-template-columns: 56px minmax(0, 1fr); gap: var(--gap-2) var(--gap-3); }
+  .end-row .pack-tile { width: 56px; height: 56px; padding-bottom: 7px; border-radius: 12px; }
+  .end-row .pack-tile .pack { height: 44px; }
+  .end-actions { grid-column: 2; justify-content: flex-start; }
+  .end-actions:empty { display: none; }
+  .end-actions .btn-sm { min-height: 44px; }
+  .end-actions .btn-ghost { padding: 0 8px; }
+  .end-actions .btn-ghost:first-child { margin-left: -8px; }
+  .end-ask { flex-wrap: wrap; gap: var(--gap-2); }
+  #today-week { display: block; }
+  .week { width: 100%; margin-top: var(--gap-4); }
+  .week th { min-width: 0; }
+  .spend-bars { gap: var(--gap-2); }
+  .spend-bars li { flex: 1; font-size: 0.75rem; }
   .cabinet::before { margin-inline: -8px; }
   .board::after { left: -8px; right: -8px; }
   .zone-title { left: 12px; font-size: 0.875rem; }
