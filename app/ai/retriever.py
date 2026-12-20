@@ -106,6 +106,15 @@ CONCERN_EXPANSION_MAP: dict[str, list[str]] = {
 }
 
 GOAL_LABELS_RU: dict[str, str] = {
+    "caries_protection": "защита от кариеса",
+    "enamel_care": "уход за эмалью",
+    "whitening": "удаление налёта и белизна",
+    "tooth_sensitivity": "чувствительные зубы",
+    "fresh_breath": "свежее дыхание",
+    "gum_care": "уход за дёснами",
+    "nail_strength": "укрепление ногтей",
+    "cuticle_care": "уход за кутикулой",
+    "nail_color": "цвет ногтей",
     "acne_control": "уход при высыпаниях",
     "hydration": "увлажнение",
     "barrier_repair": "поддержка барьера",
@@ -381,6 +390,8 @@ class HybridRetriever:
             + profile.haircare_goals
             + profile.bodycare_goals
             + profile.hands_lips_goals
+            + profile.oral_goals
+            + profile.nails_goals
             + profile.grooming_goals
             + profile.fragrance_families
             + profile.fragrance_occasions
@@ -453,6 +464,7 @@ class HybridRetriever:
             max_price=max_price,
             avoidances=list(effective_avoidances),
             exclude_ids=all_excluded,
+            stores=profile.store_names,
         )
         if not eligible:
             return []
@@ -557,6 +569,10 @@ class HybridRetriever:
                 body_type = profile.body_skin_type if profile.body_skin_type and profile.body_skin_type != "unknown" else None
                 type_fit = 0.9 if (not body_type or body_type in p.suitable_body_types) else 0.6
                 target_goals = inferred_hands_goals
+
+            elif p.domain in ("oral", "nails"):
+                type_fit = 0.8
+                target_goals = set(profile.oral_goals if p.domain == "oral" else profile.nails_goals)
 
             elif p.domain == "grooming":
                 skin_type = profile.skin_type if profile.skin_type and profile.skin_type != "unknown" else None
@@ -674,7 +690,7 @@ class HybridRetriever:
             if synergy_hits > 0:
                 reasons.append("Хорошо сочетается с активами ваших текущих средств")
 
-            if effective_avoidances and p.domain != "fragrance":
+            if effective_avoidances and p.domain not in ("fragrance", "oral", "nails"):
                 if "fragrance_sensitive" in effective_avoidances:
                     reasons.append("По каталогу без отдушек")
 

@@ -1974,8 +1974,8 @@
     "description": "1% ketoconazole anti-dandruff shampoo formulated to reduce visible flaking, scalp itchiness, and sebum buildup.",
     "variant_label": "200 мл",
     "gender_focus": "unisex",
-    "image_url": "/static/images/products/hr-shp-01.jpg",
-    "image_source": "https://europharma.kz/nizoral-60-ml-shampun",
+    "image_url": null,
+    "image_source": null,
     "obf_url": "https://world.openbeautyfacts.org/product/0628467002711",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nizoral-shampun-2-120-ml-144630266/",
@@ -3521,8 +3521,8 @@
     "description": "Convenient daily moisturizing lip stick with shea butter for soft, non-sticky comfort.",
     "variant_label": "4 г",
     "gender_focus": "unisex",
-    "image_url": "/static/images/products/hl-lip-03.jpg",
-    "image_source": "https://europharma.kz/bioderma-atoderm-stik-dlya-gub-4-g",
+    "image_url": null,
+    "image_source": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/89270100010-atoderm-lip-moisturising-stick",
     "link_type": "direct_product",
@@ -4390,8 +4390,8 @@
       "fragrance_sensitive"
     ],
     "description": "Rich-lather aloe shave gel that cushions razor blades for smooth glide and helps protect skin from nicks and irritation.",
-    "image_url": "/static/images/products/gr-shv-02.jpg",
-    "image_source": "https://europharma.kz/gillette-gel-dlya-britya-series-sensitive-200-ml",
+    "image_url": null,
+    "image_source": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-sensitive-dlja-chuvstvitel-noi-kozhi-s-evkaliptom-gel-dlja-brit-ja-200-ml-103159389/",
     "link_type": "direct_product",
@@ -4469,8 +4469,8 @@
       "fragrance_sensitive"
     ],
     "description": "Fast-absorbing alcohol-free post-shave balm that calms post-razor redness, burning, and tightness without greasiness.",
-    "image_url": "/static/images/products/gr-aft-01.jpg",
-    "image_source": "https://europharma.kz/nivea-balzam-men-posle-britya-dlya-chuvstvitelnoy-kozhi-100-ml",
+    "image_url": null,
+    "image_source": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/1050800012-dlja-chuvstvitel-noj-kozhi",
     "link_type": "direct_product",
@@ -5401,8 +5401,8 @@
       "fragrance_sensitive"
     ],
     "description": "Accessible everyday nourishing hand cream with shea butter and panthenol that softens dry hands quickly on a tight budget.",
-    "image_url": "/static/images/products/hl-hnd-04.jpg",
-    "image_source": "https://europharma.kz/barkhatnyye-ruchki-krem-pitatelnyy-dlya-ruk-80-ml",
+    "image_url": null,
+    "image_source": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/barhatnye-ruchki-pitatel-nyi-krem-dlja-ruk-80-ml-101107500/",
     "link_type": "direct_product",
@@ -5803,8 +5803,8 @@
     ],
     "avoid_for": [],
     "description": "Лосьон для лица и тела с тремя церамидами и гиалуроновой кислотой. Без отдушек.",
-    "image_url": "/static/images/products/bd-moi-05.jpg",
-    "image_source": "https://europharma.kz/cerave-uvlazhnyayushchiy-loson-dlya-sukhoy-i-ochen-sukhoy-kozhi-litsa-i-tela-88-ml",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-los-on-dlja-litsa-i-tela-uvlazhnjajuschii-dlja-ochen-suhoi-kozhi-236-ml-105151911/",
@@ -5839,8 +5839,8 @@
     ],
     "avoid_for": [],
     "description": "Компактный формат лосьона для лица и тела с церамидами. Без отдушек.",
-    "image_url": "/static/images/products/bd-moi-06.jpg",
-    "image_source": "https://europharma.kz/cerave-uvlazhnyayushchiy-loson-dlya-sukhoy-i-ochen-sukhoy-kozhi-litsa-i-tela-88-ml",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-los-on-dlja-litsa-i-tela-uvlazhnjajuschii-dlja-ochen-suhoi-kozhi-88-ml-102752438/",
@@ -5983,8 +5983,8 @@
     ],
     "avoid_for": [],
     "description": "Крем с мочевиной, церамидами и салициловой кислотой для сухой, огрубевшей и неровной кожи.",
-    "image_url": "/static/images/products/bd-trt-03.jpg",
-    "image_source": "https://europharma.kz/cerave-sa-smyagchayushchiy-krem-dlya-sukhoy-ogrubevshey-kozhi-340-ml",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-smjagchajuschii-krem-dlja-suhoi-ogrubevshei-i-nerovnoi-kozhi-177-g-100758075/",
@@ -6372,8 +6372,8 @@
       "fragrance_sensitive"
     ],
     "description": "Базовый бальзам для губ с маслом ши.",
-    "image_url": "/static/images/products/hl-lip-04.jpg",
-    "image_source": "https://europharma.kz/nivea-balzam-dla-gub-bazovyj-uhod-48gr",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-osnovnoi-uhod-4-8-g-115816511/",
@@ -6485,8 +6485,8 @@
       "fragrance_sensitive"
     ],
     "description": "Доступный крем для стоп с мочевиной 10%, маслами оливы и кокоса.",
-    "image_url": "/static/images/products/hl-ft-04.jpg",
-    "image_source": "https://europharma.kz/evo-krem-dlya-nog-s-mochevinoy-serii-pantenol-vosstanavlivayushchiy-50-ml",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/evo-laboratoires-mochevina-10-krem-dlja-nog-100-ml-102263713/",
@@ -6598,8 +6598,8 @@
       "fragrance_sensitive"
     ],
     "description": "Пена для бритья для чувствительной кожи.",
-    "image_url": "/static/images/products/gr-shv-04.jpg",
-    "image_source": "https://europharma.kz/gillette-series-pena-dlya-britya-uspokaivayushchaya-200-ml",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-shave-foam-sensitive-skin-pena-dlja-brit-ja-200-ml-100196514/",
@@ -6638,8 +6638,8 @@
       "fragrance_sensitive"
     ],
     "description": "Успокаивающая пена для бритья с экстрактом алоэ и касторовым маслом.",
-    "image_url": "/static/images/products/gr-shv-05.jpg",
-    "image_source": "https://europharma.kz/gillette-series-pena-dlya-britya-uspokaivayushchaya-200-ml",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-series-uspokaivajuschaja-s-aloe-pena-dlja-brit-ja-200-ml-110979519/",
@@ -6754,8 +6754,8 @@
       "fragrance_sensitive"
     ],
     "description": "Охлаждающий бальзам после бритья с ромашкой, без этилового спирта.",
-    "image_url": "/static/images/products/gr-aft-05.jpg",
-    "image_source": "https://europharma.kz/nivea-balzam-posle-britya-okhlazhdayushchiy-100-ml",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-ohlazhdajuschii-bal-zam-posle-brit-ja-100-ml-102763208/",
@@ -6907,8 +6907,8 @@
       "sulfate_sensitive"
     ],
     "description": "Укрепляющий шампунь с ниацинамидом и экстрактом яблока для ослабленных волос.",
-    "image_url": "/static/images/products/hr-shp-12.jpg",
-    "image_source": "https://europharma.kz/garnier-fruktis-rost-vo-vsyu-silu-krasnyy-apelsin-shamp-400ml",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-shampun-fructis-rost-vo-vsju-silu-s-niatsinamidom-i-ekstraktom-jabloka-ukrepljajuschii-dlja-sklonnyh-k-vypadeniju-volos-400-ml-100550201/",
@@ -7179,8 +7179,8 @@
       "silicone_free"
     ],
     "description": "Питательный бальзам с маслами марулы и камелии для сухих волос.",
-    "image_url": "/static/images/products/hr-cnd-13.jpg",
-    "image_source": "https://europharma.kz/loreal-paris-elsev-roskosh-6-masel-balzam-400-ml",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/l-oreal-paris-bal-zam-dlja-volos-elseve-6-masel-dlja-suhih-volos-dlja-uvlazhnenija-i-pitanija-po-vsei-dline-s-maslami-maruly-i-kamelii-400-ml-100550002/",
@@ -7602,8 +7602,8 @@
       "fragrance_sensitive"
     ],
     "description": "Крем для лица, рук и тела с маслом жожоба и витамином E.",
-    "image_url": "/static/images/products/sk-moi-12.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-krem-soft-krem-dlja-litsa-100-ml-151734731/",
+    "image_url": null,
+    "image_source": null,
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-krem-soft-krem-dlja-litsa-100-ml-151734731/",
@@ -7852,8 +7852,8 @@
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-vishnevoe-sijanie-4-8-g-115011405/",
     "link_type": "direct_product",
-    "image_url": "/static/images/products/hl-lip-07.jpg",
-    "image_source": "https://europharma.kz/nivea-balzam-vishnevoye-siyaniye-dlya-gub-55-ml",
+    "image_url": null,
+    "image_source": null,
     "image_is_example": false
   },
   {
@@ -7880,8 +7880,8 @@
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-klubnichnoe-sijanie-4-8-g-24601804/",
     "link_type": "direct_product",
-    "image_url": "/static/images/products/hl-lip-08.jpg",
-    "image_source": "https://europharma.kz/nivea-balzam-klubnichnoye-siyaniye-dlya-gub-55-ml",
+    "image_url": null,
+    "image_source": null,
     "image_is_example": false
   },
   {
@@ -8051,8 +8051,8 @@
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/barhatnye-ruchki-krem-dlja-ruk-s-maslom-olivy-i-gialuronom-uvlazhnjajuschii-80-ml-101107583/",
     "link_type": "direct_product",
-    "image_url": "/static/images/products/hl-hnd-08.jpg",
-    "image_source": "https://europharma.kz/search?q=%D0%B1%D0%B0%D1%80%D1%85%D0%B0%D1%82%D0%BD%D1%8B%D0%B5+%D1%80%D1%83%D1%87%D0%BA%D0%B8+%D1%83%D0%B2%D0%BB%D0%B0%D0%B6%D0%BD%D1%8F%D1%8E%D1%89%D0%B8%D0%B9",
+    "image_url": null,
+    "image_source": null,
     "image_is_example": false
   },
   {
@@ -8635,5 +8635,1500 @@
     "image_url": "/static/images/products/bd-tl-10.jpg",
     "image_source": "https://www.target.com/p/silicone-scalp-body-brush",
     "image_is_example": true
+  },
+  {
+    "id": "or-pst-01",
+    "name": "SPLAT Биокальций зубная паста",
+    "brand": "SPLAT",
+    "domain": "oral",
+    "category": "toothpaste",
+    "variant_label": "100 мл · для эмали",
+    "gender_focus": "unisex",
+    "price_usd": 2.5,
+    "size_ml": 100,
+    "estimated_days_supply": 45,
+    "rating": 4.8,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "enamel_care"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Зубная паста для ухода за эмалью.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/splat-zubnaja-pasta-biokal-tsii-100-ml-100194771/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-pst-02",
+    "name": "SPLAT Отбеливание Плюс зубная паста",
+    "brand": "SPLAT",
+    "domain": "oral",
+    "category": "toothpaste",
+    "variant_label": "100 мл · против налёта",
+    "gender_focus": "unisex",
+    "price_usd": 2.6,
+    "size_ml": 100,
+    "estimated_days_supply": 45,
+    "rating": 4.8,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "whitening"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Зубная паста для удаления налёта и пигментации.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/splat-zubnaja-pasta-otbelivanie-pljus-100-ml-100194785/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-pst-03",
+    "name": "Colgate Тройное действие зубная паста",
+    "brand": "Colgate",
+    "domain": "oral",
+    "category": "toothpaste",
+    "variant_label": "150 мл · мята",
+    "gender_focus": "unisex",
+    "price_usd": 1.8,
+    "size_ml": 150,
+    "estimated_days_supply": 60,
+    "rating": 4.8,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "caries_protection",
+      "fresh_breath"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Зубная паста на каждый день с мятным вкусом.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/colgate-zubnaja-pasta-troinoe-deistvie-natural-naja-mjata-150-ml-101004574/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-pst-04",
+    "name": "R.O.C.S. Sensitive Мгновенный эффект зубная паста",
+    "brand": "R.O.C.S.",
+    "domain": "oral",
+    "category": "toothpaste",
+    "variant_label": "94 г · для чувствительных зубов",
+    "gender_focus": "unisex",
+    "price_usd": 5.4,
+    "size_ml": 94,
+    "estimated_days_supply": 45,
+    "rating": 4.8,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "tooth_sensitivity",
+      "enamel_care"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Зубная паста для чувствительных зубов.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/r-o-c-s-zubnaja-pasta-sensitive-mgnovennyi-effekt-94-g-106895427/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-pst-05",
+    "name": "Biorepair Advanced Active Shield зубная паста",
+    "brand": "Biorepair",
+    "domain": "oral",
+    "category": "toothpaste",
+    "variant_label": "75 мл · защита эмали",
+    "gender_focus": "unisex",
+    "price_usd": 8.4,
+    "size_ml": 75,
+    "estimated_days_supply": 40,
+    "rating": 4.8,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "enamel_care",
+      "caries_protection"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Зубная паста для защиты эмали.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/zubnaja-pasta-biorepair-advanced-active-shield-aktivnaja-zaschita-emali-zubov-75-ml-104878405/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-pst-06",
+    "name": "Biorepair Intensive Night зубная паста",
+    "brand": "Biorepair",
+    "domain": "oral",
+    "category": "toothpaste",
+    "variant_label": "75 мл · для ночи",
+    "gender_focus": "unisex",
+    "price_usd": 8.2,
+    "size_ml": 75,
+    "estimated_days_supply": 40,
+    "rating": 4.9,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "enamel_care"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Зубная паста для защиты зубов ночью.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/90060100005-intensive-night-repair",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-brs-01",
+    "name": "Colgate Классика здоровья зубная щётка",
+    "brand": "Colgate",
+    "domain": "oral",
+    "category": "toothbrush",
+    "variant_label": "1 шт · средняя",
+    "gender_focus": "unisex",
+    "price_usd": 0.7,
+    "size_ml": 1,
+    "estimated_days_supply": 90,
+    "rating": 4.9,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "caries_protection"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Зубная щётка средней жёсткости.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/colgate-klassika-zdorov-ja-zubnaja-schetka-srednjaja-1-sht-104228493/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-brs-02",
+    "name": "Colgate 360 зубная щётка",
+    "brand": "Colgate",
+    "domain": "oral",
+    "category": "toothbrush",
+    "variant_label": "2 шт · средняя",
+    "gender_focus": "unisex",
+    "price_usd": 4.5,
+    "size_ml": 2,
+    "estimated_days_supply": 180,
+    "rating": 4.9,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "caries_protection",
+      "fresh_breath"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Две зубные щётки средней жёсткости.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/colgate-360-zubnaja-schetka-srednjaja-2-sht-110151553/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-brs-03",
+    "name": "Colgate Шёлковые нити с углём зубная щётка",
+    "brand": "Colgate",
+    "domain": "oral",
+    "category": "toothbrush",
+    "variant_label": "2 шт · мягкая",
+    "gender_focus": "unisex",
+    "price_usd": 4.0,
+    "size_ml": 2,
+    "estimated_days_supply": 180,
+    "rating": 4.9,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "gum_care",
+      "tooth_sensitivity"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Две мягкие зубные щётки с тонкими щетинками.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/colgate-shelkovye-niti-s-drevesnym-uglem-zubnaja-schetka-mjagkaja-2-sht-112543874/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-brs-04",
+    "name": "SPLAT Whitening зубная щётка",
+    "brand": "SPLAT",
+    "domain": "oral",
+    "category": "toothbrush",
+    "variant_label": "1 шт · средняя",
+    "gender_focus": "unisex",
+    "price_usd": 2.8,
+    "size_ml": 1,
+    "estimated_days_supply": 90,
+    "rating": 4.8,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "whitening"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Зубная щётка средней жёсткости. Цвет в ассортименте.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/14710600002-whitening-medium",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-brs-05",
+    "name": "SPLAT Ultra Sensitive зубная щётка",
+    "brand": "SPLAT",
+    "domain": "oral",
+    "category": "toothbrush",
+    "variant_label": "1 шт · мягкая",
+    "gender_focus": "unisex",
+    "price_usd": 3.2,
+    "size_ml": 1,
+    "estimated_days_supply": 90,
+    "rating": 4.8,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "tooth_sensitivity",
+      "gum_care"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Мягкая зубная щётка. Цвет в ассортименте.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/14710600010-ultra-sensitive",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-brs-06",
+    "name": "Curaprox CS 5460 Ultra Soft зубная щётка",
+    "brand": "Curaprox",
+    "domain": "oral",
+    "category": "toothbrush",
+    "variant_label": "1 шт · очень мягкая",
+    "gender_focus": "unisex",
+    "price_usd": 13.7,
+    "size_ml": 1,
+    "estimated_days_supply": 90,
+    "rating": 4.9,
+    "usage_time": "AM/PM",
+    "target_goals": [
+      "gum_care",
+      "tooth_sensitivity"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Очень мягкая зубная щётка с густой щетиной.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000005113-ultrasoft-d-0-10mm",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-rns-01",
+    "name": "Лесной бальзам с дубом и пихтой ополаскиватель",
+    "brand": "Лесной бальзам",
+    "domain": "oral",
+    "category": "mouthwash",
+    "variant_label": "400 мл · для дёсен",
+    "gender_focus": "unisex",
+    "price_usd": 2.7,
+    "size_ml": 400,
+    "estimated_days_supply": 30,
+    "rating": 5.0,
+    "usage_time": "После чистки зубов",
+    "target_goals": [
+      "gum_care"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Ополаскиватель с экстрактами коры дуба и пихты.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/opolaskivatel-dlja-polosti-rta-lesnoi-bal-zam-s-ekstraktami-kory-duba-i-pihty-neitral-nyi-400-ml-101106418/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-rns-02",
+    "name": "Family Cosmetics 3 в 1 ополаскиватель",
+    "brand": "Family Cosmetics",
+    "domain": "oral",
+    "category": "mouthwash",
+    "variant_label": "500 мл · мята",
+    "gender_focus": "unisex",
+    "price_usd": 1.9,
+    "size_ml": 500,
+    "estimated_days_supply": 35,
+    "rating": 4.9,
+    "usage_time": "После чистки зубов",
+    "target_goals": [
+      "fresh_breath"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Мятный ополаскиватель на каждый день.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/family-cosmetics-3-v-1-dlja-polosti-rta-opolaskivatel-mjatnyi-500-ml-120695343/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-rns-03",
+    "name": "R.O.C.S. Активный кальций ополаскиватель",
+    "brand": "R.O.C.S.",
+    "domain": "oral",
+    "category": "mouthwash",
+    "variant_label": "250 мл · для эмали",
+    "gender_focus": "unisex",
+    "price_usd": 4.5,
+    "size_ml": 250,
+    "estimated_days_supply": 30,
+    "rating": 4.9,
+    "usage_time": "После чистки зубов",
+    "target_goals": [
+      "enamel_care"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Ополаскиватель для ухода за эмалью.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19760316183-aktivnyj-kal-cij",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-rns-04",
+    "name": "Tiswell Multi защита ополаскиватель",
+    "brand": "Tiswell",
+    "domain": "oral",
+    "category": "mouthwash",
+    "variant_label": "500 мл · ежедневный",
+    "gender_focus": "unisex",
+    "price_usd": 3.8,
+    "size_ml": 500,
+    "estimated_days_supply": 35,
+    "rating": 4.9,
+    "usage_time": "После чистки зубов",
+    "target_goals": [
+      "fresh_breath",
+      "gum_care"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Ополаскиватель на каждый день.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000397362-multi-zasita",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-fls-01",
+    "name": "Oral-B Essential Floss зубная нить",
+    "brand": "Oral-B",
+    "domain": "oral",
+    "category": "dental_floss",
+    "variant_label": "50 м · ленточная",
+    "gender_focus": "unisex",
+    "price_usd": 2.7,
+    "size_ml": 50,
+    "estimated_days_supply": 100,
+    "rating": 4.9,
+    "usage_time": "PM",
+    "target_goals": [
+      "gum_care",
+      "caries_protection"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Зубная нить для ежедневной чистки между зубами.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/oral-b-essential-floss-lentochnaja-50-m-101348446/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-fls-02",
+    "name": "SPLAT Dental Floss зубная нить",
+    "brand": "SPLAT",
+    "domain": "oral",
+    "category": "dental_floss",
+    "variant_label": "30 м · бергамот и лайм",
+    "gender_focus": "unisex",
+    "price_usd": 4.3,
+    "size_ml": 30,
+    "estimated_days_supply": 60,
+    "rating": 4.9,
+    "usage_time": "PM",
+    "target_goals": [
+      "gum_care",
+      "fresh_breath"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Плоская зубная нить с цитрусовым вкусом.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/splat-dental-floss-bergamot-i-laim-ploskaja-30-m-100943237/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-fls-03",
+    "name": "Oral-B Essential Floss Mint зубная нить",
+    "brand": "Oral-B",
+    "domain": "oral",
+    "category": "dental_floss",
+    "variant_label": "50 м · мята",
+    "gender_focus": "unisex",
+    "price_usd": 2.8,
+    "size_ml": 50,
+    "estimated_days_supply": 100,
+    "rating": 4.8,
+    "usage_time": "PM",
+    "target_goals": [
+      "gum_care",
+      "fresh_breath"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Мятная зубная нить.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/1730200005-essential-floss-mint",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "or-fls-04",
+    "name": "Tiswell Waxed Mint зубная нить",
+    "brand": "Tiswell",
+    "domain": "oral",
+    "category": "dental_floss",
+    "variant_label": "50 м · вощёная",
+    "gender_focus": "unisex",
+    "price_usd": 3.8,
+    "size_ml": 50,
+    "estimated_days_supply": 100,
+    "rating": 4.7,
+    "usage_time": "PM",
+    "target_goals": [
+      "gum_care",
+      "fresh_breath"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Вощёная мятная нить.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000420081-waxd-mint-50m",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-car-01",
+    "name": "Livsi масло для кутикулы",
+    "brand": "Livsi",
+    "domain": "nails",
+    "category": "nail_care",
+    "variant_label": "50 мл · виноград",
+    "gender_focus": "unisex",
+    "price_usd": 2.0,
+    "size_ml": 50,
+    "estimated_days_supply": 180,
+    "rating": 4.9,
+    "usage_time": "1–2 раза в неделю",
+    "target_goals": [
+      "cuticle_care"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Масло для смягчения кутикулы.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/livsi-maslo-dlja-kutikuly-s-aromatom-vinograda-50-ml-104921085/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-car-02",
+    "name": "Domix масло для кутикулы",
+    "brand": "Domix",
+    "domain": "nails",
+    "category": "nail_care",
+    "variant_label": "75 мл · манго",
+    "gender_focus": "unisex",
+    "price_usd": 3.6,
+    "size_ml": 75,
+    "estimated_days_supply": 200,
+    "rating": 5.0,
+    "usage_time": "1–2 раза в неделю",
+    "target_goals": [
+      "cuticle_care"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Масло для ухода за кутикулой.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/domix-maslo-dlja-kutikuly-mango-75-ml-domix-green-professional-dgp--109401611/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-car-03",
+    "name": "Aravia Rich Cuticle Oil масло для кутикулы",
+    "brand": "Aravia Professional",
+    "domain": "nails",
+    "category": "nail_care",
+    "variant_label": "50 мл · авокадо и жожоба",
+    "gender_focus": "unisex",
+    "price_usd": 6.2,
+    "size_ml": 50,
+    "estimated_days_supply": 180,
+    "rating": 5.0,
+    "usage_time": "1–2 раза в неделю",
+    "target_goals": [
+      "cuticle_care",
+      "nail_strength"
+    ],
+    "key_ingredients": [
+      "jojoba_oil"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Масло с авокадо, жожоба и миндалём для ногтей и кутикулы.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/aravia-maslo-dlja-smjagchenija-kutikuly-i-ukreplenija-nogtei-avokado-zhozhoba-i-mindal-ot-treschin-suhosti-i-lomkosti-rich-cuticle-oil-50-ml-122722818/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-car-04",
+    "name": "Frenchi Новейший укрепитель ногтей",
+    "brand": "Frenchi",
+    "domain": "nails",
+    "category": "nail_care",
+    "variant_label": "11 мл · укрепитель",
+    "gender_focus": "unisex",
+    "price_usd": 3.5,
+    "size_ml": 11,
+    "estimated_days_supply": 90,
+    "rating": 4.9,
+    "usage_time": "1–2 раза в неделю",
+    "target_goals": [
+      "nail_strength"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Покрытие для укрепления ногтей.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/frenchi-lak-sredstva-dlja-uhoda-za-nogtjami-noveishii-ukrepitel-11-ml-102692034/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-car-05",
+    "name": "Eveline Nail Therapy масло для ногтей",
+    "brand": "Eveline",
+    "domain": "nails",
+    "category": "nail_care",
+    "variant_label": "12 мл · питание",
+    "gender_focus": "unisex",
+    "price_usd": 3.2,
+    "size_ml": 12,
+    "estimated_days_supply": 90,
+    "rating": 4.9,
+    "usage_time": "1–2 раза в неделю",
+    "target_goals": [
+      "cuticle_care",
+      "nail_strength"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Питательное масло для ногтей и кутикулы.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/3981900004-nail-therapy",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-car-06",
+    "name": "The Act масло для ногтей и кутикулы",
+    "brand": "The Act",
+    "domain": "nails",
+    "category": "nail_care",
+    "variant_label": "20 мл · питание",
+    "gender_focus": "unisex",
+    "price_usd": 4.4,
+    "size_ml": 20,
+    "estimated_days_supply": 120,
+    "rating": 4.7,
+    "usage_time": "1–2 раза в неделю",
+    "target_goals": [
+      "cuticle_care"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Масло для ногтей и кутикулы.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000036190-hand-nail-oil",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-pol-01",
+    "name": "Essence Gel Nail Colour 81 лак для ногтей",
+    "brand": "Essence",
+    "domain": "nails",
+    "category": "nail_polish",
+    "variant_label": "8 мл · оттенок 81",
+    "gender_focus": "unisex",
+    "price_usd": 2.5,
+    "size_ml": 8,
+    "estimated_days_supply": 120,
+    "rating": 4.9,
+    "usage_time": "По желанию",
+    "target_goals": [
+      "nail_color"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Лак с глянцевым покрытием.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/essence-lak-lak-dlja-nogtei-gel-nail-colour-81-8-ml-139755699/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-pol-02",
+    "name": "Essence Gel Nail Colour 25 Rock 'n' Rouge лак",
+    "brand": "Essence",
+    "domain": "nails",
+    "category": "nail_polish",
+    "variant_label": "8 мл · оттенок 25",
+    "gender_focus": "unisex",
+    "price_usd": 3.1,
+    "size_ml": 8,
+    "estimated_days_supply": 120,
+    "rating": 5.0,
+    "usage_time": "По желанию",
+    "target_goals": [
+      "nail_color"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Лак с эффектом гелевого покрытия.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/essence-lak-s-effektom-gelevogo-pokrytija-25-rock-n-rouge-8-ml-165042800/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-pol-03",
+    "name": "Essence Gel Nail Colour 18 Whats Poppin лак",
+    "brand": "Essence",
+    "domain": "nails",
+    "category": "nail_polish",
+    "variant_label": "8 мл · оттенок 18",
+    "gender_focus": "unisex",
+    "price_usd": 3.3,
+    "size_ml": 8,
+    "estimated_days_supply": 120,
+    "rating": 5.0,
+    "usage_time": "По желанию",
+    "target_goals": [
+      "nail_color"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Лак с эффектом гелевого покрытия.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/essence-lak-s-effektom-gelevogo-pokrytija-18-whats-poppin-8-ml-165042969/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-rem-01",
+    "name": "Я Самая средство для снятия лака",
+    "brand": "Я Самая",
+    "domain": "nails",
+    "category": "nail_polish_remover",
+    "variant_label": "100 мл · алоэ и роза",
+    "gender_focus": "unisex",
+    "price_usd": 1.3,
+    "size_ml": 100,
+    "estimated_days_supply": 120,
+    "rating": 4.9,
+    "usage_time": "По желанию",
+    "target_goals": [
+      "nail_color"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Средство для снятия лака.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/ja-samaja-ja-samaja-sredstvo-d-snjatija-laka-aloe-i-roza-100-ml-sredstvo-dlja-snjatija-laka-100-ml-122708011/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-rem-02",
+    "name": "The Virgin Beauty жидкость для снятия лака",
+    "brand": "The Virgin Beauty",
+    "domain": "nails",
+    "category": "nail_polish_remover",
+    "variant_label": "200 мл · на каждый день",
+    "gender_focus": "unisex",
+    "price_usd": 1.9,
+    "size_ml": 200,
+    "estimated_days_supply": 200,
+    "rating": 4.9,
+    "usage_time": "По желанию",
+    "target_goals": [
+      "nail_color"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Жидкость для снятия лака.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/the-virgin-beauty-zhidkost-dlja-snjatija-laka-s-nogtei-200-ml-137347501/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "nl-rem-03",
+    "name": "Domix жидкость для снятия лака без ацетона",
+    "brand": "Domix",
+    "domain": "nails",
+    "category": "nail_polish_remover",
+    "variant_label": "200 мл · без ацетона",
+    "gender_focus": "unisex",
+    "price_usd": 2.7,
+    "size_ml": 200,
+    "estimated_days_supply": 200,
+    "rating": 4.9,
+    "usage_time": "По желанию",
+    "target_goals": [
+      "nail_color"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Жидкость для снятия лака без ацетона.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/zhidkost-dlja-snjatija-laka-bez-atsetona-200-ml-sredstvo-nail-polish-remover-non-acetone-domix-green-professional-dgp--109401650/",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-cln-13",
+    "name": "Natura Siberica Lab Biome гель для умывания",
+    "brand": "Natura Siberica",
+    "domain": "skincare",
+    "category": "cleanser",
+    "variant_label": "150 мл · гиалуроновый",
+    "gender_focus": "unisex",
+    "price_usd": 3.2,
+    "size_ml": 150,
+    "estimated_days_supply": 60,
+    "rating": 4.7,
+    "usage_time": "AM/PM",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Гель для умывания с гиалуроновой кислотой.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000179139-lab-biome-gialuronovyj",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-cln-14",
+    "name": "Aravia Laboratories Phyto-Active гель для умывания",
+    "brand": "Aravia Laboratories",
+    "domain": "skincare",
+    "category": "cleanser",
+    "variant_label": "200 мл · фито-гель",
+    "gender_focus": "unisex",
+    "price_usd": 6.1,
+    "size_ml": 200,
+    "estimated_days_supply": 75,
+    "rating": 4.7,
+    "usage_time": "AM/PM",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "soothing"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Фито-гель для умывания лица.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000092808-phyto-active-cleansing-gel",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-cln-15",
+    "name": "Crystal Purity гель для умывания",
+    "brand": "Crystal Purity",
+    "domain": "skincare",
+    "category": "cleanser",
+    "variant_label": "190 мл · церамиды и пантенол",
+    "gender_focus": "unisex",
+    "price_usd": 7.9,
+    "size_ml": 190,
+    "estimated_days_supply": 75,
+    "rating": 4.8,
+    "usage_time": "AM/PM",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily",
+      "sensitive"
+    ],
+    "target_goals": [
+      "barrier_repair",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "panthenol"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Гель для умывания с церамидами и пантенолом.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000380323-ceramidy-i-pantenol",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-moi-14",
+    "name": "Aravia Laboratories Hyaluron Filler крем для лица",
+    "brand": "Aravia Laboratories",
+    "domain": "skincare",
+    "category": "moisturizer",
+    "variant_label": "50 мл · увлажняющий",
+    "gender_focus": "unisex",
+    "price_usd": 2.9,
+    "size_ml": 50,
+    "estimated_days_supply": 45,
+    "rating": 4.7,
+    "usage_time": "AM/PM",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Увлажняющий крем с гиалуроновой кислотой.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000092809-hyaluron-filler-hydrating-cream",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-moi-15",
+    "name": "Aravia Intensive Moisture крем для лица с мочевиной",
+    "brand": "Aravia Professional",
+    "domain": "skincare",
+    "category": "moisturizer",
+    "variant_label": "100 мл · с мочевиной",
+    "gender_focus": "unisex",
+    "price_usd": 5.3,
+    "size_ml": 100,
+    "estimated_days_supply": 75,
+    "rating": 4.8,
+    "usage_time": "AM/PM",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination"
+    ],
+    "target_goals": [
+      "hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "urea"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Интенсивно увлажняющий крем для лица с мочевиной.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000028594-intensive-moisture",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-moi-16",
+    "name": "Bioderma Atoderm Crème Ultra крем для лица и тела",
+    "brand": "Bioderma",
+    "domain": "skincare",
+    "category": "moisturizer",
+    "variant_label": "200 мл · питательный",
+    "gender_focus": "unisex",
+    "price_usd": 14.1,
+    "size_ml": 200,
+    "estimated_days_supply": 90,
+    "rating": 4.8,
+    "usage_time": "AM/PM",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "sensitive"
+    ],
+    "target_goals": [
+      "hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Универсальный крем для лица и тела.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/89270100004-atoderm",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-spf-11",
+    "name": "Nextbeau Hyaluronic Sun Cream SPF50+",
+    "brand": "Nextbeau",
+    "domain": "skincare",
+    "category": "sunscreen",
+    "variant_label": "50 г · SPF 50+",
+    "gender_focus": "unisex",
+    "price_usd": 6.5,
+    "size_ml": 50,
+    "estimated_days_supply": 45,
+    "rating": 4.2,
+    "usage_time": "AM",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [
+      "hyaluronic_acid"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Солнцезащитный крем SPF 50+ с гиалуроновой кислотой.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000266169-hyaluronic-spf50",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-spf-12",
+    "name": "Tocobo Bio Watery Sun Cream SPF50",
+    "brand": "Tocobo",
+    "domain": "skincare",
+    "category": "sunscreen",
+    "variant_label": "50 мл · SPF 50, PA++++",
+    "gender_focus": "unisex",
+    "price_usd": 12.9,
+    "size_ml": 50,
+    "estimated_days_supply": 45,
+    "rating": 4.6,
+    "usage_time": "AM",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Лёгкий солнцезащитный крем для лица SPF 50.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000212079-bio-watery-sun-cream",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "sk-spf-13",
+    "name": "Holika Holika Aloe Waterproof Sun Cream SPF50+",
+    "brand": "Holika Holika",
+    "domain": "skincare",
+    "category": "sunscreen",
+    "variant_label": "70 мл · SPF 50+, водостойкий",
+    "gender_focus": "unisex",
+    "price_usd": 13.7,
+    "size_ml": 70,
+    "estimated_days_supply": 60,
+    "rating": 4.8,
+    "usage_time": "AM",
+    "suitable_skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "soothing"
+    ],
+    "key_ingredients": [
+      "aloe_vera"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Водостойкий солнцезащитный крем для лица и тела.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000044476-aloe-waterproof-sun-cream-spf-50-pa",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "bd-moi-09",
+    "name": "Café Mimi Coco Splash лосьон для тела",
+    "brand": "Café Mimi",
+    "domain": "bodycare",
+    "category": "body_moisturizer",
+    "variant_label": "300 мл · увлажняющий",
+    "gender_focus": "unisex",
+    "price_usd": 2.9,
+    "size_ml": 300,
+    "estimated_days_supply": 60,
+    "rating": 4.7,
+    "usage_time": "После душа",
+    "suitable_body_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Увлажняющий лосьон для тела.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000324316-coco-splash",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "bd-moi-10",
+    "name": "The Act Баня лосьон для тела",
+    "brand": "The Act",
+    "domain": "bodycare",
+    "category": "body_moisturizer",
+    "variant_label": "460 мл · увлажняющий",
+    "gender_focus": "unisex",
+    "price_usd": 7.2,
+    "size_ml": 460,
+    "estimated_days_supply": 90,
+    "rating": 4.7,
+    "usage_time": "После душа",
+    "suitable_body_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Лосьон для тела в большом объёме.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000324352-bana",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "bd-moi-11",
+    "name": "CeraVe увлажняющий лосьон для тела 473 мл",
+    "brand": "CeraVe",
+    "domain": "bodycare",
+    "category": "body_moisturizer",
+    "variant_label": "473 мл · для сухой кожи",
+    "gender_focus": "unisex",
+    "price_usd": 23.2,
+    "size_ml": 473,
+    "estimated_days_supply": 110,
+    "rating": 4.8,
+    "usage_time": "После душа",
+    "suitable_body_types": [
+      "normal",
+      "dry",
+      "sensitive"
+    ],
+    "target_goals": [
+      "hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "ceramides",
+      "hyaluronic_acid"
+    ],
+    "avoid_for": [],
+    "description": "Увлажняющий лосьон для сухой и очень сухой кожи лица и тела.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000237070-with-hyaluronic-acid",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "bd-cln-15",
+    "name": "Avène XeraCalm Nutrition очищающий гель",
+    "brand": "Avène",
+    "domain": "bodycare",
+    "category": "body_cleanser",
+    "variant_label": "500 мл · для очень сухой кожи",
+    "gender_focus": "unisex",
+    "price_usd": 17.5,
+    "size_ml": 500,
+    "estimated_days_supply": 110,
+    "rating": 4.8,
+    "usage_time": "Ежедневно в душе",
+    "suitable_body_types": [
+      "normal",
+      "dry",
+      "sensitive"
+    ],
+    "target_goals": [
+      "barrier_repair",
+      "hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Очищающий гель для очень сухой кожи.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000203014-xeracalm-nutrition",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "hl-lip-11",
+    "name": "Holly Polly Rose Champagne бальзам для губ",
+    "brand": "Holly Polly",
+    "domain": "hands_lips",
+    "category": "lip_balm",
+    "variant_label": "4,8 г · роза",
+    "gender_focus": "unisex",
+    "price_usd": 1.5,
+    "size_ml": 5,
+    "estimated_days_supply": 60,
+    "rating": 4.7,
+    "usage_time": "По необходимости",
+    "suitable_body_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "lip_hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Бальзам для губ на каждый день.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000129878-rose-champagne",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "hl-lip-12",
+    "name": "Eveline Argan Oil Coconut Dream бальзам для губ SPF10",
+    "brand": "Eveline",
+    "domain": "hands_lips",
+    "category": "lip_balm",
+    "variant_label": "4,5 г · SPF 10",
+    "gender_focus": "unisex",
+    "price_usd": 2.3,
+    "size_ml": 5,
+    "estimated_days_supply": 60,
+    "rating": 4.9,
+    "usage_time": "По необходимости",
+    "suitable_body_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "lip_hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Увлажняющий бальзам для губ с аргановым маслом.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000007142-100-organic-argan-oil-coconut-dream",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "hl-hnd-10",
+    "name": "Café Mimi Sweet Joy крем для рук",
+    "brand": "Café Mimi",
+    "domain": "hands_lips",
+    "category": "hand_cream",
+    "variant_label": "50 мл · на каждый день",
+    "gender_focus": "unisex",
+    "price_usd": 1.4,
+    "size_ml": 50,
+    "estimated_days_supply": 40,
+    "rating": 4.8,
+    "usage_time": "По необходимости",
+    "suitable_body_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hand_hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Крем для рук на каждый день.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000324304-sweet-joy",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "hl-hnd-11",
+    "name": "Garnier Интенсивный уход крем для рук",
+    "brand": "Garnier",
+    "domain": "hands_lips",
+    "category": "hand_cream",
+    "variant_label": "75 мл · восстанавливающий",
+    "gender_focus": "unisex",
+    "price_usd": 4.6,
+    "size_ml": 75,
+    "estimated_days_supply": 60,
+    "rating": 4.9,
+    "usage_time": "По необходимости",
+    "suitable_body_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hand_hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Восстанавливающий крем для рук.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/19000237296-intensivnyj-uhod",
+    "link_type": "direct_product"
+  },
+  {
+    "id": "hl-hnd-12",
+    "name": "Bioderma Atoderm крем для рук",
+    "brand": "Bioderma",
+    "domain": "hands_lips",
+    "category": "hand_cream",
+    "variant_label": "50 мл · восстанавливающий",
+    "gender_focus": "unisex",
+    "price_usd": 7.1,
+    "size_ml": 50,
+    "estimated_days_supply": 45,
+    "rating": 4.8,
+    "usage_time": "По необходимости",
+    "suitable_body_types": [
+      "normal",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "target_goals": [
+      "hand_hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Восстанавливающий крем для сухой кожи рук.",
+    "image_url": null,
+    "image_source": null,
+    "obf_url": null,
+    "store_name": "Золотое Яблоко",
+    "product_url": "https://goldapple.kz/89270100012-atoderm-hands-repairing-cream",
+    "link_type": "direct_product"
   }
 ]

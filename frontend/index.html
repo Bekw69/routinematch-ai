@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>iCare. Уход в рамках бюджета</title>
+  <title>MyselfCare. Уход в рамках бюджета</title>
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='14' y='26' width='14' height='26' rx='3' fill='%237FA8D6'/><rect x='17' y='17' width='8' height='8' rx='2' fill='%23000'/><rect x='34' y='36' width='18' height='16' rx='4' fill='%23F7BFC8'/><rect x='6' y='52' width='52' height='4' fill='%23000'/></svg>" />
   <link rel="preload" href="/static/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+    <linearGradient id="pack-shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".18" stop-color="#fff" stop-opacity=".38"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient>
+  </defs></svg>
   <header class="topbar">
     <div class="topbar-inner">
-      <button type="button" class="brand" id="brand-home" aria-label="iCare, перейти к рутине">iCare</button>
+      <button type="button" class="brand" id="brand-home" aria-label="MyselfCare, перейти к рутине">MyselfCare</button>
 
       <nav class="main-nav" role="tablist" aria-label="Основные разделы">
         <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-view="routine">
@@ -52,7 +55,7 @@
           <button type="button" id="start-wizard-btn" class="btn-primary btn-lg">Подобрать уход</button>
         </div>
         <figure class="start-shelf">
-          <ol id="start-shelf-items" class="shelf-row"></ol>
+          <div id="start-shelf-items"></div>
           <figcaption id="start-shelf-note"></figcaption>
         </figure>
       </div>
@@ -101,7 +104,12 @@
         <div id="wizard-step-4" class="wizard-step hidden">
           <div class="field-block">
             <span class="field-label">Сколько шагов</span>
-                        <div id="wiz-complexity-grid" class="complexity-grid"></div>
+            <div id="wiz-complexity-grid" class="complexity-grid"></div>
+          </div>
+
+          <div class="field-block">
+            <span class="field-label">Где покупать</span>
+            <div id="wiz-stores" class="chip-grid"></div>
           </div>
 
           <div class="field-block">
@@ -145,7 +153,7 @@
         </header>
 
         <div id="incomplete-alert" class="alert alert-warning hidden" role="alert">
-          <div class="alert-title">Бюджета не хватило на все базовые шаги</div>
+          <div id="incomplete-title" class="alert-title">Бюджета не хватило на все базовые шаги</div>
           <p id="incomplete-missing-text"></p>
           <div id="incomplete-solutions-list"></div>
         </div>
@@ -164,7 +172,7 @@
 
         <section class="plan-section" aria-labelledby="order-title">
           <div class="section-head">
-            <h2 id="order-title">Порядок ухода</h2>
+            <h2 id="order-title">Ваша полка</h2>
             <div id="schedule-tabs" class="segmented" role="group" aria-label="Период ухода"></div>
           </div>
           <div id="schedule-sections"></div>
@@ -205,6 +213,7 @@
         <button type="button" class="pill" data-sfilter="finished">Закончилось</button>
         <button type="button" class="pill" data-sfilter="disliked">Не подошло</button>
       </div>
+      <div id="shelf-cabinet"></div>
       <div id="shelf-items-list"></div>
     </section>
 
@@ -248,27 +257,41 @@
     <!-- ==================== VIEW 4: ПРОФИЛЬ ==================== -->
     <section id="view-profile" class="view hidden" aria-label="Профиль">
       <div class="profile">
-        <header class="plan-head">
-          <h1>Профиль</h1>
+        <header class="profile-hero">
+          <div id="profile-avatar-preview" class="avatar avatar-lg" aria-hidden="true">Я</div>
+          <div class="profile-who">
+            <h1 id="profile-title">Профиль</h1>
+            <p id="profile-bio" class="lead hidden"></p>
+            <p id="profile-counts" class="muted"></p>
+          </div>
+          <div class="inline-actions">
+            <button type="button" id="profile-share-btn" class="btn-primary">Поделиться</button>
+            <button type="button" id="profile-edit-btn" class="btn-secondary" aria-expanded="false" aria-controls="profile-editor">Изменить</button>
+          </div>
         </header>
 
-        <section class="identity-card" aria-label="Имя и фото">
-          <div id="profile-avatar-preview" class="avatar avatar-lg" aria-label="Аватар пользователя">Я</div>
+        <form id="profile-editor" class="profile-editor hidden">
           <input type="file" id="avatar-file-input" class="hidden" accept="image/png,image/jpeg,image/webp" />
-          <div class="identity-info-col">
+          <div class="field-block">
             <label for="profile-name-input" class="field-label">Имя</label>
-            <div class="inline-form">
-              <input type="text" id="profile-name-input" maxlength="60" placeholder="Как к вам обращаться" />
-              <button type="button" id="profile-save-name-btn" class="btn-secondary hidden">Сохранить</button>
-            </div>
-            <div class="inline-actions">
-              <button type="button" id="avatar-upload-btn" class="btn-link">Загрузить фото</button>
-              <button type="button" id="avatar-delete-btn" class="btn-link danger-text hidden">Удалить фото</button>
-            </div>
+            <input type="text" id="profile-name-input" maxlength="60" placeholder="Как к вам обращаться" />
           </div>
-        </section>
+          <div class="field-block">
+            <label for="profile-bio-input" class="field-label">О себе</label>
+            <textarea id="profile-bio-input" rows="2" maxlength="160" placeholder="Например, люблю лёгкие текстуры и свежие ароматы"></textarea>
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn-primary">Сохранить</button>
+            <button type="button" id="avatar-upload-btn" class="btn-ghost">Загрузить фото</button>
+            <button type="button" id="avatar-delete-btn" class="btn-ghost danger-text hidden">Удалить фото</button>
+          </div>
+        </form>
 
-        <section id="profile-account-card" class="plan-section account-card" aria-label="Аккаунт"></section>
+        <section class="plan-section">
+          <h2>Где покупать</h2>
+          <p class="muted section-note">План собирается из товаров выбранных магазинов.</p>
+          <div id="profile-stores" class="chip-grid"></div>
+        </section>
 
         <section class="plan-section">
           <div class="section-head">
@@ -277,6 +300,8 @@
           </div>
           <div id="profile-summary-body"></div>
         </section>
+
+        <section id="profile-account-card" class="plan-section account-card" aria-label="Аккаунт"></section>
 
         <section class="plan-section">
           <div class="section-head">
@@ -295,6 +320,9 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== SHARED PROFILE (read-only, opened by link) ==================== -->
+    <section id="view-shared" class="view hidden" aria-label="Профиль по ссылке"></section>
   </main>
 
 
@@ -395,6 +423,10 @@
               <label for="cat-price-filter" class="field-label">Цена до (<span class="currency-unit-text">₸</span>)</label>
               <input type="number" id="cat-price-filter" min="0" step="any" placeholder="Любая" />
             </div>
+            <div class="field-block">
+              <label for="cat-store-filter" class="field-label">Магазин</label>
+              <select id="cat-store-filter"><option value="">Все магазины</option></select>
+            </div>
             </div>
           <label class="checkbox-row">
             <input type="checkbox" id="cat-direct-only">
@@ -411,6 +443,42 @@
           <div class="catalog-more-wrap">
             <button type="button" id="cat-load-more-btn" class="btn-secondary hidden">Показать ещё</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ONE PRODUCT FROM THE CABINET ==================== -->
+  <div id="item-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+    <div class="modal-backdrop" data-close-modal="item-modal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="item-modal-title"></h2>
+        <button type="button" class="icon-close" data-close-modal="item-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <div id="item-modal-body" class="item-sheet"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SHARE PROFILE ==================== -->
+  <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-backdrop" data-close-modal="share-modal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="share-modal-title">Поделиться профилем</h2>
+        <button type="button" class="icon-close" data-close-modal="share-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="modal-body stack-md">
+        <p class="muted">Имя, фото и «О себе» видны всегда. Бюджет, логин и ограничения по составу не видны никогда.</p>
+        <div>
+          <label class="checkbox-row"><input type="checkbox" data-share="show_shelf" checked> Моя полка</label>
+          <label class="checkbox-row"><input type="checkbox" data-share="show_plan" checked> План покупок</label>
+          <label class="checkbox-row"><input type="checkbox" data-share="show_about"> Тип кожи и волос</label>
+        </div>
+        <div id="share-link-box" class="stack-sm"></div>
+        <div class="share-picture">
+          <button type="button" id="share-picture-btn" class="btn-secondary">Сохранить картинкой</button>
+          <span class="muted small">Её можно отправить в WhatsApp или Telegram.</span>
         </div>
       </div>
     </div>
@@ -624,6 +692,7 @@
   </div>
 
   <script src="/static/shopping-list.js"></script>
+  <script src="/static/cabinet.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 @echo off
-title iCare
+title MyselfCare
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
   echo Python environment .venv not found. See README.md

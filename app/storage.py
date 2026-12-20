@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import secrets
 import sqlite3
 import uuid
 from contextlib import closing, contextmanager
@@ -91,6 +92,13 @@ class LocalStore:
                 CREATE INDEX IF NOT EXISTS idx_chat_workspace
                     ON chat_messages(workspace_id, created_at);
 
+                CREATE TABLE IF NOT EXISTS shares (
+                    workspace_id TEXT PRIMARY KEY,
+                    token TEXT UNIQUE NOT NULL,
+                    settings_json TEXT NOT NULL DEFAULT '{}',
+                    created_at TEXT NOT NULL
+                );
+
                 CREATE TABLE IF NOT EXISTS users (
                     id TEXT PRIMARY KEY,
                     login TEXT UNIQUE NOT NULL,
@@ -119,6 +127,8 @@ class LocalStore:
                 conn.execute("ALTER TABLE workspaces ADD COLUMN display_name TEXT NOT NULL DEFAULT ''")
             if "avatar_data_url" not in cols:
                 conn.execute("ALTER TABLE workspaces ADD COLUMN avatar_data_url TEXT")
+            if "bio" not in cols:
+                conn.execute("ALTER TABLE workspaces ADD COLUMN bio TEXT NOT NULL DEFAULT ''")
 
     def _ensure_workspace(self, conn: sqlite3.Connection, workspace_id: str) -> None:
         conn.execute(
@@ -148,6 +158,7 @@ class LocalStore:
                 "workspace_id": workspace_id,
                 "display_name": display_name,
                 "avatar_data_url": row["avatar_data_url"] if row else None,
+                "bio": row["bio"] if row else "",
                 "currency": row["currency"] if row else "KZT",
                 "profile": profile_obj,
                 "pinned_slots": json.loads(row["pinned_slots_json"]) if row and row["pinned_slots_json"] else {},
@@ -163,11 +174,12 @@ class LocalStore:
         display_name: Optional[str] = None,
         avatar_data_url: Optional[str] = None,
         remove_avatar: bool = False,
+        bio: Optional[str] = None,
     ) -> dict[str, Any]:
         with self._connect() as conn:
             self._ensure_workspace(conn, workspace_id)
             row = conn.execute(
-                "SELECT display_name, avatar_data_url, profile_json FROM workspaces WHERE workspace_id = ?",
+                "SELECT display_name, avatar_data_url, bio, profile_json FROM workspaces WHERE workspace_id = ?",
                 (workspace_id,),
             ).fetchone()
             cur_name = row["display_name"] if row else ""
@@ -182,6 +194,8 @@ class LocalStore:
             else:
                 new_avatar = cur_avatar
 
+            new_bio = (row["bio"] if row else "") if bio is None else " ".join(bio.split())[:160]
+
             if profile_json and display_name is not None:
                 prof = json.loads(profile_json)
                 prof["display_name"] = new_name
@@ -190,17 +204,60 @@ class LocalStore:
             conn.execute(
                 """
                 UPDATE workspaces
-                SET display_name = ?, avatar_data_url = ?, profile_json = ?, updated_at = ?
+                SET display_name = ?, avatar_data_url = ?, bio = ?, profile_json = ?, updated_at = ?
                 WHERE workspace_id = ?
                 """,
-                (new_name, new_avatar, profile_json, _utc_now(), workspace_id),
+                (new_name, new_avatar, new_bio, profile_json, _utc_now(), workspace_id),
             )
             if display_name is not None:
                 conn.execute(
                     "UPDATE users SET display_name = ? WHERE workspace_id = ?",
                     (new_name, workspace_id),
                 )
-        return {"display_name": new_name, "avatar_data_url": new_avatar}
+        return {"display_name": new_name, "avatar_data_url": new_avatar, "bio": new_bio}
+
+    def set_stores(self, workspace_id: str, stores: list[str]) -> Optional[dict[str, Any]]:
+        """Save store preferences in an existing profile. Returns the profile, or None without one."""
+        with self._connect() as conn:
+            self._ensure_workspace(conn, workspace_id)
+            row = conn.execute("SELECT profile_json FROM workspaces WHERE workspace_id = ?", (workspace_id,)).fetchone()
+            if not row or not row["profile_json"]:
+                return None
+            profile = {**json.loads(row["profile_json"]), "stores": stores}
+            conn.execute(
+                "UPDATE workspaces SET profile_json = ?, updated_at = ? WHERE workspace_id = ?",
+                (json.dumps(profile, ensure_ascii=False), _utc_now(), workspace_id),
+            )
+            return profile
+
+    # --- Public profile link ---
+
+    def get_share(self, workspace_id: str) -> Optional[dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM shares WHERE workspace_id = ?", (workspace_id,)).fetchone()
+            return {"token": row["token"], "settings": json.loads(row["settings_json"])} if row else None
+
+    def save_share(self, workspace_id: str, share_settings: dict[str, Any]) -> dict[str, Any]:
+        """Create the link or update what it shows. The address stays the same until the link is turned off."""
+        with self._connect() as conn:
+            self._ensure_workspace(conn, workspace_id)
+            conn.execute(
+                """
+                INSERT INTO shares (workspace_id, token, settings_json, created_at) VALUES (?, ?, ?, ?)
+                ON CONFLICT(workspace_id) DO UPDATE SET settings_json = excluded.settings_json
+                """,
+                (workspace_id, secrets.token_urlsafe(16), json.dumps(share_settings), _utc_now()),
+            )
+        return self.get_share(workspace_id)
+
+    def delete_share(self, workspace_id: str) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM shares WHERE workspace_id = ?", (workspace_id,))
+
+    def find_share(self, token: str) -> Optional[dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM shares WHERE token = ?", (token,)).fetchone()
+            return {"workspace_id": row["workspace_id"], "settings": json.loads(row["settings_json"])} if row else None
 
     def save_profile(self, workspace_id: str, profile: dict[str, Any]) -> None:
         currency = profile.get("currency", "KZT")
@@ -275,6 +332,7 @@ class LocalStore:
         with self._connect() as conn:
             conn.execute("DELETE FROM shelf_items WHERE workspace_id = ?", (workspace_id,))
             conn.execute("DELETE FROM chat_messages WHERE workspace_id = ?", (workspace_id,))
+            conn.execute("DELETE FROM shares WHERE workspace_id = ?", (workspace_id,))
             conn.execute("DELETE FROM workspaces WHERE workspace_id = ?", (workspace_id,))
             self._ensure_workspace(conn, workspace_id)
 

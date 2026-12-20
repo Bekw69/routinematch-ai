@@ -1,4 +1,4 @@
-"""Unit tests for expanded 7-domain catalog integrity, product card data, and safe owned-product recognition."""
+"""Unit tests for expanded 9-zone catalog integrity, product card data, and safe owned-product recognition."""
 
 from pathlib import Path
 
@@ -7,14 +7,14 @@ from app.config import FRONTEND_DIR
 from app.models import OwnedProductInput
 
 
-def test_catalog_loaded_across_all_seven_domains():
+def test_catalog_loaded_across_all_zones():
     catalog = get_catalog()
-    assert len(catalog.products) >= 229
+    assert len(catalog.products) >= 279
     ids = [p.id for p in catalog.products]
     assert len(ids) == len(set(ids)), "Duplicate product IDs found"
 
     domains_present = {p.domain for p in catalog.products}
-    assert domains_present == {"skincare", "haircare", "bodycare", "hands_lips", "grooming", "fragrance", "makeup"}
+    assert domains_present == {"skincare", "haircare", "bodycare", "hands_lips", "grooming", "fragrance", "makeup", "oral", "nails"}
 
     required_new_slots = {
         "shaving_prep",
@@ -56,9 +56,11 @@ def test_catalog_loaded_across_all_seven_domains():
             assert img_file.exists() and img_file.stat().st_size > 1000, f"Missing image for {p.id}"
             photos_verified += 1
 
-    assert photos_verified == len(catalog.products)
-    for product in catalog.products:
+    # Products without a usable photo are drawn by the interface.
+    assert photos_verified >= 200
+    for product in (p for p in catalog.products if p.image_url):
         assert product.image_source.strip()
+        assert "europharma" not in product.image_source, "Watermarked store photos are not used"
         image = FRONTEND_DIR / product.image_url.removeprefix("/static/")
         data = image.read_bytes()
         assert image.stem == product.id

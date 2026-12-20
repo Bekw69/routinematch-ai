@@ -27,6 +27,8 @@ DOMAIN_LABELS_RU: dict[str, str] = {
     "grooming": "Бритьё и борода",
     "fragrance": "Парфюмерия",
     "makeup": "Декоративная косметика",
+    "oral": "Зубы",
+    "nails": "Ногти",
 }
 
 SLOT_METADATA: dict[str, dict] = {
@@ -53,6 +55,15 @@ SLOT_METADATA: dict[str, dict] = {
     "lip_balm": {"label": "Бальзам для губ", "domain": "hands_lips", "is_core": True, "order": 17},
     "hand_cream": {"label": "Крем для рук", "domain": "hands_lips", "is_core": True, "order": 18},
     "foot_care": {"label": "Уход за ногами", "domain": "hands_lips", "is_core": False, "order": 19},
+    # Teeth
+    "toothbrush": {"label": "Зубная щётка", "domain": "oral", "is_core": True, "order": 19.1},
+    "toothpaste": {"label": "Зубная паста", "domain": "oral", "is_core": True, "order": 19.2},
+    "dental_floss": {"label": "Зубная нить", "domain": "oral", "is_core": False, "order": 19.3},
+    "mouthwash": {"label": "Ополаскиватель", "domain": "oral", "is_core": False, "order": 19.4},
+    # Nails
+    "nail_care": {"label": "Уход за ногтями", "domain": "nails", "is_core": True, "order": 19.5},
+    "nail_polish": {"label": "Лак для ногтей", "domain": "nails", "is_core": False, "order": 19.6},
+    "nail_polish_remover": {"label": "Снятие лака", "domain": "nails", "is_core": False, "order": 19.7},
     # Grooming (shaving & beard)
     "shaving_prep": {"label": "Средство для бритья", "domain": "grooming", "is_core": True, "order": 20},
     "aftershave": {"label": "Средство после бритья", "domain": "grooming", "is_core": True, "order": 21},
@@ -71,6 +82,8 @@ HANDS_LIPS_SLOTS = ["lip_balm", "hand_cream", "foot_care"]
 GROOMING_SLOTS = ["shaving_prep", "aftershave", "beard_care"]
 FRAGRANCE_SLOTS = ["fragrance"]
 MAKEUP_SLOTS = ["base_makeup", "brow_lash", "lip_makeup"]
+ORAL_SLOTS = ["toothbrush", "toothpaste", "dental_floss", "mouthwash"]
+NAILS_SLOTS = ["nail_care", "nail_polish", "nail_polish_remover"]
 
 DOMAIN_SLOTS: dict[str, list[str]] = {
     "skincare": SKINCARE_SLOTS,
@@ -80,11 +93,20 @@ DOMAIN_SLOTS: dict[str, list[str]] = {
     "grooming": GROOMING_SLOTS,
     "fragrance": FRAGRANCE_SLOTS,
     "makeup": MAKEUP_SLOTS,
+    "oral": ORAL_SLOTS,
+    "nails": NAILS_SLOTS,
 }
 
 # Only unambiguous format words used purely as a *suggestion* during manual confirmation —
 # NEVER auto-assigning unknown strings to skincare/serum_treatment.
 UNAMBIGUOUS_CATEGORY_HINTS: list[tuple[str, DomainType, list[str]]] = [
+    ("toothpaste", "oral", ["toothpaste", "зубная паста"]),
+    ("toothbrush", "oral", ["toothbrush", "зубная щетка", "зубная щётка"]),
+    ("dental_floss", "oral", ["dental floss", "зубная нить", "флосс"]),
+    ("mouthwash", "oral", ["mouthwash", "ополаскиватель для рта", "ополаскиватель для полости рта"]),
+    ("nail_polish_remover", "nails", ["nail polish remover", "снятия лака"]),
+    ("nail_care", "nails", ["cuticle oil", "nail hardener", "для кутикулы", "укрепитель ногтей", "масло для ногтей"]),
+    ("nail_polish", "nails", ["nail polish", "nail colour", "nail color", "лак для ногтей"]),
     ("fragrance", "fragrance", ["eau de parfum", "eau de toilette", "cologne", "parfum", "духи", "парфюм", "туалетная вода", "одеколон", " edp", " edt"]),
     ("aftershave", "grooming", ["after shave", "aftershave", "post shave", "после бритья"]),
     ("shaving_prep", "grooming", ["shaving gel", "shave gel", "shaving cream", "shaving foam", "для бритья", "пена для бритья", "гель для бритья"]),
@@ -153,6 +175,13 @@ DEFAULT_SLOT_VALUE_USD: dict[str, float] = {
     "base_makeup": 15.0,
     "brow_lash": 9.0,
     "lip_makeup": 12.0,
+    "toothbrush": 3.0,
+    "toothpaste": 4.0,
+    "dental_floss": 3.0,
+    "mouthwash": 4.0,
+    "nail_care": 4.0,
+    "nail_polish": 3.0,
+    "nail_polish_remover": 2.0,
 }
 
 USAGE_TIME_RU: dict[str, str] = {
@@ -208,6 +237,7 @@ class ProductCatalog:
         avoidances: Optional[list[str]] = None,
         query: Optional[str] = None,
         exclude_ids: Optional[set[str]] = None,
+        stores: Optional[set[str]] = None,
     ) -> list[Product]:
         avoid_set = set(avoidances or [])
         avoid_ing_map = self.rules.get("avoidance_ingredient_map", {})
@@ -221,6 +251,8 @@ class ProductCatalog:
         results: list[Product] = []
         for p in self.products:
             if p.id in excluded:
+                continue
+            if stores and p.store_name not in stores:
                 continue
             if domain and p.domain != domain:
                 continue
@@ -356,6 +388,16 @@ class ProductCatalog:
             return "По необходимости"
         if category == "fragrance":
             return "По ситуации"
+        if category in ("toothbrush", "toothpaste"):
+            return "Утром и вечером"
+        if category == "dental_floss":
+            return "Вечером"
+        if category == "mouthwash":
+            return "После чистки зубов"
+        if category == "nail_care":
+            return "1–2 раза в неделю"
+        if category in ("nail_polish", "nail_polish_remover"):
+            return "По желанию"
         if category in ("base_makeup", "brow_lash", "lip_makeup"):
             return "По желанию (макияж)"
         return "Утром и вечером"

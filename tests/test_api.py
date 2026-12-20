@@ -18,7 +18,7 @@ def test_health_and_metadata_and_frontend():
 
     r_html = client.get("/")
     assert r_html.status_code == 200
-    assert "iCare" in r_html.text
+    assert "MyselfCare" in r_html.text
 
 
 def test_generate_and_rebalance_api_flow():

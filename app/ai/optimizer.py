@@ -33,6 +33,9 @@ CORE_SLOT_PRIORITY_BONUS: dict[str, float] = {
     "shaving_prep": 180.0,
     "aftershave": 175.0,
     "fragrance": 175.0,
+    "toothbrush": 200.0,
+    "toothpaste": 200.0,
+    "nail_care": 160.0,
 }
 
 OPTIONAL_SLOT_BASE_BONUS: dict[str, float] = {
@@ -50,6 +53,10 @@ OPTIONAL_SLOT_BASE_BONUS: dict[str, float] = {
     "base_makeup": 110.0,
     "brow_lash": 100.0,
     "lip_makeup": 95.0,
+    "dental_floss": 90.0,
+    "mouthwash": 80.0,
+    "nail_polish": 85.0,
+    "nail_polish_remover": 70.0,
 }
 
 GOAL_SLOT_BOOST: dict[str, set[str]] = {
@@ -67,12 +74,16 @@ GOAL_SLOT_BOOST: dict[str, set[str]] = {
     "base_makeup": {"even_tone", "matte_finish", "dewy_glow", "natural_look"},
     "brow_lash": {"defined_eyes", "natural_look"},
     "lip_makeup": {"lip_color", "dewy_glow"},
+    "dental_floss": {"gum_care", "caries_protection"},
+    "mouthwash": {"fresh_breath", "gum_care"},
+    "nail_polish": {"nail_color"},
+    "nail_polish_remover": {"nail_color"},
 }
 
 
 # When the budget is tight, essentials are covered first, then supporting steps, then extras.
 # Weights are far enough apart that no set of lower-tier steps can outweigh one higher-tier step.
-ESSENTIAL_SLOTS = {"cleanser", "moisturizer", "sunscreen", "shampoo", "body_cleanser"}
+ESSENTIAL_SLOTS = {"cleanser", "moisturizer", "sunscreen", "shampoo", "body_cleanser", "toothbrush", "toothpaste"}
 SUPPORTING_SLOTS = {"conditioner", "body_moisturizer", "shaving_prep", "fragrance"}
 ESSENTIAL_TIER_WEIGHT = 100_000.0
 SUPPORTING_TIER_WEIGHT = 8_000.0
@@ -209,6 +220,23 @@ class BudgetOptimizer:
                 if not any(s in slots for s in ("lip_balm", "hand_cream", "foot_care")):
                     slots.extend(["lip_balm", "hand_cream"])
 
+        if "oral" in profile.domains:
+            slots.extend(["toothbrush", "toothpaste"])
+            oral_goals = set(profile.oral_goals)
+            if complexity != "minimal" or "gum_care" in oral_goals or "dental_floss" in owned_s:
+                slots.append("dental_floss")
+            if complexity == "extended" or "fresh_breath" in oral_goals or "mouthwash" in owned_s:
+                slots.append("mouthwash")
+
+        if "nails" in profile.domains:
+            nails_goals = set(profile.nails_goals)
+            if not nails_goals or nails_goals & {"nail_strength", "cuticle_care"} or "nail_care" in owned_s:
+                slots.append("nail_care")
+            if "nail_color" in nails_goals or "nail_polish" in owned_s:
+                slots.append("nail_polish")
+            if "nail_color" in nails_goals or "nail_polish_remover" in owned_s:
+                slots.append("nail_polish_remover")
+
         if "grooming" in profile.domains:
             gr_goals = set(profile.grooming_goals)
             wants_shaving = (
@@ -261,6 +289,8 @@ class BudgetOptimizer:
             + profile.haircare_goals
             + profile.bodycare_goals
             + profile.hands_lips_goals
+            + profile.oral_goals
+            + profile.nails_goals
             + profile.grooming_goals
             + profile.makeup_goals
         )
@@ -492,6 +522,8 @@ class BudgetOptimizer:
             + profile.haircare_goals
             + profile.bodycare_goals
             + profile.hands_lips_goals
+            + profile.oral_goals
+            + profile.nails_goals
             + profile.grooming_goals
             + profile.makeup_goals
         )

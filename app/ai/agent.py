@@ -47,7 +47,7 @@ AGENT_TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "properties": {
                     "domain": {
                         "type": "string",
-                        "enum": ["skincare", "haircare", "bodycare", "hands_lips", "grooming", "fragrance", "makeup"],
+                        "enum": ["skincare", "haircare", "bodycare", "hands_lips", "grooming", "fragrance", "makeup", "oral", "nails"],
                     },
                     "category": {"type": "string"},
                     "query": {"type": "string"},
@@ -82,7 +82,7 @@ AGENT_TOOL_SCHEMAS: list[dict[str, Any]] = [
     },
 ]
 
-SYSTEM_PROMPT = """Ты — iCare, персональный помощник по подбору ухода, парфюмерии и косметики в рамках бюджета.
+SYSTEM_PROMPT = """Ты — MyselfCare, персональный помощник по подбору ухода, парфюмерии и косметики в рамках бюджета.
 Обязательно вызови инструменты:
 1. `analyze_owned_products` — учесть средства с полки без повторных расходов.
 2. `search_catalog` — посмотреть подходящие позиции каталога.
@@ -114,21 +114,28 @@ def _build_schedule(steps: list[RoutineStep]) -> RoutineSchedule:
 
     skincare_order = {"makeup_remover": 0, "cleanser": 1, "toner_exfoliant": 2, "serum_treatment": 3, "moisturizer": 4, "sunscreen": 5}
     hair_order = {"shampoo": 1, "conditioner": 2, "hair_treatment": 3, "heat_protectant": 4, "hair_styling": 5}
-    body_order = {"body_cleanser": 1, "bath_tools": 2, "body_moisturizer": 3, "deodorant": 4, "body_treatment": 5, "lip_balm": 6, "hand_cream": 7, "foot_care": 8}
+    body_order = {"body_cleanser": 1, "bath_tools": 2, "body_moisturizer": 3, "deodorant": 4, "body_treatment": 5, "lip_balm": 6, "hand_cream": 7, "foot_care": 8, "nail_care": 9, "nail_polish": 10, "nail_polish_remover": 11}
     grooming_order = {"shaving_prep": 1, "aftershave": 2, "beard_care": 3}
     opt_order = {"fragrance": 1, "base_makeup": 2, "brow_lash": 3, "lip_makeup": 4}
 
     skincare = sorted([s for s in steps if s.domain == "skincare"], key=lambda s: skincare_order.get(s.slot, 9))
     haircare = sorted([s for s in steps if s.domain == "haircare"], key=lambda s: hair_order.get(s.slot, 9))
-    body_hands = sorted([s for s in steps if s.domain in ("bodycare", "hands_lips")], key=lambda s: body_order.get(s.slot, 9))
+    body_hands = sorted([s for s in steps if s.domain in ("bodycare", "hands_lips", "nails")], key=lambda s: body_order.get(s.slot, 9))
     grooming = sorted([s for s in steps if s.domain == "grooming"], key=lambda s: grooming_order.get(s.slot, 9))
     optional = sorted([s for s in steps if s.domain in ("fragrance", "makeup")], key=lambda s: opt_order.get(s.slot, 9))
 
+    # Teeth open both the morning and the evening; floss and mouthwash stay in the evening.
+    oral_order = {"dental_floss": 0, "toothbrush": 1, "toothpaste": 2, "mouthwash": 3}
+    oral = sorted([s for s in steps if s.domain == "oral"], key=lambda s: oral_order.get(s.slot, 9))
+
     am_idx = 1
     pm_idx = 1
-    for s in skincare:
+    for s in oral + skincare:
         u = s.usage_time.upper()
-        if s.slot == "makeup_remover":
+        if s.domain == "oral":
+            in_am = s.slot in ("toothbrush", "toothpaste")
+            in_pm = True
+        elif s.slot == "makeup_remover":
             in_am = False
             in_pm = True
         else:
@@ -266,6 +273,16 @@ class RoutineMatchAgent:
             return settings.cloud_llm_configured
         return settings.cloud_llm_configured
 
+    def _unavailable_slots(self, profile: UserProfile, missing_slots: list[str]) -> list[str]:
+        """Missing steps that the chosen stores do not cover at all, whatever the budget is."""
+        if not profile.stores:
+            return []
+        return [
+            slot
+            for slot in missing_slots
+            if not self.catalog.filter_products(category=slot, avoidances=profile.avoidances, stores=profile.store_names)
+        ]
+
     def _compute_budget_solutions(self, profile: UserProfile, missing_slots: list[str]) -> list[str]:
         if not missing_slots:
             return []
@@ -276,11 +293,14 @@ class RoutineMatchAgent:
                 category=slot,
                 avoidances=profile.avoidances,
                 exclude_ids=set(profile.disliked_product_ids),
+                stores=profile.store_names,
             )
             if pool:
                 min_extra_usd += min(p.price_usd for p in pool)
 
         solutions: list[str] = []
+        if self._unavailable_slots(profile, missing_slots):
+            solutions.append("Добавьте ещё один магазин в профиле, чтобы закрыть эти шаги.")
         if min_extra_usd > 0:
             solutions.append(
                 f"Увеличьте бюджет примерно на {format_amount_from_usd(min_extra_usd, currency)}, чтобы покрыть недостающие базовые шаги."
@@ -318,7 +338,7 @@ class RoutineMatchAgent:
             lead = (
                 f"Подобран неполный набор ({count_ru(len(opt.steps))}: докупить {rec_count}, уже есть {owned_count}) "
                 f"на {spend_str} при бюджете {budget_str}. "
-                f"Не хватило бюджета на базовые категории: {missing_labels}."
+                f"Не вошли базовые категории: {missing_labels}."
             )
         else:
             lead = (
@@ -587,10 +607,15 @@ class RoutineMatchAgent:
 
         missing_labels = [SLOT_METADATA[s]["label"] for s in opt.missing_slots if s in SLOT_METADATA]
         budget_solutions = self._compute_budget_solutions(profile, opt.missing_slots)
-        if opt.missing_slots:
+        unavailable = self._unavailable_slots(profile, opt.missing_slots)
+        unavailable_labels = [SLOT_METADATA[s]["label"] for s in unavailable]
+        over_budget = [SLOT_METADATA[s]["label"] for s in opt.missing_slots if s in SLOT_METADATA and s not in unavailable]
+        if over_budget:
             warnings.append(
-                f"Неполный набор: бюджета {format_amount_from_usd(profile.budget_usd, profile.currency)} не хватило на базовые категории ({', '.join(missing_labels)})."
+                f"Неполный набор: бюджета {format_amount_from_usd(profile.budget_usd, profile.currency)} не хватило на базовые категории ({', '.join(over_budget)})."
             )
+        if unavailable_labels:
+            warnings.append(f"Неполный набор: в выбранных магазинах нет категорий ({', '.join(unavailable_labels)}).")
 
         steps = opt.steps
         if llm_enrichment and isinstance(llm_enrichment.get("rationales"), dict):
@@ -654,4 +679,5 @@ class RoutineMatchAgent:
             tool_trace=trace,
             missing_slots=opt.missing_slots,
             missing_slot_labels=missing_labels,
+            unavailable_slot_labels=unavailable_labels,
         )

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, model_validator
 from app.currency import CurrencyCode
 
 
-DomainType = Literal["skincare", "haircare", "bodycare", "hands_lips", "grooming", "fragrance", "makeup"]
+DomainType = Literal["skincare", "haircare", "bodycare", "hands_lips", "grooming", "fragrance", "makeup", "oral", "nails"]
 AIModeOption = Literal["auto", "local", "llm"]
 RoutineComplexity = Literal["minimal", "standard", "extended"]
 ShelfStatus = Literal["using", "wishlist", "finished", "disliked"]
@@ -19,6 +19,10 @@ BeardOption = Literal["unknown", "no", "stubble", "beard"]
 MakeupUsageOption = Literal["unknown", "no", "sometimes", "daily"]
 GenderFocus = Literal["unisex", "feminine", "masculine"]
 LinkType = Literal["direct_product", "store_search"]
+StoreId = Literal["kaspi", "goldapple"]
+
+# Stable ids are saved in profiles; names are what the catalog and the interface show.
+STORE_NAMES: dict[str, str] = {"kaspi": "Kaspi.kz", "goldapple": "Золотое Яблоко"}
 
 
 class Product(BaseModel):
@@ -47,8 +51,9 @@ class Product(BaseModel):
     key_ingredients: list[str] = Field(default_factory=list)
     avoid_for: list[str] = Field(default_factory=list)
     description: str
-    image_url: str = Field(pattern=r"^/static/images/products/[a-z0-9-]+\.(jpg|png|webp)$")
-    image_source: str = Field(min_length=1)
+    # Products without a usable photo are drawn by the interface.
+    image_url: Optional[str] = Field(default=None, pattern=r"^/static/images/products/[a-z0-9-]+\.(jpg|png|webp)$")
+    image_source: Optional[str] = None
     image_is_example: bool = False
     obf_url: Optional[str] = None
     store_name: str = "Kaspi.kz"
@@ -141,6 +146,10 @@ class UserProfile(BaseModel):
     # Hands, lips & feet
     hands_lips_goals: list[str] = Field(default_factory=list)
 
+    # Teeth and nails
+    oral_goals: list[str] = Field(default_factory=list)
+    nails_goals: list[str] = Field(default_factory=list)
+
     # Grooming (shaving & beard — asked independently of gender)
     shaving_habit: ShavingHabitOption = "unknown"
     has_beard: BeardOption = "unknown"
@@ -165,7 +174,13 @@ class UserProfile(BaseModel):
     owned_products: list[OwnedProductInput] = Field(default_factory=list)
     disliked_product_ids: list[str] = Field(default_factory=list)
     pinned_slots: dict[str, str] = Field(default_factory=dict)
+    # Where the user is ready to buy. An empty list means any store.
+    stores: list[StoreId] = Field(default_factory=list)
     ai_mode: AIModeOption = "auto"
+
+    @property
+    def store_names(self) -> set[str]:
+        return {STORE_NAMES[s] for s in self.stores}
 
     @model_validator(mode="after")
     def ensure_domains_non_empty(self) -> "UserProfile":
@@ -292,6 +307,8 @@ class RoutineResponse(BaseModel):
     tool_trace: list[ToolTraceEntry] = Field(default_factory=list)
     missing_slots: list[str] = Field(default_factory=list)
     missing_slot_labels: list[str] = Field(default_factory=list)
+    # Missing steps that the chosen stores do not sell in our catalog at any price.
+    unavailable_slot_labels: list[str] = Field(default_factory=list)
 
 
 class RebalanceRequest(BaseModel):
@@ -393,6 +410,7 @@ class WorkspaceIdentityUpdate(BaseModel):
     display_name: Optional[str] = Field(default=None, max_length=60)
     avatar_data_url: Optional[str] = None
     remove_avatar: bool = False
+    bio: Optional[str] = Field(default=None, max_length=160)
 
     @model_validator(mode="after")
     def validate_avatar(self) -> "WorkspaceIdentityUpdate":
@@ -407,6 +425,18 @@ class WorkspaceIdentityUpdate(BaseModel):
             if len(self.avatar_data_url) > 650_000:
                 raise ValueError("Размер изображения слишком велик после сжатия (лимит ~450 КБ).")
         return self
+
+
+class StoresUpdate(BaseModel):
+    stores: list[StoreId] = Field(default_factory=list)
+
+
+class ShareSettings(BaseModel):
+    """What a visitor with the link can see. Budget, login and avoidances are never shared."""
+
+    show_shelf: bool = True
+    show_plan: bool = True
+    show_about: bool = False
 
 
 class RegisterRequest(BaseModel):

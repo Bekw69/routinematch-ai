@@ -7,7 +7,7 @@ from app.ai.optimizer import ESSENTIAL_SLOTS, needs_stated_concern
 from app.catalog import get_catalog
 from app.models import UserProfile
 
-DOMAINS = ["skincare", "haircare", "bodycare", "hands_lips"]
+DOMAINS = ["skincare", "haircare", "bodycare", "hands_lips", "oral"]
 MEDICATED = {"ketoconazole", "zinc_pyrithione", "benzoyl_peroxide", "salicylic_acid"}
 
 

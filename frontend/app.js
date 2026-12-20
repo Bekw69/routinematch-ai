@@ -1,4 +1,4 @@
-/* iCare — Russian UI, Guided 4-Step Wizard, Persistent Shelf, Single-Slot Replace & Assistant */
+/* MyselfCare — Russian UI, Guided 4-Step Wizard, Persistent Shelf, Single-Slot Replace & Assistant */
 
 const WORKSPACE_STORAGE_KEY = "routinematch_workspace_id";
 const AUTH_TOKEN_STORAGE_KEY = "routinematch_auth_token";
@@ -136,6 +136,9 @@ function defaultDraft() {
     body_skin_type: "unknown",
     bodycare_goals: [],
     hands_lips_goals: [],
+    oral_goals: [],
+    nails_goals: [],
+    stores: [],
     shaving_habit: "unknown",
     has_beard: "unknown",
     grooming_goals: [],
@@ -242,6 +245,10 @@ const PACK_SHAPES = {
   mascara: '<rect class="k" x="41" y="30" width="18" height="58" rx="5"/><rect class="b" x="40" y="90" width="20" height="60" rx="5"/><rect class="l" x="40" y="108" width="20" height="18"/>',
   foundation: '<rect class="k" x="36" y="44" width="28" height="36" rx="3"/><rect class="b" x="28" y="82" width="44" height="68" rx="8"/><rect class="l" x="37" y="102" width="26" height="26" rx="2"/>',
   sunscreen: '<rect class="k" x="36" y="32" width="28" height="20" rx="4"/><rect class="b" x="25" y="52" width="50" height="98" rx="18"/><circle class="l" cx="50" cy="98" r="14"/>',
+  toothpaste: '<path class="b" d="M22 22h56l-8 104H30z"/><rect class="k" x="21" y="14" width="58" height="9" rx="2"/><path class="k" d="M34 126h32v20a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4z"/><path class="l" d="M33 44h34l-3 46H36z"/>',
+  toothbrush: '<rect class="b" x="45" y="44" width="10" height="106" rx="5"/><rect class="b" x="43" y="10" width="11" height="40" rx="5"/><path class="k" d="M54 13h11v30H54z"/><path class="l" d="M47 96h6v34h-6z"/>',
+  floss: '<path class="line" d="M62 100c12-6 18 2 24-4"/><rect class="b" x="22" y="92" width="50" height="58" rx="12"/><circle class="l" cx="47" cy="124" r="15"/><circle class="k" cx="47" cy="124" r="5"/>',
+  polish: '<path class="k" d="M41 44a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5l3 52H38z"/><path class="b" d="M32 96h36a8 8 0 0 1 8 8v36a10 10 0 0 1-10 10H34a10 10 0 0 1-10-10v-36a8 8 0 0 1 8-8z"/><rect class="l" x="36" y="112" width="28" height="18" rx="3"/>',
   sponge: '<path class="line" d="M50 80C36 60 40 34 50 34s14 26 0 46"/><path class="b" d="M50 76c8 0 11 6 17 8s13 3 15 10-1 11 0 17-1 14-8 17-9 8-15 12-12 2-18 2-13-1-17-7-11-6-13-13 2-11 2-17 0-14 7-17 10-4 15-8 9-4 15-4z"/><circle class="l" cx="40" cy="104" r="5"/><circle class="l" cx="60" cy="112" r="6"/><circle class="l" cx="46" cy="126" r="4"/>',
 };
 const PACK_BY_CATEGORY = {
@@ -251,6 +258,8 @@ const PACK_BY_CATEGORY = {
   lip_balm: "stick", hand_cream: "tube", foot_care: "tube",
   shaving_prep: "can", aftershave: "perfume", beard_care: "dropper",
   fragrance: "perfume", base_makeup: "foundation", brow_lash: "mascara", lip_makeup: "lipstick",
+  toothpaste: "toothpaste", toothbrush: "toothbrush", dental_floss: "floss", mouthwash: "cylinder",
+  nail_care: "dropper", nail_polish: "polish", nail_polish_remover: "bottle",
 };
 // Larger volumes are drawn slightly taller, so a 750 ml bottle reads as the big one.
 function packScale(item) {
@@ -264,6 +273,8 @@ function packShape(item) {
   const size = Number(item.size_ml) || 0;
   const name = (item.name || "").toLowerCase();
   if (category === "deodorant") return /спрей/.test(name) || size >= 100 ? "can" : /стик/.test(name) ? "stick" : "rollon";
+  if (category === "nail_care" && /укрепитель/.test(name)) return "polish";
+  if (category === "moisturizer" && /soft|lotion|лосьон/.test(name) === false && /intensive moisture|atoderm/.test(name)) return "tube";
   if (category === "cleanser" && size >= 230) return "pump";
   if (category === "moisturizer" && /lotion|лосьон/.test(name)) return "pump";
   if (category === "body_cleanser" && size > 0 && size < 300) return "tottle";
@@ -271,6 +282,10 @@ function packShape(item) {
   if (category === "sunscreen" && /крем|cream/.test(name)) return "tube";
   if (category === "aftershave" && /крем/.test(name)) return "tube";
   return PACK_BY_CATEGORY[category] || "bottle";
+}
+// The same outline again with a soft light-to-dark gradient, so a drawing looks round.
+function shadePack(shape) {
+  return (shape.match(/<[^>]+class="[bk]"[^>]*\/>/g) || []).join("").replace(/class="[bk]"/g, 'class="s"');
 }
 const PRODUCT_PHOTO_VERSION = "20261220";
 function renderPack(item, eager = false) {
@@ -289,20 +304,10 @@ function renderPack(item, eager = false) {
   }
   // Domain choices and manually entered items have no catalog photo.
   const shape = PACK_SHAPES[packShape(item)];
-  return `<svg class="pack tone-${escapeHtml(item.domain || "skincare")}" style="--scale:${packScale(item).toFixed(2)}" viewBox="0 0 100 150" aria-hidden="true">${shape}</svg>`;
+  return `<svg class="pack tone-${escapeHtml(item.domain || "skincare")}" style="--scale:${packScale(item).toFixed(2)}" viewBox="0 0 100 150" aria-hidden="true">${shape}${shadePack(shape)}</svg>`;
 }
 function renderPackTile(item, cls = "") {
   return `<span class="pack-tile tone-${escapeHtml(item.domain || "skincare")} ${cls}">${renderPack(item)}</span>`;
-}
-
-/* Products standing on one line, left to right in the order of use. */
-function renderShelfRow(items) {
-  return items.map((it) => `
-    <li>
-      <span class="shelf-stand">${renderPack(it, true)}</span>
-      <span class="shelf-name">${escapeHtml(it.name)}</span>
-      ${it.note ? `<span class="shelf-note">${escapeHtml(it.note)}</span>` : ""}
-    </li>`).join("");
 }
 
 function getUserInitials(name) {
@@ -414,9 +419,11 @@ const DEMO_PRESETS = {
 /* ==================== INITIALIZATION ==================== */
 async function init() {
   try {
-    const [meta, ws] = await Promise.all([api("/api/metadata"), api("/api/workspace")]);
+    const sharedToken = window.location.pathname.match(/^\/u\/([\w-]+)\/?$/)?.[1];
+    const [meta, ws] = await Promise.all([api("/api/metadata"), sharedToken ? null : api("/api/workspace")]);
     state.metadata = meta;
     state.kztRate = meta.currency?.demo_kzt_per_usd || 500;
+    if (sharedToken) return showSharedProfile(sharedToken);
     state.fxDisclosure = meta.currency?.disclosure || "";
     applyWorkspaceState(ws);
 
@@ -443,6 +450,8 @@ function applyWorkspaceState(ws) {
   state.currency = ws.currency || "KZT";
   state.displayName = ws.display_name || ws.account?.display_name || ws.profile?.display_name || "";
   state.avatarDataUrl = ws.avatar_data_url || null;
+  state.bio = ws.bio || "";
+  state.share = ws.share || null;
   state.profile = ws.profile || null;
   state.routine = ws.routine || null;
   state.shelf = ws.shelf || [];
@@ -459,17 +468,30 @@ function applyWorkspaceState(ws) {
 
 function renderIdentityUI() {
   document.getElementById("topbar-user-btn").classList.toggle("hidden", Boolean(state.account));
+  document.getElementById("profile-avatar-preview").innerHTML = renderAvatarInner(state.avatarDataUrl, state.displayName);
+  document.getElementById("profile-title").textContent = state.displayName || "Профиль";
+  const bio = document.getElementById("profile-bio");
+  bio.textContent = state.bio;
+  bio.classList.toggle("hidden", !state.bio);
+  const owned = state.shelf.filter((it) => it.status === "using").length;
+  const toBuy = (state.routine?.steps || []).filter((s) => s.status === "recommended").length;
+  document.getElementById("profile-counts").textContent = [
+    owned ? `На полке ${owned}\u00a0${pluralRu(owned, "средство", "средства", "средств")}` : "",
+    toBuy ? `${owned ? "в" : "В"} плане покупок ${toBuy}` : "",
+  ].filter(Boolean).join(", ");
+  document.getElementById("avatar-upload-btn").textContent = state.avatarDataUrl ? "Заменить фото" : "Загрузить фото";
+  document.getElementById("avatar-delete-btn").classList.toggle("hidden", !state.avatarDataUrl);
+}
 
-  const profAvatar = document.getElementById("profile-avatar-preview");
-  const profInput = document.getElementById("profile-name-input");
-  const uploadBtn = document.getElementById("avatar-upload-btn");
-  const delBtn = document.getElementById("avatar-delete-btn");
-  if (profAvatar) profAvatar.innerHTML = renderAvatarInner(state.avatarDataUrl, state.displayName);
-  if (profInput && document.activeElement !== profInput) {
-    profInput.value = state.displayName || "";
-  }
-  if (uploadBtn) uploadBtn.textContent = state.avatarDataUrl ? "Заменить фото" : "Загрузить фото";
-  if (delBtn) delBtn.classList.toggle("hidden", !state.avatarDataUrl);
+function toggleProfileEditor(open) {
+  document.getElementById("profile-editor").classList.toggle("hidden", !open);
+  const btn = document.getElementById("profile-edit-btn");
+  btn.setAttribute("aria-expanded", String(open));
+  btn.classList.toggle("hidden", open);
+  if (!open) return;
+  document.getElementById("profile-name-input").value = state.displayName;
+  document.getElementById("profile-bio-input").value = state.bio;
+  document.getElementById("profile-name-input").focus();
 }
 
 function updateCurrencyUI() {
@@ -507,19 +529,17 @@ function renderAll() {
 }
 
 /* ==================== START SCREEN ==================== */
-const START_SHELF_IDS = ["sk-cln-12", "sk-moi-12", "sk-spf-09", "hr-shp-11", "hr-cnd-12", "bd-cln-08", "hl-lip-05", "hl-hnd-07"];
+const START_SHELF_IDS = ["sk-cln-12", "sk-moi-11", "sk-spf-09", "or-brs-01", "or-pst-02", "fr-prf-06", "hr-shp-11", "hr-cnd-12", "bd-cln-08", "hl-lip-05", "hl-hnd-07", "nl-car-01"];
 function renderStartScreen() {
   const visible = !state.wizardOpen && !state.routine;
   document.getElementById("start-screen").classList.toggle("hidden", !visible);
   if (!visible) return;
-  const picked = START_SHELF_IDS.map((id) => state.catalog.find((p) => p.id === id)).filter(Boolean);
-  const items = picked.length >= 5 ? picked : state.catalog.slice(0, 7);
-  document.getElementById("start-shelf-items").innerHTML = renderShelfRow(
-    items.map((p) => ({ ...p, name: slotLabel(p.category) }))
+  const items = START_SHELF_IDS.map((id) => state.catalog.find((p) => p.id === id)).filter(Boolean);
+  document.getElementById("start-shelf-items").innerHTML = renderCabinet(
+    groupByZone(items.map((p) => ({ ...p, tag: tagLabel(p.category), tagNote: formatMoneyFromUsd(p.price_usd) })))
   );
   const total = items.reduce((sum, p) => sum + p.price_usd, 0);
-  document.getElementById("start-shelf-note").textContent =
-    `Пример набора на ${formatMoneyFromUsd(total)}`;
+  document.getElementById("start-shelf-note").textContent = `Пример полки на ${formatMoneyFromUsd(total)}`;
 }
 
 /* ==================== 4-STEP WIZARD ==================== */
@@ -570,7 +590,7 @@ function renderWizard() {
 
 const DOMAIN_PACK = {
   skincare: "moisturizer", haircare: "shampoo", bodycare: "body_cleanser", hands_lips: "hand_cream",
-  grooming: "shaving_prep", fragrance: "fragrance", makeup: "lip_makeup",
+  grooming: "shaving_prep", fragrance: "fragrance", makeup: "lip_makeup", oral: "toothpaste", nails: "nail_polish",
 };
 
 function renderWizardStep1() {
@@ -719,6 +739,15 @@ function renderWizardStep2() {
     host.appendChild(box);
   }
 
+  for (const [domain, goals] of [["oral", "oral_goals"], ["nails", "nails_goals"]]) {
+    if (!d.domains.includes(domain)) continue;
+    const box = document.createElement("div");
+    box.className = "question-group";
+    box.innerHTML = `<h2>${domainLabel(domain)}</h2>`;
+    box.appendChild(buildChipSection("Что важно", m[goals], (id) => d[goals].includes(id), (id) => toggleInArray(d[goals], id)));
+    host.appendChild(box);
+  }
+
   if (d.domains.includes("grooming")) {
     const box = document.createElement("div");
     box.className = "question-group";
@@ -844,6 +873,11 @@ function renderWizardStep4() {
     grid.appendChild(btn);
   }
 
+  renderStoreChips(document.getElementById("wiz-stores"), state.draft.stores, (stores) => {
+    state.draft.stores = stores;
+    renderWizardStep4();
+  });
+
   const budgetInput = document.getElementById("wiz-budget-input");
   budgetInput.step = "any";
   budgetInput.value = usdToDisplayNumber(state.draft.budget_usd, state.currency);
@@ -867,6 +901,24 @@ function renderWizardStep4() {
   }
 
 
+}
+
+/* An empty list means every store, so at least one chip is always on. */
+function renderStoreChips(host, selected, onChange) {
+  const all = state.metadata.stores.map((store) => store.id);
+  const active = selected?.length ? selected : all;
+  host.innerHTML = state.metadata.stores
+    .map((store) => `<button type="button" class="chip ${active.includes(store.id) ? "selected" : ""}" data-store="${store.id}" aria-pressed="${active.includes(store.id)}">${escapeHtml(store.label)}</button>`)
+    .join("");
+  host.querySelectorAll("[data-store]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.store;
+      const next = active.includes(id) ? active.filter((x) => x !== id) : [...active, id];
+      if (!next.length) return showToast("Нужен хотя бы один магазин");
+      onChange(next.length === all.length ? [] : next);
+      host.querySelector(`[data-store="${id}"]`)?.focus();
+    });
+  });
 }
 
 async function submitWizard() {
@@ -961,7 +1013,7 @@ function renderItem({ key, item, title, sub, price, quick = "", body }) {
     </article>`;
 }
 
-function renderRoutineItem(s) {
+function describeRoutineItem(s) {
   const owned = s.status === "owned";
   const typeNote = /тип (кожи|волос).*не указан/i;
   const reason = (s.match_reasons || []).find((text) => !typeNote.test(text));
@@ -976,7 +1028,7 @@ function renderRoutineItem(s) {
     ["Хватит", s.estimated_days_supply ? `Примерно на ${s.estimated_days_supply} дн.` : ""],
   ];
   const ownBtn = owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="mark-owned" data-pid="${escapeHtml(s.product_id)}">Уже есть</button>`;
-  return renderItem({
+  return {
     key: `step-${s.slot}`,
     item: s,
     title: s.name,
@@ -993,7 +1045,24 @@ function renderRoutineItem(s) {
         ${owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="pin" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-pinned="${s.is_pinned ? "1" : "0"}">${s.is_pinned ? "Открепить" : "Закрепить"}</button>`}
         <button type="button" class="btn-ghost btn-sm" data-action="dislike" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}">Не подошло</button>
       </div>`,
-  });
+  };
+}
+const renderRoutineItem = (s) => renderItem(describeRoutineItem(s));
+
+/* A product opened from the cabinet: picture, facts and the same actions as in the list. */
+function openItemSheet({ item, title, sub, price, body }, bind) {
+  document.getElementById("item-modal-title").textContent = title;
+  const host = document.getElementById("item-modal-body");
+  host.innerHTML = `
+    <div class="item-sheet-top">
+      ${renderPackTile(item)}
+      <div><p class="muted">${escapeHtml(sub)}</p>${price ? `<p class="item-sheet-price">${price}</p>` : ""}</div>
+    </div>
+    ${body}`;
+  bind(host);
+  // Every action closes the sheet first: the plan is redrawn under it.
+  host.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => closeModal("item-modal"), { capture: true }));
+  openModal("item-modal");
 }
 
 function renderRoutineView() {
@@ -1007,6 +1076,11 @@ function renderRoutineView() {
   const incAlert = document.getElementById("incomplete-alert");
   if (!r.is_complete_routine) {
     incAlert.classList.remove("hidden");
+    const absent = r.unavailable_slot_labels || [];
+    const allAbsent = absent.length === (r.missing_slot_labels || []).length;
+    document.getElementById("incomplete-title").textContent = allAbsent
+      ? "Не всё есть в выбранных магазинах"
+      : "Бюджета не хватило на все базовые шаги";
     document.getElementById("incomplete-missing-text").textContent =
       `Не вошли: ${(r.missing_slot_labels || []).join(", ").toLowerCase().replace("spf", "SPF")}.`;
     document.getElementById("incomplete-solutions-list").innerHTML = (r.budget_solutions || [])
@@ -1072,46 +1146,42 @@ function renderRoutineView() {
     diffBox.classList.add("hidden");
   }
 
-  // Daily Sequence Schedule
-  const schedHost = document.getElementById("schedule-sections");
-  const blocks = [
-    ["Утро", r.schedule?.am],
-    ["Вечер", r.schedule?.pm],
-    ["Волосы", r.schedule?.haircare],
-    ["Тело", [...(r.schedule?.body_hands || []), ...(r.schedule?.grooming || []), ...(r.schedule?.optional_extras || [])]],
-  ].filter(([, items]) => items && items.length > 0);
-
+  // The cabinet: everything by zones, or only what the morning and the evening need, in order
   const stepBySlot = new Map(r.steps.map((s) => [s.slot, s]));
-  schedHost.innerHTML = blocks
-    .map(([heading, items]) => `
-      <ol class="shelf-row" aria-label="${escapeHtml(heading)}">
-        ${renderShelfRow(items.map((it) => {
-          const step = stepBySlot.get(it.slot) || {};
-          return { product_id: step.product_id, slot: it.slot, domain: step.domain, size_ml: step.size_ml, name: it.product_name, note: PLAIN_TIMES.test(it.usage_note || "") ? "" : it.usage_note };
-        }))}
-      </ol>`)
-    .join("");
-
-  const tabs = document.getElementById("schedule-tabs");
-  tabs.replaceChildren();
-  function selectTime(index) {
-    state.scheduleTime = blocks[index]?.[0];
-    Array.from(schedHost.children).forEach((panel, i) => {
-      panel.hidden = index !== i;
-      tabs.children[i].setAttribute("aria-pressed", String(index === i));
-      tabs.children[i].classList.toggle("active", index === i);
-    });
-  }
-  blocks.forEach(([name], i) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "pill";
-    button.textContent = name;
-    button.onclick = () => selectTime(i);
-    tabs.append(button);
+  const onBoard = (s, extra) => ({
+    ...s, category: s.slot, key: `step-${s.slot}`, tag: tagLabel(s.slot),
+    tagNote: s.status === "owned" ? "Есть" : formatMoneyFromUsd(s.effective_cost_usd), ...extra,
   });
-  selectTime(Math.max(0, blocks.findIndex(([name]) => name === state.scheduleTime)));
-  schedHost.closest(".plan-section").hidden = blocks.length === 0;
+  const inOrder = (items) => [{
+    domain: "", title: "",
+    items: (items || []).filter((it) => stepBySlot.has(it.slot)).map((it, i) =>
+      onBoard(stepBySlot.get(it.slot), { order: i + 1, tagNote: PLAIN_TIMES.test(it.usage_note || "") ? "" : it.usage_note })),
+  }].filter((zone) => zone.items.length);
+  const blocks = [
+    ["По зонам", groupByZone(r.steps.map((s) => onBoard(s)))],
+    ["Утро", inOrder(r.schedule?.am)],
+    ["Вечер", inOrder(r.schedule?.pm)],
+  ].filter(([, zones]) => zones.length);
+  const current = blocks.find(([name]) => name === state.scheduleTime) || blocks[0];
+  const tabs = document.getElementById("schedule-tabs");
+  tabs.innerHTML = blocks
+    .map(([name]) => `<button type="button" class="pill ${name === current?.[0] ? "active" : ""}" aria-pressed="${name === current?.[0]}">${name}</button>`)
+    .join("");
+  [...tabs.children].forEach((btn, i) => btn.addEventListener("click", () => {
+    state.scheduleTime = blocks[i][0];
+    renderRoutineView();
+    tabs.children[i].focus();
+  }));
+  const schedHost = document.getElementById("schedule-sections");
+  schedHost.innerHTML = renderCabinet(current?.[1] || []);
+  schedHost.closest(".plan-section").hidden = !blocks.length;
+  schedHost.querySelectorAll("[data-open-item]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const step = r.steps.find((s) => `step-${s.slot}` === btn.dataset.openItem);
+      openItemSheet(describeRoutineItem(step), (host) =>
+        host.querySelectorAll("[data-action]").forEach((b) => b.addEventListener("click", () => handleCardAction(b))));
+    });
+  });
 
   // Shopping list grouped by area
   const grid = document.getElementById("routine-cards-grid");
@@ -1123,7 +1193,7 @@ function renderRoutineView() {
   const filteredSteps = r.steps.filter((s) =>
     state.routineFilter === "all" ? true : s.status === state.routineFilter
   );
-  const groups = [...new Set(filteredSteps.map((s) => s.domain))];
+  const groups = ZONE_ORDER.filter((domain) => filteredSteps.some((s) => s.domain === domain));
   grid.innerHTML = groups.length
     ? groups.map((domain) => {
         const steps = filteredSteps.filter((s) => s.domain === domain);
@@ -1352,52 +1422,72 @@ function renderShelfView() {
     state.shelfFilter === "all" ? true : it.status === state.shelfFilter
   );
 
-  if (!filtered.length) {
-    host.innerHTML = `
-      <div class="empty">
-        <p class="lead">Здесь пока пусто.</p>
-      </div>
-    `;
-    return;
+  // What is in use or planned stands in the cabinet. Finished and rejected products are a plain list.
+  const standing = !filled.length || ["using", "wishlist"].includes(state.shelfFilter);
+  const cabinet = document.getElementById("shelf-cabinet");
+  host.innerHTML = standing ? "" : filtered.map((it) => renderItem(describeShelfItem(it))).join("");
+  if (standing) {
+    const zones = ZONE_ORDER.map((domain) => ({
+      domain,
+      title: ZONE_LABELS[domain],
+      items: [
+        ...filtered.filter((it) => it.domain === domain).map((it) => ({
+          ...it, key: it.id, tag: tagLabel(it.category), tagNote: it.status === "using" && !it.in_active_routine ? "Не в плане" : "",
+        })),
+        ...(state.shelfFilter === "using" ? [{ add: true, domain }] : []),
+      ],
+    })).filter((zone) => zone.items.length);
+    cabinet.innerHTML = renderCabinet(zones);
+  } else {
+    cabinet.innerHTML = "";
   }
-
-  host.innerHTML = filtered
-    .map((it) => {
-      const paoStr = computePaoText(it);
-      const supplyStr =
-        !paoStr && it.estimated_days_supply
-          ? `Примерно на ${it.estimated_days_supply} дн.`
-          : "";
-      const facts = [
-        ["Цена", it.price_usd != null ? formatMoneyFromUsd(it.price_usd) : ""],
-        ["Срок", paoStr || supplyStr],
-        ["Состав", it.ingredients_known ? "" : "Не указан, совместимость не проверена"],
-        ["Заметка", it.notes],
-      ];
-      const paused = it.status === "using" && !it.in_active_routine;
-      return renderItem({
-        key: `shelf-${it.id}`,
-        item: it,
-        title: it.name,
-        sub: [slotLabel(it.category), renderVariantLine(it)].filter(Boolean).join(", "),
-        price: paused ? '<span class="muted">Не в плане</span>' : "",
-        body: `
-          ${renderFacts(facts)}
-          <div class="item-actions">
-            ${it.status !== "using"
-              ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="using" data-id="${it.id}">Снова использую</button>`
-              : `<button type="button" class="btn-ghost btn-sm" data-shelf-toggle-active="${it.in_active_routine ? "0" : "1"}" data-id="${it.id}">${it.in_active_routine ? "Убрать из плана" : "Вернуть в план"}</button>`}
-            ${it.status !== "finished" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="finished" data-id="${it.id}">Закончилось</button>` : ""}
-            ${it.status !== "disliked" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="disliked" data-id="${it.id}">Не подошло</button>` : ""}
-            <button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">Изменить</button>
-            ${it.status === "using" ? "" : renderStoreLinkHtml(it, "btn-ghost btn-sm")}
-            <button type="button" class="btn-ghost btn-sm danger-text" data-shelf-delete="${it.id}">Удалить</button>
-          </div>`,
-      });
-    })
-    .join("");
-
+  cabinet.querySelectorAll("[data-add-zone]").forEach((btn) => {
+    btn.addEventListener("click", () => openAddProductModal(`domain:${btn.dataset.addZone}`));
+  });
+  cabinet.querySelectorAll("[data-open-item]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openItemSheet(describeShelfItem(state.shelf.find((it) => it.id === btn.dataset.openItem)), bindShelfActions);
+    });
+  });
   bindItemToggles(host);
+  bindShelfActions(host);
+}
+
+function describeShelfItem(it) {
+  const paoStr = computePaoText(it);
+  const supplyStr =
+    !paoStr && it.estimated_days_supply
+      ? `Примерно на ${it.estimated_days_supply} дн.`
+      : "";
+  const facts = [
+    ["Цена", it.price_usd != null ? formatMoneyFromUsd(it.price_usd) : ""],
+    ["Срок", paoStr || supplyStr],
+    ["Состав", it.ingredients_known ? "" : "Не указан, совместимость не проверена"],
+    ["Заметка", it.notes],
+  ];
+  const paused = it.status === "using" && !it.in_active_routine;
+  return {
+    key: `shelf-${it.id}`,
+    item: it,
+    title: it.name,
+    sub: [slotLabel(it.category), renderVariantLine(it)].filter(Boolean).join(", "),
+    price: paused ? '<span class="muted">Не в плане</span>' : "",
+    body: `
+      ${renderFacts(facts)}
+      <div class="item-actions">
+        ${it.status !== "using"
+          ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="using" data-id="${it.id}">Снова использую</button>`
+          : `<button type="button" class="btn-ghost btn-sm" data-shelf-toggle-active="${it.in_active_routine ? "0" : "1"}" data-id="${it.id}">${it.in_active_routine ? "Убрать из плана" : "Вернуть в план"}</button>`}
+        ${it.status !== "finished" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="finished" data-id="${it.id}">Закончилось</button>` : ""}
+        ${it.status !== "disliked" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="disliked" data-id="${it.id}">Не подошло</button>` : ""}
+        <button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">Изменить</button>
+        ${it.status === "using" ? "" : renderStoreLinkHtml(it, "btn-ghost btn-sm")}
+        <button type="button" class="btn-ghost btn-sm danger-text" data-shelf-delete="${it.id}">Удалить</button>
+      </div>`,
+  };
+}
+
+function bindShelfActions(host) {
   host.querySelectorAll("[data-shelf-status]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const status = btn.dataset.shelfStatus;
@@ -1492,6 +1582,8 @@ async function loadCatalogPage(append = false) {
     params.set("category", cq.catValue.slice("cat:".length));
   }
   if (document.getElementById("cat-direct-only").checked) params.set("direct_only", "true");
+  const storeFilter = document.getElementById("cat-store-filter").value;
+  if (storeFilter) params.set("store", storeFilter);
   if (cq.brand) params.set("brand", cq.brand);
   if (cq.maxPrice !== "" && Number(cq.maxPrice) >= 0) {
     params.set("max_price_display", String(Number(cq.maxPrice)));
@@ -2166,6 +2258,8 @@ async function switchAccountProfileMode(mode) {
 function renderProfileView() {
   renderIdentityUI();
   renderAccountCard();
+  renderStoreChips(document.getElementById("profile-stores"), state.profile?.stores, saveStores);
+  document.getElementById("profile-stores").closest(".plan-section").classList.toggle("hidden", !state.profile);
   const host = document.getElementById("profile-summary-body");
   if (!state.profile) {
     host.innerHTML = '<p class="muted">Анкета ещё не заполнена.</p>';
@@ -2283,22 +2377,153 @@ async function saveCroppedAvatar() {
   }
 }
 
-async function saveProfileName() {
-  const input = document.getElementById("profile-name-input");
-  const name = (input?.value || "").trim().slice(0, 60);
+async function saveProfileIdentity(event) {
+  event.preventDefault();
   try {
     const res = await api("/api/workspace/identity", {
       method: "PUT",
-      body: JSON.stringify({ display_name: name }),
+      body: JSON.stringify({
+        display_name: document.getElementById("profile-name-input").value.trim(),
+        bio: document.getElementById("profile-bio-input").value.trim(),
+      }),
     });
     state.displayName = res.display_name || "";
+    state.bio = res.bio || "";
     if (state.profile) state.profile.display_name = state.displayName;
     renderIdentityUI();
     renderChatView();
-    document.getElementById("profile-save-name-btn").classList.add("hidden");
-    showToast(state.displayName ? `Имя сохранено: ${state.displayName}` : "Имя очищено");
+    toggleProfileEditor(false);
+    showToast("Профиль сохранён");
   } catch (err) {
     showToast(err.message);
+  }
+}
+
+async function saveStores(stores) {
+  try {
+    const hadPlan = Boolean(state.routine);
+    const ws = await api("/api/workspace/stores", { method: "PUT", body: JSON.stringify({ stores }) });
+    applyWorkspaceState(ws);
+    renderAll();
+    showToast(hadPlan ? "План собран заново из выбранных магазинов" : "Магазины сохранены");
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+/* ==================== SHARING ==================== */
+const shareUrl = () => `${window.location.origin}/u/${state.share.token}`;
+const isLocalSite = () => ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+function shareSettings() {
+  return Object.fromEntries([...document.querySelectorAll("[data-share]")].map((el) => [el.dataset.share, el.checked]));
+}
+
+function openShareModal() {
+  const saved = state.share?.settings;
+  if (saved) document.querySelectorAll("[data-share]").forEach((el) => { el.checked = Boolean(saved[el.dataset.share]); });
+  renderShareLink();
+  openModal("share-modal");
+}
+
+function renderShareLink() {
+  const box = document.getElementById("share-link-box");
+  if (!state.share) {
+    box.innerHTML = '<div><button type="button" id="share-create-btn" class="btn-primary">Создать ссылку</button></div>';
+    box.querySelector("button").addEventListener("click", saveShare);
+    return;
+  }
+  box.innerHTML = `
+    <div class="inline-form">
+      <input type="text" id="share-link" readonly value="${escapeHtml(shareUrl())}" aria-label="Ссылка на профиль">
+      <button type="button" id="share-copy-btn" class="btn-primary">Скопировать</button>
+    </div>
+    ${isLocalSite() ? '<p class="helper-note">Сайт сейчас запущен только на этом компьютере, поэтому на других устройствах ссылка не откроется. Друзьям отправьте картинку.</p>' : ""}
+    <div><button type="button" id="share-off-btn" class="btn-link danger-text">Отключить ссылку</button></div>`;
+  box.querySelector("#share-copy-btn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl());
+      showToast("Ссылка скопирована");
+    } catch {
+      box.querySelector("#share-link").select();
+      showToast("Нажмите Ctrl+C, чтобы скопировать");
+    }
+  });
+  box.querySelector("#share-off-btn").addEventListener("click", async () => {
+    try {
+      await api("/api/workspace/share", { method: "DELETE" });
+      state.share = null;
+      renderShareLink();
+      showToast("Ссылка отключена и больше не открывается");
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+}
+
+async function saveShare() {
+  try {
+    state.share = await api("/api/workspace/share", { method: "PUT", body: JSON.stringify(shareSettings()) });
+    renderShareLink();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function saveSharePicture() {
+  const shown = shareSettings();
+  const owned = shown.show_shelf ? state.shelf.filter((it) => it.status === "using") : [];
+  const toBuy = shown.show_plan ? (state.routine?.steps || []).filter((s) => s.status === "recommended") : [];
+  const items = [...owned, ...toBuy.map((s) => ({ ...s, category: s.slot }))].map((it) => ({ ...it, tag: tagLabel(it.category) }));
+  if (!items.length) return showToast("Полка пока пустая, показывать нечего");
+  const btn = document.getElementById("share-picture-btn");
+  btn.disabled = true;
+  try {
+    const blob = await drawShelfPicture({
+      title: state.displayName ? `Полка: ${state.displayName}` : "Моя полка",
+      subtitle: state.bio,
+      zones: groupByZone(items),
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "myselfcare-polka.png";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    showToast("Картинка сохранена в загрузки");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* The page a friend sees: /u/<token>. Read-only, no navigation and no workspace of its own. */
+async function showSharedProfile(token) {
+  document.body.classList.add("shared-page");
+  document.querySelectorAll(".view").forEach((el) => el.classList.add("hidden"));
+  const host = document.getElementById("view-shared");
+  host.classList.remove("hidden");
+  document.getElementById("brand-home").addEventListener("click", () => { window.location.href = "/"; });
+  try {
+    const shared = await api(`/api/shared/${encodeURIComponent(token)}`);
+    const stand = (items) => renderCabinet(groupByZone(items.map((it) => ({ ...it, tag: tagLabel(it.category), href: it.product_url }))));
+    const about = shared.about && [
+      lookupMetaLabel("skin_types", shared.about.skin_type, ""),
+      lookupMetaLabel("hair_types", shared.about.hair_type, ""),
+    ].filter(Boolean);
+    document.title = `${shared.display_name || "Полка"}. MyselfCare`;
+    host.innerHTML = `
+      <header class="profile-hero">
+        <div class="avatar avatar-lg" aria-hidden="true">${renderAvatarInner(shared.avatar_data_url, shared.display_name)}</div>
+        <div class="profile-who">
+          <h1>${escapeHtml(shared.display_name || "Полка по ссылке")}</h1>
+          ${shared.bio ? `<p class="lead">${escapeHtml(shared.bio)}</p>` : ""}
+          ${about?.length ? `<p class="muted">Кожа и волосы: ${escapeHtml(about.join(", ").toLowerCase())}</p>` : ""}
+        </div>
+        <a class="btn-primary" href="/">Собрать свою полку</a>
+      </header>
+      ${shared.shelf?.length ? `<section class="plan-section"><h2>На полке</h2>${stand(shared.shelf)}</section>` : ""}
+      ${shared.plan?.length ? `<section class="plan-section"><h2>В планах купить</h2>${stand(shared.plan)}</section>` : ""}
+      ${!shared.shelf?.length && !shared.plan?.length ? '<p class="lead plan-section">Здесь пока пусто.</p>' : ""}`;
+  } catch (err) {
+    host.innerHTML = `<h1>Профиль не открывается</h1><p class="lead section-note">${escapeHtml(err.message)}</p><p class="section-note"><a class="btn-primary" href="/">На главную</a></p>`;
   }
 }
 
@@ -2405,6 +2630,10 @@ function populateCategorySelects() {
       .join("");
   document.getElementById("manual-category-select").innerHTML = optionsHtml;
   document.getElementById("edit-shelf-category").innerHTML = optionsHtml;
+
+  document.getElementById("cat-store-filter").innerHTML =
+    '<option value="">Все магазины</option>' +
+    state.metadata.stores.map((store) => `<option value="${store.id}">${escapeHtml(store.label)}</option>`).join("");
 
   const domSel = document.getElementById("add-catalog-domain-filter");
   const domGroup = state.metadata.domains
@@ -2585,6 +2814,7 @@ function bindEvents() {
     }
   });
   document.getElementById("cat-direct-only").addEventListener("change", () => loadCatalogPage(false));
+  document.getElementById("cat-store-filter").addEventListener("change", () => loadCatalogPage(false));
   document.getElementById("add-catalog-domain-filter").addEventListener("change", () => loadCatalogPage(false));
   document.getElementById("cat-brand-filter").addEventListener("change", () => loadCatalogPage(false));
   document.getElementById("cat-price-filter").addEventListener("input", scheduleCatalogReload);
@@ -2593,6 +2823,7 @@ function bindEvents() {
   document.getElementById("cat-reset-filters-btn").addEventListener("click", () => {
     document.getElementById("add-search-input").value = "";
     document.getElementById("cat-direct-only").checked = false;
+    document.getElementById("cat-store-filter").value = "";
     document.getElementById("add-catalog-domain-filter").value = "";
     document.getElementById("cat-brand-filter").value = "";
     document.getElementById("cat-price-filter").value = "";
@@ -2603,17 +2834,12 @@ function bindEvents() {
   document.getElementById("manual-save-btn").addEventListener("click", saveManualShelfItem);
 
   // Profile Identity & Avatar Cropper bindings
-  const nameSaveBtn = document.getElementById("profile-save-name-btn");
-  nameSaveBtn.addEventListener("click", saveProfileName);
-  document.getElementById("profile-name-input").addEventListener("input", (e) => {
-    nameSaveBtn.classList.toggle("hidden", e.target.value.trim() === state.displayName);
-  });
-  document.getElementById("profile-name-input")?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      saveProfileName();
-    }
-  });
+  document.getElementById("profile-editor").addEventListener("submit", saveProfileIdentity);
+  document.getElementById("profile-edit-btn").addEventListener("click", () => toggleProfileEditor(true));
+  document.getElementById("profile-share-btn").addEventListener("click", openShareModal);
+  document.getElementById("share-picture-btn").addEventListener("click", saveSharePicture);
+  document.querySelectorAll("[data-share]").forEach((el) => el.addEventListener("change", () => { if (state.share) saveShare(); }));
+  phoneWidth.addEventListener("change", () => { renderRoutineView(); renderShelfView(); });
   document.getElementById("avatar-upload-btn")?.addEventListener("click", () => {
     const fileInput = document.getElementById("avatar-file-input");
     fileInput.value = "";

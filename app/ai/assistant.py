@@ -28,6 +28,14 @@ from app.models import (
 INTENSITY_RANK = {"light": 1, "moderate": 2, "strong": 3}
 
 SLOT_TEXT_ALIASES: dict[str, list[str]] = {
+    # Teeth and nails go first: "зубная щётка" must not match the body brush.
+    "toothpaste": ["зубная паст", "зубную паст", "зубной паст", "toothpaste"],
+    "toothbrush": ["зубная щ", "зубную щ", "зубной щ", "toothbrush"],
+    "dental_floss": ["зубная нит", "зубную нит", "флосс", "floss"],
+    "mouthwash": ["ополаскивател", "mouthwash"],
+    "nail_polish_remover": ["снятия лака", "снять лак", "polish remover"],
+    "nail_polish": ["лак для ногт", "nail polish"],
+    "nail_care": ["ногт", "ногот", "кутикул", "cuticle"],
     "makeup_remover": ["снятие макияжа", "демакияж", "мицелляр", "гидрофильн", "бальзам для снятия", "makeup remover"],
     "cleanser": ["умывал", "очищен", "пенк", "гель для лица", "cleanser"],
     "moisturizer": ["крем для лица", "увлажняющ", "moisturizer", "крем"],
@@ -164,8 +172,12 @@ def _extract_profile_patch_from_text(
         "fragrance": ("парфюм", "аромат", "духи", "туалетн"),
         "makeup": ("макияж", "тушь", "помад", "тональн", "bb крем", "бб крем"),
     }
+    # "Ногти" contain "ног" and "зубная щётка" contains "щётк", so these are read separately.
+    domain_triggers["oral"] = ("зуб", "полости рта", "ополаскивател", "дёсн", "десн", "флосс")
+    domain_triggers["nails"] = ("ногт", "ногот", "кутикул", "маникюр")
+    plain = re.sub(r"зубн\w+ щ[её]тк\w*|ногт\w*|ногот\w*", " ", lower)
     for dom, keys in domain_triggers.items():
-        if any(k in lower for k in keys):
+        if any(k in (lower if dom in ("oral", "nails") else plain) for k in keys):
             if dom not in detected_domains:
                 detected_domains.append(dom)
             signals += 1

@@ -14,7 +14,7 @@ from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from typing import Any, Optional
 
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -54,6 +54,10 @@ from app.currency import (
     price_source_label,
 )
 from app.models import (
+    STORE_NAMES,
+    ShareSettings,
+    StoreId,
+    StoresUpdate,
     AccountProfileModeUpdate,
     ChatApplyRequest,
     ChatRequest,
@@ -77,7 +81,7 @@ from app.storage import LocalStore, get_store
 
 
 app = FastAPI(
-    title="iCare",
+    title="MyselfCare",
     description="Персональный помощник по уходу и косметике в рамках бюджета.",
     version="0.5.0",
 )
@@ -386,7 +390,10 @@ def metadata() -> dict:
             {"id": "grooming", "label": "Бритьё и борода", "hint": "Средства для и после бритья, уход за бородой"},
             {"id": "fragrance", "label": "Парфюмерия", "hint": "По желанию — не обязательный шаг ухода"},
             {"id": "makeup", "label": "Декоративная косметика", "hint": "По желанию — тон, тушь, губы"},
+            {"id": "oral", "label": "Зубы", "hint": "Щётка, паста, нить и ополаскиватель"},
+            {"id": "nails", "label": "Ногти", "hint": "Уход за ногтями и кутикулой, лак"},
         ],
+        "stores": [{"id": key, "label": label} for key, label in STORE_NAMES.items()],
         "slots": SLOT_METADATA,
         "domain_labels": DOMAIN_LABELS_RU,
         "genders": [
@@ -514,6 +521,18 @@ def metadata() -> dict:
             {"id": "foot_care", "label": "Уход за ногами и пятками"},
             {"id": "barrier_repair", "label": "Защита от сухости и ветра"},
         ],
+        "oral_goals": [
+            {"id": "whitening", "label": "Белизна"},
+            {"id": "tooth_sensitivity", "label": "Чувствительные зубы"},
+            {"id": "enamel_care", "label": "Укрепление эмали"},
+            {"id": "gum_care", "label": "Здоровье дёсен"},
+            {"id": "fresh_breath", "label": "Свежее дыхание"},
+        ],
+        "nails_goals": [
+            {"id": "nail_strength", "label": "Укрепление ногтей"},
+            {"id": "cuticle_care", "label": "Уход за кутикулой"},
+            {"id": "nail_color", "label": "Цветной лак"},
+        ],
         "fragrance_families": [
             {"id": "fresh", "label": "Свежие"},
             {"id": "citrus", "label": "Цитрусовые"},
@@ -605,6 +624,7 @@ def list_catalog(
     max_price_display: Optional[float] = Query(default=None, ge=0.0),
     q: Optional[str] = Query(default=None),
     direct_only: bool = Query(default=False),
+    store: Optional[StoreId] = Query(default=None),
     sort: Optional[str] = Query(default="default"),
     offset: int = Query(default=0, ge=0),
     limit: Optional[int] = Query(default=None, ge=1, le=200),
@@ -623,6 +643,7 @@ def list_catalog(
         min_price=min_price,
         max_price=effective_max_usd,
         query=q,
+        stores={STORE_NAMES[store]} if store else None,
     )
     if direct_only:
         items = [p for p in items if p.link_type == "direct_product" and p.product_url]
@@ -794,6 +815,7 @@ def _build_workspace_payload(
     state["fx_disclosure"] = FX_DISCLOSURE_RU
     state["demo_kzt_per_usd"] = DEMO_KZT_PER_USD
     state["account"] = account or store.get_user_by_workspace(ws_id)
+    state["share"] = store.get_share(ws_id)
     return state
 
 
@@ -820,12 +842,97 @@ def update_identity(
         display_name=payload.display_name,
         avatar_data_url=payload.avatar_data_url,
         remove_avatar=payload.remove_avatar,
+        bio=payload.bio,
     )
     return {
         "workspace_id": ws_id,
         "display_name": ident["display_name"],
         "avatar_data_url": ident["avatar_data_url"],
+        "bio": ident["bio"],
     }
+
+
+@app.put("/api/workspace/stores")
+def update_stores(
+    payload: StoresUpdate,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    """Save preferred stores and rebuild the current plan from them."""
+    store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    stores = list(dict.fromkeys(payload.stores))
+    if len(stores) == len(STORE_NAMES):
+        stores = []  # every store is the same as no restriction
+    saved = store.set_stores(ws_id, stores)
+    state = store.get_workspace_state(ws_id)
+    if saved and state["routine"]:
+        profile = _enrich_profile_with_workspace(UserProfile(**saved), store, ws_id, merge_shelf=True)
+        routine = _get_agent().build_routine(profile)
+        store.save_routine(ws_id, routine.model_dump())
+    return _build_workspace_payload(store, ws_id, account=user)
+
+
+# --- Public profile link ---
+
+@app.put("/api/workspace/share")
+def save_share(
+    payload: ShareSettings,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    return store.save_share(ws_id, payload.model_dump())
+
+
+@app.delete("/api/workspace/share")
+def delete_share(
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    store.delete_share(ws_id)
+    return {"deleted": True}
+
+
+SHARED_ITEM_FIELDS = (
+    "name", "domain", "category", "size_ml", "variant_label", "image_url", "store_name", "product_url", "link_type",
+)
+
+
+def _shared_item(item: dict[str, Any], category: str) -> dict[str, Any]:
+    """Copy only harmless product fields: no notes, dates, prices paid or internal ids."""
+    return {**{key: item.get(key) for key in SHARED_ITEM_FIELDS}, "category": category}
+
+
+@app.get("/api/shared/{token}")
+def read_shared_profile(token: str, response: Response) -> dict:
+    store = _get_store()
+    share = store.find_share(token)
+    if not share:
+        raise HTTPException(status_code=404, detail="Ссылка не работает: владелец её отключил или адрес неполный.")
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex"
+    state = _build_workspace_payload(store, share["workspace_id"])
+    shown = ShareSettings(**share["settings"])
+    profile = state["profile"] or {}
+    public: dict[str, Any] = {
+        "display_name": state["display_name"],
+        "avatar_data_url": state["avatar_data_url"],
+        "bio": state["bio"],
+        "shelf": None,
+        "plan": None,
+        "about": None,
+    }
+    if shown.show_shelf:
+        public["shelf"] = [_shared_item(it, it["category"]) for it in state["shelf"] if it["status"] == "using"]
+    if shown.show_plan and state["routine"]:
+        public["plan"] = [_shared_item(st, st["slot"]) for st in state["routine"]["steps"] if st["status"] == "recommended"]
+    if shown.show_about:
+        public["about"] = {"skin_type": profile.get("skin_type"), "hair_type": profile.get("hair_type")}
+    return public
 
 
 @app.put("/api/workspace/currency")
@@ -1539,5 +1646,6 @@ if FRONTEND_DIR.exists():
     app.mount("/static", RevalidatedStaticFiles(directory=str(FRONTEND_DIR)), name="static")
 
     @app.get("/", include_in_schema=False)
-    def serve_index() -> FileResponse:
+    @app.get("/u/{token}", include_in_schema=False)
+    def serve_index(token: str = "") -> FileResponse:
         return FileResponse(str(FRONTEND_DIR / "index.html"), headers={"Cache-Control": "no-cache"})

@@ -130,3 +130,12 @@ This log records key technical decisions made during the development of **Routin
 ## Local product photos
 
 Catalog records require a local photo and source. Two legacy bath accessories use explicitly labelled examples because exact photos could not be confirmed. Manual shelf items and questionnaire categories retain their drawings.
+
+## 2026-12-20 · MyselfCare, the shelf cabinet, stores and sharing
+
+- Rename the product to MyselfCare. MyCare was the first choice, but a U.S. registration for MYCARE APP exists (Reg. 7766392, MedCare Link LLC). A web search found no brand or app called MyselfCare. This was a search, not a legal trademark check.
+- Show products on a drawn wooden cabinet divided into nine care zones. Teeth and nails became separate domains with their own questions and slots. Toothbrush and toothpaste count as essentials when the teeth zone is selected.
+- Let the user pick stores. An empty list means any store. The plan never falls back to another store; a step without a match is named instead, separately from the budget warning.
+- Share a profile through a random, revocable token on a read-only page. Budget, login, notes and ingredient restrictions are never returned. Questionnaire answers are hidden until the user turns them on.
+- Add 50 listings with prices read from kaspi.kz and goldapple.kz listing pages. Gold Apple started a device check while we were reading, so we stopped. Its nail polish, remover and deodorants are therefore missing.
+- Remove 19 photos: 18 carried another store's watermark, two of them also showed the wrong product, and one more did not match its listing. This replaces the earlier rule that every record needs a local photo. Records without one use a drawing.
