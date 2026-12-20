@@ -315,7 +315,7 @@ def test_chat_percentage_reduction_and_ollama_provider_path(tmp_path: Path):
     client = _make_client_with_tmp_db(tmp_path)
     headers = {"X-Workspace-Id": "ws-ollama-mock"}
 
-    client.post(
+    original = client.post(
         "/api/routine/generate",
         headers=headers,
         json={"domains": ["skincare", "haircare"], "budget_usd": 80.0, "currency": "KZT", "ai_mode": "local"},
@@ -358,9 +358,12 @@ def test_chat_percentage_reduction_and_ollama_provider_path(tmp_path: Path):
         assert res["llm_provider"] == "ollama"
         assert res["llm_model"] == "qwen2.5:3b"
         assert msg["proposal"] is not None
-        # Ensure 25% was NOT misparsed as 25 KZT ($5)!
+        # The discount applies to actual spend, which varies as the catalog grows.
+        original.raise_for_status()
+        spend = original.json()["total_new_spend_usd"]
+        assert spend > 0
         budget_action = next(a for a in msg["proposal"]["actions"] if a["action_type"] == "update_budget")
-        assert budget_action["new_budget_usd"] >= 20.0
+        assert budget_action["new_budget_usd"] == round(spend * 0.75, 1)
 
 
 def test_stream_local_final_pair(tmp_path):

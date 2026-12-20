@@ -32,9 +32,16 @@ def test_empty_questionnaire_never_gets_medicated_products(budget):
 
 
 def test_essentials_are_covered_before_extras():
-    slots = {step.slot for step in build(15_000).steps}
-    assert ESSENTIAL_SLOTS <= slots
-    assert not {"deodorant", "lip_balm", "hand_cream"} & slots
+    routine = build(15_000)
+    assert ESSENTIAL_SLOTS <= {step.slot for step in routine.steps}
+    assert routine.total_new_spend_usd <= 30
+    # At the minimum cost of the essentials, no extra can displace a core step.
+    catalog = get_catalog().products
+    minimum = sum(min(round(p.price_usd * 500) for p in catalog if p.category == slot
+                      and not needs_stated_concern(p, set())) for slot in ESSENTIAL_SLOTS)
+    tight = build(minimum)
+    assert {step.slot for step in tight.steps} == ESSENTIAL_SLOTS
+    assert tight.total_new_spend_usd <= minimum / 500
 
 
 @pytest.mark.parametrize("budget", [2_000, 4_000, 5_000, 7_000, 10_000])

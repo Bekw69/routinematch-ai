@@ -9,7 +9,7 @@
 
 ## Основные возможности
 
-1. **Личные аккаунты, пошаговая анкета, выбор профиля и 7 категорий (`data/products.json` — 202 позиции, 26 подкатегорий)**
+1. **Личные аккаунты, пошаговая анкета, выбор профиля и 7 категорий (`data/products.json` — 229 позиций, 26 подкатегорий)**
    - **Регистрация и вход (`app/auth.py`, `app/storage.py`)**: личный кабинет с хэшированием паролей (`PBKDF2-HMAC-SHA256`), сессионными токенами, выходом и выбором варианта профиля при регистрации (**Мужской**, **Женский**, **Индивидуальный** — универсальные средства всегда доступны, а режим можно сменить в «Профиле»).
    - **Лицо** (включая снятие макияжа), **Волосы и кожа головы** (включая термозащиту и укладку), **Тело** (включая мочалки и щётки для душа `bath_tools`), **Руки, губы и ноги**, **Бритьё и борода**, а также необязательные категории **Парфюмерия** и **Декоративная косметика**.
    - **Гендер** (`Не указывать` по умолчанию) и отдельные вопросы про бритьё, бороду, ароматы и использование макияжа учитываются мягко вместе с задачами — универсальные (`unisex`) средства никогда не исключаются автоматически.
@@ -119,7 +119,7 @@ routinematch-ai/
 ├── REFLECTION.md        # Agentic development reflection (WIP for v1.0)
 ├── agent-logs/          # Key coding-agent session logs
 ├── data/
-│   ├── products.json          # Curated catalog of 202 products across 7 domains & 26 categories
+│   ├── products.json          # Curated catalog of 229 products across 7 domains & 26 categories
 │   └── ingredient_rules.json  # Ingredient conflict, synergy & avoidance knowledge graph
 ├── app/
 │   ├── config.py        # Environment-variable settings (cloud LLM + auto-detected local Ollama)

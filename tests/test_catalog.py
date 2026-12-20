@@ -9,7 +9,7 @@ from app.models import OwnedProductInput
 
 def test_catalog_loaded_across_all_seven_domains():
     catalog = get_catalog()
-    assert len(catalog.products) >= 130
+    assert len(catalog.products) >= 229
     ids = [p.id for p in catalog.products]
     assert len(ids) == len(set(ids)), "Duplicate product IDs found"
 
@@ -63,7 +63,7 @@ def test_catalog_loaded_across_all_seven_domains():
         data = image.read_bytes()
         assert image.stem == product.id
         assert data.startswith((b"\xff\xd8\xff", b"\x89PNG", b"RIFF")), product.id
-    assert direct_links >= 35
+    assert direct_links >= 140
 
 
 def test_dior_sauvage_is_fragrance_never_serum():

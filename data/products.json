@@ -7682,5 +7682,792 @@
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/maybelline-new-york-pomada-dlja-gub-super-stay-vinyl-ink-stoikaja-zhidkaja-s-vinilovym-gljantsevym-bleskom-ottenok-115-peppy-115630610/",
     "link_type": "direct_product"
+  },
+  {
+    "id": "hl-lip-07",
+    "name": "Nivea Вишнёвое сияние бальзам для губ",
+    "brand": "Nivea",
+    "domain": "hands_lips",
+    "category": "lip_balm",
+    "variant_label": "4,8 г · с оттенком",
+    "gender_focus": "unisex",
+    "price_usd": 2.6,
+    "size_ml": 5,
+    "estimated_days_supply": 70,
+    "rating": 4.9,
+    "usage_time": "В течение дня",
+    "target_goals": [
+      "lip_hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Оттеночный бальзам в стике для ухода за губами в течение дня.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-vishnevoe-sijanie-4-8-g-115011405/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hl-lip-07.jpg",
+    "image_source": "https://kaspi.kz/shop/p/nivea-bal-zam-vishnevoe-sijanie-4-8-g-115011405/"
+  },
+  {
+    "id": "hl-lip-08",
+    "name": "Nivea Клубничное сияние бальзам для губ",
+    "brand": "Nivea",
+    "domain": "hands_lips",
+    "category": "lip_balm",
+    "variant_label": "4,8 г · с оттенком",
+    "gender_focus": "unisex",
+    "price_usd": 2.9,
+    "size_ml": 5,
+    "estimated_days_supply": 70,
+    "rating": 4.9,
+    "usage_time": "В течение дня",
+    "target_goals": [
+      "lip_hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Оттеночный бальзам в стике для ухода за губами в течение дня.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-klubnichnoe-sijanie-4-8-g-24601804/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hl-lip-08.jpg",
+    "image_source": "https://kaspi.kz/shop/p/nivea-bal-zam-klubnichnoe-sijanie-4-8-g-24601804/"
+  },
+  {
+    "id": "hl-lip-09",
+    "name": "Nivea Watermelon Shine бальзам для губ",
+    "brand": "Nivea",
+    "domain": "hands_lips",
+    "category": "lip_balm",
+    "variant_label": "4,8 г · с оттенком",
+    "gender_focus": "unisex",
+    "price_usd": 2.6,
+    "size_ml": 5,
+    "estimated_days_supply": 70,
+    "rating": 4.9,
+    "usage_time": "В течение дня",
+    "target_goals": [
+      "lip_hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Оттеночный бальзам в стике для ухода за губами в течение дня.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-watermelon-shine-4-8-g-143939989/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hl-lip-09.jpg",
+    "image_source": "https://kaspi.kz/shop/p/nivea-bal-zam-watermelon-shine-4-8-g-143939989/"
+  },
+  {
+    "id": "hl-lip-10",
+    "name": "Nivea Blackberry Shine бальзам для губ",
+    "brand": "Nivea",
+    "domain": "hands_lips",
+    "category": "lip_balm",
+    "variant_label": "4,8 г · с оттенком",
+    "gender_focus": "unisex",
+    "price_usd": 3.2,
+    "size_ml": 5,
+    "estimated_days_supply": 70,
+    "rating": 4.9,
+    "usage_time": "В течение дня",
+    "target_goals": [
+      "lip_hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Оттеночный бальзам в стике для ухода за губами в течение дня.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-blackberry-shine-4-8-g-129973881/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hl-lip-10.jpg",
+    "image_source": "https://kaspi.kz/shop/p/nivea-bal-zam-blackberry-shine-4-8-g-129973881/"
+  },
+  {
+    "id": "bd-trt-04",
+    "name": "Organic Shop Кенийский манго скраб для тела",
+    "brand": "Organic Shop",
+    "domain": "bodycare",
+    "category": "body_treatment",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "price_usd": 3.0,
+    "size_ml": 250,
+    "estimated_days_supply": 60,
+    "rating": 4.9,
+    "usage_time": "1–2 раза в неделю в душе",
+    "target_goals": [
+      "rough_texture"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Смываемый скраб для тела с ароматом манго.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/organic-shop-skrab-skrab-dlja-tela-keniiskii-mango-dlja-tela-250-ml-144733584/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/bd-trt-04.jpg",
+    "image_source": "https://kaspi.kz/shop/p/organic-shop-skrab-skrab-dlja-tela-keniiskii-mango-dlja-tela-250-ml-144733584/"
+  },
+  {
+    "id": "bd-trt-05",
+    "name": "Organic Shop Tropical Mango скраб для тела и ног",
+    "brand": "Organic Shop",
+    "domain": "bodycare",
+    "category": "body_treatment",
+    "variant_label": "200 мл",
+    "gender_focus": "unisex",
+    "price_usd": 3.6,
+    "size_ml": 200,
+    "estimated_days_supply": 48,
+    "rating": 4.8,
+    "usage_time": "1–2 раза в неделю в душе",
+    "target_goals": [
+      "rough_texture"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Скраб в мягкой упаковке для ухода за кожей тела и ног.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/organic-shop-skrab-tropical-mango-dlja-nog-dlja-tela-200-ml-122050368/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/bd-trt-05.jpg",
+    "image_source": "https://kaspi.kz/shop/p/organic-shop-skrab-tropical-mango-dlja-nog-dlja-tela-200-ml-122050368/"
+  },
+  {
+    "id": "bd-trt-06",
+    "name": "Dove Crushed Macadamia & Rice Milk скраб для тела",
+    "brand": "Dove",
+    "domain": "bodycare",
+    "category": "body_treatment",
+    "variant_label": "298 мл",
+    "gender_focus": "unisex",
+    "price_usd": 8.0,
+    "size_ml": 298,
+    "estimated_days_supply": 72,
+    "rating": 4.9,
+    "usage_time": "1–2 раза в неделю в душе",
+    "target_goals": [
+      "rough_texture"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Кремовый скраб для душа с макадамией и рисовым молоком.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/dove-skrab-crushed-macadamia-rice-milk-dlja-tela-298-ml-105803475/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/bd-trt-06.jpg",
+    "image_source": "https://kaspi.kz/shop/p/dove-skrab-crushed-macadamia-rice-milk-dlja-tela-298-ml-105803475/"
+  },
+  {
+    "id": "hl-hnd-08",
+    "name": "Бархатные ручки Увлажняющий крем для рук",
+    "brand": "Бархатные ручки",
+    "domain": "hands_lips",
+    "category": "hand_cream",
+    "variant_label": "80 мл",
+    "gender_focus": "unisex",
+    "price_usd": 1.1,
+    "size_ml": 80,
+    "estimated_days_supply": 64,
+    "rating": 4.9,
+    "usage_time": "После мытья рук",
+    "target_goals": [
+      "hand_hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "olive_oil",
+      "hyaluronic_acid"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Крем для рук с маслом оливы и гиалуроновой кислотой.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/barhatnye-ruchki-krem-dlja-ruk-s-maslom-olivy-i-gialuronom-uvlazhnjajuschii-80-ml-101107583/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hl-hnd-08.jpg",
+    "image_source": "https://kaspi.kz/shop/p/barhatnye-ruchki-krem-dlja-ruk-s-maslom-olivy-i-gialuronom-uvlazhnjajuschii-80-ml-101107583/"
+  },
+  {
+    "id": "sk-rmv-07",
+    "name": "Bioderma Sébium H2O мицеллярная вода",
+    "brand": "Bioderma",
+    "domain": "skincare",
+    "category": "makeup_remover",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "price_usd": 9.0,
+    "size_ml": 250,
+    "estimated_days_supply": 62,
+    "rating": 5.0,
+    "usage_time": "Вечером перед умыванием",
+    "target_goals": [
+      "makeup_removal"
+    ],
+    "key_ingredients": [
+      "micelles"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Мицеллярная вода для очищения жирной и комбинированной кожи.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/bioderma-sebium-h2o-250-ml-mitselljarnaja-voda-21900307/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/sk-rmv-07.jpg",
+    "image_source": "https://kaspi.kz/shop/p/bioderma-sebium-h2o-250-ml-mitselljarnaja-voda-21900307/",
+    "suitable_skin_types": [
+      "oily",
+      "combination"
+    ]
+  },
+  {
+    "id": "hr-sty-05",
+    "name": "Taft Объём мусс-пенка для тонких волос",
+    "brand": "Taft",
+    "domain": "haircare",
+    "category": "hair_styling",
+    "variant_label": "150 мл · сверхсильная фиксация",
+    "gender_focus": "unisex",
+    "price_usd": 5.6,
+    "size_ml": 150,
+    "estimated_days_supply": 72,
+    "rating": 4.8,
+    "usage_time": "Перед укладкой",
+    "target_goals": [
+      "hair_styling",
+      "volume"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "alcohol_sensitive"
+    ],
+    "description": "Мусс для объёма тонких волос. Наносится перед укладкой.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/taft-ob-em-dlja-tonkih-volos-muss-penka-sverhsil-naja-fiksatsija-150-ml-151572892/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hr-sty-05.jpg",
+    "image_source": "https://kaspi.kz/shop/p/taft-ob-em-dlja-tonkih-volos-muss-penka-sverhsil-naja-fiksatsija-150-ml-151572892/"
+  },
+  {
+    "id": "hr-sty-06",
+    "name": "Schwarzkopf got2b Подъём от корней пудра",
+    "brand": "Schwarzkopf",
+    "domain": "haircare",
+    "category": "hair_styling",
+    "variant_label": "10 г · средняя фиксация",
+    "gender_focus": "unisex",
+    "price_usd": 4.9,
+    "size_ml": 10,
+    "estimated_days_supply": 30,
+    "rating": 5.0,
+    "usage_time": "На сухие волосы",
+    "target_goals": [
+      "hair_styling",
+      "volume"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "alcohol_sensitive"
+    ],
+    "description": "Пудра для прикорневого объёма на сухих волосах.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/schwarzkopf-got2b-pod-em-ot-kornei-pudra-srednjaja-fiksatsija-10-g-102789811/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hr-sty-06.jpg",
+    "image_source": "https://kaspi.kz/shop/p/schwarzkopf-got2b-pod-em-ot-kornei-pudra-srednjaja-fiksatsija-10-g-102789811/"
+  },
+  {
+    "id": "bd-tl-09",
+    "name": "Hogar варежка для пилинга тела",
+    "brand": "Hogar",
+    "domain": "bodycare",
+    "category": "bath_tools",
+    "variant_label": "1 шт · леопардовая",
+    "gender_focus": "unisex",
+    "price_usd": 2.2,
+    "size_ml": 1,
+    "estimated_days_supply": 180,
+    "rating": 5.0,
+    "usage_time": "По необходимости в душе",
+    "target_goals": [
+      "bath_accessories"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Варежка для механического отшелушивания кожи тела.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/hogar-varezhka-dlja-pilinga-tela-bannaja-rukavitsa-skrabirujuschaja-mochalka-dlja-dusha-leopardovaja-1-sht-166504744/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/bd-tl-09.jpg",
+    "image_source": "https://kaspi.kz/shop/p/hogar-varezhka-dlja-pilinga-tela-bannaja-rukavitsa-skrabirujuschaja-mochalka-dlja-dusha-leopardovaja-1-sht-166504744/",
+    "suitable_body_types": [
+      "normal",
+      "rough_bumpy"
+    ]
+  },
+  {
+    "id": "hr-shp-16",
+    "name": "L'Oréal Elseve Гиалурон Наполнитель шампунь",
+    "brand": "L'Oréal",
+    "domain": "haircare",
+    "category": "shampoo",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "price_usd": 3.7,
+    "size_ml": 250,
+    "estimated_days_supply": 56,
+    "rating": 4.9,
+    "usage_time": "2-3x/week",
+    "target_goals": [
+      "hydration",
+      "volume"
+    ],
+    "key_ingredients": [
+      "sulfates",
+      "hyaluronic_acid"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "sulfate_sensitive"
+    ],
+    "description": "Шампунь для обезвоженных и тонких волос.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/elseve-gialuron-napolnitel-shampun-250-ml-104973244/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hr-shp-16.jpg",
+    "image_source": "https://kaspi.kz/shop/p/elseve-gialuron-napolnitel-shampun-250-ml-104973244/",
+    "suitable_hair_types": [
+      "fine",
+      "damaged",
+      "straight",
+      "wavy"
+    ]
+  },
+  {
+    "id": "hr-cnd-14",
+    "name": "Garnier Fructis SOS Восстановление бальзам",
+    "brand": "Garnier",
+    "domain": "haircare",
+    "category": "conditioner",
+    "variant_label": "200 мл",
+    "gender_focus": "unisex",
+    "price_usd": 3.8,
+    "size_ml": 200,
+    "estimated_days_supply": 44,
+    "rating": 4.9,
+    "usage_time": "2-3x/week",
+    "target_goals": [
+      "damage_repair",
+      "frizz_control"
+    ],
+    "key_ingredients": [
+      "keratin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Бальзам с маслом марулы и растительным кератином для повреждённых волос.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/garnier-fructis-sos-vosstanovlenie-bal-zam-200-ml-100550038/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hr-cnd-14.jpg",
+    "image_source": "https://kaspi.kz/shop/p/garnier-fructis-sos-vosstanovlenie-bal-zam-200-ml-100550038/",
+    "suitable_hair_types": [
+      "damaged",
+      "straight",
+      "wavy",
+      "thick"
+    ]
+  },
+  {
+    "id": "hr-trt-12",
+    "name": "Garnier Fructis Superfood маска для волос с бананом",
+    "brand": "Garnier",
+    "domain": "haircare",
+    "category": "hair_treatment",
+    "variant_label": "390 мл",
+    "gender_focus": "unisex",
+    "price_usd": 5.7,
+    "size_ml": 390,
+    "estimated_days_supply": 80,
+    "rating": 4.9,
+    "usage_time": "1-2x/week",
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Питательная маска для очень сухих волос.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/garnier-maska-dlja-volos-fructis-superfood-uvlazhnjajuschaja-smjagchajuschaja-s-vitaminami-c-e-f-dlja-ochen-suhih-volos-390-ml-100002636/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hr-trt-12.jpg",
+    "image_source": "https://kaspi.kz/shop/p/garnier-maska-dlja-volos-fructis-superfood-uvlazhnjajuschaja-smjagchajuschaja-s-vitaminami-c-e-f-dlja-ochen-suhih-volos-390-ml-100002636/",
+    "suitable_hair_types": [
+      "dry",
+      "damaged"
+    ]
+  },
+  {
+    "id": "bd-cln-13",
+    "name": "Dove Refreshing Cucumber and Green Tea крем-гель для душа",
+    "brand": "Dove",
+    "domain": "bodycare",
+    "category": "body_cleanser",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "price_usd": 3.1,
+    "size_ml": 250,
+    "estimated_days_supply": 45,
+    "rating": 4.9,
+    "usage_time": "Ежедневно в душе",
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "sulfate_sensitive"
+    ],
+    "description": "Крем-гель для душа с ароматом огурца и зелёного чая.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/dove-refreshing-cucumber-and-green-tea-krem-gel-250-ml-118831337/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/bd-cln-13.jpg",
+    "image_source": "https://kaspi.kz/shop/p/dove-refreshing-cucumber-and-green-tea-krem-gel-250-ml-118831337/"
+  },
+  {
+    "id": "bd-cln-14",
+    "name": "Nivea Абрикос гель для душа",
+    "brand": "Nivea",
+    "domain": "bodycare",
+    "category": "body_cleanser",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "price_usd": 2.8,
+    "size_ml": 250,
+    "estimated_days_supply": 45,
+    "rating": 4.9,
+    "usage_time": "Ежедневно в душе",
+    "target_goals": [
+      "hydration"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "sulfate_sensitive"
+    ],
+    "description": "Гель для душа с ароматом абрикоса.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/nivea-abrikos-gel-250-ml-102693741/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/bd-cln-14.jpg",
+    "image_source": "https://kaspi.kz/shop/p/nivea-abrikos-gel-250-ml-102693741/"
+  },
+  {
+    "id": "gr-shv-07",
+    "name": "Nivea Men Охлаждающая пена для бритья",
+    "brand": "Nivea Men",
+    "domain": "grooming",
+    "category": "shaving_prep",
+    "variant_label": "200 мл",
+    "gender_focus": "masculine",
+    "price_usd": 5.0,
+    "size_ml": 200,
+    "estimated_days_supply": 75,
+    "rating": 4.9,
+    "usage_time": "Во время бритья",
+    "target_goals": [
+      "shaving_comfort"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "alcohol_sensitive"
+    ],
+    "description": "Пена для влажного бритья в баллоне.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/nivea-ohlazhdajuschaja-pena-dlja-brit-ja-200-ml-100196529/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/gr-shv-07.jpg",
+    "image_source": "https://kaspi.kz/shop/p/nivea-ohlazhdajuschaja-pena-dlja-brit-ja-200-ml-100196529/"
+  },
+  {
+    "id": "gr-shv-08",
+    "name": "Nivea Men Серебряная защита пена для бритья",
+    "brand": "Nivea Men",
+    "domain": "grooming",
+    "category": "shaving_prep",
+    "variant_label": "200 мл",
+    "gender_focus": "masculine",
+    "price_usd": 4.7,
+    "size_ml": 200,
+    "estimated_days_supply": 75,
+    "rating": 4.9,
+    "usage_time": "Во время бритья",
+    "target_goals": [
+      "shaving_comfort"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "alcohol_sensitive"
+    ],
+    "description": "Пена для влажного бритья в баллоне.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/nivea-men-serebrjanaja-zaschita-pena-dlja-brit-ja-200-ml-100975061/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/gr-shv-08.jpg",
+    "image_source": "https://kaspi.kz/shop/p/nivea-men-serebrjanaja-zaschita-pena-dlja-brit-ja-200-ml-100975061/"
+  },
+  {
+    "id": "gr-shv-09",
+    "name": "Gillette Classic Классическая пена для бритья",
+    "brand": "Gillette",
+    "domain": "grooming",
+    "category": "shaving_prep",
+    "variant_label": "200 мл",
+    "gender_focus": "masculine",
+    "price_usd": 3.7,
+    "size_ml": 200,
+    "estimated_days_supply": 75,
+    "rating": 4.9,
+    "usage_time": "Во время бритья",
+    "target_goals": [
+      "shaving_comfort"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "alcohol_sensitive"
+    ],
+    "description": "Пена для влажного бритья в баллоне.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/pena-dlja-brit-ja-gillette-classic-klassicheskaja-muzhskoi-200-ml-100196511/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/gr-shv-09.jpg",
+    "image_source": "https://kaspi.kz/shop/p/pena-dlja-brit-ja-gillette-classic-klassicheskaja-muzhskoi-200-ml-100196511/"
+  },
+  {
+    "id": "bd-deo-08",
+    "name": "Rexona Aloe Vera Scent антиперспирант",
+    "brand": "Rexona",
+    "domain": "bodycare",
+    "category": "deodorant",
+    "variant_label": "50 мл · ролик",
+    "gender_focus": "feminine",
+    "price_usd": 2.8,
+    "size_ml": 50,
+    "estimated_days_supply": 75,
+    "rating": 4.8,
+    "usage_time": "Утром на чистую кожу",
+    "target_goals": [
+      "odor_control"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Шариковый антиперспирант для ежедневного ухода.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/rexona-aloe-vera-scent-dezodorant-antiperspirant-dlja-zhenschin-50-ml-137767010/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/bd-deo-08.jpg",
+    "image_source": "https://kaspi.kz/shop/p/rexona-aloe-vera-scent-dezodorant-antiperspirant-dlja-zhenschin-50-ml-137767010/"
+  },
+  {
+    "id": "bd-deo-09",
+    "name": "Rexona Свежесть бамбука и алоэ антиперспирант",
+    "brand": "Rexona",
+    "domain": "bodycare",
+    "category": "deodorant",
+    "variant_label": "50 мл · ролик",
+    "gender_focus": "feminine",
+    "price_usd": 3.4,
+    "size_ml": 50,
+    "estimated_days_supply": 75,
+    "rating": 4.9,
+    "usage_time": "Утром на чистую кожу",
+    "target_goals": [
+      "odor_control"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Шариковый антиперспирант для ежедневного ухода.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/rexona-svezhest-bambuka-aloe-dezodorant-antiperspirant-dlja-zhenschin-50-ml-114975706/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/bd-deo-09.jpg",
+    "image_source": "https://kaspi.kz/shop/p/rexona-svezhest-bambuka-aloe-dezodorant-antiperspirant-dlja-zhenschin-50-ml-114975706/"
+  },
+  {
+    "id": "sk-rmv-08",
+    "name": "Garnier Мицеллярная вода для всех типов кожи",
+    "brand": "Garnier",
+    "domain": "skincare",
+    "category": "makeup_remover",
+    "variant_label": "100 мл",
+    "gender_focus": "unisex",
+    "price_usd": 3.0,
+    "size_ml": 100,
+    "estimated_days_supply": 30,
+    "rating": 4.8,
+    "usage_time": "Вечером перед умыванием",
+    "target_goals": [
+      "makeup_removal",
+      "soothing",
+      "hydration"
+    ],
+    "key_ingredients": [
+      "glycerin",
+      "micelles"
+    ],
+    "avoid_for": [],
+    "description": "Дорожный формат мицеллярной воды с розовой крышкой для снятия макияжа.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/garnier-mitseljarnaja-voda-dlja-vseh-tipov-kozhi-dazhe-chuvstvitel-noi-mitselljarnaja-voda-100-ml-178128597/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/sk-rmv-08.jpg",
+    "image_source": "https://kaspi.kz/shop/p/garnier-mitseljarnaja-voda-dlja-vseh-tipov-kozhi-dazhe-chuvstvitel-noi-mitselljarnaja-voda-100-ml-178128597/",
+    "suitable_skin_types": [
+      "sensitive",
+      "normal",
+      "dry",
+      "combination",
+      "oily",
+      "acne_prone"
+    ]
+  },
+  {
+    "id": "hr-sty-07",
+    "name": "Syoss Max Hold лак для волос",
+    "brand": "Syoss",
+    "domain": "haircare",
+    "category": "hair_styling",
+    "variant_label": "400 мл · сильная фиксация",
+    "gender_focus": "unisex",
+    "price_usd": 7.0,
+    "size_ml": 400,
+    "estimated_days_supply": 192,
+    "rating": 4.9,
+    "usage_time": "После укладки",
+    "target_goals": [
+      "hair_styling"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive",
+      "alcohol_sensitive"
+    ],
+    "description": "Лак для фиксации готовой причёски.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/syoss-max-hold-lak-sil-naja-fiksatsija-400-ml-100189296/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hr-sty-07.jpg",
+    "image_source": "https://kaspi.kz/shop/p/syoss-max-hold-lak-sil-naja-fiksatsija-400-ml-100189296/"
+  },
+  {
+    "id": "hl-hnd-09",
+    "name": "Невская косметика Ромашково-глицериновый крем для рук",
+    "brand": "Невская косметика",
+    "domain": "hands_lips",
+    "category": "hand_cream",
+    "variant_label": "50 мл",
+    "gender_focus": "unisex",
+    "price_usd": 2.0,
+    "size_ml": 50,
+    "estimated_days_supply": 40,
+    "rating": 5.0,
+    "usage_time": "После мытья рук",
+    "target_goals": [
+      "hand_hydration",
+      "barrier_repair"
+    ],
+    "key_ingredients": [
+      "glycerin"
+    ],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Крем с глицерином и ромашкой для повседневного ухода за руками.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/nevskaja-kosmetika-romashkovo-glitserinovyi-krem-dlja-ruk-50-ml-102263657/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/hl-hnd-09.jpg",
+    "image_source": "https://kaspi.kz/shop/p/nevskaja-kosmetika-romashkovo-glitserinovyi-krem-dlja-ruk-50-ml-102263657/"
+  },
+  {
+    "id": "bd-trt-07",
+    "name": "Organic Shop Raspberry Berry скраб для тела",
+    "brand": "Organic Shop",
+    "domain": "bodycare",
+    "category": "body_treatment",
+    "variant_label": "250 мл",
+    "gender_focus": "unisex",
+    "price_usd": 4.5,
+    "size_ml": 250,
+    "estimated_days_supply": 60,
+    "rating": 5.0,
+    "usage_time": "1–2 раза в неделю в душе",
+    "target_goals": [
+      "rough_texture"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [
+      "fragrance_sensitive"
+    ],
+    "description": "Сахарный скраб для тела с ароматом малины.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/organic-shop-skrab-raspberry-berry-dlja-tela-250-ml-44600082/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/bd-trt-07.jpg",
+    "image_source": "https://kaspi.kz/shop/p/organic-shop-skrab-raspberry-berry-dlja-tela-250-ml-44600082/"
+  },
+  {
+    "id": "bd-tl-10",
+    "name": "SANUMI мочалка для тела 2 в 1",
+    "brand": "SANUMI",
+    "domain": "bodycare",
+    "category": "bath_tools",
+    "variant_label": "1 шт · чёрная",
+    "gender_focus": "unisex",
+    "price_usd": 2.0,
+    "size_ml": 1,
+    "estimated_days_supply": 180,
+    "rating": 4.9,
+    "usage_time": "Ежедневно в душе",
+    "target_goals": [
+      "bath_accessories"
+    ],
+    "key_ingredients": [],
+    "avoid_for": [],
+    "description": "Овальная мочалка для душа с ремешком для ладони.",
+    "store_name": "Kaspi.kz",
+    "product_url": "https://kaspi.kz/shop/p/sanumi-mochalka-dlja-tela-universal-noe-chernyi-1-sht-162643920/",
+    "link_type": "direct_product",
+    "image_url": "/static/images/products/bd-tl-10.jpg",
+    "image_source": "https://kaspi.kz/shop/p/sanumi-mochalka-dlja-tela-universal-noe-chernyi-1-sht-162643920/"
   }
 ]
