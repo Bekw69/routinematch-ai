@@ -11,6 +11,7 @@ import httpx
 
 from app.ai.agent import RoutineMatchAgent
 from app.ai.intent import direction, explain_money, is_about_totals, is_question, is_refusal, is_relative_amount, wants_budget_change
+from app.ai.lexicon import request_words, to_russian
 from app.ai.retriever import INTENSITY_LABELS_RU, humanize_ingredient
 from app.catalog import DOMAIN_LABELS_RU, SLOT_METADATA, ProductCatalog
 from app.ai.completions import complete
@@ -31,6 +32,12 @@ from app.models import (
 INTENSITY_RANK = {"light": 1, "moderate": 2, "strong": 3}
 # Used only when the user asks for a cheaper plan and names neither a sum nor a percentage.
 DEFAULT_BUDGET_CUT = 0.25
+
+REPLY_LANGUAGE = {
+    "ru": "грамотно по-русски, на «вы»",
+    "en": "only in English",
+    "kk": "тек қазақ тілінде (только на казахском языке)",
+}
 
 SLOT_TEXT_ALIASES: dict[str, list[str]] = {
     # Teeth and nails go first: "зубная щётка" must not match the body brush.
@@ -607,7 +614,7 @@ class RoutineAssistant:
     @staticmethod
     def wants_perfume_advice(text: str) -> bool:
         """A standalone shopping question should not build or replace a routine."""
-        text = text.lower()
+        text = to_russian(text).lower()
         if not re.search(r"\b(?:парфюм\w*|духи|духов|духами|аромат\w*|одеколон\w*|туалетн\w+ вод\w*|perfume|fragrance)\b", text):
             return False
         if re.search(r"\b(?:замени|поменяй|добавь|убери|исключи|рутин\w*|набор\w*|шампун\w*|крем\w*|дезодорант\w*)\b", text):
@@ -680,15 +687,24 @@ class RoutineAssistant:
         if profile is not None:
             blocked.update(profile.blocked_product_ids)
             profile = profile.model_copy(update={"blocked_product_ids": sorted(blocked), "liked_text": likes})
-        more = len(re.findall(r"[а-яёa-z]{3,}", rest.lower())) >= 2
-        if self.wants_perfume_advice(user_text):
-            reply = self.perfume_advice(user_text, profile, currency, blocked, likes, default_gender)
+        # English and Kazakh requests are read in the words of the rules below, see lexicon.py.
+        asked = rest if found else user_text
+        meaning = to_russian(asked, keep=self._names(routine))
+        more = request_words(meaning) >= 2
+        if self.wants_perfume_advice(meaning):
+            reply = self.perfume_advice(meaning, profile, currency, blocked, likes, default_gender)
             proposal = None
             if not new:
                 return reply, None
         elif not found or more:
             reply, proposal = self._answer_request(
-                rest if found else user_text, profile, routine, shelf, currency, default_gender, blocked, likes)
+                meaning, profile, routine, shelf, currency, default_gender, blocked, likes)
+            if proposal and meaning != asked:
+                # The profile keeps the wish the way the person wrote it.
+                for action in proposal.actions:
+                    wish = (action.profile_patch or {}).get("concerns_text")
+                    if wish:
+                        action.profile_patch["concerns_text"] = wish.replace(meaning.strip(), asked.strip())[:500]
             if not new:
                 return reply, proposal
         else:
@@ -721,6 +737,10 @@ class RoutineAssistant:
         ask = "Запомнить это? Запись появится в профиле, её можно удалить в любой момент." + caution
         return f"{reply}\n\n{ask}".strip(), ChatProposal(
             title="Запомнить", summary="Буду учитывать это при подборе.", actions=actions)
+
+    @staticmethod
+    def _names(routine: Optional[RoutineResponse]) -> list[str]:
+        return [name for s in routine.steps for name in (s.name, s.brand)] if routine else []
 
     def _answer_request(
         self,
@@ -1381,7 +1401,7 @@ class RoutineAssistant:
         ]
 
     @staticmethod
-    def chat_messages(user_text, history, profile, routine, shelf, proposal, memories=()):
+    def chat_messages(user_text, history, profile, routine, shelf, proposal, memories=(), language="ru"):
         context = []
         # Keep confirmed preferences separate from the conversational window.
         for kind, label in (("allergy", "Аллергия"), ("dislike", "Не любит"), ("like", "Любит")):
@@ -1398,7 +1418,7 @@ class RoutineAssistant:
         if proposal:
             context.append("Расчёт готов: " + proposal.title)
         system = (
-            "Вы консультант по уходу. Отвечайте грамотно по-русски, на «вы», 2–4 предложения. "
+            f"Вы консультант по уходу. Отвечайте {REPLY_LANGUAGE.get(language, REPLY_LANGUAGE['ru'])}, 2–4 предложения. "
             "Консультируйте по всем категориям ухода, включая парфюмерию. Не ставьте диагнозы. "
             "Можно рекомендовать конкретные бренды и товары из переданной подборки каталога. "
             "Не придумывайте названия, свойства, цены и ссылки. Расчёты оставьте приложению. "
@@ -1421,6 +1441,18 @@ class RoutineAssistant:
                    for msg in reversed(recent) if msg and msg["role"] in ("user", "assistant")]
                 + [{"role": "user", "content": user_text}])
 
+    def keep_sentence(self, sentence: str, language: str = "ru") -> bool:
+        """Whether a streamed sentence may be shown: advice in the chosen language, without prices, numbers or brands."""
+        if re.search(r"\d|[₸$€₽]|тенге|теңге|рубл|доллар|купите|стоит|сатып ал|\b(?:tenge|dollars?|buy|costs?|prices?)\b", sentence, re.I):
+            return False
+        if language == "en":
+            brands = {p.brand.lower() for p in self.catalog.products}
+            return not re.search(r"[а-яё]", sentence, re.I) and not any(
+                re.search(rf"\b{re.escape(b)}\b", sentence.lower()) for b in brands)
+        if re.search(r"[a-z]", sentence, re.I):
+            return False
+        return language != "kk" or bool(re.search(r"[әғқңөұүһі]", sentence, re.I))
+
     def _try_llm_reply(
         self,
         llm_cfg: dict[str, Any],
@@ -1432,13 +1464,15 @@ class RoutineAssistant:
         local_proposal: Optional[ChatProposal],
         currency: CurrencyCode,
         memories: Optional[list[dict[str, Any]]] = None,
+        language: str = "ru",
     ) -> str:
         """Query the active LLM (cloud API or local Ollama) with compact, catalog-grounded context."""
-        messages = self.chat_messages(user_text, history, profile, routine, shelf, local_proposal, memories or [])
-        if re.search(r"совет|рекоменд|выбрать|подбер|предлож", user_text, re.I):
+        messages = self.chat_messages(user_text, history, profile, routine, shelf, local_proposal, memories or [], language)
+        asked = to_russian(user_text, keep=self._names(routine))
+        if re.search(r"совет|рекоменд|выбрать|подбер|предлож", asked, re.I):
             found, _ = extract_from_message(user_text)
             excluded = blocked_ids(self.catalog, [*(memories or []), *found])
-            candidates = self._gather_relevant_catalog_snippets(user_text, profile, currency)
+            candidates = self._gather_relevant_catalog_snippets(asked, profile, currency)
             names = [item["name"] for item in candidates if item["id"] not in excluded]
             if names:
                 messages[0]["content"] += "\nТовары из каталога: " + "; ".join(names)
@@ -1453,6 +1487,7 @@ class RoutineAssistant:
     @staticmethod
     def exact_answer(user_text: str, routine: Optional[RoutineResponse], currency: CurrencyCode) -> Optional[str]:
         """Formulas are answered from code: a small model invents numbers and loses them in the stream filter."""
+        user_text = to_russian(user_text, keep=RoutineAssistant._names(routine))
         if not is_question(user_text):
             return None
         if routine and not is_about_totals(user_text) and _find_mentioned_steps(user_text, routine.steps):
@@ -1469,6 +1504,7 @@ class RoutineAssistant:
         currency: CurrencyCode,
         default_gender: str = "unspecified",
         memories: Optional[list[dict[str, Any]]] = None,
+        language: str = "ru",
     ) -> dict[str, Any]:
         """Return assistant reply, honest `ai_source`, `model_used`, and optional catalog-grounded proposal."""
         local_reply, proposal = self._build_local_reply_and_proposal(
@@ -1502,6 +1538,7 @@ class RoutineAssistant:
                     local_proposal=proposal,
                     currency=currency,
                     memories=memories,
+                    language=language,
                 )
                 if llm_text and proposal:
                     if re.search(r"[₸$]|\d\s*(?:тг|тенге|USD|KZT|доллар)|https?://", llm_text):

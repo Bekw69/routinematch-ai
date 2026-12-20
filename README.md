@@ -160,10 +160,15 @@ routinematch-ai/
 │       ├── compatibility.py   # Ingredient conflict & synergy engine
 │       ├── optimizer.py       # Exact DP MCKP budget solver & budget-diff generator
 │       ├── agent.py           # 4-tool agent orchestrator (LLM tool loop + local fallback)
+│       ├── lexicon.py         # English and Kazakh chat requests in the words of the Russian rules
+│       ├── completions.py     # Cloud model transport with Gemini fallback keys
+│       ├── personal.py        # Personal chat: name, questionnaire, shelf and earlier picks
 │       ├── intent.py          # Tells questions from requests; formulas for savings, cost and budget
 │       └── assistant.py       # Grounded LLM chat assistant (Ollama/cloud) with apply-before-mutate
 ├── frontend/
-│   ├── index.html, styles.css, app.js, cabinet.js, today.js, tools.js, navigation.js  # Dependency-free responsive SPA (HTML5, CSS3, ES6)
+│   ├── index.html, styles.css, app.js, cabinet.js, today.js, tools.js, navigation.js, settings.js  # Dependency-free responsive SPA (HTML5, CSS3, ES6)
+│   ├── prefs.js                        # Theme and language, applied before the first paint
+│   ├── i18n.js, i18n/en.json, kk.json  # Russian source phrases with English and Kazakh translations
 │   └── images/products/                # Local product photographs
 ├── tests/               # pytest unit & end-to-end API tests
 ├── eval/                # 20-case benchmark dataset, runner & markdown report

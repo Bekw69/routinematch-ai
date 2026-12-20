@@ -6,6 +6,7 @@ import httpx
 
 from app.ai.assistant import SLOT_TEXT_ALIASES, _extract_profile_patch_from_text, _extract_budget_from_text
 from app.ai.completions import complete
+from app.ai.lexicon import message_language, to_russian
 from app.currency import format_amount_from_usd
 from app.memory import blocked_ids, extract_from_message, liked_text
 from app.models import UserProfile
@@ -21,6 +22,12 @@ FIELDS = set(OPTION_KEYS) | {k for k in UserProfile.model_fields if k.endswith("
     "domains", "avoidances", "stores", "hair_traits", "fragrance_families", "fragrance_occasions"}
 NAME = re.compile(r"(?:меня зовут|зови меня|мо[её] имя|(?:смени|измени|поменяй|установи|обнови|сменить|изменить|поменять) (?:мо[её] )?имя(?: в профиле| профиля| аккаунта)?(?: на)?)"
                   r"\s*[:—-]?\s*[«\"]?([а-яёa-z][а-яёa-z-]{0,39}(?:\s+(?-i:[А-ЯЁA-Z])[а-яёa-z-]+){0,2})", re.I)
+
+# The same request in English and Kazakh. A name is taken from the message itself: the lexicon would spoil it.
+NAME_IN = {
+    "en": re.compile(r"(?:my name is|(?:change|set|update) my name to|(?-i:[Cc]all me(?= [A-Z])))\s+[\"“]?([a-z][a-z'-]{0,39}(?:\s+(?-i:[A-Z])[a-z'-]+){0,2})", re.I),
+    "kk": re.compile(r"(?:(?:менің\s+)?(?:атым|есімім)(?:ды)?)\s*[:—-]?\s*[«\"]?(?!кім|не\b)([а-яёәғқңөұүһіa-z][а-яёәғқңөұүһіa-z-]{0,39}(?:\s+(?-i:[А-ЯЁӘҒҚҢӨҰҮҺІA-Z])[а-яёәғқңөұүһіa-z-]+){0,2})(?:[»\"]?\s+(?:деп|етіп)(?:\s+(?:өзгерт|сақта|жаз)\w*)?)?", re.I),
+}
 
 
 def answer(content, actions=None, title="Подтвердите изменения", ids=()):
@@ -108,7 +115,14 @@ def product_action(product, wishlist, currency):
 
 def personal_reply(bot, args, cfg, store, ws_id, meta):
     text, profile, currency = args["user_text"], args["profile"], args["currency"]
-    lower, catalog, shelf = text.lower(), bot.catalog, args["shelf"]
+    catalog, shelf = bot.catalog, args["shelf"]
+    language, name, names = message_language(text), None, [p.name for p in catalog.products]
+    if language != "ru":
+        given = NAME_IN[language].search(text)
+        if given:
+            name, text = given[1], text.replace(given[0], " ", 1)
+    original, text = text, to_russian(text, keep=names)
+    lower = text.lower()
     if re.search(r"\bне (?:добавляй|добавь|меняй|изменяй|сохраняй|запоминай)\b", lower):
         return answer("Ничего не меняю.")
     if re.search(r"\b(?:открой|перейди|переключи|перенеси меня)\b", lower):
@@ -143,11 +157,15 @@ def personal_reply(bot, args, cfg, store, ws_id, meta):
             lines.append("Последние покупки — " + ", ".join(f"{p['name']} ({p['purchased_on']})" for p in purchases))
         return {**answer("\n".join(lines) or "Сохранённых данных пока нет."), "ai_source": "account_summary"}
 
-    name = NAME.search(text)
+    if language == "ru":
+        given = NAME.search(text)
+        name = given[1] if given else None
     edit = re.search(r"(?:измен|обнов|заполн|поменя|исправ|укаж|запиш|добав|установ|отмет).{0,35}(?:анкет|профил|тип кож|тип волос|цел[ьи] ухода)", lower)
     wishlist = bool(re.search("избранн|хочу купить|список желаний|вишлист", lower))
     add = (wishlist or "полк" in lower) and re.search("добав|полож|сохран|занес|внес|отправ|закин|постав|перенес", lower)
-    build = re.search(r"(?:подбер|собер|состав|созда|подобр|собра).{0,45}(?:уход|набор|рутин|план)", lower)
+    build = re.search(r"(?:подбер|собер|состав|созда|подобр|собра).{0,45}(?:уход|набор|рутин|план)", lower) or (
+        # The verb comes last in Kazakh.
+        language == "kk" and re.search(r"(?:уход|набор|рутин|план).{0,45}подбери", lower))
     recall = re.search(r"(?:помнишь|напомни|раньше|ты советовал|ты рекомендовал|ты предлагал|прошл\w+ раз|из подборки)", lower)
     cheaper = re.search(r"дешевле|подешевле|более бюджетн", lower)
     follow = cheaper and (recall or re.search(r"аналог|похож|перв|втор|трет|вместо него|из них|этот|этого", lower))
@@ -157,20 +175,21 @@ def personal_reply(bot, args, cfg, store, ws_id, meta):
     if not (name or edit or add or recall or follow):
         return None
     base = profile or UserProfile(gender=args["default_gender"], currency=currency)
-    found, rest = extract_from_message(text)
+    found, rest = extract_from_message(original)
+    asked, rest = rest, to_russian(rest, keep=names)
     memories = [*args["memories"], *found]
     blocked = blocked_ids(catalog, memories) | set(base.disliked_product_ids)
     blocked.update(i["product_id"] for i in shelf if i["status"] == "disliked")
     actions = []
-    if name and name[1].lower() in {"на", "в", "профиля", "аккаунта", "профиль"}:
+    if name and name.lower() in {"на", "в", "профиля", "аккаунта", "профиль"}:
         return answer("Какое имя сохранить в профиле?")
-    if name and len(name[1]) > 60:
+    if name and len(name) > 60:
         return answer("Имя слишком длинное. Введите до 60 символов.")
     if name:
-        actions.append(dict(action_type="rename", profile_patch={"display_name": name[1]}, reason="Имя — " + name[1]))
+        actions.append(dict(action_type="rename", profile_patch={"display_name": name}, reason="Имя — " + name))
     if (edit and not name) or name and re.search(r"кожа|волос|бюджет", lower):
         choices = options(meta())
-        patch = profile_tool(text, choices, cfg) if edit else {}
+        patch = profile_tool(original, choices, cfg) if edit else {}
         parsed, _ = _extract_profile_patch_from_text(rest, base, currency, args["default_gender"])
         if not patch:
             for key in ("skin_type", "hair_type", "routine_complexity", "avoidances", "skincare_goals", "haircare_goals"):
@@ -201,8 +220,11 @@ def personal_reply(bot, args, cfg, store, ws_id, meta):
         _, proposal = bot._build_routine_from_chat_proposal(
             rest, base, args["routine"], shelf, currency, args["default_gender"], blocked, liked_text(memories))
         result = proposal.model_dump()
+        if rest != asked:
+            patch = result["actions"][0]["profile_patch"]
+            patch["concerns_text"] = patch["concerns_text"].replace(rest.strip(), asked.strip())[:500]
         if name:
-            result["actions"][0]["profile_patch"]["display_name"] = name[1]
+            result["actions"][0]["profile_patch"]["display_name"] = name
         if add:
             for a in result["actions"]:
                 if a["action_type"] == "replace_slot":
@@ -237,6 +259,11 @@ def personal_reply(bot, args, cfg, store, ws_id, meta):
             picked = prior[index:index+1]
         elif not picked:
             words = set(re.findall(r"[a-z0-9-]{3,}", lower))
+            if language == "en":
+                # What the lexicon left in English is either a part of a product name or an ordinary word.
+                known = {w for p in catalog.products for w in re.findall(r"[a-z0-9-]{3,}", p.name.lower())}
+                proper = {w.lower() for w in re.findall(r"(?<=\s)[A-Z][A-Za-z0-9-]{2,}", original)}
+                words &= (known - {"one", "all", "the", "for", "and", "with", "this", "that", "its"}) | proper
             if words:
                 hits = [p for p in catalog.products if words.issubset(set(re.findall(r"[a-z0-9-]{3,}", p.name.lower())))]
                 picked = [p for p in hits if p in prior] or hits

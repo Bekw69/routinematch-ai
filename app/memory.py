@@ -9,36 +9,41 @@ from __future__ import annotations
 import re
 from typing import Any, Iterable
 
+from app.ai.lexicon import message_language
 from app.ai.retriever import INGREDIENT_LABELS_RU, humanize_ingredient
 from app.catalog import ProductCatalog
 from app.models import Product
 
 # Words that name a whole family or a questionnaire restriction rather than one ingredient.
 FAMILIES: list[tuple[tuple[str, ...], set[str], str | None]] = [
-    (("отдуш", "парфюм", "ароматизатор", "fragrance"), set(), "fragrance_sensitive"),
+    (("отдуш", "парфюм", "ароматизатор", "fragrance", "perfume", "хош", "иіссу"), set(), "fragrance_sensitive"),
     (("сульфат", "sulfate"), {"sulfates"}, "sulfate_sensitive"),
     (("силикон", "silicone"), set(), "silicone_free"),
     (("спирт", "алкогол", "alcohol"), set(), "alcohol_sensitive"),
-    (("орех", "nut"), {"macadamia_oil", "shea_butter", "argan_oil"}, None),
+    (("орех", "nut", "жаңғақ"), {"macadamia_oil", "shea_butter", "argan_oil"}, None),
     (("цитрус", "citrus"), {"bergamot", "grapefruit", "lemon", "yuzu", "orange_blossom"}, None),
     (("апельсин", "orange"), {"orange_blossom"}, None),
-    (("мёд", "мед", "прополис", "пчел", "пчёл", "honey"), {"beeswax"}, None),
-    (("шерст", "wool"), {"lanolin"}, None),
-    (("аспирин", "салицил", "bha"), {"salicylic_acid"}, None),
+    (("мёд", "мед", "прополис", "пчел", "пчёл", "honey", "бал", "beeswax"), {"beeswax"}, None),
+    (("шерст", "wool", "lanolin", "жүн"), {"lanolin"}, None),
+    (("аспирин", "салицил", "bha", "aspirin", "salicyl"), {"salicylic_acid"}, None),
     (("aha",), {"aha_glycolic", "lactic_acid", "citric_acid"}, None),
-    (("алюмин",), {"aluminum_chlorohydrate", "aluminum_zirconium"}, None),
-    (("цинк", "zinc"), {"zinc_oxide", "zinc_pca", "zinc_gluconate", "zinc_pyrithione"}, None),
-    (("глютен", "овёс", "овес"), {"oat_extract"}, None),
-    (("ретинол", "ретиноид", "ретинал"), {"retinol"}, None),
-    (("кокос",), {"coconut_oil", "coco_glucoside"}, None),
-    (("эфирн",), {"rosemary_oil", "tea_tree", "cedarwood_oil", "lavender", "bergamot", "mint"}, None),
-    (("ши",), {"shea_butter"}, None),
-    (("ромашк",), {"chamomile", "bisabolol"}, None),
+    (("алюмин", "alumin"), {"aluminum_chlorohydrate", "aluminum_zirconium"}, None),
+    (("цинк", "zinc", "мырыш"), {"zinc_oxide", "zinc_pca", "zinc_gluconate", "zinc_pyrithione"}, None),
+    (("глютен", "овёс", "овес", "gluten", "oats", "сұлы"), {"oat_extract"}, None),
+    (("ретинол", "ретиноид", "ретинал", "retinol", "retinoid", "retinal"), {"retinol"}, None),
+    (("кокос", "coconut"), {"coconut_oil", "coco_glucoside"}, None),
+    (("эфирн", "essential"), {"rosemary_oil", "tea_tree", "cedarwood_oil", "lavender", "bergamot", "mint"}, None),
+    (("ши", "shea"), {"shea_butter"}, None),
+    (("ромашк", "chamomile", "түймедақ"), {"chamomile", "bisabolol"}, None),
 ]
-SCENT_NOTES = {"цветоч": "floral", "древес": "woody", "цитрус": "citrus", "свеж": "fresh", "сладк": "gourmand", "восточн": "oriental", "мускус": "clean_musk"}
+SCENT_NOTES = {"цветоч": "floral", "древес": "woody", "цитрус": "citrus", "свеж": "fresh", "сладк": "gourmand", "восточн": "oriental", "мускус": "clean_musk",
+               "floral": "floral", "flower": "floral", "wood": "woody", "citrus": "citrus", "fresh": "fresh", "sweet": "gourmand",
+               "oriental": "oriental", "musk": "clean_musk", "гүл": "floral", "ағаш": "woody", "сергек": "fresh", "тәтті": "gourmand", "шығыс": "oriental"}
 GENERIC = {
     "масло", "масла", "экстракт", "экстракты", "кислота", "кислоты", "кислоту", "кислот", "средства", "средство",
     "крем", "кремы", "вода", "запах", "запахи", "аромат", "ароматы", "без", "для", "все", "всё", "любые", "любой",
+    "oil", "oils", "acid", "acids", "extract", "extracts", "cream", "creams", "water", "scent", "scents", "smell", "smells", "products", "all", "any", "the", "and",
+    "май", "майы", "майлар", "майлары", "қышқыл", "қышқылы", "қышқылдар", "сығынды", "иіс", "иістер", "бәрі", "барлық",
 }
 # Markers of what a product does not contain, or what it does, are not ingredients.
 NOT_INGREDIENTS = {"sulfate_free", "bond_repair", "micelles", "antioxidants", "silicone_bristles", "recycled_mesh", "nylon_mesh", "soft_bristles"}
@@ -46,7 +51,7 @@ KINDS = ("allergy", "dislike", "like")
 
 
 def _words(text: str) -> list[str]:
-    return re.findall(r"[a-zа-яё0-9]+", text.lower())
+    return re.findall(r"[a-zа-яёәғқңөұүһі0-9]+", text.lower())
 
 
 def _stem(word: str) -> str:
@@ -59,7 +64,7 @@ def _starts(word: str, stem: str) -> bool:
 
 
 def _split(text: str) -> list[str]:
-    return [part for part in re.split(r"[,;/]|\s+(?:и|или)\s+", text.lower()) if part.strip()]
+    return [part for part in re.split(r"[,;/]|\s+(?:и|или|and|or|және|немесе)\s+", text.lower()) if part.strip()]
 
 
 def _match_labels(words: list[str]) -> set[str]:
@@ -93,7 +98,7 @@ def resolve_ingredients(text: str) -> tuple[set[str], set[str]]:
                 family |= members
                 if flag:
                     flags.add(flag)
-        if not family and any(w.startswith("кислот") for w in words) and all(w in GENERIC for w in words):
+        if not family and any(w.startswith(("кислот", "acid", "қышқыл")) for w in words) and all(w in GENERIC for w in words):
             family = {"salicylic_acid", "aha_glycolic", "lactic_acid", "azelaic_acid", "pha", "citric_acid"}
         ids |= family | _match_labels(words)
     return ids, flags
@@ -172,23 +177,39 @@ _LIKES = re.compile(r"(?<![а-яё])(?:я\s+)?(не\s+люблю|люблю|пр
 _NOTE = re.compile(r"(?<![а-яё])запомни(?:те)?[,:]?\s+(?:что\s+)?([^.!?\n]+)", re.I)
 _TAIL = re.compile(r"\s*(?:,|\s)\s*(?:поэтому|подбери\w*|собери\w*|посоветуй\w*|составь\w*|сделай\w*|можно|что|но|а|и\s+(?:хочу|нужен|нужна|нужно|подбери\w*|собери\w*))(?![а-яё]).*$", re.I)
 
+# English: "I'm allergic to nuts and lanolin", "I don't like vanilla".
+_ALLERGY_EN = re.compile(r"(?:allergic\s+to|allerg(?:y|ies)\s+to|(?:can'?t|cannot)\s+tolerate|intolerant\s+to)\s+([^.!?;\n]+)", re.I)
+_LIKES_EN = re.compile(r"\bi\s+(?:really\s+)?(don'?t\s+(?:really\s+)?(?:like|love)|do\s+not\s+like|dislike|hate|like|love|prefer)\s+(?!this\b|the\b|it\b|to\b)([^.!?;\n]+)", re.I)
+_NOTE_EN = re.compile(r"\bremember[,:]?\s+(?:that\s+)?([^.!?\n]+)", re.I)
+_TAIL_EN = re.compile(r"\s*(?:,|\s)\s*(?:so|but|please|because|and\s+(?:i\s+)?(?:want|need|choose|pick|build|make)|(?:please\s+)?(?:choose|pick|build|select|recommend|suggest)\b).*$", re.I)
+# Kazakh puts the substance before the verb: "ниацинамидке аллергиям бар", "ванильді ұнатпаймын".
+_ALLERGY_KK = re.compile(r"(?:^|(?<=[.!?;\n]))\s*(?:менде\s+|менің\s+)?([^.!?;\n]+?)\s+аллергия\w*\s+бар(?!\s*ма)", re.I)
+_LIKES_KK = re.compile(r"(?:^|(?<=[.!?;\n,]))\s*(?:мен\s+)?([^.!?;\n,]+?)\s+(ұнатпаймын|жақсы\s+көрмеймін|ұнатамын|жақсы\s+көремін)", re.I)
+_NOTE_KK = re.compile(r"есіңде\s+сақта\w*[,:]?\s+([^.!?\n]+)", re.I)
+_CASE_KK = re.compile(r"(?<=\w{3})(?:ға|ге|қа|ке|ны|ні|ды|ді|ты|ті)$", re.I)
+
+# Where a message goes on to something else after a comma: "люблю ваниль, бюджет 80 000".
+_NEXT = re.compile(r",\s*(?=бюджет|лимит|подбери|добавь|у меня|меня зовут|budget|choose|pick|add|i have|my name|менде|менің|атым|таңда|қос)", re.I)
+
 
 def extract_from_message(text: str) -> tuple[list[dict[str, str]], str]:
     """Find things to remember. Returns entries and the rest of the message."""
     entries: list[dict[str, str]] = []
     rest = text
+    tail, kazakh = _TAIL, False
 
     def take(match: re.Match, kind: str, phrase: str, split: bool) -> None:
         nonlocal rest
         original = phrase
-        phrase = re.split(r",\s*(?=бюджет|лимит|подбери|добавь|у меня|меня зовут)", phrase, flags=re.I)[0]
-        kept = _TAIL.sub("", phrase).strip(" ,.")
-        parts = re.split(r"\s*,\s*|\s+и\s+|\s+или\s+", kept) if split else [kept]
+        phrase = _NEXT.split(phrase)[0]
+        kept = tail.sub("", phrase).strip(" ,.")
+        parts = re.split(r"\s*,\s*|\s+(?:и|или|and|or|және|немесе)\s+", kept) if split else [kept]
         for part in parts:
             part = " ".join(part.split())[:80]
+            part = _CASE_KK.sub("", part) if kazakh else part
             if len(part) > 2 and not any(e["text"].lower() == part.lower() for e in entries):
                 entries.append({"kind": kind, "text": part})
-        rest = rest.replace(match.group(0), original[len(_TAIL.sub("", phrase)):], 1)
+        rest = rest.replace(match.group(0), original[len(tail.sub("", phrase)):], 1)
 
     for match in _ALLERGY.finditer(text):
         before = text[: match.start()].lower()
@@ -202,5 +223,34 @@ def extract_from_message(text: str) -> tuple[list[dict[str, str]], str]:
         take(match, "dislike" if dislike else "like", match.group(2), split=dislike)
     if not entries:
         for match in _NOTE.finditer(rest):
+            take(match, "like", match.group(1), split=False)
+
+    language = message_language(text)
+    if language == "en":
+        tail = _TAIL_EN
+        plain = text.replace("’", "'")
+        rest = plain
+        for match in _ALLERGY_EN.finditer(plain):
+            if not re.search(r"(?:\bnot|n't|\bno|\bif|\bany|\bam i)\s*(?:have\s+|an?\s+|any\s+|known\s+)*$", plain[: match.start()], re.I):
+                take(match, "allergy", match.group(1), split=True)
+                rest = re.sub(r"\b(?:i'?m|i\s+am|i\s+have\s+(?:an?\s+)?|because\s+i'?m|my)\s*(?=$|[.,;!?])", "", rest, flags=re.I)
+        for match in _LIKES_EN.finditer(rest):
+            if not rest[match.end():].lstrip().startswith("?"):
+                dislike = bool(re.match(r"do|dis|hate", match.group(1), re.I))
+                take(match, "dislike" if dislike else "like", match.group(2), split=dislike)
+        patterns = _NOTE_EN
+    elif language == "kk":
+        tail, kazakh = re.compile(r"(?!)"), True
+        for match in _ALLERGY_KK.finditer(text):
+            take(match, "allergy", match.group(1), split=True)
+        for match in _LIKES_KK.finditer(rest):
+            dislike = bool(re.search(r"пай|мей", match.group(2), re.I))
+            take(match, "dislike" if dislike else "like", match.group(1), split=dislike)
+        patterns = _NOTE_KK
+    else:
+        patterns = None
+    if patterns and not entries:
+        kazakh = False
+        for match in patterns.finditer(rest):
             take(match, "like", match.group(1), split=False)
     return entries[:5], rest.strip(" ,.")

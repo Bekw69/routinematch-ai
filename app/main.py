@@ -23,7 +23,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.ai.agent import RoutineMatchAgent, _build_schedule, _steps_to_refs
-from app.ai.assistant import RoutineAssistant
+from app.ai.assistant import REPLY_LANGUAGE, RoutineAssistant
 from app.ai.personal import personal_reply, named, safe_choices
 from app.ai.compatibility import RoutineItemRef, owned_to_ref, product_to_ref
 from app.ai.optimizer import compute_budget_diff
@@ -1944,14 +1944,15 @@ def send_chat(
     req: ChatRequest,
     authorization: Optional[str] = Header(default=None),
     x_workspace_id: Optional[str] = Header(default=None),
+    x_language: Optional[str] = Header(default=None),
 ) -> dict:
-    ctx = _chat_context(req, authorization, x_workspace_id)
+    ctx = _chat_context(req, authorization, x_workspace_id, x_language)
     store, ws_id, assistant, cfg, args = ctx
     reply = personal_reply(assistant, args, cfg, store, ws_id, metadata) or assistant.respond(**args)
     return _save_chat(store, ws_id, cfg, args["user_text"], reply)
 
 
-def _chat_context(req, authorization, x_workspace_id):
+def _chat_context(req, authorization, x_workspace_id, x_language=None):
     store = _get_store()
     ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
     assistant = _get_assistant()
@@ -1976,6 +1977,8 @@ def _chat_context(req, authorization, x_workspace_id):
         user_text=req.message.strip(), history=history, profile=profile, routine=routine,
         shelf=state["shelf"], currency=currency, default_gender=default_gender,
         memories=store.list_memories(ws_id),
+        # Only replies written by a model depend on it. Ready texts are translated in the browser.
+        language=x_language if x_language in REPLY_LANGUAGE else "ru",
     )
 
 
@@ -2003,8 +2006,9 @@ def _save_chat(store, ws_id, llm_cfg, text, reply):
 
 @app.post("/api/chat/stream")
 def stream_chat(req: ChatRequest, authorization: Optional[str] = Header(default=None),
-                x_workspace_id: Optional[str] = Header(default=None)):
-    store, ws_id, assistant, cfg, args = _chat_context(req, authorization, x_workspace_id)
+                x_workspace_id: Optional[str] = Header(default=None),
+                x_language: Optional[str] = Header(default=None)):
+    store, ws_id, assistant, cfg, args = _chat_context(req, authorization, x_workspace_id, x_language)
 
     async def events():
         try:
@@ -2020,7 +2024,7 @@ def stream_chat(req: ChatRequest, authorization: Optional[str] = Header(default=
             ):
                 local, proposal = await run_in_threadpool(
                     assistant._build_local_reply_and_proposal,
-                    **{k: v for k, v in args.items() if k != "history"})
+                    **{k: v for k, v in args.items() if k not in ("history", "language")})
                 profile = args["profile"]
                 if proposal and profile and proposal.projected_spend_usd is not None:
                     limit = next((a.new_budget_usd for a in proposal.actions
@@ -2029,7 +2033,7 @@ def stream_chat(req: ChatRequest, authorization: Optional[str] = Header(default=
                         proposal = None
                         local = "Вариант превышает бюджет. Попробуйте пересобрать набор."
                 messages = assistant.chat_messages(args["user_text"], args["history"], profile,
-                                                   args["routine"], args["shelf"], proposal, args["memories"])
+                                                   args["routine"], args["shelf"], proposal, args["memories"], args["language"])
                 body = dict(model=cfg["model"], messages=messages, stream=True, keep_alive="15m",
                             options={"temperature": 0.3, "num_predict": 96})
                 url = cfg["base_url"].rstrip("/").removesuffix("/v1") + "/api/chat"
@@ -2044,7 +2048,7 @@ def stream_chat(req: ChatRequest, authorization: Optional[str] = Header(default=
                             pending += part["message"]["content"]
                             # Only complete advice sentences may reach the UI. Keep commerce in the card.
                             if pending.rstrip().endswith((".", "!", "?")):
-                                if not re.search(r"\d|[₸$€₽]|[a-zA-Z]|тенге|рубл|доллар|купите|стоит", pending):
+                                if assistant.keep_sentence(pending, args["language"]):
                                     advice += pending
                                     yield json.dumps({"delta": pending}) + "\n"
                                 pending = ""
@@ -2056,8 +2060,7 @@ def stream_chat(req: ChatRequest, authorization: Optional[str] = Header(default=
                              ai_source="llm_ollama" if advice else "local_catalog_helper")
             else:
                 reply = await run_in_threadpool(assistant.respond, **args)
-                if reply["ai_source"] == "llm_unavailable":
-                    raise ValueError("Unavailable")
+                # When the cloud model is down or out of quota, the local answer is already in the reply.
             result = await run_in_threadpool(_save_chat, store, ws_id, cfg, args["user_text"], reply)
             yield json.dumps({"done": result}) + "\n"
         except (ValueError, KeyError, TypeError, httpx.HTTPError):

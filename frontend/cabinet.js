@@ -2,8 +2,8 @@
    Used for the plan, the shelf, the start screen, the shared profile and the picture to send. */
 
 const ZONE_LABELS = {
-  skincare: "Лицо", haircare: "Волосы", bodycare: "Тело", oral: "Зубы", nails: "Ногти",
-  hands_lips: "Руки и губы", grooming: "Бритьё", fragrance: "Парфюм", makeup: "Макияж",
+  skincare: msg("Лицо"), haircare: msg("Волосы"), bodycare: msg("Тело"), oral: msg("Зубы"), nails: msg("Ногти"),
+  hands_lips: msg("Руки и губы"), grooming: msg("Бритьё"), fragrance: msg("Парфюм"), makeup: msg("Макияж"),
 };
 const ZONE_ORDER = ["skincare", "oral", "haircare", "bodycare", "hands_lips", "nails", "fragrance", "makeup", "grooming"];
 
@@ -25,12 +25,12 @@ function standingHeight(item) {
 
 // Labels have to fit a price tag on a phone.
 const TAG_LABELS = {
-  cleanser: "Умывание", moisturizer: "Крем для лица", sunscreen: "Защита SPF", toner_exfoliant: "Тонер", serum_treatment: "Сыворотка",
-  hair_treatment: "Маска", hair_styling: "Укладка", body_cleanser: "Гель для душа", body_moisturizer: "Крем для тела", bath_tools: "Мочалка",
-  body_treatment: "Скраб", foot_care: "Крем для ног", razor: "Станок", hair_removal: "Депиляция", shaving_prep: "Для бритья", aftershave: "После бритья", beard_care: "Для бороды",
-  base_makeup: "Тон", brow_lash: "Тушь", lip_makeup: "Для губ", nail_care: "Для ногтей",
+  cleanser: msg("Умывание"), moisturizer: msg("Крем для лица"), sunscreen: msg("Защита SPF"), toner_exfoliant: msg("Тонер"), serum_treatment: msg("Сыворотка"),
+  hair_treatment: msg("Маска"), hair_styling: msg("Укладка"), body_cleanser: msg("Гель для душа"), body_moisturizer: msg("Крем для тела"), bath_tools: msg("Мочалка"),
+  body_treatment: msg("Скраб"), foot_care: msg("Крем для ног"), razor: msg("Станок"), hair_removal: msg("Депиляция"), shaving_prep: msg("Для бритья"), aftershave: msg("После бритья"), beard_care: msg("Для бороды"),
+  base_makeup: msg("Тон"), brow_lash: msg("Тушь"), lip_makeup: msg("Для губ"), nail_care: msg("Для ногтей"),
 };
-const tagLabel = (category) => TAG_LABELS[category] || slotLabel(category);
+const tagLabel = (category) => (TAG_LABELS[category] ? t(TAG_LABELS[category]) : slotLabel(category));
 
 // Where each drawing starts inside its 150-high canvas. Cropping there makes heights comparable with photos.
 const DRAWING_TOP = {
@@ -74,7 +74,7 @@ function layoutBoards(zones, columns) {
 /* items: [{domain, category|slot, name, tag, tagNote, key|href, order}] */
 function groupByZone(items) {
   return ZONE_ORDER
-    .map((domain) => ({ domain, title: ZONE_LABELS[domain], items: items.filter((it) => it.domain === domain) }))
+    .map((domain) => ({ domain, title: t(ZONE_LABELS[domain]), items: items.filter((it) => it.domain === domain) }))
     .filter((zone) => zone.items.length);
 }
 
@@ -82,7 +82,7 @@ function renderStandingItem(it) {
   if (it.add) {
     return `
       <li class="standing">
-        <button type="button" class="stand stand-add" data-add-zone="${escapeHtml(it.domain)}" aria-label="Добавить в раздел «${escapeHtml(ZONE_LABELS[it.domain])}»"><span aria-hidden="true">+</span></button>
+        <button type="button" class="stand stand-add" data-add-zone="${escapeHtml(it.domain)}" aria-label="${t("Добавить в раздел «{zone}»", { zone: escapeHtml(t(ZONE_LABELS[it.domain])) })}"><span aria-hidden="true">+</span></button>
         <span class="price-tag price-tag-empty"></span>
       </li>`;
   }

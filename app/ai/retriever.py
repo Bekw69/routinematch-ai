@@ -9,6 +9,7 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+from app.ai.lexicon import message_language, to_russian
 from app.catalog import ProductCatalog
 from app.models import Product, ResolvedOwnedProduct, UserProfile
 
@@ -306,6 +307,12 @@ def humanize_ingredient(key: str) -> str:
     return INGREDIENT_LABELS_RU.get(key, key.replace("_", " "))
 
 
+def _wishes_in_russian(profile: UserProfile) -> str:
+    """The wish as written. Kazakh wishes also get the Russian words that the search index and the map above know."""
+    text = profile.concerns_text or ""
+    return f"{text} {to_russian(text)}" if text and message_language(text) == "kk" else text
+
+
 @dataclass
 class ScoredCandidate:
     product: Product
@@ -404,7 +411,7 @@ class HybridRetriever:
             expanded_tokens.add(item)
 
         if profile.concerns_text:
-            raw_parts.append(profile.concerns_text)
+            raw_parts.append(_wishes_in_russian(profile))
         if profile.liked_text:
             raw_parts.append(profile.liked_text)
         if extra_query:
@@ -450,7 +457,7 @@ class HybridRetriever:
 
         # Infer implicit avoidances from concerns text (English + Russian)
         effective_avoidances = set(profile.avoidances)
-        lower_concerns = (profile.concerns_text or "").lower()
+        lower_concerns = _wishes_in_russian(profile).lower()
         if "pregnan" in lower_concerns or "беремен" in lower_concerns:
             effective_avoidances.add("pregnancy_unsafe")
         if any(k in lower_concerns for k in ("fragrance-free", "fragrance free", "no fragrance", "без отдуш")):

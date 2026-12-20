@@ -180,3 +180,11 @@ Catalog records require a local photo and source. Two legacy bath accessories us
 The assistant can propose changes to the current workspace. Gemini maps explicit questionnaire edits to allowed options. The backend resolves product references against the local catalog and validates the stored proposal on confirmation. SQLite serializes confirmation and rolls back partial writes. Wishlist items stay separate from owned products.
 
 The cloud chat receives up to 40 recent messages with at most 1,000 characters each, plus selected profile context. The app looks up older product references locally by workspace. Clearing chat removes those references. Confirmed preferences, shelf status and purchases have their own lifetimes.
+
+## Themes and three languages
+
+- Russian stays the language of server texts and saved data. The browser translates a text when it shows it, so old plans and chats follow the language switch and the database needs no migration.
+- A phrase is its own key. Server texts with numbers and names are matched against patterns from the dictionaries. Product names, brands and the words of the user are never translated.
+- English and Kazakh chat requests are rewritten in the words of the Russian rules (`app/ai/lexicon.py`) instead of keeping three copies of the rules. The chat and the profile keep the original text.
+- A model is asked to answer in the language of the interface (`X-Language`). Its replies are stored as written and are not translated later.
+- If the cloud model is down or out of quota, the chat shows the local answer instead of an error.

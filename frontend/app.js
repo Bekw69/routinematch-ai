@@ -31,6 +31,7 @@ async function api(path, options = {}) {
   const token = getAuthToken();
   const headers = {
     "X-Workspace-Id": getWorkspaceId(),
+    "X-Language": prefs.lang,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
@@ -42,26 +43,27 @@ async function api(path, options = {}) {
     setAuthToken("");
     localStorage.removeItem(GUEST_MODE_STORAGE_KEY);
     window.location.reload();
-    throw new Error("Сессия завершена. Войдите повторно.");
+    throw new Error(t("Сессия завершена. Войдите повторно."));
   }
   if (!res.ok) {
-    let msg = `Ошибка сервера (${res.status})`;
+    let text = t("Ошибка сервера ({status})", { status: res.status }), detail = "";
     try {
       const err = await res.json();
-      if (typeof err.detail === "string") msg = err.detail;
+      detail = err.detail;
+      if (typeof err.detail === "string") text = tr(err.detail);
       else if (Array.isArray(err.detail)) {
-        const fields = {login: "логин", password: "пароль", message: "сообщение",
-          budget_usd: "бюджет", new_budget_usd: "бюджет", display_name: "имя"};
-        msg = err.detail.map(issue => {
-          const label = fields[issue?.loc?.at(-1)] || "введённые данные";
+        const fields = {login: t("логин"), password: t("пароль"), message: t("сообщение"),
+          budget_usd: t("бюджет"), new_budget_usd: t("бюджет"), display_name: t("имя")};
+        text = err.detail.map(issue => {
+          const label = fields[issue?.loc?.at(-1)] || t("введённые данные");
           const min = issue?.ctx?.min_length, max = issue?.ctx?.max_length;
-          if (min) return "Проверьте " + label + ". Минимум символов — " + min + ".";
-          if (max) return "Проверьте " + label + ". Максимум символов — " + max + ".";
-          return "Проверьте " + label + ".";
+          if (min) return t("Проверьте {label}. Минимум символов — {min}.", { label, min });
+          if (max) return t("Проверьте {label}. Максимум символов — {max}.", { label, max });
+          return t("Проверьте {label}.", { label });
         }).join(" ");
       }
     } catch (_) {}
-    throw new Error(msg);
+    throw Object.assign(new Error(text), { source: typeof detail === "string" ? detail : text });
   }
   return path === "/api/chat/stream" ? res : res.json();
 }
@@ -160,7 +162,7 @@ function readBudget(id, validate = true) {
   field.max = String(max);
   const invalid = !Number.isFinite(field.valueAsNumber) || field.valueAsNumber < 0 || field.valueAsNumber > max;
   const note = document.getElementById(id + "-hint");
-  note.textContent = invalid && validate ? `Введите сумму от 0 до ${formatMoneyFromUsd(2000)}` : "";
+  note.textContent = invalid && validate ? t("Введите сумму от 0 до {max}", { max: formatMoneyFromUsd(2000) }) : "";
   note.classList.toggle("budget-error", invalid && validate);
   field.setAttribute("aria-invalid", String(invalid && validate));
   return invalid ? null : displayNumberToUsd(field.value, state.currency);
@@ -223,10 +225,10 @@ function domainLabel(domain) {
 }
 
 const STATUS_LABELS_RU = {
-  using: "Уже есть",
-  wishlist: "Хочу купить",
-  finished: "Закончилось",
-  disliked: "Не подошло",
+  using: msg("Уже есть"),
+  wishlist: msg("Хочу купить"),
+  finished: msg("Закончилось"),
+  disliked: msg("Не подошло"),
 };
 
 /* Every product is drawn as plain packaging on a 100×150 grid, standing on the bottom edge.
@@ -297,13 +299,13 @@ function renderPack(item, eager = false) {
     ? state.catalog.find(p => p.id === item.product_id) || item
     : item;
   if (product.image_url) {
-    const label = product.image_is_example ? "Пример формы" : "";
+    const label = product.image_is_example ? t("Пример формы") : "";
     const loadingAttr = eager ? 'loading="eager" decoding="sync"' : 'loading="lazy" decoding="async"';
     const sep = product.image_url.includes("?") ? "&" : "?";
     const imgSrc = `${product.image_url}${sep}v=${PRODUCT_PHOTO_VERSION}`;
     return `<span class="product-shot">
       <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(label || product.name)}" ${loadingAttr}>
-      ${label ? '<small>Пример формы</small>' : ""}
+      ${label ? `<small>${t("Пример формы")}</small>` : ""}
     </span>`;
   }
   // Domain choices and manually entered items have no catalog photo.
@@ -316,7 +318,7 @@ function renderPackTile(item, cls = "") {
 
 function getUserInitials(name) {
   const cleaned = (name || "").trim();
-  if (!cleaned) return "Я";
+  if (!cleaned) return t("Я");
   const parts = cleaned.split(/\s+/).filter(Boolean);
   if (parts.length >= 2) {
     return (parts[0][0] + parts[1][0]).toUpperCase();
@@ -326,24 +328,24 @@ function getUserInitials(name) {
 
 function renderAvatarInner(avatarUrl, name) {
   if (avatarUrl) {
-    return `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name || "Аватар")}" />`;
+    return `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name || t("Аватар"))}" />`;
   }
   return escapeHtml(getUserInitials(name));
 }
 
 
 function renderVariantLine(item) {
-  if (item.variant_label) return item.variant_label.replaceAll(" · ", ", ");
-  if (item.size_ml) return `${item.size_ml} мл`;
+  if (item.variant_label) return item.variant_label.split(" · ").map(tr).join(", ");
+  if (item.size_ml) return t("{sizeMl} мл", { sizeMl: item.size_ml });
   return "";
 }
 
 function renderStoreLinkHtml(item, cls = "btn-secondary btn-sm") {
   if (!item.product_url) return "";
-  const store = item.store_name || "магазине";
+  const store = item.store_name || t("магазине");
   const direct = item.link_type === "direct_product";
-  const title = direct ? `Страница товара в ${store}, откроется в новой вкладке` : `Поиск в ${store}, откроется в новой вкладке`;
-  return `<a href="${escapeHtml(item.product_url)}" target="_blank" rel="noopener noreferrer" class="${cls}" title="${escapeHtml(title)}">${direct ? "Купить" : "Найти"}</a>`;
+  const title = direct ? t("Страница товара в {store}, откроется в новой вкладке", { store }) : t("Поиск в {store}, откроется в новой вкладке", { store });
+  return `<a href="${escapeHtml(item.product_url)}" target="_blank" rel="noopener noreferrer" class="${cls}" title="${escapeHtml(title)}">${direct ? t("Купить") : t("Найти")}</a>`;
 }
 
 const DEMO_PRESETS = {
@@ -358,11 +360,11 @@ const DEMO_PRESETS = {
       budget_usd: 60,
     },
     shelf: [],
-    memories: [{ kind: "allergy", text: "ланолин" }, { kind: "like", text: "лёгкие текстуры" }],
+    memories: [{ kind: "allergy", text: msg("ланолин") }, { kind: "like", text: msg("лёгкие текстуры") }],
     // product, days ago, price paid in dollars
     bought: [["hr-shp-11", 75, 4.1], ["sk-moi-03", 52, 19], ["or-brs-01", 48, 0.7], ["or-pst-02", 48, 2.6], ["sk-cln-09", 34, 17], ["sk-spf-02", 8, 16]],
     city: "almaty",
-    diary: [[21, ["dry"], "Стянутость после умывания"], [9, ["dry", "redness"], "Покраснели щёки после прогулки"], [1, ["calm"], "Стало спокойнее"]],
+    diary: [[21, ["dry"], msg("Стянутость после умывания")], [9, ["dry", "redness"], msg("Покраснели щёки после прогулки")], [1, ["calm"], msg("Стало спокойнее")]],
     marks: [[6, "am"], [6, "pm"], [5, "am"], [5, "pm"], [4, "am"], [3, "am"], [3, "pm"], [2, "am"], [2, "pm"], [1, "am"], [1, "pm"]],
   },
   student_acne: {
@@ -375,7 +377,7 @@ const DEMO_PRESETS = {
       hair_traits: ["oily_scalp", "fine"],
       haircare_goals: ["dandruff_control", "scalp_health"],
       avoidances: [],
-      concerns_text: "Высыпания, жирный блеск и шелушение кожи головы",
+      concerns_text: msg("Высыпания, жирный блеск и шелушение кожи головы"),
       budget_usd: 45,
     },
     shelf: [],
@@ -389,7 +391,7 @@ const DEMO_PRESETS = {
       body_skin_type: "dry",
       bodycare_goals: ["hydration", "odor_control"],
       avoidances: ["fragrance_sensitive"],
-      concerns_text: "Сухость кожи, уже пользуюсь ретинолом",
+      concerns_text: msg("Сухость кожи, уже пользуюсь ретинолом"),
       budget_usd: 65,
     },
     shelf: [
@@ -431,7 +433,7 @@ const DEMO_PRESETS = {
       has_beard: "stubble",
       grooming_goals: ["shaving_comfort", "aftershave_soothing", "beard_softening"],
       avoidances: [],
-      concerns_text: "Раздражение после бритья, пользуюсь феном",
+      concerns_text: msg("Раздражение после бритья, пользуюсь феном"),
       budget_usd: 75,
     },
     shelf: [],
@@ -440,19 +442,22 @@ const DEMO_PRESETS = {
 
 /* ==================== INITIALIZATION ==================== */
 async function init() {
+  await startLanguage();
+  bindPreferences();
   try {
     const sharedToken = window.location.pathname.match(/^\/u\/([\w-]+)\/?$/)?.[1];
     const [meta, ws] = await Promise.all([api("/api/metadata"), sharedToken ? null : api("/api/workspace")]);
-    state.metadata = meta;
+    state.metadataSource = meta;
+    state.metadata = localizeMetadata(meta);
     state.kztRate = meta.currency?.demo_kzt_per_usd || 500;
     if (sharedToken) return showSharedProfile(sharedToken);
-    state.fxDisclosure = meta.currency?.disclosure || "";
+    state.fxDisclosure = state.metadata.currency?.disclosure || "";
     applyWorkspaceState(ws);
 
     const cat = await api(`/api/catalog?currency=${state.currency}`);
     state.catalog = cat.products || [];
 
-    document.getElementById("fx-note").textContent = state.fxDisclosure;
+    document.getElementById("fx-note").textContent = catalogPriceNote();
     populateCategorySelects();
     bindEvents();
     bindNavigation();
@@ -465,7 +470,7 @@ async function init() {
     greetAfterLogout();
 
   } catch (err) {
-    showToast(`Не удалось загрузить данные: ${err.message}`);
+    showToast(t("Не удалось загрузить данные: {message}", { message: err.message }));
   }
 }
 
@@ -496,23 +501,6 @@ function applyWorkspaceState(ws) {
   renderIdentityUI();
 }
 
-function renderIdentityUI() {
-  document.getElementById("topbar-user-btn").classList.toggle("hidden", Boolean(state.account));
-  document.getElementById("profile-avatar-preview").innerHTML = renderAvatarInner(state.avatarDataUrl, state.displayName);
-  document.getElementById("profile-title").textContent = state.displayName || "Профиль";
-  const bio = document.getElementById("profile-bio");
-  bio.textContent = state.bio;
-  bio.classList.toggle("hidden", !state.bio);
-  const owned = state.shelf.filter((it) => it.status === "using").length;
-  const toBuy = (state.routine?.steps || []).filter((s) => s.status === "recommended").length;
-  document.getElementById("profile-counts").textContent = [
-    owned ? `На полке ${owned}\u00a0${pluralRu(owned, "средство", "средства", "средств")}` : "",
-    toBuy ? `${owned ? "в" : "В"} плане покупок ${toBuy}` : "",
-  ].filter(Boolean).join(", ");
-  document.getElementById("avatar-upload-btn").textContent = state.avatarDataUrl ? "Заменить фото" : "Загрузить фото";
-  document.getElementById("avatar-delete-btn").classList.toggle("hidden", !state.avatarDataUrl);
-}
-
 function updateCurrencyUI() {
   document.querySelectorAll(".currency-btn").forEach((btn) => {
     const active = btn.dataset.currency === state.currency;
@@ -524,6 +512,20 @@ function updateCurrencyUI() {
   });
 }
 
+/* The answer of the assistant. What a language model wrote stays in the language it was written in. */
+function chatText(m) {
+  const text = readText(m.content) ?? m.content.split("\n\n").map((part) => readText(part) ?? part).join("\n\n");
+  return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+
+// "Шампунь: L'Oréal…" and "Аллергия: ланолин": the label is ours, the rest is a name or the user's words.
+function proposalName(a) {
+  const name = a.product_name || a.old_product_name || "";
+  const cut = name.indexOf(": ");
+  const label = cut > 0 ? readText(name.slice(0, cut)) : null;
+  return label ? label + name.slice(cut) : name;
+}
+
 function renderAll() {
   renderRoutineView();
   renderShelfView();
@@ -533,11 +535,11 @@ function renderAll() {
 }
 
 /* Catalog prices are an estimate. The note says so wherever prices are compared. */
-const rateNote = () => `Пересчёт валюты условный: 1 $ = ${state.kztRate} ₸.`;
-const catalogPriceNote = () => `Цены — ориентир каталога, а не сегодняшняя цена магазина. ${rateNote()}`;
+const rateNote = () => t("Пересчёт валюты условный: 1 $ = {kztRate} ₸.", { kztRate: state.kztRate });
+const catalogPriceNote = () => `${t("Цены — ориентир каталога, а не сегодняшняя цена магазина.")} ${rateNote()}`;
 function ownPriceLabel(it) {
   const listed = state.catalog.find((p) => p.id === it.product_id)?.price_usd;
-  return `${formatMoneyFromUsd(it.price_usd)}, ${listed != null && Math.abs(listed - it.price_usd) < 0.005 ? "ориентир каталога" : "ваша цена"}`;
+  return `${formatMoneyFromUsd(it.price_usd)}, ${listed != null && Math.abs(listed - it.price_usd) < 0.005 ? t("ориентир каталога") : t("ваша цена")}`;
 }
 
 /* ==================== START SCREEN ==================== */
@@ -551,7 +553,7 @@ function renderStartScreen() {
     groupByZone(items.map((p) => ({ ...p, tag: tagLabel(p.category), tagNote: formatMoneyFromUsd(p.price_usd) })))
   );
   const total = items.reduce((sum, p) => sum + p.price_usd, 0);
-  document.getElementById("start-shelf-note").textContent = `Пример полки, примерно на ${formatMoneyFromUsd(total)}`;
+  document.getElementById("start-shelf-note").textContent = t("Пример полки, примерно на {total}", { total: formatMoneyFromUsd(total) });
 }
 
 /* ==================== 4-STEP WIZARD ==================== */
@@ -574,13 +576,13 @@ function renderWizard() {
 
   const step = state.wizardStep;
   const titles = {
-    1: ["Что подбираем?", ""],
-    2: ["Расскажите о себе", "Любой вопрос можно пропустить."],
-    3: ["Что уже есть дома?", "Эти средства войдут в план бесплатно."],
-    4: ["Сколько готовы потратить?", "Мы не выйдем за эту сумму."],
+    1: [t("Что подбираем?"), ""],
+    2: [t("Расскажите о себе"), t("Любой вопрос можно пропустить.")],
+    3: [t("Что уже есть дома?"), t("Эти средства войдут в план бесплатно.")],
+    4: [t("Сколько готовы потратить?"), t("Мы не выйдем за эту сумму.")],
   };
 
-  document.getElementById("wizard-step-label").textContent = `Шаг ${step} из 4`;
+  document.getElementById("wizard-step-label").textContent = t("Шаг {step} из 4", { step });
   document.getElementById("wizard-title").textContent = titles[step][0];
   document.getElementById("wizard-subtitle").textContent = titles[step][1];
   document.getElementById("wizard-subtitle").classList.toggle("hidden", !titles[step][1]);
@@ -592,7 +594,7 @@ function renderWizard() {
   }
 
   document.getElementById("wizard-back-btn").classList.toggle("hidden", step === 1);
-  document.getElementById("wizard-next-btn").textContent = step === 4 ? "Собрать план" : "Далее";
+  document.getElementById("wizard-next-btn").textContent = step === 4 ? t("Собрать план") : t("Далее");
 
   if (step === 1) renderWizardStep1();
   if (step === 2) renderWizardStep2();
@@ -669,12 +671,12 @@ function renderWizardStep2() {
   // General personalization (optional): gender + independent shaving, beard & makeup habits
   const personalBox = document.createElement("div");
   personalBox.className = "question-group";
-  personalBox.innerHTML = "<h2>Привычки</h2>";
+  personalBox.innerHTML = `<h2>${t("Привычки")}</h2>`;
   const women = d.gender === "female";
   personalBox.appendChild(
     buildChipSection(
-      "Бритьё",
-      women ? [{ id: "unknown", label: "Пропустить" }, { id: "none", label: "Не бреюсь" }, { id: "body", label: "Бреюсь" }] : m.shaving_habits,
+      t("Бритьё"),
+      women ? [{ id: "unknown", label: t("Пропустить") }, { id: "none", label: t("Не бреюсь") }, { id: "body", label: t("Бреюсь") }] : m.shaving_habits,
       (id) => (d.shaving_habit || "unknown") === id,
       (id) => {
         d.shaving_habit = id;
@@ -686,7 +688,7 @@ function renderWizardStep2() {
   );
   if (!women) personalBox.appendChild(
     buildChipSection(
-      "Борода и щетина",
+      t("Борода и щетина"),
       m.beard_options || [],
       (id) => (d.has_beard || "unknown") === id,
       (id) => {
@@ -699,7 +701,7 @@ function renderWizardStep2() {
   );
   if (d.gender !== "male" || d.domains.includes("makeup")) personalBox.appendChild(
     buildChipSection(
-      "Использование макияжа",
+      t("Использование макияжа"),
       m.makeup_usage_options || [],
       (id) => (d.uses_makeup || "unknown") === id,
       (id) => {
@@ -710,43 +712,43 @@ function renderWizardStep2() {
   if (["sometimes", "daily"].includes(d.uses_makeup)) {
     const mkNote = document.createElement("p");
     mkNote.className = "helper-note";
-    mkNote.textContent = "Если выбрано лицо, в вечерний уход добавится шаг снятия макияжа.";
+    mkNote.textContent = t("Если выбрано лицо, в вечерний уход добавится шаг снятия макияжа.");
     personalBox.appendChild(mkNote);
   }
 
   if (d.domains.includes("skincare")) {
     const box = document.createElement("div");
     box.className = "question-group";
-    box.innerHTML = "<h2>Лицо</h2>";
-    box.appendChild(buildChipSection("Тип кожи лица", m.skin_types, (id) => d.skin_type === id, (id) => { d.skin_type = id; }));
-    box.appendChild(buildChipSection("Задачи ухода за лицом", m.skincare_goals, (id) => d.skincare_goals.includes(id), (id) => toggleInArray(d.skincare_goals, id)));
+    box.innerHTML = `<h2>${t("Лицо")}</h2>`;
+    box.appendChild(buildChipSection(t("Тип кожи лица"), m.skin_types, (id) => d.skin_type === id, (id) => { d.skin_type = id; }));
+    box.appendChild(buildChipSection(t("Задачи ухода за лицом"), m.skincare_goals, (id) => d.skincare_goals.includes(id), (id) => toggleInArray(d.skincare_goals, id)));
     host.appendChild(box);
   }
 
   if (d.domains.includes("haircare")) {
     const box = document.createElement("div");
     box.className = "question-group";
-    box.innerHTML = "<h2>Волосы и кожа головы</h2>";
-    box.appendChild(buildChipSection("Текстура волос", m.hair_types, (id) => d.hair_type === id, (id) => { d.hair_type = id; }));
-    box.appendChild(buildChipSection("Особенности кожи головы и волос", m.hair_traits, (id) => d.hair_traits.includes(id), (id) => toggleInArray(d.hair_traits, id)));
-    box.appendChild(buildChipSection("Цели для волос", m.haircare_goals, (id) => d.haircare_goals.includes(id), (id) => toggleInArray(d.haircare_goals, id)));
+    box.innerHTML = `<h2>${t("Волосы и кожа головы")}</h2>`;
+    box.appendChild(buildChipSection(t("Текстура волос"), m.hair_types, (id) => d.hair_type === id, (id) => { d.hair_type = id; }));
+    box.appendChild(buildChipSection(t("Особенности кожи головы и волос"), m.hair_traits, (id) => d.hair_traits.includes(id), (id) => toggleInArray(d.hair_traits, id)));
+    box.appendChild(buildChipSection(t("Цели для волос"), m.haircare_goals, (id) => d.haircare_goals.includes(id), (id) => toggleInArray(d.haircare_goals, id)));
     host.appendChild(box);
   }
 
   if (d.domains.includes("bodycare")) {
     const box = document.createElement("div");
     box.className = "question-group";
-    box.innerHTML = "<h2>Тело</h2>";
-    box.appendChild(buildChipSection("Кожа тела", m.body_skin_types, (id) => d.body_skin_type === id, (id) => { d.body_skin_type = id; }));
-    box.appendChild(buildChipSection("Задачи ухода за телом", m.bodycare_goals, (id) => d.bodycare_goals.includes(id), (id) => toggleInArray(d.bodycare_goals, id)));
+    box.innerHTML = `<h2>${t("Тело")}</h2>`;
+    box.appendChild(buildChipSection(t("Кожа тела"), m.body_skin_types, (id) => d.body_skin_type === id, (id) => { d.body_skin_type = id; }));
+    box.appendChild(buildChipSection(t("Задачи ухода за телом"), m.bodycare_goals, (id) => d.bodycare_goals.includes(id), (id) => toggleInArray(d.bodycare_goals, id)));
     host.appendChild(box);
   }
 
   if (d.domains.includes("hands_lips")) {
     const box = document.createElement("div");
     box.className = "question-group";
-    box.innerHTML = "<h2>Руки, губы и ноги</h2>";
-    box.appendChild(buildChipSection("Что подобрать", m.hands_lips_goals, (id) => d.hands_lips_goals.includes(id), (id) => toggleInArray(d.hands_lips_goals, id)));
+    box.innerHTML = `<h2>${t("Руки, губы и ноги")}</h2>`;
+    box.appendChild(buildChipSection(t("Что подобрать"), m.hands_lips_goals, (id) => d.hands_lips_goals.includes(id), (id) => toggleInArray(d.hands_lips_goals, id)));
     host.appendChild(box);
   }
 
@@ -755,17 +757,17 @@ function renderWizardStep2() {
     const box = document.createElement("div");
     box.className = "question-group";
     box.innerHTML = `<h2>${domainLabel(domain)}</h2>`;
-    box.appendChild(buildChipSection("Что важно", m[goals], (id) => d[goals].includes(id), (id) => toggleInArray(d[goals], id)));
+    box.appendChild(buildChipSection(t("Что важно"), m[goals], (id) => d[goals].includes(id), (id) => toggleInArray(d[goals], id)));
     host.appendChild(box);
   }
 
   if (d.domains.includes("grooming")) {
     const box = document.createElement("div");
     box.className = "question-group";
-    box.innerHTML = `<h2>${women ? "Бритьё и депиляция" : "Бритьё и борода"}</h2>`;
+    box.innerHTML = `<h2>${women ? t("Бритьё и депиляция") : t("Бритьё и борода")}</h2>`;
     box.appendChild(
       buildChipSection(
-        "Что важно",
+        t("Что важно"),
         m.grooming_goals.filter((goal) => !women || !goal.id.startsWith("beard")),
         (id) => (d.grooming_goals || []).includes(id),
         (id) => {
@@ -780,26 +782,26 @@ function renderWizardStep2() {
   if (d.domains.includes("fragrance")) {
     const box = document.createElement("div");
     box.className = "question-group";
-    box.innerHTML = "<h2>Парфюмерия и ароматы</h2>";
-    box.appendChild(buildChipSection("Предпочитаемые направления аромата", m.fragrance_families, (id) => d.fragrance_families.includes(id), (id) => toggleInArray(d.fragrance_families, id)));
-    box.appendChild(buildChipSection("Интенсивность", m.fragrance_intensities, (id) => d.fragrance_intensity === id, (id) => { d.fragrance_intensity = id; }));
-    box.appendChild(buildChipSection("Ситуация использования", m.fragrance_occasions, (id) => d.fragrance_occasions.includes(id), (id) => toggleInArray(d.fragrance_occasions, id)));
+    box.innerHTML = `<h2>${t("Парфюмерия и ароматы")}</h2>`;
+    box.appendChild(buildChipSection(t("Предпочитаемые направления аромата"), m.fragrance_families, (id) => d.fragrance_families.includes(id), (id) => toggleInArray(d.fragrance_families, id)));
+    box.appendChild(buildChipSection(t("Интенсивность"), m.fragrance_intensities, (id) => d.fragrance_intensity === id, (id) => { d.fragrance_intensity = id; }));
+    box.appendChild(buildChipSection(t("Ситуация использования"), m.fragrance_occasions, (id) => d.fragrance_occasions.includes(id), (id) => toggleInArray(d.fragrance_occasions, id)));
     host.appendChild(box);
   }
 
   if (d.domains.includes("makeup")) {
     const box = document.createElement("div");
     box.className = "question-group";
-    box.innerHTML = "<h2>Декоративная косметика</h2>";
-    box.appendChild(buildChipSection("Желаемый результат", m.makeup_goals, (id) => d.makeup_goals.includes(id), (id) => toggleInArray(d.makeup_goals, id)));
-    box.appendChild(buildChipSection("Финиш", m.makeup_finishes, (id) => d.makeup_finish === id, (id) => { d.makeup_finish = id; }));
-    box.appendChild(buildChipSection("Покрытие", m.makeup_coverages, (id) => d.makeup_coverage === id, (id) => { d.makeup_coverage = id; }));
+    box.innerHTML = `<h2>${t("Декоративная косметика")}</h2>`;
+    box.appendChild(buildChipSection(t("Желаемый результат"), m.makeup_goals, (id) => d.makeup_goals.includes(id), (id) => toggleInArray(d.makeup_goals, id)));
+    box.appendChild(buildChipSection(t("Финиш"), m.makeup_finishes, (id) => d.makeup_finish === id, (id) => { d.makeup_finish = id; }));
+    box.appendChild(buildChipSection(t("Покрытие"), m.makeup_coverages, (id) => d.makeup_coverage === id, (id) => { d.makeup_coverage = id; }));
 
     const shadeBlock = document.createElement("div");
     shadeBlock.className = "field-block";
     shadeBlock.innerHTML = `
-      <label class="field-label" for="wiz-shade-input">Оттенок / подтон (если нужен тон или цвет для губ)</label>
-      <input type="text" id="wiz-shade-input" value="${escapeHtml(d.makeup_shade_note || "")}" placeholder="Например: светлый нейтральный, или оставьте пустым — мы не угадываем оттенок" />
+      <label class="field-label" for="wiz-shade-input">${t("Оттенок / подтон (если нужен тон или цвет для губ)")}</label>
+      <input type="text" id="wiz-shade-input" value="${escapeHtml(d.makeup_shade_note || "")}" placeholder="${t("Например: светлый нейтральный, или оставьте пустым — мы не угадываем оттенок")}" />
     `;
     shadeBlock.querySelector("input").addEventListener("input", (e) => {
       d.makeup_shade_note = e.target.value;
@@ -840,7 +842,7 @@ function renderWizardStep3() {
   const list = document.getElementById("wiz-owned-list");
   const usingItems = state.shelf.filter((it) => it.status === "using");
   if (!usingItems.length) {
-    list.innerHTML = '<p class="muted">Пока пусто. Можно пропустить и добавить средства позже на полке.</p>';
+    list.innerHTML = `<p class="muted">${t("Пока пусто. Можно пропустить и добавить средства позже на полке.")}</p>`;
     return;
   }
   list.innerHTML = usingItems
@@ -849,9 +851,9 @@ function renderWizardStep3() {
       <div class="pick-row">
         <div class="pick-row-info">
           <strong>${escapeHtml(it.name)}</strong>
-          <span>${escapeHtml(domainLabel(it.domain))} · ${escapeHtml(slotLabel(it.category))}${it.ingredients_known ? "" : " · состав не указан"}</span>
+          <span>${escapeHtml(domainLabel(it.domain))} · ${escapeHtml(slotLabel(it.category))}${it.ingredients_known ? "" : " " + t("· состав не указан")}</span>
         </div>
-        <button type="button" class="btn-ghost btn-sm" data-remove-wiz-shelf="${it.id}">Убрать</button>
+        <button type="button" class="btn-ghost btn-sm" data-remove-wiz-shelf="${it.id}">${t("Убрать")}</button>
       </div>
     `
     )
@@ -925,7 +927,7 @@ function renderStoreChips(host, selected, onChange) {
     btn.addEventListener("click", () => {
       const id = btn.dataset.store;
       const next = active.includes(id) ? active.filter((x) => x !== id) : [...active, id];
-      if (!next.length) return showToast("Нужен хотя бы один магазин");
+      if (!next.length) return showToast(t("Нужен хотя бы один магазин"));
       onChange(next.length === all.length ? [] : next);
       host.querySelector(`[data-store="${id}"]`)?.focus();
     });
@@ -935,7 +937,7 @@ function renderStoreChips(host, selected, onChange) {
 async function submitWizard() {
   const btn = document.getElementById("wizard-next-btn");
   btn.disabled = true;
-  btn.textContent = "Подбираем набор...";
+  btn.textContent = t("Подбираем набор...");
   try {
     state.draft.currency = state.currency;
     state.draft.concerns_text = document.getElementById("wiz-concerns")?.value.trim() || state.draft.concerns_text || "";
@@ -951,12 +953,12 @@ async function submitWizard() {
     state.profile = { ...state.draft };
     state.wizardOpen = false;
     await reloadWorkspace();
-    showToast("Персональная рутина готова и сохранена");
+    showToast(t("Персональная рутина готова и сохранена"));
   } catch (err) {
     showToast(err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = "Собрать план";
+    btn.textContent = t("Собрать план");
   }
 }
 
@@ -965,14 +967,14 @@ async function copyShoppingList() {
   if (!state.routine) return;
   const list = buildShoppingList(state.routine, formatMoneyFromUsd);
   if (!list) {
-    showToast("Список покупок пуст");
+    showToast(t("Список покупок пуст"));
     return;
   }
   try {
     await navigator.clipboard.writeText(list);
-    showToast("Список покупок скопирован");
+    showToast(t("Список покупок скопирован"));
   } catch {
-    window.prompt("Скопируйте список покупок", list);
+    window.prompt(t("Скопируйте список покупок"), list);
   }
 }
 
@@ -1031,35 +1033,35 @@ function describeRoutineItem(s) {
   const limits = (s.data_limitations || []).filter((text) => !typeNote.test(text));
   const variant = renderVariantLine(s);
   const known = state.catalog.find((p) => p.id === s.product_id);
-  const ingredients = s.ingredients_known ? (known?.key_ingredients_ru || s.key_ingredients || []).join(", ") : "";
+  const ingredients = s.ingredients_known ? (known?.key_ingredients_ru || s.key_ingredients || []).map(tr).join(", ") : "";
   const facts = [
-    ["Когда", s.usage_time],
-    ["Почему", owned ? "Уже есть у вас" : (reason || "").replace(/^Для чего: /, "")],
-    ["В составе", ingredients || (s.ingredients_known ? "" : "Не указан, совместимость не проверена")],
-    ["Для кого", s.gender_focus && s.gender_focus !== "unisex" ? FOCUS_LABELS[s.gender_focus] : ""],
-    ["Цена", owned ? "" : ["Ориентир каталога", s.store_name].filter(Boolean).join(", ")],
-    ["Хватит", s.estimated_days_supply ? `Примерно на ${s.estimated_days_supply} дн.${!owned && s.monthly_cost_usd ? `, это ${formatMoneyFromUsd(s.monthly_cost_usd)} в месяц` : ""}` : ""],
+    [t("Когда"), tr(s.usage_time)],
+    [t("Почему"), owned ? t("Уже есть у вас") : tr((reason || "").replace(/^Для чего: /, ""))],
+    [t("В составе"), ingredients || (s.ingredients_known ? "" : t("Не указан, совместимость не проверена"))],
+    [t("Для кого"), s.gender_focus && s.gender_focus !== "unisex" ? t(FOCUS_LABELS[s.gender_focus]) : ""],
+    [t("Цена"), owned ? "" : [t("Ориентир каталога"), s.store_name].filter(Boolean).join(", ")],
+    [t("Хватит"), s.estimated_days_supply ? [t("Примерно на {days} {days|день|дня|дней}", { days: s.estimated_days_supply }), !owned && s.monthly_cost_usd ? t("это {money} в месяц", { money: formatMoneyFromUsd(s.monthly_cost_usd) }) : ""].filter(Boolean).join(", ") : ""],
   ];
   const ownBtn = owned ? "" : `
-    <button type="button" class="btn-ghost btn-sm" data-action="bought" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}" data-price="${s.price_usd}">Куплено</button>
-    <button type="button" class="btn-ghost btn-sm" data-action="mark-owned" data-pid="${escapeHtml(s.product_id)}">Уже есть</button>`;
+    <button type="button" class="btn-ghost btn-sm" data-action="bought" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}" data-price="${s.price_usd}">${t("Куплено")}</button>
+    <button type="button" class="btn-ghost btn-sm" data-action="mark-owned" data-pid="${escapeHtml(s.product_id)}">${t("Уже есть")}</button>`;
   return {
     key: `step-${s.slot}`,
     item: s,
     title: s.name,
-    sub: [s.slot_label, s.size_ml ? variant.split(", ")[0].replace(" ", "\u00a0") : "", s.is_pinned ? "закреплено" : ""].filter(Boolean).join(", "),
-    price: owned ? '<span class="muted">Есть</span>' : formatMoneyFromUsd(s.effective_cost_usd),
+    sub: [slotLabel(s.slot), s.size_ml ? variant.split(", ")[0].replace(" ", "\u00a0") : "", s.is_pinned ? t("закреплено") : ""].filter(Boolean).join(", "),
+    price: owned ? `<span class="muted">${t("Есть")}</span>` : formatMoneyFromUsd(s.effective_cost_usd),
     quick: owned ? "" : renderStoreLinkHtml(s, "btn-link"),
     body: `
       ${renderFacts(facts)}
-      ${limits.map((text) => `<p class="limitation-note">${escapeHtml(text)}</p>`).join("")}
+      ${limits.map((text) => `<p class="limitation-note">${escapeHtml(tr(text))}</p>`).join("")}
       <div class="item-actions">
         <span class="only-mobile">${owned ? "" : renderStoreLinkHtml(s, "btn-primary btn-sm")}</span>
         ${ownBtn}
-        <button type="button" class="btn-ghost btn-sm" data-action="replace" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить</button>
-        ${owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="prices" data-pid="${escapeHtml(s.product_id)}">Сравнить цены</button>`}
-        ${owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="pin" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-pinned="${s.is_pinned ? "1" : "0"}">${s.is_pinned ? "Открепить" : "Закрепить"}</button>`}
-        <button type="button" class="btn-ghost btn-sm" data-action="dislike" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}">Не подошло</button>
+        <button type="button" class="btn-ghost btn-sm" data-action="replace" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">${t("Заменить")}</button>
+        ${owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="prices" data-pid="${escapeHtml(s.product_id)}">${t("Сравнить цены")}</button>`}
+        ${owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="pin" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-pinned="${s.is_pinned ? "1" : "0"}">${s.is_pinned ? t("Открепить") : t("Закрепить")}</button>`}
+        <button type="button" class="btn-ghost btn-sm" data-action="dislike" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}">${t("Не подошло")}</button>
       </div>`,
   };
 }
@@ -1095,10 +1097,10 @@ function renderRoutineView() {
     const absent = r.unavailable_slot_labels || [];
     const allAbsent = absent.length === (r.missing_slot_labels || []).length;
     document.getElementById("incomplete-title").textContent = allAbsent
-      ? "Для некоторых шагов нет подходящих средств"
-      : "Бюджета не хватило на все базовые шаги";
+      ? t("Для некоторых шагов нет подходящих средств")
+      : t("Бюджета не хватило на все базовые шаги");
     document.getElementById("incomplete-missing-text").textContent =
-      `Не вошли: ${(r.missing_slot_labels || []).join(", ").toLowerCase().replace("spf", "SPF")}.`;
+      t("Не вошли: {list}.", { list: (r.missing_slot_labels || []).map(tr).join(", ").toLowerCase().replace("spf", "SPF") });
     document.getElementById("incomplete-solutions-list").innerHTML = (r.budget_solutions || [])
       .slice(0, 1) // the first one names the exact amount
       .map((s) => `<p>${escapeHtml(s)}</p>`)
@@ -1122,11 +1124,11 @@ function renderRoutineView() {
   const buyCount = r.steps.filter((s) => s.status === "recommended").length;
   const ownedCount = r.steps.length - buyCount;
   document.getElementById("routine-summary-text").textContent = buyCount
-    ? `${formatMoneyFromUsd(r.total_new_spend_usd)} за ${buyCount}\u00a0${pluralRu(buyCount, "средство", "средства", "средств")}`
-    : "Докупать ничего не нужно";
+    ? t("{totalNewSpend} за {buyCount} {buyCount|средство|средства|средств}", { totalNewSpend: formatMoneyFromUsd(r.total_new_spend_usd), buyCount })
+    : t("Докупать ничего не нужно");
   document.getElementById("plan-remaining").textContent = [
-    `Бюджет ${formatMoneyFromUsd(r.budget_usd)}`,
-    ownedCount ? `${ownedCount}\u00a0${pluralRu(ownedCount, "средство", "средства", "средств")} уже есть` : "",
+    t("Бюджет {budget}", { budget: formatMoneyFromUsd(r.budget_usd) }),
+    ownedCount ? t("{ownedCount} {ownedCount|средство|средства|средств} уже есть", { ownedCount }) : "",
   ].filter(Boolean).join(", ");
 
   // Budget rebalance input
@@ -1143,17 +1145,17 @@ function renderRoutineView() {
       .map((d) => {
         const title =
           d.action === "removed"
-            ? `${d.slot_label}: убрано ${d.previous_product}`
+            ? t("{slotLabel}: убрано {previousProduct}", { slotLabel: slotLabel(d.slot), previousProduct: d.previous_product })
             : d.action === "added"
-            ? `${d.slot_label}: добавлено ${d.new_product}`
-            : `${d.slot_label}: ${d.previous_product} → ${d.new_product}`;
+            ? t("{slotLabel}: добавлено {newProduct}", { slotLabel: slotLabel(d.slot), newProduct: d.new_product })
+            : `${slotLabel(d.slot)}: ${d.previous_product} → ${d.new_product}`;
         return `
           <div class="diff-row">
             <div>
               <strong>${escapeHtml(title)}</strong>
-              <div class="muted small">${escapeHtml(d.reason)}</div>
+              <div class="muted small">${escapeHtml(tr(d.reason))}</div>
             </div>
-            <span class="diff-delta">${escapeHtml(d.display_delta || "")}</span>
+            <span class="diff-delta">${escapeHtml(tr(d.display_delta || ""))}</span>
           </div>
         `;
       })
@@ -1166,7 +1168,7 @@ function renderRoutineView() {
   const stepBySlot = new Map(r.steps.map((s) => [s.slot, s]));
   const onBoard = (s, extra) => ({
     ...s, category: s.slot, key: `step-${s.slot}`, tag: tagLabel(s.slot),
-    tagNote: s.status === "owned" ? "Есть" : formatMoneyFromUsd(s.effective_cost_usd), ...extra,
+    tagNote: s.status === "owned" ? t("Есть") : formatMoneyFromUsd(s.effective_cost_usd), ...extra,
   });
   const inOrder = (items) => [{
     domain: "", title: "",
@@ -1174,17 +1176,17 @@ function renderRoutineView() {
       onBoard(stepBySlot.get(it.slot), { order: i + 1, tagNote: PLAIN_TIMES.test(it.usage_note || "") ? "" : it.usage_note })),
   }].filter((zone) => zone.items.length);
   const blocks = [
-    ["По зонам", groupByZone(r.steps.map((s) => onBoard(s)))],
-    ["Утро", inOrder(r.schedule?.am)],
-    ["Вечер", inOrder(r.schedule?.pm)],
+    [t("По зонам"), groupByZone(r.steps.map((s) => onBoard(s)))],
+    [t("Утро"), inOrder(r.schedule?.am)],
+    [t("Вечер"), inOrder(r.schedule?.pm)],
   ].filter(([, zones]) => zones.length);
-  const current = blocks.find(([name]) => name === state.scheduleTime) || blocks[0];
+  const current = blocks[state.scheduleTime] || blocks[0];
   const tabs = document.getElementById("schedule-tabs");
   tabs.innerHTML = blocks
     .map(([name]) => `<button type="button" class="pill ${name === current?.[0] ? "active" : ""}" aria-pressed="${name === current?.[0]}">${name}</button>`)
     .join("");
   [...tabs.children].forEach((btn, i) => btn.addEventListener("click", () => {
-    state.scheduleTime = blocks[i][0];
+    state.scheduleTime = i; // the position: the name changes with the language
     renderRoutineView();
     tabs.children[i].focus();
   }));
@@ -1219,7 +1221,7 @@ function renderRoutineView() {
             ${steps.map(renderRoutineItem).join("")}
           </div>`;
       }).join("")
-    : '<p class="muted">В этом фильтре средств нет.</p>';
+    : `<p class="muted">${t("В этом фильтре средств нет.")}</p>`;
   bindItemToggles(grid);
   grid.querySelectorAll("[data-action]").forEach((btn) => {
     btn.addEventListener("click", () => handleCardAction(btn));
@@ -1231,23 +1233,23 @@ function renderRoutineView() {
   const itemsHtml = [];
 
   if (allergies().length) {
-    itemsHtml.push(`<p class="plan-note">Учтены аллергии: ${escapeHtml(allergies().map((m) => m.text).join(", "))}. В каталоге указаны не все компоненты, проверьте состав на упаковке.</p>`);
+    itemsHtml.push(`<p class="plan-note">${t("Учтены аллергии: {list}. В каталоге указаны не все компоненты, проверьте состав на упаковке.", { list: escapeHtml(allergies().map((m) => m.text).join(", ")) })}</p>`);
   }
-  const unknown = [["skincare", "skin_type", "кожи"], ["haircare", "hair_type", "волос"]]
+  const unknown = [["skincare", "skin_type", msg("Указать тип кожи")], ["haircare", "hair_type", msg("Указать тип волос")]]
     .filter(([domain, key]) => state.profile?.domains?.includes(domain) && (!state.profile[key] || state.profile[key] === "unknown"))
     .map(([, , label]) => label);
   if (unknown.length) {
-    itemsHtml.push(`<p class="plan-note">Подбор универсальный. <button type="button" class="btn-link" data-specify>Указать тип ${unknown.join(" и ")}</button></p>`);
+    itemsHtml.push(`<p class="plan-note">${t("Подбор универсальный.")} <button type="button" class="btn-link" data-specify>${t(unknown.length > 1 ? msg("Указать тип кожи и волос") : unknown[0])}</button></p>`);
   }
   for (const c of r.conflicts || []) {
     itemsHtml.push(`
       <div class="alert ${c.severity === "high" ? "alert-danger" : "alert-warning"}">
-        <div class="alert-title">${escapeHtml(c.title)}</div>
-        <div>${escapeHtml(c.explanation)}</div>
-        ${c.resolution ? `<div><strong>Что сделать:</strong> ${escapeHtml(c.resolution)}</div>` : ""}
+        <div class="alert-title">${escapeHtml(tr(c.title))}</div>
+        <div>${escapeHtml(tr(c.explanation))}</div>
+        ${c.resolution ? `<div><strong>${t("Что сделать:")}</strong> ${escapeHtml(tr(c.resolution))}</div>` : ""}
         <div class="alert-actions">
         ${r.steps.filter(s => c.products.includes(s.name) && s.status === "recommended").map(s =>
-          `<button type="button" class="btn-secondary btn-sm" data-fix="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" title="${escapeHtml(s.name)}">Заменить: ${escapeHtml(s.slot_label.toLowerCase())}</button>`).join("")}
+          `<button type="button" class="btn-secondary btn-sm" data-fix="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" title="${escapeHtml(s.name)}">${t("Заменить: {slot}", { slot: escapeHtml(slotLabel(s.slot).toLowerCase()) })}</button>`).join("")}
         </div>
       </div>
     `);
@@ -1256,17 +1258,17 @@ function renderRoutineView() {
   for (const w of r.warnings || []) {
     if (w.startsWith("Неполный набор")) continue; // already shown in the banner above
     if (w.startsWith("Для совместимости")) resolvedNotes.push(w); // solved already, kept in the fold
-    else itemsHtml.push(`<p class="alert alert-warning">${escapeHtml(w)}</p>`);
+    else itemsHtml.push(`<p class="alert alert-warning">${escapeHtml(tr(w))}</p>`);
   }
   const notices = document.getElementById("plan-notices");
   notices.innerHTML = itemsHtml.join("");
   notices.querySelectorAll("[data-specify]").forEach(btn => btn.onclick = () => openWizard(2));
   notices.querySelectorAll("[data-fix]").forEach(btn => btn.onclick = () => openReplaceModal(btn.dataset.fix, btn.dataset.pid));
   itemsHtml.length = 0;
-  resolvedNotes.forEach((w) => itemsHtml.push(`<p class="pairing">${escapeHtml(w)}</p>`));
+  resolvedNotes.forEach((w) => itemsHtml.push(`<p class="pairing">${escapeHtml(tr(w))}</p>`));
   for (const syn of r.synergies || []) {
     itemsHtml.push(`
-      <p class="pairing"><strong>${escapeHtml(syn.title)}.</strong> ${escapeHtml(syn.explanation)}</p>
+      <p class="pairing"><strong>${escapeHtml(tr(syn.title))}.</strong> ${escapeHtml(tr(syn.explanation))}</p>
     `);
   }
 
@@ -1297,7 +1299,7 @@ async function handleCardAction(btn) {
         body: JSON.stringify({ product_id: btn.dataset.pid, status: "using", in_active_routine: true }),
       });
       await reloadWorkspace();
-      showToast("Перенесено на «Мою полку» и исключено из новых расходов");
+      showToast(t("Перенесено на «Мою полку» и исключено из новых расходов"));
     } catch (err) {
       showToast(err.message);
     }
@@ -1316,7 +1318,7 @@ async function handleCardAction(btn) {
         }),
       });
       await reloadWorkspace();
-      showToast(currentlyPinned ? "Средство откреплено" : "Средство закреплено — сохранится при перерасчёте бюджета");
+      showToast(currentlyPinned ? t("Средство откреплено") : t("Средство закреплено — сохранится при перерасчёте бюджета"));
     } catch (err) {
       showToast(err.message);
     }
@@ -1343,7 +1345,7 @@ async function handleCardAction(btn) {
         });
       }
       await reloadWorkspace();
-      showToast("Отмечено как «Не подошло» и заменено в рутине");
+      showToast(t("Отмечено как «Не подошло» и заменено в рутине"));
     } catch (err) {
       showToast(err.message);
     }
@@ -1353,9 +1355,9 @@ async function handleCardAction(btn) {
 /* ==================== SINGLE-SLOT REPLACE MODAL ==================== */
 async function openReplaceModal(slot, currentPid) {
   const modal = document.getElementById("replace-modal");
-  document.getElementById("replace-modal-title").textContent = `Заменить: ${slotLabel(slot)}`;
+  document.getElementById("replace-modal-title").textContent = t("Заменить: {slot}", { slot: slotLabel(slot) });
   const list = document.getElementById("replace-alternatives-list");
-  list.innerHTML = '<p class="muted">Подбираем альтернативы...</p>';
+  list.innerHTML = `<p class="muted">${t("Подбираем альтернативы...")}</p>`;
   openModal("replace-modal");
 
   try {
@@ -1367,7 +1369,7 @@ async function openReplaceModal(slot, currentPid) {
     const alts = (data.alternatives || []).filter(alt =>
       otherCost + alt.price_usd <= state.profile.budget_usd + 1e-6);
     if (!alts.length) {
-      list.innerHTML = '<p class="muted">В текущем бюджете и с этими фильтрами нет подходящих замен.</p>';
+      list.innerHTML = `<p class="muted">${t("В текущем бюджете и с этими фильтрами нет подходящих замен.")}</p>`;
       return;
     }
     list.innerHTML = alts
@@ -1376,13 +1378,13 @@ async function openReplaceModal(slot, currentPid) {
         <div class="alt-card">
           ${renderPackTile({ ...a, slot, domain: state.metadata.slots[slot]?.domain })}
           <div class="alt-main">
-            ${a.product_url ? `<a class="alt-name" href="${escapeHtml(a.product_url)}" target="_blank" rel="noopener noreferrer" title="Открыть в магазине">${escapeHtml(a.name)}</a>` : `<span class="alt-name">${escapeHtml(a.name)}</span>`}
-            <span class="muted">${escapeHtml([renderVariantLine(a).split(", ")[0], ...(a.differences || []).filter((d) => !/^акцент/i.test(d)).map((d) => d.charAt(0).toLowerCase() + d.slice(1))].filter(Boolean).join(", "))}</span>
-            ${(a.data_limitations || []).filter((text) => !/не указан/i.test(text)).slice(0, 1).map((text) => `<span class="muted">${escapeHtml(text)}</span>`).join("")}
+            ${a.product_url ? `<a class="alt-name" href="${escapeHtml(a.product_url)}" target="_blank" rel="noopener noreferrer" title="${t("Открыть в магазине")}">${escapeHtml(a.name)}</a>` : `<span class="alt-name">${escapeHtml(a.name)}</span>`}
+            <span class="muted">${escapeHtml([renderVariantLine(a).split(", ")[0], ...(a.differences || []).filter((d) => !/^акцент/i.test(d)).map((d) => tr(d).charAt(0).toLowerCase() + tr(d).slice(1))].filter(Boolean).join(", "))}</span>
+            ${(a.data_limitations || []).filter((text) => !/не указан/i.test(text)).slice(0, 1).map((text) => `<span class="muted">${escapeHtml(tr(text))}</span>`).join("")}
           </div>
           <span class="item-price">${escapeHtml(a.display_price)}</span>
           <div class="item-quick">
-            <button type="button" class="btn-link" data-choose-alt="${escapeHtml(a.product_id)}">Выбрать</button>
+            <button type="button" class="btn-link" data-choose-alt="${escapeHtml(a.product_id)}">${t("Выбрать")}</button>
           </div>
         </div>
       `
@@ -1403,7 +1405,7 @@ async function openReplaceModal(slot, currentPid) {
           });
           closeModal("replace-modal");
           await reloadWorkspace();
-          showToast("Шаг заменён и закреплён — остальная рутина сохранена");
+          showToast(t("Шаг заменён и закреплён — остальная рутина сохранена"));
         } catch (err) {
           showToast(err.message);
         }
@@ -1440,11 +1442,11 @@ function renderShelfView() {
   if (standing) {
     const zones = ZONE_ORDER.map((domain) => ({
       domain,
-      title: ZONE_LABELS[domain],
+      title: t(ZONE_LABELS[domain]),
       items: [
         ...filtered.filter((it) => it.domain === domain).map((it) => ({
-          ...it, key: it.id, tag: tagLabel(it.category), tagNote: it.status !== "using" ? "" : !it.in_active_routine ? "Не в плане"
-            : endOf(it.id)?.days_left <= state.today?.soon_days ? (endOf(it.id).days_left ? `Ещё ${endOf(it.id).days_left} дн.` : "Закончилось") : "",
+          ...it, key: it.id, tag: tagLabel(it.category), tagNote: it.status !== "using" ? "" : !it.in_active_routine ? t("Не в плане")
+            : endOf(it.id)?.days_left <= state.today?.soon_days ? (endOf(it.id).days_left ? t("Ещё {daysLeft} дн.", { daysLeft: endOf(it.id).days_left }) : t("Закончилось")) : "",
         })),
         ...(state.shelfFilter === "using" ? [{ add: true, domain }] : []),
       ],
@@ -1468,12 +1470,12 @@ function renderShelfView() {
 function describeShelfItem(it) {
   const left = it.status === "using" ? endText(endOf(it.id)) : "";
   const facts = [
-    ["Цена", it.price_usd != null ? ownPriceLabel(it) : ""],
-    ["Открыто", it.opened_date ? dayText(it.opened_date) : ""],
-    ["Запас", left || (it.estimated_days_supply ? `Примерно на ${daysText(it.estimated_days_supply)}` : "")],
-    ["Аллергия", it.allergy_hits?.length ? `Есть «${it.allergy_hits.join(", ")}» из вашего списка` : ""],
-    ["Состав", it.ingredients_known ? "" : "Не указан, совместимость не проверена"],
-    ["Заметка", it.notes],
+    [t("Цена"), it.price_usd != null ? ownPriceLabel(it) : ""],
+    [t("Открыто"), it.opened_date ? dayText(it.opened_date) : ""],
+    [t("Запас"), left || (it.estimated_days_supply ? t("Примерно на {days} {days|день|дня|дней}", { days: it.estimated_days_supply }) : "")],
+    [t("Аллергия"), it.allergy_hits?.length ? t("Есть «{list}» из вашего списка", { list: it.allergy_hits.join(", ") }) : ""],
+    [t("Состав"), it.ingredients_known ? "" : t("Не указан, совместимость не проверена")],
+    [t("Заметка"), it.notes],
   ];
   const paused = it.status === "using" && !it.in_active_routine;
   return {
@@ -1481,22 +1483,22 @@ function describeShelfItem(it) {
     item: it,
     title: it.name,
     sub: [slotLabel(it.category), renderVariantLine(it)].filter(Boolean).join(", "),
-    price: paused ? '<span class="muted">Не в плане</span>' : "",
+    price: paused ? `<span class="muted">${t("Не в плане")}</span>` : "",
     body: `
       ${renderFacts(facts)}
       <div class="item-actions">
-        ${it.status === "using" && endOf(it.id)?.analog_saving_usd ? `<button type="button" class="btn-ghost btn-sm" data-analogs="${it.id}">Найти дешевле</button>` : ""}
-        <button type="button" class="btn-ghost btn-sm" data-composition="${it.id}">Разобрать состав</button>
-        <button type="button" class="btn-ghost btn-sm" data-prices="${it.id}">Сравнить цены</button>
-        <button type="button" class="btn-ghost btn-sm" data-bought="${it.id}">${it.status === "wishlist" ? "Куплено" : "Куплено снова"}</button>
+        ${it.status === "using" && endOf(it.id)?.analog_saving_usd ? `<button type="button" class="btn-ghost btn-sm" data-analogs="${it.id}">${t("Найти дешевле")}</button>` : ""}
+        <button type="button" class="btn-ghost btn-sm" data-composition="${it.id}">${t("Разобрать состав")}</button>
+        <button type="button" class="btn-ghost btn-sm" data-prices="${it.id}">${t("Сравнить цены")}</button>
+        <button type="button" class="btn-ghost btn-sm" data-bought="${it.id}">${it.status === "wishlist" ? t("Куплено") : t("Куплено снова")}</button>
         ${it.status !== "using"
-          ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="using" data-id="${it.id}">Снова использую</button>`
-          : `<button type="button" class="btn-ghost btn-sm" data-shelf-toggle-active="${it.in_active_routine ? "0" : "1"}" data-id="${it.id}">${it.in_active_routine ? "Убрать из плана" : "Вернуть в план"}</button>`}
-        ${it.status !== "finished" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="finished" data-id="${it.id}">Закончилось</button>` : ""}
-        ${it.status !== "disliked" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="disliked" data-id="${it.id}">Не подошло</button>` : ""}
-        <button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">Изменить</button>
+          ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="using" data-id="${it.id}">${t("Снова использую")}</button>`
+          : `<button type="button" class="btn-ghost btn-sm" data-shelf-toggle-active="${it.in_active_routine ? "0" : "1"}" data-id="${it.id}">${it.in_active_routine ? t("Убрать из плана") : t("Вернуть в план")}</button>`}
+        ${it.status !== "finished" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="finished" data-id="${it.id}">${t("Закончилось")}</button>` : ""}
+        ${it.status !== "disliked" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="disliked" data-id="${it.id}">${t("Не подошло")}</button>` : ""}
+        <button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">${t("Изменить")}</button>
         ${it.status === "using" ? "" : renderStoreLinkHtml(it, "btn-ghost btn-sm")}
-        <button type="button" class="btn-ghost btn-sm danger-text" data-shelf-delete="${it.id}">Удалить</button>
+        <button type="button" class="btn-ghost btn-sm danger-text" data-shelf-delete="${it.id}">${t("Удалить")}</button>
       </div>`,
   };
 }
@@ -1517,7 +1519,7 @@ function bindShelfActions(host) {
         body: JSON.stringify({ status, in_active_routine: status === "using" }),
       });
       await reloadWorkspace();
-      showToast(`Статус обновлён: ${STATUS_LABELS_RU[status]}`);
+      showToast(t("Статус обновлён: {status}", { status: t(STATUS_LABELS_RU[status]) }));
     });
   });
 
@@ -1529,7 +1531,7 @@ function bindShelfActions(host) {
         body: JSON.stringify({ in_active_routine: active }),
       });
       await reloadWorkspace();
-      showToast(active ? "Средство снова учитывается в рутине" : "Убрано из активной рутины (история сохранена)");
+      showToast(active ? t("Средство снова учитывается в рутине") : t("Убрано из активной рутины (история сохранена)"));
     });
   });
 
@@ -1541,7 +1543,7 @@ function bindShelfActions(host) {
     btn.addEventListener("click", async () => {
       await api(`/api/shelf/${btn.dataset.shelfDelete}`, { method: "DELETE" });
       await reloadWorkspace();
-      showToast("Средство удалено с полки");
+      showToast(t("Средство удалено с полки"));
     });
   });
 }
@@ -1618,10 +1620,10 @@ async function loadCatalogPage(append = false) {
   const listEl = document.getElementById("add-catalog-list");
   const loadMoreBtn = document.getElementById("cat-load-more-btn");
   if (!append) {
-    listEl.innerHTML = '<p class="muted small">Загружаем каталог...</p>';
+    listEl.innerHTML = `<p class="muted small">${t("Загружаем каталог...")}</p>`;
   } else {
     loadMoreBtn.disabled = true;
-    loadMoreBtn.textContent = "Загружаем...";
+    loadMoreBtn.textContent = t("Загружаем...");
   }
 
   try {
@@ -1645,7 +1647,7 @@ async function loadCatalogPage(append = false) {
 function syncBrandFilterOptions(brands, selectedBrand) {
   const sel = document.getElementById("cat-brand-filter");
   if (!sel) return;
-  const opts = ['<option value="">Все бренды</option>']
+  const opts = [`<option value="">${t("Все бренды")}</option>`]
     .concat(brands.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`))
     .join("");
   sel.innerHTML = opts;
@@ -1669,13 +1671,13 @@ function renderAddCatalogList() {
   if (countEl) {
     countEl.textContent =
       cq.totalCount > 0
-        ? `${cq.totalCount} ${pluralRu(cq.totalCount, "товар", "товара", "товаров")}`
+        ? t("{count} {count|товар|товара|товаров}", { count: cq.totalCount })
         : "";
   }
 
   if (!cq.items.length) {
     list.innerHTML =
-      '<p class="muted">Ничего не нашлось. Измените фильтры или нажмите «Добавить своё».</p>';
+      `<p class="muted">${t("Ничего не нашлось. Измените фильтры или нажмите «Добавить своё».")}</p>`;
     loadMoreBtn.classList.add("hidden");
     return;
   }
@@ -1686,17 +1688,17 @@ function renderAddCatalogList() {
     .map((p) => {
       const onShelf = shelfUsingIds.has(p.id);
       const variant = renderVariantLine(p).split(", ")[0];
-      const metaLine = [p.category_label, variant, p.gender_focus === "unisex" ? "" : FOCUS_LABELS[p.gender_focus].toLowerCase()].filter(Boolean).join(" · ");
+      const metaLine = [slotLabel(p.category), variant, p.gender_focus === "unisex" ? "" : t(FOCUS_LABELS[p.gender_focus]).toLowerCase()].filter(Boolean).join(" · ");
       return `
         <article class="catalog-card">
           <div class="catalog-art tone-${escapeHtml(p.domain)}">${renderPack(p)}</div>
-          <div class="catalog-card-title">${p.product_url ? `<a href="${escapeHtml(p.product_url)}" target="_blank" rel="noopener noreferrer" title="Открыть в магазине">${escapeHtml(p.name)}</a>` : escapeHtml(p.name)}</div>
-          <div class="catalog-card-meta">${escapeHtml(metaLine)}${blockReason(p.id) ? `<br /><span class="danger-text">Вам не подходит: ${escapeHtml(blockReason(p.id))}</span>` : ""}</div>
+          <div class="catalog-card-title">${p.product_url ? `<a href="${escapeHtml(p.product_url)}" target="_blank" rel="noopener noreferrer" title="${t("Открыть в магазине")}">${escapeHtml(p.name)}</a>` : escapeHtml(p.name)}</div>
+          <div class="catalog-card-meta">${escapeHtml(metaLine)}${blockReason(p.id) ? `<br /><span class="danger-text">${t("Вам не подходит: {list}", { list: escapeHtml(blockReason(p.id)) })}</span>` : ""}</div>
           <div class="catalog-card-actions">
             <span class="item-price">${escapeHtml(p.display_price || formatMoneyFromUsd(p.price_usd))}</span>
             ${onShelf
-              ? '<span class="muted">На полке</span>'
-              : `<button type="button" class="btn-link" data-quick-add="${escapeHtml(p.id)}">На полку</button>`}
+              ? `<span class="muted">${t("На полке")}</span>`
+              : `<button type="button" class="btn-link" data-quick-add="${escapeHtml(p.id)}">${t("На полку")}</button>`}
           </div>
         </article>
       `;
@@ -1710,7 +1712,7 @@ function renderAddCatalogList() {
   });
 
   if (cq.hasMore) {
-    loadMoreBtn.textContent = "Показать ещё";
+    loadMoreBtn.textContent = t("Показать ещё");
     loadMoreBtn.classList.remove("hidden");
   } else {
     loadMoreBtn.classList.add("hidden");
@@ -1726,7 +1728,7 @@ async function addCatalogProductToShelf(productId, status = "using") {
     closeModal("add-product-modal");
     await reloadWorkspace();
     if (state.wizardOpen && state.wizardStep === 3) renderWizardStep3();
-    showToast("Средство добавлено на «Мою полку»");
+    showToast(t("Средство добавлено на «Мою полку»"));
   } catch (err) {
     showToast(err.message);
   }
@@ -1739,7 +1741,7 @@ async function checkTypedProduct() {
   const box = document.getElementById("add-resolution-box");
   const manualForm = document.getElementById("add-manual-form");
   box.classList.remove("hidden");
-  box.innerHTML = '<p class="muted small">Проверяем совпадения в каталоге...</p>';
+  box.innerHTML = `<p class="muted small">${t("Проверяем совпадения в каталоге...")}</p>`;
   manualForm.classList.add("hidden");
 
   try {
@@ -1752,10 +1754,10 @@ async function checkTypedProduct() {
       const m = res.matched_product;
       box.innerHTML = `
         <div class="alert alert-success">
-          <div class="alert-title">${escapeHtml(res.message)}</div>
+          <div class="alert-title">${escapeHtml(tr(res.message))}</div>
           <div class="inline-actions">
-            <button type="button" class="btn-primary btn-sm" id="res-confirm-exact">Добавить на полку</button>
-            <button type="button" class="btn-secondary btn-sm" id="res-open-manual">Это другое средство — добавить вручную</button>
+            <button type="button" class="btn-primary btn-sm" id="res-confirm-exact">${t("Добавить на полку")}</button>
+            <button type="button" class="btn-secondary btn-sm" id="res-open-manual">${t("Это другое средство — добавить вручную")}</button>
           </div>
         </div>
       `;
@@ -1767,7 +1769,7 @@ async function checkTypedProduct() {
     if (res.status === "ambiguous" && res.candidates?.length) {
       box.innerHTML = `
         <div class="alert alert-warning">
-          <div class="alert-title">${escapeHtml(res.message)}</div>
+          <div class="alert-title">${escapeHtml(tr(res.message))}</div>
         </div>
         <div class="stack-xs">
           ${res.candidates
@@ -1776,15 +1778,15 @@ async function checkTypedProduct() {
               <div class="pick-row">
                 <div class="pick-row-info">
                   <strong>${escapeHtml(c.name)}</strong>
-                  <span>${escapeHtml(c.domain_label)} · ${escapeHtml(c.category_label)} · ${escapeHtml(c.display_price)}</span>
+                  <span>${escapeHtml(tr(c.domain_label))} · ${escapeHtml(tr(c.category_label))} · ${escapeHtml(c.display_price)}</span>
                 </div>
-                <button type="button" class="btn-primary btn-sm" data-pick-cand="${escapeHtml(c.product_id)}">Это оно</button>
+                <button type="button" class="btn-primary btn-sm" data-pick-cand="${escapeHtml(c.product_id)}">${t("Это оно")}</button>
               </div>
             `
             )
             .join("")}
         </div>
-        <button type="button" class="btn-secondary btn-sm" id="res-ambig-manual">Ни один не подходит — добавить вручную</button>
+        <button type="button" class="btn-secondary btn-sm" id="res-ambig-manual">${t("Ни один не подходит — добавить вручную")}</button>
       `;
       box.querySelectorAll("[data-pick-cand]").forEach((btn) => {
         btn.addEventListener("click", () => addCatalogProductToShelf(btn.dataset.pickCand));
@@ -1794,7 +1796,7 @@ async function checkTypedProduct() {
     }
 
     // needs_confirmation: unknown product -> NEVER auto-added, require manual category confirmation
-    box.innerHTML = `<div class="alert alert-warning">${escapeHtml(res.message)}</div>`;
+    box.innerHTML = `<div class="alert alert-warning">${escapeHtml(tr(res.message))}</div>`;
     showManualForm(q, res.suggested_category);
   } catch (err) {
     box.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
@@ -1816,11 +1818,11 @@ async function saveManualShelfItem() {
   const name = document.getElementById("manual-name-input").value.trim();
   const category = document.getElementById("manual-category-select").value;
   if (!name) {
-    showToast("Введите название средства");
+    showToast(t("Введите название средства"));
     return;
   }
   if (!category) {
-    showToast("Выберите категорию вручную перед сохранением");
+    showToast(t("Выберите категорию вручную перед сохранением"));
     return;
   }
   const status = document.getElementById("manual-status-select").value;
@@ -1848,7 +1850,7 @@ async function saveManualShelfItem() {
     }
     await reloadWorkspace();
     if (state.wizardOpen && state.wizardStep === 3) renderWizardStep3();
-    showToast(scannedIngredients ? "Средство добавлено вместе с составом" : "Средство добавлено вручную (состав не указан)");
+    showToast(scannedIngredients ? t("Средство добавлено вместе с составом") : t("Средство добавлено вручную (состав не указан)"));
   } catch (err) {
     showToast(err.message);
   }
@@ -1879,10 +1881,10 @@ function chatProducts(message) {
       ${renderPackTile(p)}
       <div>
         <strong>${i + 1}. ${escapeHtml(p.name)}</strong>
-        <div class="small muted">${escapeHtml(p.variant_label || "")} · ${formatMoneyFromUsd(p.price_usd)}</div>
+        <div class="small muted">${escapeHtml(renderVariantLine(p))} · ${formatMoneyFromUsd(p.price_usd)}</div>
         <div class="chat-product-actions">
-          <button type="button" class="btn-link" data-chat-save="${escapeHtml(p.id)}" data-list="wish">Хочу купить</button>
-          <button type="button" class="btn-link" data-chat-save="${escapeHtml(p.id)}" data-list="using">На полку</button>
+          <button type="button" class="btn-link" data-chat-save="${escapeHtml(p.id)}" data-list="wish">${t("Хочу купить")}</button>
+          <button type="button" class="btn-link" data-chat-save="${escapeHtml(p.id)}" data-list="using">${t("На полку")}</button>
           ${renderStoreLinkHtml(p, "btn-link")}
         </div>
       </div>
@@ -1892,7 +1894,7 @@ function chatProducts(message) {
 
 function renderChatView() {
   const banner = document.getElementById("chat-status-banner");
-  banner.textContent = state.llmConfigured ? "" : "ИИ-модель не подключена, отвечает помощник по каталогу.";
+  banner.textContent = state.llmConfigured ? "" : t("ИИ-модель не подключена, отвечает помощник по каталогу.");
   document.getElementById("chat-quick-prompts").classList.toggle("hidden", Boolean(state.chat.length) || state.chatSending);
 
   document.getElementById("chat-clear-btn").classList.toggle("hidden", !state.chat.length);
@@ -1900,8 +1902,8 @@ function renderChatView() {
   if (!state.chat.length && !state.chatSending) {
     box.innerHTML = `
       <div class="chat-empty">
-        <p class="lead">Что подберём сегодня?</p>
-        <p class="muted">Опишите уход и бюджет или попросите изменить профиль. Перед сохранением вы увидите все изменения.</p>
+        <p class="lead">${t("Что подберём сегодня?")}</p>
+        <p class="muted">${t("Опишите уход и бюджет или попросите изменить профиль. Перед сохранением вы увидите все изменения.")}</p>
       </div>
     `;
     return;
@@ -1917,7 +1919,7 @@ function renderChatView() {
         `;
       }
       const sourceLabel =
-        m.ai_source === "llm_unavailable" ? "Модель недоступна, ответ рассчитан по каталогу" : "";
+        m.ai_source === "llm_unavailable" ? t("Модель недоступна, ответ рассчитан по каталогу") : "";
 
       let proposalHtml = "";
       if (m.proposal) {
@@ -1928,16 +1930,16 @@ function renderChatView() {
           .map((a) => {
             const headline = a.old_product_name && a.product_name
               ? `${a.old_product_name} → ${a.product_name}`
-              : a.product_name || a.old_product_name || "";
+              : proposalName(a);
             const product = a.product_id && state.catalog.find(item => item.id === a.product_id);
             // The price is in the headline already, so drop it from the reason.
-            const reason = capitalize((a.reason || "").replace(/^[\d\s.,$₸]+\([^)]*\)\s*—\s*/, ""));
+            const reason = capitalize(tr((a.reason || "").replace(/^[\d\s.,$₸]+\([^)]*\)\s*—\s*/, "")));
             const showReason = reason && a.reason !== headline;
             return `
               <div class="proposal-action-item">
                 ${product ? renderPackTile(product) : ""}
-                <strong>${escapeHtml(headline || a.reason)}</strong>
-                ${a.display_delta ? `<span class="muted proposal-delta">${escapeHtml(a.display_delta)}</span>` : ""}
+                <strong>${escapeHtml(headline || tr(a.reason))}</strong>
+                ${a.display_delta ? `<span class="muted proposal-delta">${escapeHtml(a.display_delta.split(" · ").map(tr).join(", "))}</span>` : ""}
                 ${product ? renderStoreLinkHtml(product, "btn-link") : ""}
                 ${showReason && headline ? `<div class="muted small">${escapeHtml(reason)}</div>` : ""}
               </div>
@@ -1949,16 +1951,16 @@ function renderChatView() {
           pStatus === "pending"
             ? `
               <div class="proposal-btns">
-                <button type="button" class="btn-primary btn-sm" data-apply-proposal="${m.id}" data-decision="apply">${navigation ? "Открыть" : "Применить"}</button>
-                <button type="button" class="btn-secondary btn-sm" data-apply-proposal="${m.id}" data-decision="reject">Отклонить</button>
+                <button type="button" class="btn-primary btn-sm" data-apply-proposal="${m.id}" data-decision="apply">${navigation ? t("Открыть") : t("Применить")}</button>
+                <button type="button" class="btn-secondary btn-sm" data-apply-proposal="${m.id}" data-decision="reject">${t("Отклонить")}</button>
               </div>
             `
-            : `<div class="muted">${pStatus === "applied" ? (navigation ? "Раздел открыт" : "Изменения применены") : "Предложение отклонено"}</div>`;
+            : `<div class="muted">${pStatus === "applied" ? (navigation ? t("Раздел открыт") : t("Изменения применены")) : t("Предложение отклонено")}</div>`;
 
         proposalHtml = `
           <div class="proposal-card">
-            <strong>${escapeHtml(p.title)}</strong>
-            <div class="small">${escapeHtml(p.summary)}</div>
+            <strong>${escapeHtml(tr(p.title))}</strong>
+            <div class="small">${escapeHtml(tr(p.summary))}</div>
             ${actionsList}
             ${p.projected_spend_usd != null ? `<div class="muted small">${catalogPriceNote()}</div>` : ""}
             ${controls}
@@ -1970,7 +1972,7 @@ function renderChatView() {
         <div class="chat-row assistant">
             <div class="chat-bubble assistant">
             ${sourceLabel ? `<span class="chat-source-tag">${escapeHtml(sourceLabel)}</span>` : ""}
-            <div class="chat-msg-text">${escapeHtml(m.content)}</div>
+            <div class="chat-msg-text">${chatText(m)}</div>
             ${chatProducts(m)}
             ${proposalHtml}
           </div>
@@ -1984,8 +1986,8 @@ function renderChatView() {
       <div class="chat-row assistant">
         <div class="chat-bubble assistant typing">
           <span id="chat-preview"></span>
-          <div class="chat-progress">Готовлю ответ, <span id="chat-clock">0</span> с
-          <button type="button" class="btn-link" id="chat-stop">Остановить</button></div>
+          <div class="chat-progress">${t("Готовлю ответ, {clock} с", { clock: '<span id="chat-clock">0</span>' })}
+          <button type="button" class="btn-link" id="chat-stop">${t("Остановить")}</button></div>
         </div>
       </div>
     `
@@ -1996,7 +1998,7 @@ function renderChatView() {
   box.querySelectorAll("[data-chat-save]").forEach(btn => {
     btn.addEventListener("click", () => {
       const p = state.catalog.find(item => item.id === btn.dataset.chatSave);
-      if (p && !state.chatSending) sendChatMessage(`Добавь ${p.name} ${btn.dataset.list === "wish" ? "в избранное" : "на полку"}`);
+      if (p && !state.chatSending) sendChatMessage(btn.dataset.list === "wish" ? t("Добавь {name} в избранное", { name: p.name }) : t("Добавь {name} на полку", { name: p.name }));
     });
   });
   box.querySelectorAll("[data-apply-proposal]").forEach((btn) => {
@@ -2017,9 +2019,9 @@ function renderChatView() {
         renderAll();
         const actions = res.message.proposal.actions;
         const target = actions.find(a => a.action_type === "navigate")?.slot;
-        if (res.message.proposal_status !== "applied") showToast("Предложение отклонено");
+        if (res.message.proposal_status !== "applied") showToast(t("Предложение отклонено"));
         else if (target && VIEWS.includes(target)) switchView(target);
-        else showToast(actions.every(a => a.action_type === "remember") ? "Запомнили" : "Изменения сохранены");
+        else showToast(actions.every(a => a.action_type === "remember") ? t("Запомнили") : t("Изменения сохранены"));
       } catch (err) {
         btn.disabled = false;
         showToast(err.message);
@@ -2096,7 +2098,7 @@ async function sendChatMessage(text) {
     state.chat = state.chat.filter((m) => m.id !== "temp-user");
     state.lastFailedChatMessage = trimmed;
     document.getElementById("chat-error-text").textContent = controller.signal.aborted
-      ? "Ответ остановлен." : "Не удалось получить ответ. Проверьте подключение и повторите запрос.";
+      ? t("Ответ остановлен.") : t("Не удалось получить ответ. Проверьте подключение и повторите запрос.");
     errBar.classList.remove("hidden");
   } finally {
     clearInterval(timer);
@@ -2108,76 +2110,9 @@ async function sendChatMessage(text) {
 }
 
 /* ==================== PROFILE VIEW & AVATAR CROPPER ==================== */
-function lookupMetaLabel(listKey, id, fallback = "Не указано") {
+function lookupMetaLabel(listKey, id, fallback = t("Не указано")) {
   if (!id || id === "unknown" || id === "unspecified") return fallback;
   return state.metadata?.[listKey]?.find((x) => x.id === id)?.label || id;
-}
-
-function renderAccountCard() {
-  const card = document.getElementById("profile-account-card");
-  if (!card) return;
-  if (!state.account) {
-    card.innerHTML = `
-      <div class="section-head">
-        <div>
-          <h2>Аккаунт</h2>
-          <p class="muted">Войдите, чтобы открыть план на другом устройстве.</p>
-        </div>
-        <div class="inline-actions">
-          <button type="button" id="profile-open-login-btn" class="btn-link">Войти</button>
-        </div>
-      </div>
-    `;
-    card.querySelector("#profile-open-login-btn")?.addEventListener("click", () => openAuthModal("login"));
-    return;
-  }
-
-  const acc = state.account;
-  card.innerHTML = `
-    <div class="section-head">
-      <div>
-        <h2>Аккаунт</h2>
-        <p class="muted">${escapeHtml(acc.login)}</p>
-      </div>
-      <button type="button" id="profile-logout-btn" class="btn-link">Выйти</button>
-    </div>
-    <details>
-      <summary>Сменить пароль</summary>
-      <form id="password-change" class="field-block">
-        <label>Текущий пароль<input name="current" type="password" autocomplete="current-password" required maxlength="128"></label>
-        <label>Новый пароль (от 6 символов)<input name="next" type="password" autocomplete="new-password" required minlength="6" maxlength="128"></label>
-        <label>Повторите новый пароль<input name="repeat" type="password" autocomplete="new-password" required maxlength="128"></label>
-        <button class="btn-secondary" type="submit">Сохранить и выйти на всех устройствах</button>
-        <span role="alert"></span>
-      </form>
-    </details>
-  `;
-
-  card.querySelector("#password-change").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const { current, next, repeat } = form.elements;
-    const error = form.querySelector("[role=alert]");
-    if (next.value !== repeat.value) {
-      error.textContent = "Пароли не совпадают.";
-      return;
-    }
-    const button = form.querySelector("button");
-    button.disabled = true;
-    try {
-      await api("/api/auth/password", {
-        method: "POST",
-        body: JSON.stringify({ current_password: current.value, new_password: next.value }),
-      });
-      setAuthToken("");
-      localStorage.removeItem(GUEST_MODE_STORAGE_KEY);
-      window.location.reload();
-    } catch (err) {
-      error.textContent = err.message;
-      button.disabled = false;
-    }
-  });
-  card.querySelector("#profile-logout-btn")?.addEventListener("click", () => guardProfile(logoutAccount));
 }
 
 function openAuthModal(tab = "register") {
@@ -2234,7 +2169,7 @@ async function submitRegister(e) {
     closeModal("auth-modal");
     state.wizardOpen = false;
     renderAll();
-    showToast(`Аккаунт создан: ${res.user.display_name} (${res.user.gender_profile_label})`);
+    showToast(t("Аккаунт создан: {displayName}", { displayName: res.user.display_name }));
   } catch (err) {
     showAuthError(err.message);
   } finally {
@@ -2264,7 +2199,7 @@ async function submitLogin(e) {
       switchView("routine");
       renderAll();
     }
-    showToast(`С возвращением, ${res.user.display_name}!`);
+    showToast(t("С возвращением, {displayName}!", { displayName: res.user.display_name }));
   } catch (err) {
     showAuthError(err.message);
   } finally {
@@ -2276,7 +2211,7 @@ async function logoutAccount() {
   try {
     await api("/api/auth/logout", { method: "POST" });
   } catch {
-    if (!confirm("Нет связи с сервером, сессия там ещё не закрыта. Выйти только в этом браузере?")) return;
+    if (!confirm(t("Нет связи с сервером, сессия там ещё не закрыта. Выйти только в этом браузере?"))) return;
   }
   setAuthToken("");
   localStorage.removeItem(GUEST_MODE_STORAGE_KEY);
@@ -2292,45 +2227,7 @@ function greetAfterLogout() {
     sessionStorage.removeItem(LOGGED_OUT_KEY);
   } catch { return; }
   openAuthModal("login");
-  showToast("Вы вышли из аккаунта");
-}
-
-function renderProfileView() {
-  renderIdentityUI();
-  renderAccountCard();
-  renderMemories();
-  renderAudience(document.getElementById("profile-audience"), currentAudience(), saveAudience);
-  document.getElementById("profile-audience-section").classList.toggle("hidden", !state.profile && !state.account);
-  renderStoreChips(document.getElementById("profile-stores"), state.profile?.stores, saveStores);
-  document.getElementById("profile-stores").closest(".plan-section").classList.toggle("hidden", !state.profile);
-  const host = document.getElementById("profile-summary-body");
-  if (!state.profile) {
-    host.innerHTML = '<p class="muted">Анкета ещё не заполнена.</p>';
-    return;
-  }
-  const p = state.profile;
-  const compLabel = state.metadata.complexities.find((c) => c.id === p.routine_complexity)?.label || p.routine_complexity;
-  const domLabels = (p.domains || []).map(domainLabel).join(", ");
-  const avLabels = (p.avoidances || [])
-    .map((id) => state.metadata.avoidances.find((a) => a.id === id)?.label || id)
-    .join(", ");
-  // Unanswered questions are left out instead of repeating "not specified".
-  const answer = (list, id) => (!id || id === "unknown" || id === "unspecified" ? "" : lookupMetaLabel(list, id, ""));
-
-  host.innerHTML = `
-    ${renderFacts([
-        ["Категории", domLabels || "Не выбраны"],
-        ["Бюджет", formatMoneyFromUsd(p.budget_usd)],
-        ["Сложность", compLabel],
-        ["Тип кожи", answer("skin_types", p.skin_type)],
-        ["Волосы", answer("hair_types", p.hair_type)],
-        ["Бритьё", answer("shaving_habits", p.shaving_habit)],
-        ["Борода", answer("beard_options", p.has_beard)],
-        ["Макияж", answer("makeup_usage_options", p.uses_makeup)],
-        ["Ограничения", avLabels],
-        ["Пожелания", p.concerns_text],
-      ], "facts facts-wide")}
-  `;
+  showToast(t("Вы вышли из аккаунта"));
 }
 
 const cropper = {
@@ -2372,7 +2269,7 @@ function drawCropCanvas() {
 function openAvatarCropper(file) {
   if (!file) return;
   if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
-    showToast("Выберите изображение в формате JPG, PNG или WebP");
+    showToast(t("Выберите изображение в формате JPG, PNG или WebP"));
     return;
   }
   const reader = new FileReader();
@@ -2389,7 +2286,7 @@ function openAvatarCropper(file) {
       openModal("avatar-crop-modal");
       drawCropCanvas();
     };
-    img.onerror = () => showToast("Не удалось прочитать изображение");
+    img.onerror = () => showToast(t("Не удалось прочитать изображение"));
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
@@ -2411,7 +2308,7 @@ async function saveCroppedAvatar() {
     closeModal("avatar-crop-modal");
     renderIdentityUI();
     renderChatView();
-    showToast("Фотография профиля сохранена");
+    showToast(t("Фотография профиля сохранена"));
   } catch (err) {
     showToast(err.message);
   } finally {
@@ -2435,7 +2332,7 @@ async function saveProfileIdentity(event) {
     renderIdentityUI();
     renderChatView();
     toggleProfileEditor(false);
-    showToast("Профиль сохранён");
+    showToast(t("Профиль сохранён"));
     return true;
   } catch (err) {
     showToast(err.message);
@@ -2449,7 +2346,7 @@ async function saveStores(stores) {
     const ws = await api("/api/workspace/stores", { method: "PUT", body: JSON.stringify({ stores }) });
     applyWorkspaceState(ws);
     renderAll();
-    showToast(hadPlan ? "План собран заново из выбранных магазинов" : "Магазины сохранены");
+    showToast(hadPlan ? t("План собран заново из выбранных магазинов") : t("Магазины сохранены"));
   } catch (err) {
     showToast(err.message);
   }
@@ -2472,24 +2369,24 @@ function openShareModal() {
 function renderShareLink() {
   const box = document.getElementById("share-link-box");
   if (!state.share) {
-    box.innerHTML = '<div><button type="button" id="share-create-btn" class="btn-primary">Создать ссылку</button></div>';
+    box.innerHTML = `<div><button type="button" id="share-create-btn" class="btn-primary">${t("Создать ссылку")}</button></div>`;
     box.querySelector("button").addEventListener("click", saveShare);
     return;
   }
   box.innerHTML = `
     <div class="inline-form">
-      <input type="text" id="share-link" readonly value="${escapeHtml(shareUrl())}" aria-label="Ссылка на профиль">
-      <button type="button" id="share-copy-btn" class="btn-primary">Скопировать</button>
+      <input type="text" id="share-link" readonly value="${escapeHtml(shareUrl())}" aria-label="${t("Ссылка на профиль")}">
+      <button type="button" id="share-copy-btn" class="btn-primary">${t("Скопировать")}</button>
     </div>
-    ${isLocalSite() ? '<p class="helper-note">Сайт сейчас запущен только на этом компьютере, поэтому на других устройствах ссылка не откроется. Друзьям отправьте картинку.</p>' : ""}
-    <div><button type="button" id="share-off-btn" class="btn-link danger-text">Отключить ссылку</button></div>`;
+    ${isLocalSite() ? `<p class="helper-note">${t("Сайт сейчас запущен только на этом компьютере, поэтому на других устройствах ссылка не откроется. Друзьям отправьте картинку.")}</p>` : ""}
+    <div><button type="button" id="share-off-btn" class="btn-link danger-text">${t("Отключить ссылку")}</button></div>`;
   box.querySelector("#share-copy-btn").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(shareUrl());
-      showToast("Ссылка скопирована");
+      showToast(t("Ссылка скопирована"));
     } catch {
       box.querySelector("#share-link").select();
-      showToast("Нажмите Ctrl+C, чтобы скопировать");
+      showToast(t("Нажмите Ctrl+C, чтобы скопировать"));
     }
   });
   box.querySelector("#share-off-btn").addEventListener("click", async () => {
@@ -2497,7 +2394,7 @@ function renderShareLink() {
       await api("/api/workspace/share", { method: "DELETE" });
       state.share = null;
       renderShareLink();
-      showToast("Ссылка отключена и больше не открывается");
+      showToast(t("Ссылка отключена и больше не открывается"));
     } catch (err) {
       showToast(err.message);
     }
@@ -2518,12 +2415,12 @@ async function saveSharePicture() {
   const owned = shown.show_shelf ? state.shelf.filter((it) => it.status === "using") : [];
   const toBuy = shown.show_plan ? (state.routine?.steps || []).filter((s) => s.status === "recommended") : [];
   const items = [...owned, ...toBuy.map((s) => ({ ...s, category: s.slot }))].map((it) => ({ ...it, tag: tagLabel(it.category) }));
-  if (!items.length) return showToast("Полка пока пустая, показывать нечего");
+  if (!items.length) return showToast(t("Полка пока пустая, показывать нечего"));
   const btn = document.getElementById("share-picture-btn");
   btn.disabled = true;
   try {
     const blob = await drawShelfPicture({
-      title: state.displayName ? `Полка: ${state.displayName}` : "Моя полка",
+      title: state.displayName ? t("Полка: {displayName}", { displayName: state.displayName }) : t("Моя полка"),
       subtitle: state.bio,
       zones: groupByZone(items),
     });
@@ -2532,13 +2429,14 @@ async function saveSharePicture() {
     link.download = "myselfcare-polka.png";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-    showToast("Картинка сохранена в загрузки");
+    showToast(t("Картинка сохранена в загрузки"));
   } finally {
     btn.disabled = false;
   }
 }
 
 /* The page a friend sees: /u/<token>. Read-only, no navigation and no workspace of its own. */
+let sharedProfile = null;
 async function showSharedProfile(token) {
   document.body.classList.add("shared-page");
   document.querySelectorAll(".view").forEach((el) => el.classList.add("hidden"));
@@ -2546,29 +2444,39 @@ async function showSharedProfile(token) {
   host.classList.remove("hidden");
   document.getElementById("brand-home").addEventListener("click", () => { window.location.href = "/"; });
   try {
-    const shared = await api(`/api/shared/${encodeURIComponent(token)}`);
-    const stand = (items) => renderCabinet(groupByZone(items.map((it) => ({ ...it, tag: tagLabel(it.category), href: it.product_url }))));
-    const about = shared.about && [
-      lookupMetaLabel("skin_types", shared.about.skin_type, ""),
-      lookupMetaLabel("hair_types", shared.about.hair_type, ""),
-    ].filter(Boolean);
-    document.title = `${shared.display_name || "Полка"}. MySelfCare`;
-    host.innerHTML = `
-      <header class="profile-hero">
-        <div class="avatar avatar-lg" aria-hidden="true">${renderAvatarInner(shared.avatar_data_url, shared.display_name)}</div>
-        <div class="profile-who">
-          <h1>${escapeHtml(shared.display_name || "Полка по ссылке")}</h1>
-          ${shared.bio ? `<p class="lead">${escapeHtml(shared.bio)}</p>` : ""}
-          ${about?.length ? `<p class="muted">Кожа и волосы: ${escapeHtml(about.join(", ").toLowerCase())}</p>` : ""}
-        </div>
-        <a class="btn-primary" href="/">Собрать свою полку</a>
-      </header>
-      ${shared.shelf?.length ? `<section class="plan-section"><h2>На полке</h2>${stand(shared.shelf)}</section>` : ""}
-      ${shared.plan?.length ? `<section class="plan-section"><h2>В планах купить</h2>${stand(shared.plan)}</section>` : ""}
-      ${!shared.shelf?.length && !shared.plan?.length ? '<p class="lead plan-section">Здесь пока пусто.</p>' : ""}`;
+    sharedProfile = await api(`/api/shared/${encodeURIComponent(token)}`);
   } catch (err) {
-    host.innerHTML = `<h1>Профиль не открывается</h1><p class="lead section-note">${escapeHtml(err.message)}</p><p class="section-note"><a class="btn-primary" href="/">На главную</a></p>`;
+    sharedProfile = { error: err.source || err.message };
   }
+  drawSharedProfile();
+}
+
+function drawSharedProfile() {
+  const host = document.getElementById("view-shared"), shared = sharedProfile;
+  state.metadata = localizeMetadata(state.metadataSource);
+  if (shared.error) {
+    host.innerHTML = `<h1>${t("Профиль не открывается")}</h1><p class="lead section-note">${escapeHtml(tr(shared.error))}</p><p class="section-note"><a class="btn-primary" href="/">${t("На главную")}</a></p>`;
+    return;
+  }
+  const stand = (items) => renderCabinet(groupByZone(items.map((it) => ({ ...it, tag: tagLabel(it.category), href: it.product_url }))));
+  const about = shared.about && [
+    lookupMetaLabel("skin_types", shared.about.skin_type, ""),
+    lookupMetaLabel("hair_types", shared.about.hair_type, ""),
+  ].filter(Boolean);
+  document.title = `${shared.display_name || t("Полка")}. MySelfCare`;
+  host.innerHTML = `
+    <header class="profile-hero profile-card">
+      <div class="avatar avatar-lg" aria-hidden="true">${renderAvatarInner(shared.avatar_data_url, shared.display_name)}</div>
+      <div class="profile-who">
+        <h1>${escapeHtml(shared.display_name || t("Полка по ссылке"))}</h1>
+        ${shared.bio ? `<p class="profile-bio">${escapeHtml(shared.bio)}</p>` : ""}
+        ${about?.length ? `<p class="muted">${t("Кожа и волосы: {list}", { list: escapeHtml(about.join(", ").toLowerCase()) })}</p>` : ""}
+      </div>
+      <a class="btn-primary" href="/">${t("Собрать свою полку")}</a>
+    </header>
+    ${shared.shelf?.length ? `<section class="plan-section"><h2>${t("На полке")}</h2>${stand(shared.shelf)}</section>` : ""}
+    ${shared.plan?.length ? `<section class="plan-section"><h2>${t("В планах купить")}</h2>${stand(shared.plan)}</section>` : ""}
+    ${!shared.shelf?.length && !shared.plan?.length ? `<p class="lead plan-section">${t("Здесь пока пусто.")}</p>` : ""}`;
 }
 
 async function deleteProfileAvatar() {
@@ -2580,7 +2488,7 @@ async function deleteProfileAvatar() {
     state.avatarDataUrl = null;
     renderIdentityUI();
     renderChatView();
-    showToast("Фотография удалена — показаны инициалы");
+    showToast(t("Фотография удалена — показаны инициалы"));
   } catch (err) {
     showToast(err.message);
   }
@@ -2592,25 +2500,25 @@ function openDemoModal() {
   const traceHost = document.getElementById("diag-trace-list");
 
   if (state.routine) {
-    diagInfo.textContent = `Режим последнего подбора: ${state.routine.ai_mode_used} · модель: ${state.routine.model_used} · валюта: ${state.currency}`;
+    diagInfo.textContent = t("Режим последнего подбора: {aiModeUsed} · модель: {modelUsed} · валюта: {currency}", { aiModeUsed: state.routine.ai_mode_used, modelUsed: state.routine.model_used, currency: state.currency });
     const trace = state.routine.tool_trace || [];
     traceHost.innerHTML = trace.length
       ? trace
           .map(
-            (t) => `
+            (step) => `
             <div class="trace-item">
-              <strong>#${t.step} ${escapeHtml(t.tool_name)}</strong> (${t.duration_ms.toFixed(1)} ms)<br/>
-              ${escapeHtml(t.summary)}
+              <strong>#${step.step} ${escapeHtml(step.tool_name)}</strong> (${step.duration_ms.toFixed(1)} ms)<br/>
+              ${escapeHtml(tr(step.summary))}
             </div>
           `
           )
           .join("")
-      : '<p class="muted small">Трассировка отсутствует.</p>';
+      : `<p class="muted small">${t("Трассировка отсутствует.")}</p>`;
   } else {
-    diagInfo.textContent = "Рутина ещё не строилась.";
+    diagInfo.textContent = t("Рутина ещё не строилась.");
     traceHost.innerHTML = "";
   }
-  diagInfo.textContent += " · Чат: " + (state.llmModel || "каталог");
+  diagInfo.textContent += ` · ${t("Чат: {model}", { model: state.llmModel || t("каталог") })}`;
   openModal("demo-modal");
 }
 
@@ -2627,11 +2535,11 @@ async function applyDemoPreset(key) {
       await api("/api/shelf", { method: "POST", body: JSON.stringify(sh) });
     }
     for (const entry of preset.memories || []) {
-      await api("/api/memories", { method: "POST", body: JSON.stringify(entry) });
+      await api("/api/memories", { method: "POST", body: JSON.stringify({ ...entry, text: t(entry.text) }) });
     }
     await api("/api/routine/generate", {
       method: "POST",
-      body: JSON.stringify({ ...defaultDraft(), ...preset.profile, currency: state.currency }),
+      body: JSON.stringify({ ...defaultDraft(), ...preset.profile, concerns_text: preset.profile.concerns_text && t(preset.profile.concerns_text), currency: state.currency }),
     });
     const back = (days) => { const d = new Date(); d.setDate(d.getDate() - days); return localDay(d); };
     for (const [productId, days, priceUsd] of preset.bought || []) {
@@ -2641,7 +2549,7 @@ async function applyDemoPreset(key) {
       await api("/api/today/marks", { method: "PUT", body: JSON.stringify({ day: back(days), period, done: true }) });
     }
     for (const [days, tags, note] of preset.diary || []) {
-      await api("/api/diary", { method: "POST", body: JSON.stringify({ day: back(days), tags, note }) });
+      await api("/api/diary", { method: "POST", body: JSON.stringify({ day: back(days), tags, note: t(note) }) });
     }
     if (preset.city) await api("/api/workspace/city", { method: "PUT", body: JSON.stringify({ city: preset.city }) });
     closeModal("demo-modal");
@@ -2650,7 +2558,7 @@ async function applyDemoPreset(key) {
     await reloadWorkspace();
     loadWeather();
     switchView(preset.marks ? "today" : "routine");
-    showToast("Демо-сценарий загружен");
+    showToast(t("Демо-сценарий загружен"));
   } catch (err) {
     showToast(err.message);
   }
@@ -2686,7 +2594,7 @@ function closeModal(id) {
 function populateCategorySelects() {
   const slotEntries = Object.entries(state.metadata.slots).sort((a, b) => a[1].order - b[1].order);
   const optionsHtml =
-    '<option value="">— Выберите категорию —</option>' +
+    `<option value="">${t("— Выберите категорию —")}</option>` +
     slotEntries
       .map(([k, meta]) => `<option value="${k}">${escapeHtml(domainLabel(meta.domain))} · ${escapeHtml(meta.label)}</option>`)
       .join("");
@@ -2694,20 +2602,20 @@ function populateCategorySelects() {
   document.getElementById("edit-shelf-category").innerHTML = optionsHtml;
 
   document.getElementById("cat-store-filter").innerHTML =
-    '<option value="">Все магазины</option>' +
+    `<option value="">${t("Все магазины")}</option>` +
     state.metadata.stores.map((store) => `<option value="${store.id}">${escapeHtml(store.label)}</option>`).join("");
 
   const domSel = document.getElementById("add-catalog-domain-filter");
   const domGroup = state.metadata.domains
-    .map((d) => `<option value="domain:${d.id}">${escapeHtml(d.label)} (все)</option>`)
+    .map((d) => `<option value="domain:${d.id}">${t("{label} (все)", { label: escapeHtml(d.label) })}</option>`)
     .join("");
   const slotGroup = slotEntries
     .map(([k, meta]) => `<option value="cat:${k}">${escapeHtml(meta.label)}</option>`)
     .join("");
   domSel.innerHTML =
-    '<option value="">Все категории</option>' +
-    `<optgroup label="По разделам">${domGroup}</optgroup>` +
-    `<optgroup label="По типу средства">${slotGroup}</optgroup>`;
+    `<option value="">${t("Все категории")}</option>` +
+    `<optgroup label="${t("По разделам")}">${domGroup}</optgroup>` +
+    `<optgroup label="${t("По типу средства")}">${slotGroup}</optgroup>`;
 }
 
 async function reloadWorkspace() {
@@ -2805,6 +2713,7 @@ function bindEvents() {
     if (state.draft && value !== null) state.draft.budget_usd = value;
   });
 
+  document.getElementById("wiz-concerns").addEventListener("input", (e) => { state.draft.concerns_text = e.target.value; });
   document.getElementById("wiz-open-add-modal-btn").addEventListener("click", openAddProductModal);
   document.getElementById("edit-wizard-btn").addEventListener("click", () => openWizard(1));
   document.getElementById("profile-edit-wizard-btn").addEventListener("click", () => guardProfile(() => openWizard(1)));
@@ -2827,7 +2736,7 @@ function bindEvents() {
         }),
       });
       await reloadWorkspace();
-      showToast("Набор пересчитан под новый бюджет");
+      showToast(t("Набор пересчитан под новый бюджет"));
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -2954,7 +2863,7 @@ function bindEvents() {
       });
       closeModal("edit-shelf-modal");
       await reloadWorkspace();
-      showToast("Данные средства обновлены");
+      showToast(t("Данные средства обновлены"));
     } catch (err) {
       showToast(err.message);
     }
@@ -2985,18 +2894,18 @@ function bindEvents() {
   document.getElementById("chat-clear-btn").addEventListener("click", async () => {
     await api("/api/chat", { method: "DELETE" });
     await reloadWorkspace();
-    showToast("История диалога очищена");
+    showToast(t("История диалога очищена"));
   });
 
   // Profile actions
   document.getElementById("profile-reset-btn").addEventListener("click", async () => {
-    if (!confirm("Сбросить профиль, полку, текущую рутину и историю чата?")) return;
+    if (!confirm(t("Удалить профиль, полку, план, покупки, дневник и переписку? Вернуть их будет нельзя."))) return;
     await api("/api/workspace/reset", { method: "POST" });
     toggleProfileEditor(false);
     state.wizardOpen = false;
     await reloadWorkspace();
     switchView("routine");
-    showToast("Данные сброшены");
+    showToast(t("Данные сброшены"));
   });
 
   // Demo & Diagnostics modal

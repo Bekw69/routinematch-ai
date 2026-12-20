@@ -5,6 +5,8 @@ const VIEWS = ["today", "routine", "shelf", "chat", "profile"];
 const SCROLL_STORAGE_KEY = "myselfcare_scroll"; // this tab only, positions and nothing else
 const nav = { index: 0, spots: [], bounced: null };
 
+const sectionTitle = (viewName) => `${document.getElementById(`view-${viewName}`).getAttribute("aria-label")}. MySelfCare`;
+
 function showView(viewName, moveFocus = true) {
   state.activeView = viewName;
   document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -18,7 +20,7 @@ function showView(viewName, moveFocus = true) {
     sec.classList.toggle("active", sec.id === `view-${viewName}`);
   });
   const section = document.getElementById(`view-${viewName}`);
-  document.title = `${section.getAttribute("aria-label")}. MySelfCare`;
+  document.title = sectionTitle(viewName);
   if (moveFocus) keepFocusVisible();
   if (viewName === "chat") scrollChatToBottom();
 }
@@ -104,10 +106,17 @@ function toggleProfileEditor(open) {
   button.classList.toggle("hidden", open);
   if (open) {
     profileFields().forEach(([id, saved]) => { document.getElementById(id).value = saved || ""; });
+    renderEditorNotes();
     document.getElementById("profile-name-input").focus();
   } else if (hadFocus) {
     button.focus();
   }
+}
+
+function renderEditorNotes() {
+  const left = 160 - document.getElementById("profile-bio-input").value.length;
+  document.getElementById("profile-bio-left").textContent = t("Осталось символов: {left}", { left });
+  document.getElementById("profile-dirty-note").textContent = profileDirty() ? t("Изменения не сохранены") : "";
 }
 
 let afterProfile = null;
@@ -140,6 +149,7 @@ function bindNavigation() {
 
   document.getElementById("profile-edit-btn").addEventListener("click", () => toggleProfileEditor(true));
   document.getElementById("profile-cancel-btn").addEventListener("click", () => toggleProfileEditor(false));
+  document.getElementById("profile-editor").addEventListener("input", renderEditorNotes);
   document.getElementById("profile-editor").addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || event.isComposing) return;
     event.stopPropagation(); // the same key press must not close the question it opens

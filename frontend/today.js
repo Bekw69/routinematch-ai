@@ -1,15 +1,15 @@
 /* Today: what to use now, what runs out, what was spent. Also the purchase and analogue dialogs and the memory list. */
 
-const PERIOD_TABS = [["am", "Утро"], ["pm", "Вечер"], ["any", "Когда нужно"]];
-const MEMORY_KINDS = [["allergy", "Аллергия"], ["dislike", "Не люблю"], ["like", "Люблю"]];
+const PERIOD_TABS = [["am", msg("Утро")], ["pm", msg("Вечер")], ["any", msg("Когда нужно")]];
+const MEMORY_KINDS = [["allergy", msg("Аллергия")], ["dislike", msg("Не люблю")], ["like", msg("Люблю")]];
 
 // The calendar day on the user's clock, not in UTC.
 function localDay(date = new Date()) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 }
 const dayOf = (iso) => new Date(`${iso}T00:00:00`);
-const dayText = (iso) => dayOf(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
-const daysText = (n) => `${n}\u00a0${pluralRu(n, "день", "дня", "дней")}`;
+const dayText = (iso) => formatDate(dayOf(iso), { day: "numeric", month: "long" });
+const daysText = (n) => t("{n} {n|день|дня|дней}", { n });
 const shelfItem = (id) => state.shelf.find((it) => it.id === id);
 const endOf = (id) => state.today?.ends.find((e) => e.item_id === id);
 const allergies = () => (state.memories || []).filter((m) => m.kind === "allergy");
@@ -39,11 +39,11 @@ function renderTodayView() {
   const data = state.today;
   if (!data) return;
   document.getElementById("today-date").textContent = capitalize(
-    dayOf(data.day).toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" }));
+    formatDate(dayOf(data.day), { weekday: "long", day: "numeric", month: "long" }));
   const filled = PERIOD_TABS.filter(([id]) => data.periods[id].length);
   document.getElementById("today-empty").classList.toggle("hidden", Boolean(filled.length));
   document.getElementById("today-care").classList.toggle("hidden", !filled.length);
-  document.getElementById("today-empty-btn").textContent = state.routine ? "Открыть план" : "Подобрать уход";
+  document.getElementById("today-empty-btn").textContent = state.routine ? t("Открыть план") : t("Подобрать уход");
   if (filled.length) renderCare(filled);
   renderWeek();
   renderEnds();
@@ -51,7 +51,7 @@ function renderTodayView() {
 
   const flagged = state.shelf.filter((it) => it.status === "using" && it.allergy_hits?.length);
   document.getElementById("today-alerts").innerHTML = flagged.map((it) =>
-    `<p class="alert alert-danger">Проверьте «${escapeHtml(it.name)}»: в составе или названии есть «${escapeHtml(it.allergy_hits.join(", "))}» из вашего списка аллергий.</p>`).join("");
+    `<p class="alert alert-danger">${t("Проверьте «{name}»: в составе или названии есть «{list}» из вашего списка аллергий.", { name: escapeHtml(it.name), list: escapeHtml(it.allergy_hits.join(", ")) })}</p>`).join("");
 }
 
 function renderCare(filled) {
@@ -61,7 +61,7 @@ function renderCare(filled) {
   }
   const tabs = document.getElementById("today-tabs");
   tabs.innerHTML = filled.map(([id, name]) =>
-    `<button type="button" class="pill ${id === state.carePeriod ? "active" : ""}" aria-pressed="${id === state.carePeriod}" data-period="${id}">${name}</button>`).join("");
+    `<button type="button" class="pill ${id === state.carePeriod ? "active" : ""}" aria-pressed="${id === state.carePeriod}" data-period="${id}">${t(name)}</button>`).join("");
   tabs.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
     state.carePeriod = btn.dataset.period;
     renderTodayView();
@@ -75,20 +75,20 @@ function renderCare(filled) {
   const cards = rows.map((row, i) => {
     const it = shelfItem(row.item_id);
     return { ...it, mark: row.item_id, done: row.done, order: period === "any" ? 0 : i + 1, tag: tagLabel(it.category),
-             tagNote: row.done ? "Готово" : row.weekly ? weeklyNote(it.usage_time) : "" };
+             tagNote: row.done ? t("Готово") : row.weekly ? weeklyNote(it.usage_time) : "" };
   });
   const host = document.getElementById("today-cabinet");
   host.innerHTML = renderCabinet(period === "any" ? groupByZone(cards) : [{ domain: "", title: "", items: cards }]);
   host.querySelectorAll("[data-mark]").forEach((btn) => btn.addEventListener("click", () => saveMark(btn)));
 
   document.getElementById("today-progress").textContent = period === "any"
-    ? "Отмечайте, когда пользуетесь. На серию дней это не влияет."
-    : left ? `Осталось ${left} из ${daily.length}. Нажмите на средство, когда нанесли.`
-    : daily.length ? `${period === "am" ? "Утро" : "Вечер"} готово.` : "Эти средства нужны не каждый день.";
+    ? t("Отмечайте, когда пользуетесь. На серию дней это не влияет.")
+    : left ? t("Осталось {left} из {length}. Нажмите на средство, когда нанесли.", { left, length: daily.length })
+    : daily.length ? t(period === "am" ? msg("Утро готово.") : msg("Вечер готов.")) : t("Эти средства нужны не каждый день.");
   document.getElementById("today-all-btn").classList.toggle("hidden", period === "any" || !left);
 }
 
-const weeklyNote = (usage) => (String(usage).match(/\d(?:[–-]\d)?/)?.[0] || "") + " в нед.";
+const weeklyNote = (usage) => t("{times} в нед.", { times: String(usage).match(/\d(?:[–-]\d)?/)?.[0] || "" });
 
 async function saveMark(btn) {
   const itemId = btn?.dataset.mark || null;
@@ -102,7 +102,7 @@ async function saveMark(btn) {
     });
     renderTodayView();
     if (itemId) document.querySelector(`[data-mark="${itemId}"]`)?.focus();
-    if (state.today.streak > before) showToast(`${daysText(state.today.streak)} подряд`);
+    if (state.today.streak > before) showToast(t("{streak} подряд", { streak: daysText(state.today.streak) }));
   } catch (err) {
     showToast(err.message);
   }
@@ -114,14 +114,14 @@ function renderWeek() {
   const box = document.getElementById("today-week");
   box.classList.toggle("hidden", !used && !periods.am.length && !periods.pm.length);
   const cells = (key, name) => week.map((d) =>
-    `<td><span class="week-dot ${d[key] ? "on" : ""}"><span class="sr-only">${name} ${dayText(d.day)}: ${d[key] ? "готово" : "не отмечено"}</span></span></td>`).join("");
+    `<td><span class="week-dot ${d[key] ? "on" : ""}"><span class="sr-only">${name} ${dayText(d.day)}: ${d[key] ? t("готово") : t("не отмечено")}</span></span></td>`).join("");
   box.innerHTML = `
-    <p class="week-streak">${streak ? `${daysText(streak)} подряд` : "Серия начнётся с первого отмеченного утра или вечера"}</p>
+    <p class="week-streak">${streak ? t("{streak} подряд", { streak: daysText(streak) }) : t("Серия начнётся с первого отмеченного утра или вечера")}</p>
     <table class="week">
-      <thead><tr><td></td>${week.map((d, i) => `<th scope="col" class="${i === 6 ? "now" : ""}">${dayOf(d.day).toLocaleDateString("ru-RU", { weekday: "short" })}</th>`).join("")}</tr></thead>
+      <thead><tr><td></td>${week.map((d, i) => `<th scope="col" class="${i === 6 ? "now" : ""}">${formatDate(dayOf(d.day), { weekday: "short" })}</th>`).join("")}</tr></thead>
       <tbody>
-        <tr><th scope="row">Утро</th>${cells("am", "Утро")}</tr>
-        <tr><th scope="row">Вечер</th>${cells("pm", "Вечер")}</tr>
+        <tr><th scope="row">${t("Утро")}</th>${cells("am", t("Утро"))}</tr>
+        <tr><th scope="row">${t("Вечер")}</th>${cells("pm", t("Вечер"))}</tr>
       </tbody>
     </table>`;
 }
@@ -129,20 +129,21 @@ function renderWeek() {
 /* ---------- Running out ---------- */
 function endText(end) {
   if (!end || end.missing) return "";
-  if (!end.days_left) return end.reason === "pao" ? "Срок после открытия вышел" : end.replace ? "Пора заменить" : "По расчёту уже закончилось";
-  const what = end.reason === "pao" ? "Хранить ещё" : end.replace ? "Заменить через" : "Хватит ещё на";
-  return `${what} ${daysText(end.days_left)}, до ${dayText(end.ends_on)}`;
+  if (!end.days_left) return end.reason === "pao" ? t("Срок после открытия вышел") : end.replace ? t("Пора заменить") : t("По расчёту уже закончилось");
+  const phrase = end.reason === "pao" ? msg("Хранить ещё {n} {n|день|дня|дней}, до {day}")
+    : end.replace ? msg("Заменить через {n} {n|день|дня|дней}, до {day}") : msg("Хватит ещё на {n} {n|день|дня|дней}, до {day}");
+  return t(phrase, { n: end.days_left, day: dayText(end.ends_on) });
 }
 
 function renderEndRow(end) {
   const it = shelfItem(end.item_id);
   const ask = end.missing === "opened_date"
-    ? `<label class="end-ask"><span>Когда открыли?</span><input type="date" max="${localDay()}" data-opened="${it.id}" /></label>`
+    ? `<label class="end-ask"><span>${t("Когда открыли?")}</span><input type="date" max="${localDay()}" data-opened="${it.id}" /></label>`
     : end.missing === "supply"
-    ? `<button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">Указать, на сколько хватает</button>` : "";
+    ? `<button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">${t("Указать, на сколько хватает")}</button>` : "";
   const actions = ask || (end.days_left <= state.today.soon_days ? `
-      ${end.analog_saving_usd ? `<button type="button" class="btn-secondary btn-sm" data-analogs="${it.id}">Найти дешевле</button>` : ""}
-      <button type="button" class="btn-ghost btn-sm" data-bought="${it.id}">Куплено снова</button>` : "");
+      ${end.analog_saving_usd ? `<button type="button" class="btn-secondary btn-sm" data-analogs="${it.id}">${t("Найти дешевле")}</button>` : ""}
+      <button type="button" class="btn-ghost btn-sm" data-bought="${it.id}">${t("Куплено снова")}</button>` : "");
   return `
     <div class="end-row">
       ${renderPackTile(it)}
@@ -164,9 +165,9 @@ function renderEnds() {
   const wasOpen = host.querySelector("details")?.open;
   document.getElementById("today-ends-section").classList.toggle("hidden", !ends.length);
   host.innerHTML = `
-    ${soon.map(renderEndRow).join("") || `<p class="muted">${unknown === ends.length ? "Укажите, когда открыли средства, и приложение подскажет, когда они закончатся." : "В ближайшие три недели ничего не закончится."}</p>`}
+    ${soon.map(renderEndRow).join("") || `<p class="muted">${unknown === ends.length ? t("Укажите, когда открыли средства, и приложение подскажет, когда они закончатся.") : t("В ближайшие три недели ничего не закончится.")}</p>`}
     ${later.length ? `<details class="fold" ${wasOpen || unknown === ends.length ? "open" : ""}>
-      <summary>${unknown && unknown < later.length ? `Остальные средства, без даты ${unknown}` : unknown ? "Указать дату открытия" : "Остальные средства"}</summary>
+      <summary>${unknown && unknown < later.length ? t("Остальные средства, без даты {unknown}", { unknown }) : unknown ? t("Указать дату открытия") : t("Остальные средства")}</summary>
       ${later.map(renderEndRow).join("")}</details>` : ""}`;
   host.querySelectorAll("[data-opened]").forEach((field) => field.addEventListener("change", async () => {
     if (!field.value || field.value > localDay()) return;
@@ -184,38 +185,38 @@ function renderSpending() {
   const host = document.getElementById("today-spending");
   const section = document.getElementById("today-spending-section");
   section.classList.toggle("hidden", !s.purchases.length && !state.shelf.length);
-  const monthName = (key) => dayOf(`${key}-01`).toLocaleDateString("ru-RU", { month: "long" });
+  const monthName = (key) => formatDate(dayOf(`${key}-01`), { month: "long" });
   const top = Math.max(...s.months.map((m) => m.total_usd), 0.01);
   const opened = (id) => (host.querySelector(id)?.open ? "open" : "");
   const purchasesOpen = opened("#spend-purchases"), howOpen = opened("#spend-how");
   host.innerHTML = `
-    <p class="spend-total">${formatMoneyFromUsd(s.month_total_usd)} <span>за ${monthName(s.month)}</span></p>
+    <p class="spend-total">${formatMoneyFromUsd(s.month_total_usd)} <span>${t("за {month}", { month: monthName(s.month) })}</span></p>
     ${s.months.length > 1 ? `
       <ol class="spend-bars">${s.months.map((m) => `
         <li class="${m.month === s.month ? "now" : ""}">
           <span class="spend-value">${m.total_usd ? formatMoneyFromUsd(m.total_usd) : "0"}</span>
           <i style="height:${Math.round((m.total_usd / top) * 96) + 2}px"></i>
-          <span>${dayOf(`${m.month}-01`).toLocaleDateString("ru-RU", { month: "short" }).replace(".", "")}</span>
+          <span>${formatDate(dayOf(`${m.month}-01`), { month: "short" }).replace(".", "")}</span>
         </li>`).join("")}</ol>` : ""}
-    ${s.estimate.counted ? `<p>Уход по расчёту стоит примерно <strong>${formatMoneyFromUsd(s.estimate.total_usd)}</strong> в месяц</p>` : ""}
-    ${s.saved_usd ? `<p>Замены сберегут по расчёту <strong>${formatMoneyFromUsd(s.saved_usd)}</strong> за весь срок средств</p>` : ""}
-    ${s.possible_saving_usd ? `<p class="muted">Похожие средства дешевле могут экономить до ${formatMoneyFromUsd(s.possible_saving_usd)} в месяц. <button type="button" class="btn-link" id="show-savings">Показать</button></p>` : ""}
+    ${s.estimate.counted ? `<p>${t("Уход по расчёту стоит примерно {money} в месяц", { money: `<strong>${formatMoneyFromUsd(s.estimate.total_usd)}</strong>` })}</p>` : ""}
+    ${s.saved_usd ? `<p>${t("Замены сберегут по расчёту {money} за весь срок средств", { money: `<strong>${formatMoneyFromUsd(s.saved_usd)}</strong>` })}</p>` : ""}
+    ${s.possible_saving_usd ? `<p class="muted">${t("Похожие средства дешевле могут экономить до {possibleSaving} в месяц.", { possibleSaving: formatMoneyFromUsd(s.possible_saving_usd) })} <button type="button" class="btn-link" id="show-savings">${t("Показать")}</button></p>` : ""}
     ${s.purchases.length ? `
-      <details id="spend-purchases" class="fold" ${purchasesOpen}><summary>Все покупки</summary>
+      <details id="spend-purchases" class="fold" ${purchasesOpen}><summary>${t("Все покупки")}</summary>
         ${s.purchases.map((p) => `
           <div class="pick-row">
             <div class="pick-row-info"><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml([dayText(p.purchased_on), p.store_name].filter(Boolean).join(", "))}</span></div>
             <span class="item-price">${formatMoneyFromUsd(p.price_usd)}</span>
-            <button type="button" class="icon-close" data-drop-purchase="${p.id}" aria-label="Удалить запись о покупке «${escapeHtml(p.name)}»">&times;</button>
+            <button type="button" class="icon-close" data-drop-purchase="${p.id}" aria-label="${t("Удалить запись о покупке «{name}»", { name: escapeHtml(p.name) })}">&times;</button>
           </div>`).join("")}
-      </details>` : '<p class="muted">Нажимайте «Куплено» у средства в плане или на полке, и здесь появятся траты по месяцам.</p>'}
-    <details id="spend-how" class="fold" ${howOpen}><summary>Как это считается</summary>${renderHowCounted(s)}</details>`;
+      </details>` : `<p class="muted">${t("Нажимайте «Куплено» у средства в плане или на полке, и здесь появятся траты по месяцам.")}</p>`}
+    <details id="spend-how" class="fold" ${howOpen}><summary>${t("Как это считается")}</summary>${renderHowCounted(s)}</details>`;
   host.querySelector("#show-savings")?.addEventListener("click", openSavings);
   host.querySelectorAll("[data-drop-purchase]").forEach((btn) => btn.addEventListener("click", async () => {
     try {
       await api(`/api/purchases/${btn.dataset.dropPurchase}`, { method: "DELETE" });
       await loadToday();
-      showToast("Запись удалена, средство осталось на полке");
+      showToast(t("Запись удалена, средство осталось на полке"));
     } catch (err) { showToast(err.message); }
   }));
 }
@@ -224,14 +225,14 @@ function renderSpending() {
 function renderHowCounted(s) {
   const it = state.shelf.find((i) => i.status === "using" && i.price_usd && i.estimated_days_supply);
   const example = it
-    ? ` Например, «${it.name}»: ${formatMoneyFromUsd(it.price_usd)} ÷ ${it.estimated_days_supply} × 30 = ${formatMoneyFromUsd((it.price_usd * 30) / it.estimated_days_supply)}.` : "";
+    ? ` ${t("Например, «{name}»: {price} ÷ {days} × 30 = {result}.", { name: it.name, price: formatMoneyFromUsd(it.price_usd), days: it.estimated_days_supply, result: formatMoneyFromUsd((it.price_usd * 30) / it.estimated_days_supply) })}` : "";
   const skipped = s.estimate.skipped
-    ? ` Не вошли ${s.estimate.skipped}\u00a0${pluralRu(s.estimate.skipped, "средство", "средства", "средств")} без цены или срока.` : "";
+    ? ` ${t("Не вошли {skipped} {skipped|средство|средства|средств} без цены или срока.", { skipped: s.estimate.skipped })}` : "";
   return renderFacts([
-    ["Расходы", "Покупки за месяц, которые вы отметили кнопкой «Куплено». Это настоящие траты по вашим ценам."],
-    ["Уход в месяц", `Оценка для средств на полке: цена ÷ на сколько дней хватает × 30.${example}${skipped}`],
-    ["Экономия", "На сколько меньше стоил бы месяц, если заменить каждое средство самым выгодным из похожих. Это возможность, а не сбережённые деньги."],
-    ["Цены", `Если вы не указали свою цену, берём ориентир каталога. Сегодня в магазине может быть иначе. ${rateNote()}`],
+    [t("Расходы"), t("Покупки за месяц, которые вы отметили кнопкой «Куплено». Это настоящие траты по вашим ценам.")],
+    [t("Уход в месяц"), t("Оценка для средств на полке: цена ÷ на сколько дней хватает × 30.") + example + skipped],
+    [t("Экономия"), t("На сколько меньше стоил бы месяц, если заменить каждое средство самым выгодным из похожих. Это возможность, а не сбережённые деньги.")],
+    [t("Цены"), t("Если вы не указали свою цену, берём ориентир каталога. Сегодня в магазине может быть иначе.") + ` ${rateNote()}`],
   ], "facts facts-wide");
 }
 
@@ -267,7 +268,7 @@ async function savePurchase(event) {
     applyWorkspaceState(result.workspace);
     renderAll();
     const saved = result.purchase.saved_usd;
-    showToast(saved ? `Куплено. Экономия ${formatMoneyFromUsd(saved)}` : "Куплено, средство на полке");
+    showToast(saved ? t("Куплено. Экономия {saved}", { saved: formatMoneyFromUsd(saved) }) : t("Куплено, средство на полке"));
   } catch (err) {
     showToast(err.message);
   }
@@ -277,8 +278,8 @@ async function savePurchase(event) {
 async function openAnalogs(shelfId) {
   const it = shelfItem(shelfId);
   const host = document.getElementById("analogs-list");
-  document.getElementById("analogs-title").textContent = "Похожее дешевле";
-  host.innerHTML = '<p class="muted">Ищем похожие средства…</p>';
+  document.getElementById("analogs-title").textContent = t("Похожее дешевле");
+  host.innerHTML = `<p class="muted">${t("Ищем похожие средства…")}</p>`;
   openModal("analogs-modal");
   let data;
   try {
@@ -289,23 +290,23 @@ async function openAnalogs(shelfId) {
   }
   const own = it.price_usd && it.estimated_days_supply ? (it.price_usd * 30) / it.estimated_days_supply : 0;
   const because = (a) => a.shared_ingredients.length
-    ? `Общее в составе: ${a.shared_ingredients.slice(0, 3).join(", ")}`
-    : a.shared_goals.length ? `Та же задача: ${a.shared_goals.slice(0, 2).join(", ")}` : "Тот же тип средства";
+    ? t("Общее в составе: {list}", { list: a.shared_ingredients.slice(0, 3).map(tr).join(", ") })
+    : a.shared_goals.length ? t("Та же задача: {list}", { list: a.shared_goals.slice(0, 2).map(tr).join(", ") }) : t("Тот же тип средства");
   host.innerHTML = `
-    <p class="muted">Вместо «${escapeHtml(it.name)}»${own ? `, сейчас ${formatMoneyFromUsd(own)} в месяц` : ""}.</p>
-    ${!data.comparable ? '<p>Чтобы сравнить, укажите цену и на сколько дней хватает средства.</p>'
-      : !data.analogs.length ? "<p>Дешевле и похоже ничего не нашлось.</p>"
+    <p class="muted">${own ? t("Вместо «{name}», сейчас {money} в месяц.", { name: escapeHtml(it.name), money: formatMoneyFromUsd(own) }) : t("Вместо «{name}».", { name: escapeHtml(it.name) })}</p>
+    ${!data.comparable ? `<p>${t("Чтобы сравнить, укажите цену и на сколько дней хватает средства.")}</p>`
+      : !data.analogs.length ? `<p>${t("Дешевле и похоже ничего не нашлось.")}</p>`
       : data.analogs.map((a) => `
         <div class="alt-card">
           ${renderPackTile(a)}
           <div class="alt-main">
-            ${a.product_url ? `<a class="alt-name" href="${escapeHtml(a.product_url)}" target="_blank" rel="noopener noreferrer" title="Открыть в магазине">${escapeHtml(a.name)}</a>` : `<span class="alt-name">${escapeHtml(a.name)}</span>`}
+            ${a.product_url ? `<a class="alt-name" href="${escapeHtml(a.product_url)}" target="_blank" rel="noopener noreferrer" title="${t("Открыть в магазине")}">${escapeHtml(a.name)}</a>` : `<span class="alt-name">${escapeHtml(a.name)}</span>`}
             <span class="muted">${escapeHtml(because(a))}</span>
-            <span><strong>Экономия ${formatMoneyFromUsd(a.monthly_saving_usd)} в месяц</strong></span>
+            <span><strong>${t("Экономия {monthlySaving} в месяц", { monthlySaving: formatMoneyFromUsd(a.monthly_saving_usd) })}</strong></span>
           </div>
           <span class="item-price">${formatMoneyFromUsd(a.price_usd)}</span>
-          <div class="item-quick"><button type="button" class="btn-link" data-take="${escapeHtml(a.product_id)}">Куплено</button></div>
-        </div>`).join("") + `<p class="price-note">Сначала самые похожие. Сравниваем известные компоненты, назначение и стоимость за месяц: цена ÷ дни × 30. Полный состав может отличаться. ${catalogPriceNote()}</p>`}`;
+          <div class="item-quick"><button type="button" class="btn-link" data-take="${escapeHtml(a.product_id)}">${t("Куплено")}</button></div>
+        </div>`).join("") + `<p class="price-note">${t("Сначала самые похожие. Сравниваем известные компоненты, назначение и стоимость за месяц: цена ÷ дни × 30. Полный состав может отличаться.")} ${catalogPriceNote()}</p>`}`;
   host.querySelectorAll("[data-take]").forEach((btn) => btn.addEventListener("click", () => {
     const a = data.analogs.find((x) => x.product_id === btn.dataset.take);
     closeModal("analogs-modal");
@@ -315,17 +316,17 @@ async function openAnalogs(shelfId) {
 
 function openSavings() {
   const rows = state.today.ends.filter((e) => e.analog_saving_usd && shelfItem(e.item_id)).sort((a, b) => b.analog_saving_usd - a.analog_saving_usd);
-  document.getElementById("analogs-title").textContent = "Где можно сэкономить";
+  document.getElementById("analogs-title").textContent = t("Где можно сэкономить");
   const host = document.getElementById("analogs-list");
   host.innerHTML = rows.map((e) => {
     const it = shelfItem(e.item_id);
     return `
       <div class="end-row">
         ${renderPackTile(it)}
-        <div class="end-main"><strong>${escapeHtml(it.name)}</strong><span class="muted">До ${formatMoneyFromUsd(e.analog_saving_usd)} в месяц</span></div>
-        <div class="end-actions"><button type="button" class="btn-secondary btn-sm" data-analogs="${it.id}">Варианты</button></div>
+        <div class="end-main"><strong>${escapeHtml(it.name)}</strong><span class="muted">${t("До {analogSaving} в месяц", { analogSaving: formatMoneyFromUsd(e.analog_saving_usd) })}</span></div>
+        <div class="end-actions"><button type="button" class="btn-secondary btn-sm" data-analogs="${it.id}">${t("Варианты")}</button></div>
       </div>`;
-  }).join("") + `<p class="price-note">Вместе до ${formatMoneyFromUsd(state.today.spending.possible_saving_usd)} в месяц, если заменить всё. Это расчёт по ориентировочным ценам.</p>`;
+  }).join("") + `<p class="price-note">${t("Вместе до {possibleSaving} в месяц, если заменить всё. Это расчёт по ориентировочным ценам.", { possibleSaving: formatMoneyFromUsd(state.today.spending.possible_saving_usd) })}</p>`;
   host.querySelectorAll("[data-analogs]").forEach((btn) => btn.addEventListener("click", () => openAnalogs(btn.dataset.analogs)));
   openModal("analogs-modal");
 }
@@ -335,26 +336,24 @@ function renderMemories() {
   const list = document.getElementById("memory-list");
   const effect = (m) => {
     const n = m.product_ids.length;
-    if (m.kind === "like") return "Учитываем в подборе и ответах";
-    if (n) return `Не предлагаем ${n} ${pluralRu(n, "товар", "товара", "товаров")}${m.recognized.length ? `: ${m.recognized.join(", ")}` : ""}`;
-    return m.kind === "allergy" ? "В каталоге не найдено, проверяйте состав на упаковке" : "Учитываем в ответах ассистента";
+    if (m.kind === "like") return t("Учитываем в подборе и ответах");
+    if (n) return [t("Не предлагаем {n} {n|товар|товара|товаров}", { n }), m.recognized.map(tr).join(", ")].filter(Boolean).join(": ");
+    return m.kind === "allergy" ? t("В каталоге не найдено, проверяйте состав на упаковке") : t("Учитываем в ответах ассистента");
   };
   list.innerHTML = state.memories.map((m) => `
-    <div class="pick-row">
-      <div class="pick-row-info"><strong>${escapeHtml(`${MEMORY_KINDS.find(([id]) => id === m.kind)[1]}: ${m.text}`)}</strong><span>${escapeHtml(effect(m))}</span></div>
-      <button type="button" class="icon-close" data-forget="${m.id}" aria-label="Забыть «${escapeHtml(m.text)}»">&times;</button>
+    <div class="note-row">
+      <div><span class="note-kind">${t(MEMORY_KINDS.find(([id]) => id === m.kind)[1])}</span><strong>${escapeHtml(m.text)}</strong><span class="note-effect">${escapeHtml(effect(m))}</span></div>
+      <button type="button" class="icon-close" data-forget="${m.id}" aria-label="${t("Забыть «{text}»", { text: escapeHtml(m.text) })}">&times;</button>
     </div>`).join("") + (allergies().length
-    ? '<p class="price-note">В каталоге указаны только ключевые компоненты. При аллергии проверяйте полный состав на упаковке.</p>' : "");
-  list.querySelectorAll("[data-forget]").forEach((btn) => btn.addEventListener("click", () => changeMemory(`/api/memories/${btn.dataset.forget}`, { method: "DELETE" }, "Запись удалена")));
+    ? `<p class="price-note">${t("В каталоге указаны только ключевые компоненты. При аллергии проверяйте полный состав на упаковке.")}</p>` : "");
+  list.querySelectorAll("[data-forget]").forEach((btn) => btn.addEventListener("click", () => changeMemory(`/api/memories/${btn.dataset.forget}`, { method: "DELETE" }, t("Запись удалена"))));
   const kinds = document.getElementById("memory-kinds");
   state.memoryKind ||= "allergy";
-  kinds.innerHTML = MEMORY_KINDS.map(([id, name]) => `<button type="button" class="chip ${id === state.memoryKind ? "selected" : ""}" aria-pressed="${id === state.memoryKind}" data-kind="${id}">${name}</button>`).join("");
-  kinds.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
-    state.memoryKind = btn.dataset.kind;
+  renderSegment(kinds, MEMORY_KINDS.map(([id, name]) => [id, t(name)]), state.memoryKind, (kind) => {
+    state.memoryKind = kind;
     renderMemories();
-    document.getElementById("memory-text").focus();
-  }));
-  document.getElementById("memory-text").placeholder = { allergy: "Например, ниацинамид", dislike: "Например, ваниль", like: "Например, лёгкие текстуры" }[state.memoryKind];
+  });
+  document.getElementById("memory-text").placeholder = { allergy: t("Например, ниацинамид"), dislike: t("Например, ваниль"), like: t("Например, лёгкие текстуры") }[state.memoryKind];
 }
 
 async function changeMemory(path, options, message) {
@@ -383,7 +382,7 @@ function bindTodayEvents() {
     const text = field.value.trim();
     if (text.length < 2) return field.focus();
     if (await changeMemory("/api/memories", { method: "POST", body: JSON.stringify({ kind: state.memoryKind, text }) },
-      state.routine && state.memoryKind !== "like" ? "Запомнили, план пересобран" : "Запомнили")) field.value = "";
+      state.routine && state.memoryKind !== "like" ? t("Запомнили, план пересобран") : t("Запомнили"))) field.value = "";
   });
   // A tab left open overnight has to start a new day.
   document.addEventListener("visibilitychange", () => {

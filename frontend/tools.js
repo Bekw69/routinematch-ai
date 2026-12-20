@@ -1,14 +1,14 @@
 /* Whose products to show, photo and barcode, ingredient list, prices in stores, weather and the skin diary. */
 
 /* ---------- Women's, men's or all ---------- */
-const AUDIENCES = [["female", "Женские и унисекс"], ["male", "Мужские и унисекс"], ["unspecified", "Все"]];
-const FOCUS_LABELS = { feminine: "Женское", masculine: "Мужское", unisex: "Унисекс" };
+const AUDIENCES = [["female", msg("Женские и унисекс")], ["male", msg("Мужские и унисекс")], ["unspecified", msg("Все")]];
+const FOCUS_LABELS = { feminine: msg("Женское"), masculine: msg("Мужское"), unisex: msg("Унисекс") };
 const audienceOf = (gender) => (["female", "male"].includes(gender) ? gender : "unspecified");
 const currentAudience = () => audienceOf(state.profile?.gender || { female: "female", male: "male" }[state.account?.gender_profile]);
 
 function renderAudience(host, selected, onChange) {
   host.innerHTML = AUDIENCES.map(([id, name]) =>
-    `<button type="button" class="chip ${id === selected ? "selected" : ""}" aria-pressed="${id === selected}" data-audience="${id}">${name}</button>`).join("");
+    `<button type="button" class="chip ${id === selected ? "selected" : ""}" aria-pressed="${id === selected}" data-audience="${id}">${t(name)}</button>`).join("");
   host.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
     if (btn.dataset.audience === selected) return;
     onChange(btn.dataset.audience);
@@ -19,7 +19,7 @@ function renderAudience(host, selected, onChange) {
 async function saveAudience(gender) {
   const hadPlan = Boolean(state.routine);
   await changeMemory("/api/workspace/audience", { method: "PUT", body: JSON.stringify({ gender }) },
-    hadPlan ? `План пересобран: ${AUDIENCES.find(([id]) => id === gender)[1].toLowerCase()}` : "Сохранено");
+    hadPlan ? t("План пересобран: {audience}", { audience: t(AUDIENCES.find(([id]) => id === gender)[1]).toLowerCase() }) : t("Сохранено"));
 }
 
 /* ---------- Photos: shrink in the browser before sending ---------- */
@@ -38,23 +38,23 @@ let scannedIngredients = "";
 async function scanProduct({ file = null, code = null }) {
   const status = document.getElementById("scan-status");
   status.className = "muted";
-  status.textContent = file ? "Читаем фото, это может занять до минуты…" : "Ищем по штрихкоду…";
+  status.textContent = file ? t("Читаем фото, это может занять до минуты…") : t("Ищем по штрихкоду…");
   scannedIngredients = "";
   try {
     const image = file ? await shrinkPhoto(file, 1600) : null;
     const res = await api("/api/scan", { method: "POST", body: JSON.stringify({ image, code }) });
     if (!res.found) {
-      status.innerHTML = `${escapeHtml(res.message)} Введите название сверху вручную.${res.vision_hint
-        ? `<br />Чтобы читать название с упаковки, один раз выполните в терминале <code>${escapeHtml(res.vision_hint)}</code> (3,2 ГБ).` : ""}`;
+      status.innerHTML = `${escapeHtml(tr(res.message))} ${t("Введите название сверху вручную.")}${res.vision_hint
+        ? `<br />${t("Чтобы читать название с упаковки, один раз выполните в терминале {command} (3,2 ГБ).", { command: `<code>${escapeHtml(res.vision_hint)}</code>` })}` : ""}`;
       return;
     }
-    status.textContent = `${res.source === "barcode" ? "Найдено по штрихкоду" : "Прочитано с упаковки"}: ${res.name}. Проверьте перед добавлением.`;
+    status.textContent = t(res.source === "barcode" ? msg("Найдено по штрихкоду: {name}. Проверьте перед добавлением.") : msg("Прочитано с упаковки: {name}. Проверьте перед добавлением."), { name: res.name });
     scannedIngredients = res.ingredients;
     document.getElementById("add-search-input").value = res.name;
     await checkTypedProduct();
   } catch (err) {
     status.className = "danger-text";
-    status.textContent = err instanceof DOMException ? "Не удалось открыть фото. Попробуйте JPEG или PNG." : err.message;
+    status.textContent = err instanceof DOMException ? t("Не удалось открыть фото. Попробуйте JPEG или PNG.") : err.message;
   }
 }
 
@@ -78,18 +78,18 @@ async function explainComposition(event) {
   try {
     const r = await api("/api/composition", { method: "POST", body: JSON.stringify({ text, shelf_item_id: compositionItem?.id || null }) });
     if (!r.recognized) {
-      host.innerHTML = '<p class="alert alert-warning">Не узнали ни одного компонента. Спишите список после слова Ingredients, через запятую.</p>';
+      host.innerHTML = `<p class="alert alert-warning">${t("Не узнали ни одного компонента. Спишите список после слова Ingredients, через запятую.")}</p>`;
       return;
     }
     host.innerHTML = `
-      ${r.alerts.map((a) => `<p class="alert ${a.level === "danger" ? "alert-danger" : "alert-warning"}">${escapeHtml(a.text)}</p>`).join("")}
-      <p class="muted">Узнали ${r.recognized} из ${r.total}. Чем раньше компонент в списке, тем его обычно больше.</p>
+      ${r.alerts.map((a) => `<p class="alert ${a.level === "danger" ? "alert-danger" : "alert-warning"}">${escapeHtml(tr(a.text))}</p>`).join("")}
+      <p class="muted">${t("Узнали {recognized} из {total}. Чем раньше компонент в списке, тем его обычно больше.", { recognized: r.recognized, total: r.total })}</p>
       ${r.groups.map((g) => `
-        <section class="inci-group"><h3>${escapeHtml(g.title)}</h3>
-          <dl>${g.items.map((i) => `<div><dt>${escapeHtml(capitalize(i.title))} <span>${escapeHtml(i.names.join(", "))}</span></dt><dd>${escapeHtml(i.why)}</dd></div>`).join("")}</dl>
+        <section class="inci-group"><h3>${escapeHtml(tr(g.title))}</h3>
+          <dl>${g.items.map((i) => `<div><dt>${escapeHtml(capitalize(tr(i.title)))} <span>${escapeHtml(i.names.join(", "))}</span></dt><dd>${escapeHtml(tr(i.why))}</dd></div>`).join("")}</dl>
         </section>`).join("")}
-      ${r.unknown.length ? `<details class="fold"><summary>Не узнали: ${r.unknown.length}</summary><p class="muted">${escapeHtml(r.unknown.join(", "))}</p></details>` : ""}
-      <p class="price-note">Это справка, а не медицинская рекомендация.${r.saved ? " Состав сохранён, теперь он участвует в проверке сочетаний." : ""}</p>`;
+      ${r.unknown.length ? `<details class="fold"><summary>${t("Не узнали: {count}", { count: r.unknown.length })}</summary><p class="muted">${escapeHtml(r.unknown.join(", "))}</p></details>` : ""}
+      <p class="price-note">${t("Это справка, а не медицинская рекомендация.")}${r.saved ? ` ${t("Состав сохранён, теперь он участвует в проверке сочетаний.")}` : ""}</p>`;
     if (r.saved) reloadWorkspace();
   } catch (err) {
     host.innerHTML = `<p class="alert alert-danger">${escapeHtml(err.message)}</p>`;
@@ -100,7 +100,7 @@ async function explainComposition(event) {
 let priceSubject = null;
 async function openPrices(subject) {
   priceSubject = subject;
-  document.getElementById("prices-table").innerHTML = '<p class="muted">Загружаем…</p>';
+  document.getElementById("prices-table").innerHTML = `<p class="muted">${t("Загружаем…")}</p>`;
   document.getElementById("price-form").reset();
   openModal("prices-modal");
   try {
@@ -112,20 +112,20 @@ async function openPrices(subject) {
 
 function renderPrices(data) {
   document.getElementById("prices-name").textContent = data.name;
-  const note = (r) => r.source === "catalog" ? "Ориентир каталога" : `${r.source === "purchase" ? "Вы купили" : "Вы видели"} ${dayText(r.seen_on)}`;
+  const note = (r) => r.source === "catalog" ? t("Ориентир каталога") : t(r.source === "purchase" ? msg("Вы купили {day}") : msg("Вы видели {day}"), { day: dayText(r.seen_on) });
   const best = data.rows[0]?.price_usd;
   const gap = data.rows.length > 1 ? data.rows.at(-1).price_usd - best : 0;
   const host = document.getElementById("prices-table");
   host.innerHTML = (data.rows.map((r) => `
     <div class="pick-row">
-      <div class="pick-row-info"><strong>${escapeHtml(r.store || "Магазин не указан")}</strong><span>${note(r)}</span></div>
+      <div class="pick-row-info"><strong>${escapeHtml(r.store || t("Магазин не указан"))}</strong><span>${note(r)}</span></div>
       <span class="item-price">${formatMoneyFromUsd(r.price_usd)}</span>
-      ${r.id ? `<button type="button" class="icon-close" data-drop-price="${r.id}" aria-label="Удалить цену ${escapeHtml(r.store)}">&times;</button>` : '<span class="icon-space"></span>'}
-    </div>`).join("") || '<p class="muted">Цен пока нет.</p>')
-    + (gap > 0.01 ? `<p class="price-best">Дешевле всего: <strong>${escapeHtml(data.rows[0].store || "прошлая покупка")}</strong>, разница до ${formatMoneyFromUsd(gap)}</p>` : "");
+      ${r.id ? `<button type="button" class="icon-close" data-drop-price="${r.id}" aria-label="${t("Удалить цену {store}", { store: escapeHtml(r.store) })}">&times;</button>` : '<span class="icon-space"></span>'}
+    </div>`).join("") || `<p class="muted">${t("Цен пока нет.")}</p>`)
+    + (gap > 0.01 ? `<p class="price-best">${t("Дешевле всего: {store}, разница до {gap}", { store: `<strong>${escapeHtml(data.rows[0].store || t("прошлая покупка"))}</strong>`, gap: formatMoneyFromUsd(gap) })}</p>` : "");
   document.getElementById("price-links").innerHTML = data.links.map((l) =>
     `<a class="chip" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.store)}</a>`).join("");
-  document.getElementById("price-store").innerHTML = [...data.links.map((l) => l.store), "Другой магазин"].map((s) => `<option>${escapeHtml(s)}</option>`).join("");
+  document.getElementById("price-store").innerHTML = [...data.links.map((l) => l.store), t("Другой магазин")].map((s) => `<option>${escapeHtml(s)}</option>`).join("");
   host.querySelectorAll("[data-drop-price]").forEach((btn) => btn.addEventListener("click", async () => {
     try {
       await api(`/api/prices/${btn.dataset.dropPrice}`, { method: "DELETE" });
@@ -154,10 +154,10 @@ async function savePrice(event) {
 /* ---------- Weather ---------- */
 async function loadWeather() {
   const host = document.getElementById("today-weather");
-  const picker = `<select id="city-select" aria-label="Ваш город"><option value="">Выберите город</option>${state.metadata.cities
+  const picker = `<select id="city-select" aria-label="${t("Ваш город")}"><option value="">${t("Выберите город")}</option>${state.metadata.cities
     .map((c) => `<option value="${c.id}" ${c.id === state.city ? "selected" : ""}>${escapeHtml(c.label)}</option>`).join("")}</select>`;
   const draw = (text, tips = []) => {
-    host.innerHTML = `<div class="weather-line">${picker}<span>${escapeHtml(text)}</span></div>${tips.map((t) => `<p>${escapeHtml(t)}</p>`).join("")}`;
+    host.innerHTML = `<div class="weather-line">${picker}<span>${escapeHtml(text)}</span></div>${tips.map((tip) => `<p>${escapeHtml(tr(tip))}</p>`).join("")}`;
     host.querySelector("select").addEventListener("change", async (event) => {
       try {
         state.city = (await api("/api/workspace/city", { method: "PUT", body: JSON.stringify({ city: event.target.value || null }) })).city;
@@ -165,20 +165,20 @@ async function loadWeather() {
       } catch (err) { showToast(err.message); }
     });
   };
-  if (!state.city) return draw("и получите совет по погоде");
+  if (!state.city) return draw(t("и получите совет по погоде"));
   const city = state.city;
   try {
     const w = await api("/api/weather");
     if (city !== state.city) return;
-    if (!w.values) return draw("Погода сейчас недоступна");
-    const t = Math.round(w.values.temperature);
-    draw(`${t > 0 ? "+" : t < 0 ? "−" : ""}${Math.abs(t)}°, влажность ${Math.round(w.values.humidity)}%, УФ-индекс ${Math.round(w.values.uv)}`, w.tips);
-  } catch { draw("Погода сейчас недоступна"); }
+    if (!w.values) return draw(t("Погода сейчас недоступна"));
+    const degrees = Math.round(w.values.temperature);
+    draw(t("{degrees}°, влажность {humidity}%, УФ-индекс {uv}", { degrees: `${degrees > 0 ? "+" : degrees < 0 ? "−" : ""}${Math.abs(degrees)}`, humidity: Math.round(w.values.humidity), uv: Math.round(w.values.uv) }), w.tips);
+  } catch { draw(t("Погода сейчас недоступна")); }
 }
 
 /* ---------- Skin diary ---------- */
-const DIARY_TAGS = [["calm", "Спокойная"], ["dry", "Сухость"], ["oily", "Жирный блеск"], ["breakouts", "Высыпания"], ["redness", "Покраснение"], ["itch", "Зуд"]];
-const tagName = (id) => DIARY_TAGS.find(([key]) => key === id)?.[1] || id;
+const DIARY_TAGS = [["calm", msg("Спокойная")], ["dry", msg("Сухость")], ["oily", msg("Жирный блеск")], ["breakouts", msg("Высыпания")], ["redness", msg("Покраснение")], ["itch", msg("Зуд")]];
+const tagName = (id) => t(DIARY_TAGS.find(([key]) => key === id)?.[1] || id);
 let diary = [];
 let diaryDraft = { tags: [], file: null };
 
@@ -194,28 +194,28 @@ function renderDiary() {
   const photos = diary.filter((e) => e.has_photo);
   document.getElementById("diary-compare-btn").classList.toggle("hidden", photos.length < 2);
   const recent = diary.filter((e) => (dayOf(localDay()) - dayOf(e.day)) / 864e5 <= 14);
-  const worry = recent.filter((e) => e.tags.some((t) => ["redness", "itch"].includes(t))).length >= 3;
+  const worry = recent.filter((e) => e.tags.some((tag) => ["redness", "itch"].includes(tag))).length >= 3;
   const wasOpen = host.querySelector("details")?.open;
   const row = (e) => {
-    const reacted = e.tags.some((t) => ["breakouts", "redness", "itch"].includes(t));
+    const reacted = e.tags.some((tag) => ["breakouts", "redness", "itch"].includes(tag));
     return `
       <div class="diary-row ${e.thumb ? "" : "no-photo"}">
-        ${e.thumb ? `<button type="button" class="diary-thumb" data-photo="${e.id}" aria-label="Открыть фото ${dayText(e.day)}"><img src="${e.thumb}" alt="" /></button>` : ""}
+        ${e.thumb ? `<button type="button" class="diary-thumb" data-photo="${e.id}" aria-label="${t("Открыть фото {day}", { day: dayText(e.day) })}"><img src="${e.thumb}" alt="" /></button>` : ""}
         <div>
           <strong>${dayText(e.day)}</strong>
           ${e.tags.length ? `<span>${e.tags.map(tagName).join(", ")}</span>` : ""}
           ${e.note ? `<p>${escapeHtml(e.note)}</p>` : ""}
-          ${reacted && e.new_products.length ? `<p class="muted">За две недели до этого вы открыли: ${escapeHtml(e.new_products.join(", "))}</p>` : ""}
+          ${reacted && e.new_products.length ? `<p class="muted">${t("За две недели до этого вы открыли: {list}", { list: escapeHtml(e.new_products.join(", ")) })}</p>` : ""}
         </div>
-        <button type="button" class="icon-close" data-drop-entry="${e.id}" aria-label="Удалить запись ${dayText(e.day)}">&times;</button>
+        <button type="button" class="icon-close" data-drop-entry="${e.id}" aria-label="${t("Удалить запись {day}", { day: dayText(e.day) })}">&times;</button>
       </div>`;
   };
   host.innerHTML = `
-    ${worry ? '<p class="alert alert-warning">Покраснение или зуд повторяются уже несколько раз. Стоит показаться дерматологу.</p>' : ""}
-    ${diary.slice(0, 3).map(row).join("") || '<p class="muted">Отмечайте состояние кожи раз в несколько дней. Через месяц будет видно, что помогает.</p>'}
-    ${diary.length > 3 ? `<details class="fold" ${wasOpen ? "open" : ""}><summary>Все записи</summary>${diary.slice(3).map(row).join("")}</details>` : ""}`;
+    ${worry ? `<p class="alert alert-warning">${t("Покраснение или зуд повторяются уже несколько раз. Стоит показаться дерматологу.")}</p>` : ""}
+    ${diary.slice(0, 3).map(row).join("") || `<p class="muted">${t("Отмечайте состояние кожи раз в несколько дней. Через месяц будет видно, что помогает.")}</p>`}
+    ${diary.length > 3 ? `<details class="fold" ${wasOpen ? "open" : ""}><summary>${t("Все записи")}</summary>${diary.slice(3).map(row).join("")}</details>` : ""}`;
   host.querySelectorAll("[data-drop-entry]").forEach((btn) => btn.addEventListener("click", async () => {
-    if (!confirm("Удалить запись? Вернуть её будет нельзя.")) return;
+    if (!confirm(t("Удалить запись? Вернуть её будет нельзя."))) return;
     try {
       diary = (await api(`/api/diary/${btn.dataset.dropEntry}`, { method: "DELETE" })).entries;
       renderDiary();
@@ -236,12 +236,12 @@ function openDiaryForm() {
 
 function renderDiaryTags() {
   const host = document.getElementById("diary-tags");
-  host.innerHTML = DIARY_TAGS.map(([id, name]) => `<button type="button" class="chip ${diaryDraft.tags.includes(id) ? "selected" : ""}" aria-pressed="${diaryDraft.tags.includes(id)}" data-tag="${id}">${name}</button>`).join("");
+  host.innerHTML = DIARY_TAGS.map(([id, name]) => `<button type="button" class="chip ${diaryDraft.tags.includes(id) ? "selected" : ""}" aria-pressed="${diaryDraft.tags.includes(id)}" data-tag="${id}">${t(name)}</button>`).join("");
   host.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
     const id = btn.dataset.tag;
     toggleInArray(diaryDraft.tags, id);
-    if (id === "calm") diaryDraft.tags = diaryDraft.tags.filter((t) => t === "calm");
-    else diaryDraft.tags = diaryDraft.tags.filter((t) => t !== "calm");
+    if (id === "calm") diaryDraft.tags = diaryDraft.tags.filter((tag) => tag === "calm");
+    else diaryDraft.tags = diaryDraft.tags.filter((tag) => tag !== "calm");
     renderDiaryTags();
     host.querySelector(`[data-tag=${id}]`).focus();
   }));
@@ -251,7 +251,7 @@ async function saveDiary(event) {
   event.preventDefault();
   const button = event.submitter;
   const note = document.getElementById("diary-note").value.trim();
-  if (!diaryDraft.tags.length && !note && !diaryDraft.file) return showToast("Выберите состояние, напишите заметку или добавьте фото");
+  if (!diaryDraft.tags.length && !note && !diaryDraft.file) return showToast(t("Выберите состояние, напишите заметку или добавьте фото"));
   button.disabled = true;
   try {
     const { file, tags } = diaryDraft;
@@ -265,25 +265,25 @@ async function saveDiary(event) {
     })).entries;
     closeModal("diary-modal");
     renderDiary();
-    showToast("Запись сохранена");
+    showToast(t("Запись сохранена"));
   } catch (err) {
-    showToast(err instanceof DOMException ? "Не удалось открыть фото. Попробуйте JPEG или PNG." : err.message);
+    showToast(err instanceof DOMException ? t("Не удалось открыть фото. Попробуйте JPEG или PNG.") : err.message);
   } finally { button.disabled = false; }
 }
 
 async function openPhotos(ids) {
   const photos = diary.filter((e) => e.has_photo);
   const host = document.getElementById("photos-body");
-  document.getElementById("photos-title").textContent = ids.length > 1 ? "Сравнить фото" : "Фото";
-  host.innerHTML = '<p class="muted">Загружаем…</p>';
+  document.getElementById("photos-title").textContent = ids.length > 1 ? t("Сравнить фото") : t("Фото");
+  host.innerHTML = `<p class="muted">${t("Загружаем…")}</p>`;
   if (document.getElementById("photos-modal").classList.contains("hidden")) openModal("photos-modal");
   try {
     const loaded = await Promise.all(ids.map((id) => api(`/api/diary/${id}/photo`)));
     host.className = ids.length > 1 ? "photo-pair" : "";
     host.innerHTML = ids.map((id, i) => `
       <figure>
-        ${ids.length > 1 ? `<select aria-label="${i ? "Второе" : "Первое"} фото">${photos.map((p) => `<option value="${p.id}" ${p.id === id ? "selected" : ""}>${dayText(p.day)}</option>`).join("")}</select>` : `<figcaption>${dayText(photos.find((p) => p.id === id).day)}</figcaption>`}
-        <img src="${loaded[i].photo}" alt="Фото кожи, ${dayText(photos.find((p) => p.id === id).day)}" />
+        ${ids.length > 1 ? `<select aria-label="${t(i ? msg("Второе фото") : msg("Первое фото"))}">${photos.map((p) => `<option value="${p.id}" ${p.id === id ? "selected" : ""}>${dayText(p.day)}</option>`).join("")}</select>` : `<figcaption>${dayText(photos.find((p) => p.id === id).day)}</figcaption>`}
+        <img src="${loaded[i].photo}" alt="${t("Фото кожи, {day}", { day: dayText(photos.find((p) => p.id === id).day) })}" />
       </figure>`).join("");
     host.querySelectorAll("select").forEach((select, i) => select.addEventListener("change", () => openPhotos(ids.map((id, j) => (i === j ? select.value : id)))));
   } catch (err) { host.innerHTML = `<p class="alert alert-danger">${escapeHtml(err.message)}</p>`; }
