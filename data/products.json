@@ -32,11 +32,12 @@
     "variant_label": "236 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-cln-01.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://makeup.kz/product/405536/",
     "obf_url": "https://world.openbeautyfacts.org/product/3606000537750",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/89810300001-foaming-cleanser",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-02",
@@ -110,11 +111,12 @@
     "variant_label": "237 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-cln-03.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/cerave-sa-smoothing-cleanser-with-salicylic-acid-for-dry-rough-bumpy-skin-236ml/12207663/",
     "obf_url": "https://world.openbeautyfacts.org/product/0090443156556",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Renewing+SA+Cleanser+237",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-04",
@@ -148,11 +150,12 @@
     "variant_label": "150 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-cln-04.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://makeup.kz/product/536252/",
     "obf_url": "https://world.openbeautyfacts.org/product/8901030954115",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Simple+Refreshing+Facial+Wash+150",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-05",
@@ -186,11 +189,12 @@
     "variant_label": "237 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-cln-05.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://makeup.kz/product/386365/",
     "obf_url": "https://world.openbeautyfacts.org/product/8906005274106",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Cetaphil+Gentle+Skin+Cleanser+237",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-06",
@@ -225,11 +229,12 @@
     "variant_label": "150 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-cln-06.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://makeup.kz/product/415840/",
     "obf_url": "https://world.openbeautyfacts.org/product/8809416470511",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/97560200022-low-ph-good-morning-gel-cleanser",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-07",
@@ -261,10 +266,11 @@
     "variant_label": "170 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-cln-07.jpg",
-    "image_source": "https://kaspi.kz/shop/p/panoxyl-krem-dlja-umyvanija-ot-ugrei-ezhednevnyi-kontrol-s-4-perekis-ju-benzoila-6-untsii-170-g-krem-170-ml-143409993/",
+    "image_source": "https://makeup.com.ua/product/1314788/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/panoxyl-krem-dlja-umyvanija-ot-ugrei-ezhednevnyi-kontrol-s-4-perekis-ju-benzoila-6-untsii-170-g-krem-170-ml-143409993/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-08",
@@ -299,11 +305,12 @@
     "variant_label": "400 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-cln-08.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://makeup.kz/product/402120/",
     "obf_url": "https://world.openbeautyfacts.org/product/3337875545778",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=La+Roche-Posay+Toleriane+Hydrating+Gentle+Cleanser+400",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-09",
@@ -337,11 +344,12 @@
     "variant_label": "200 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-cln-09.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/bioderma-crealine-foaming-gel",
     "obf_url": "https://world.openbeautyfacts.org/product/3401381507565",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/89270300016-sensibio-mild-cleansing-foaming-gel",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-10",
@@ -379,7 +387,8 @@
     "image_source": "https://kaspi.kz/shop/p/vanicream-krem-gentle-facial-cleanser-dlja-litsa-236-ml-105967470/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Vanicream+Gentle+Facial+Cleanser+237",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-11",
@@ -413,11 +422,12 @@
     "variant_label": "177 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-cln-11.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/neutrogena-oil-free-acne-wash",
     "obf_url": "https://world.openbeautyfacts.org/product/0887777111111",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Neutrogena+Oil-Free+Acne+Wash+%282%25+Salicylic+Acid%29+177",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ton-01",
@@ -450,11 +460,12 @@
     "variant_label": "240 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-ton-01.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://makeup.kz/product/904974/",
     "obf_url": "https://world.openbeautyfacts.org/product/0769915190977",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/the-ordinary-tonik-the-ordinary-glycolic-acid-7-exfoliating-toner-240ml-240-ml-128785921/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-ton-02",
@@ -487,11 +498,12 @@
     "variant_label": "30 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-ton-02.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/paulas-choice-skin-perfecting-2-bha-liquid-exfoliant",
     "obf_url": "https://world.openbeautyfacts.org/product/0655439005913",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Paula%27s+Choice+2%25+BHA+Liquid+Exfoliant+%28Travel%29+30",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ton-03",
@@ -525,10 +537,11 @@
     "variant_label": "150 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-ton-03.jpg",
-    "image_source": "https://kaspi.kz/shop/p/cosrx-toner-aha-bha-clarifying-treatment-150-ml-100379050/",
+    "image_source": "https://makeup.kz/product/474292/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=COSRX+AHA%2FBHA+Clarifying+Treatment+Toner+150",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ton-04",
@@ -603,11 +616,12 @@
     "variant_label": "200 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-ton-05.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://makeup.kz/product/756656/",
     "obf_url": "https://world.openbeautyfacts.org/product/8809657114731",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Round+Lab+1025+Dokdo+Toner+200",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ton-06",
@@ -644,7 +658,8 @@
     "image_source": "https://kaspi.kz/shop/p/hada-labo-los-on-hydrating-lotion-170-ml-170-ml-120024654/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Hada+Labo+Gokujyun+Hydrating+Lotion+170",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ton-07",
@@ -683,7 +698,8 @@
     "image_source": "https://kaspi.kz/shop/p/byoma-mist-balancing-face-mist-100-ml-119468582/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Byoma+Balancing+Face+Mist+Toner+100",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ton-08",
@@ -721,7 +737,8 @@
     "image_source": "https://kaspi.kz/shop/p/the-inkey-list-toner-pha-toner-100-ml-102370763/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=The+Inkey+List+PHA+Gentle+Exfoliating+Toner+100",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ton-09",
@@ -794,10 +811,11 @@
     "variant_label": "30 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-ser-01.jpg",
-    "image_source": "https://kaspi.kz/shop/p/the-ordinary-syvorotka-niacinamide-10-zinc-1-dlja-litsa-dlja-zony-dekol-te-30-ml-100703687/",
+    "image_source": "https://www.lookfantastic.com/p/the-ordinary-niacinamide-10-zinc-1-serum-30ml/13187076/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/the-ordinary-syvorotka-niacinamide-10-zinc-1-dlja-litsa-dlja-zony-dekol-te-30-ml-100703687/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-ser-02",
@@ -833,11 +851,12 @@
     "variant_label": "30 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-ser-02.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://makeup.kz/product/514041/",
     "obf_url": "https://world.openbeautyfacts.org/product/0769915190199",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/the-ordinary-syvorotka-hyaluronic-acid-2-b5-dlja-litsa-30-ml-115050139/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-ser-03",
@@ -876,10 +895,11 @@
     "variant_label": "30 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-ser-03.jpg",
-    "image_source": "https://kaspi.kz/shop/p/cerave-syvorotka-dlja-litsa-vosstanavlivajuschaja-s-retinolom-dlja-vyravnivanija-tona-30-ml-100951043/",
+    "image_source": "https://www.lookfantastic.com/p/cerave-resurfacing-retinol-serum-with-ceramides-and-niacinamide-for-blemish-prone-skin-30ml/13840284/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Resurfacing+Retinol+Serum+30",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ser-04",
@@ -916,7 +936,8 @@
     "image_source": "https://kaspi.kz/shop/p/the-ordinary-syvorotka-retinol-0-5-in-squalane-kanada-dlja-litsa-dlja-zony-dekol-te-30-ml-116901380/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=The+Ordinary+Retinol+0.5%25+in+Squalane+30",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ser-05",
@@ -950,10 +971,11 @@
     "variant_label": "30 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-ser-05.jpg",
-    "image_source": "https://kaspi.kz/shop/p/timeless-syvorotka-20-vitamin-c-e-ferulic-acid-serum-30-ml-dlja-litsa-dlja-zony-dekol-te-30-ml-170003622/",
+    "image_source": "https://makeup.kz/product/712370/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Timeless+20%25+Vitamin+C+%2B+E+Ferulic+Acid+Serum+30",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ser-06",
@@ -991,7 +1013,8 @@
     "image_source": "https://kaspi.kz/shop/p/garnier-syvorotka-skin-naturals-super-sijanie-s-vitaminom-s-dlja-litsa-30-ml-104445903/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Garnier+Green+Labs+Vitamin+C+3.5%25+Brightening+Serum+30",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ser-07",
@@ -1027,11 +1050,12 @@
     "variant_label": "30 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-ser-07.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://kaspi.kz/shop/p/the-ordinary-syvorotka-azelaic-acid-suspension-10-dlja-litsa-30-ml-100841019/",
     "obf_url": "https://world.openbeautyfacts.org/product/0769915190588",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/the-ordinary-syvorotka-azelaic-acid-suspension-10-dlja-litsa-30-ml-100841019/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-ser-08",
@@ -1065,11 +1089,12 @@
     "variant_label": "55 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-ser-08.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/skin1004-madagascar-centella-ampoule-100ml/15555881/",
     "obf_url": "https://world.openbeautyfacts.org/product/8809576260601",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=SKIN1004+Madagascar+Centella+Ampoule+55",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ser-09",
@@ -1105,11 +1130,12 @@
     "variant_label": "30 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-ser-09.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/la-roche-posay-hyalu-b5-suractivated-serum-30ml/17222049/",
     "obf_url": "https://world.openbeautyfacts.org/product/3337875583657",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=La+Roche-Posay+Hyalu+B5+Pure+Hyaluronic+Acid+Serum+30",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ser-10",
@@ -1147,7 +1173,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=The+Ordinary+Multi-Peptide+%2B+HA+Serum+30",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-ser-11",
@@ -1220,11 +1247,12 @@
     "variant_label": "355 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-moi-01.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/cerave-daily-moisturizing-lotion-discontinued",
     "obf_url": "https://world.openbeautyfacts.org/product/3606000537743",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Daily+Moisturizing+Lotion+355",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-02",
@@ -1260,11 +1288,12 @@
     "variant_label": "340 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-moi-02.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/cerave-moisturizing-cream-8",
     "obf_url": "https://world.openbeautyfacts.org/product/3606000537330",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Moisturizing+Cream+340",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-03",
@@ -1299,11 +1328,12 @@
     "variant_label": "50 мл · без отдушек",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-moi-03.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/neutrogena-hydro-boost-water-gel-moisturiser-with-hyaluronic-acid-for-dry-skin-50ml/11433774/",
     "obf_url": "https://world.openbeautyfacts.org/product/7891010882983",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Neutrogena+Hydro+Boost+Water+Gel+%28Fragrance-Free%29+50",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-04",
@@ -1341,7 +1371,8 @@
     "obf_url": "https://world.openbeautyfacts.org/product/0769915190731",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/the-ordinary-krem-natural-moisturizing-factors-ha-dlja-litsa-30-ml-100674374/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-05",
@@ -1376,11 +1407,12 @@
     "variant_label": "200 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-moi-05.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/illiyoon-ceramide-ato-concentrate-cream",
     "obf_url": "https://world.openbeautyfacts.org/product/8809925134911",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Illiyoon+Ceramide+Ato+Concentrate+Cream+200",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-06",
@@ -1416,10 +1448,11 @@
     "variant_label": "100 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-moi-06.jpg",
-    "image_source": "https://kaspi.kz/shop/p/purito-krem-gel-purito-seoul-oat-in-calming-gel-cream-dlja-litsa-100-ml-173177178/",
+    "image_source": "https://incidecoder.com/products/purito-oat-in-calming-gel-cream-4",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Purito+Oat-In+Calming+Gel+Cream+100",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-07",
@@ -1454,11 +1487,12 @@
     "variant_label": "40 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-moi-07.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/la-roche-posay-cicaplast-baume-b5",
     "obf_url": "https://world.openbeautyfacts.org/product/3337872413018",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=La+Roche-Posay+Cicaplast+Baume+B5%2B+40",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-08",
@@ -1532,11 +1566,12 @@
     "variant_label": "50 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-moi-09.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/kiehl-s-ultra-facial-cream-various-sizes/12916102/",
     "obf_url": "https://world.openbeautyfacts.org/product/3605975028799",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Kiehl%27s+Ultra+Facial+Cream+50",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-10",
@@ -1575,7 +1610,8 @@
     "image_source": "https://kaspi.kz/shop/p/cosrx-los-on-oil-free-ultra-moisturizing-100-ml-100805121/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=COSRX+Oil-Free+Ultra-Moisturizing+Lotion+100",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-spf-01",
@@ -1611,11 +1647,12 @@
     "variant_label": "50 мл · SPF 50+",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-spf-01.jpg",
-    "image_source": "https://kaspi.kz/shop/p/beauty-of-joseon-krem-relief-sun-rice-probiotics-spf50-dlja-litsa-50-ml-105587876/",
+    "image_source": "https://www.lookfantastic.com/p/beauty-of-joseon-relief-sun-rice-probiotics-spf50-50ml/15443553/",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000225153-relief-sun-rice-probiotics",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-spf-02",
@@ -1653,11 +1690,12 @@
     "variant_label": "50 мл · SPF 50+",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-spf-02.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/skin1004-madagascar-centella-hyalu-cica-water-fit-sun-serum-spf50-pa-50ml/16858549/",
     "obf_url": "https://world.openbeautyfacts.org/product/8809913830450",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=SKIN1004+Hyalu-Cica+Water-Fit+Sun+Serum+SPF50%2B+50",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-spf-03",
@@ -1694,11 +1732,12 @@
     "variant_label": "50 мл · SPF 50+",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-spf-03.jpg",
-    "image_source": "https://kaspi.kz/shop/p/la-roche-posay-solntsezaschitnyi-fljuid-anthelios-nevidimyi-spf-spf-50-nevidimyi-uv-mune-400-50-ml-17601716/",
+    "image_source": "https://www.lookfantastic.com/p/la-roche-posay-anthelios-uvmune-400-invisible-fluid-non-perfumed-suncream-spf50-50ml/13494906/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=La+Roche-Posay+Anthelios+Invisible+Fluid+SPF50%2B+50",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-spf-04",
@@ -1733,11 +1772,12 @@
     "variant_label": "50 мл · SPF 50+",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-spf-04.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/eucerin-sun-face-oil-control-sun-gel-cream-dry-touch-spf50-50ml/12510296/",
     "obf_url": "https://world.openbeautyfacts.org/product/4005900140906",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Eucerin+Oil+Control+Sun+Gel-Cream+SPF50%2B+50",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "sk-spf-05",
@@ -1891,11 +1931,12 @@
     "variant_label": "50 мл · SPF 50+",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/sk-spf-08.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/cosrx-aloe-soothing-spf50-pa-sun-cream-50ml/11401177/",
     "obf_url": "https://world.openbeautyfacts.org/product/8809598454354",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/97560200024-aloe-soothing-sun",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-shp-01",
@@ -1934,11 +1975,12 @@
     "variant_label": "200 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/hr-shp-01.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://europharma.kz/nizoral-60-ml-shampun",
     "obf_url": "https://world.openbeautyfacts.org/product/0628467002711",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nizoral-shampun-2-120-ml-144630266/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-shp-02",
@@ -1974,11 +2016,12 @@
     "variant_label": "400 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/hr-shp-02.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/head-shoulders-bare-pure-clean-dandruff-shampoo-anti-dandruff-treatment",
     "obf_url": "https://world.openbeautyfacts.org/product/4987176279439",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Head+%26+Shoulders+Bare+Pure+Clean+Anti-Dandruff+Shampoo+400",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "hr-shp-03",
@@ -2419,11 +2462,12 @@
     "variant_label": "308 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/hr-cnd-04.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/pantene-sheer-volume-conditioner",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Pantene+Sheer+Volume+Weightless+Conditioner+308",
     "link_type": "store_search",
-    "obf_url": "https://world.openbeautyfacts.org/product/0080878195114"
+    "obf_url": "https://world.openbeautyfacts.org/product/0080878195114",
+    "image_is_example": false
   },
   {
     "id": "hr-cnd-05",
@@ -2463,7 +2507,8 @@
     "image_source": "https://kaspi.kz/shop/p/vanicream-for-sensitive-skin-konditsioner-355-ml-106957863/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Vanicream+Free+%26+Clear+Conditioner+355",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "hr-cnd-06",
@@ -2626,7 +2671,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=The+Ordinary+Multi-Peptide+Serum+for+Hair+Density+60",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "hr-trt-02",
@@ -2666,7 +2712,8 @@
     "image_source": "https://kaspi.kz/shop/p/elizavecca-cer-100-s-kollagenom-maska-100-ml-101585589/",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/89500100002-collagen-ceramide-coating-protein-treatment",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-trt-03",
@@ -2788,7 +2835,8 @@
     "image_source": "https://kaspi.kz/shop/p/the-inkey-list-salicylic-acid-exfoliating-scalp-treatment-syvorotka-150-ml-110649621/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=The+Inkey+List+Salicylic+Acid+Exfoliating+Scalp+Treatment+150",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "hr-trt-06",
@@ -2868,11 +2916,12 @@
     "variant_label": "100 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/hr-trt-07.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/ogx-renewing-argan-oil-of-morocco-2",
     "obf_url": "https://world.openbeautyfacts.org/product/0022796936165",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=OGX+Renewing+%2B+Argan+Oil+of+Morocco+Penetrating+Oil+100",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "hr-shp-10",
@@ -2910,7 +2959,7 @@
     "description": "Dermatologist-created 100% fragrance-free, sulfate-free, non-comedogenic shampoo with plant squalane that repairs damaged strands and smooths frizz safely for reactive skin.",
     "variant_label": "255 мл · без отдушек",
     "gender_focus": "unisex",
-    "image_url": "/static/images/products/hr-shp-10.png",
+    "image_url": "/static/images/products/hr-shp-10.jpg",
     "image_source": "https://media.ulta.com/i/ulta/2584266?fmt=auto&h=1080&w=1080",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=SEEN+Fragrance-Free+Dermatologist+Shampoo+255",
@@ -3028,11 +3077,12 @@
     "variant_label": "591 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/bd-cln-01.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/juliet-body-enriching-deep-moisturising-body-wash",
     "obf_url": "https://world.openbeautyfacts.org/product/8901030873218",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Dove+Deep+Moisture+Body+Wash+591",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-02",
@@ -3067,10 +3117,11 @@
     "variant_label": "200 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/bd-cln-02.jpg",
-    "image_source": "https://kaspi.kz/shop/p/bioderma-atoderm-huile-de-douche-gel-200-ml-58100108/",
+    "image_source": "https://www.lookfantastic.com/p/bioderma-atoderm-lipid-replenishing-shower-oil-for-very-dry-atopic-eczema-prone-skin-500ml/17707224/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Bioderma+Atoderm+Shower+Oil+200",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-03",
@@ -3142,11 +3193,12 @@
     "variant_label": "473 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/bd-moi-01.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/cerave-moisturising-lotion-with-ceramides-for-dry-to-very-dry-skin-236ml/11798696/",
     "obf_url": "https://world.openbeautyfacts.org/product/3337875597210",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=CeraVe+Moisturising+Lotion+%28Body%29+473",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "bd-moi-02",
@@ -3178,11 +3230,12 @@
     "variant_label": "200 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/bd-moi-02.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/la-roche-posay-lipikar-lipikar-ap-m",
     "obf_url": "https://world.openbeautyfacts.org/product/3337875763790",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/89321300001-lipikar-baume-ap",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-moi-03",
@@ -3217,7 +3270,8 @@
     "image_source": "https://kaspi.kz/shop/p/eucerin-10-urea-repair-intensive-los-on-dlja-tela-250-ml-147129625/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/eucerin-10-urea-repair-intensive-los-on-dlja-tela-250-ml-147129625/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-moi-04",
@@ -3291,7 +3345,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Nivea+Invisible+Black+%26+White+Clear+Roll-On+50",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "bd-deo-02",
@@ -3430,11 +3485,12 @@
     "variant_label": "8 г",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/hl-lip-02.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/la-roche-posay-cicaplast-baume-lips-7.5ml/11091818/",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/89321100003-cicaplast-levre-b5",
     "link_type": "direct_product",
-    "obf_url": "https://world.openbeautyfacts.org/product/30106659"
+    "obf_url": "https://world.openbeautyfacts.org/product/30106659",
+    "image_is_example": false
   },
   {
     "id": "hl-lip-03",
@@ -3466,10 +3522,11 @@
     "variant_label": "4 г",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/hl-lip-03.jpg",
-    "image_source": "https://kaspi.kz/shop/p/bioderma-bal-zam-atoderm-stick-levres-4-g-138723579/",
+    "image_source": "https://europharma.kz/bioderma-atoderm-stik-dlya-gub-4-g",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/89270100010-atoderm-lip-moisturising-stick",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-hnd-01",
@@ -3535,10 +3592,11 @@
     "variant_label": "50 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/hl-hnd-02.jpg",
-    "image_source": "https://kaspi.kz/shop/p/cerave-krem-dlja-ruk-vosstanavlivajuschii-dlja-ochen-suhoi-kozhi-50-ml-100748370/",
+    "image_source": "https://incidecoder.com/products/cerave-reparative-hand-cream-3",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-krem-dlja-ruk-vosstanavlivajuschii-dlja-ochen-suhoi-kozhi-50-ml-100748370/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-hnd-03",
@@ -3569,11 +3627,12 @@
     "variant_label": "50 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/hl-hnd-03.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/la-roche-posay-cicaplast-soothing-hand-cream-50ml/11091817/",
     "obf_url": "https://world.openbeautyfacts.org/product/3337875766326",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/la-roche-posay-cicaplast-mains-krem-bar-er-dlja-ruk-50-ml-17601849/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "fr-prf-01",
@@ -3618,7 +3677,8 @@
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/7195500010-sauvage",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "fr-prf-02",
@@ -3660,11 +3720,12 @@
     "variant_label": "50 мл · Eau de Parfum",
     "gender_focus": "masculine",
     "image_url": "/static/images/products/fr-prf-02.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "User studio packshot (Bleu de Chanel Parfum)",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/7042000013-bleu-de-chanel",
     "link_type": "direct_product",
-    "obf_url": "https://world.openbeautyfacts.org/product/0008309124568"
+    "obf_url": "https://world.openbeautyfacts.org/product/0008309124568",
+    "image_is_example": false
   },
   {
     "id": "fr-prf-03",
@@ -3973,7 +4034,8 @@
     "image_source": "https://kaspi.kz/shop/p/erborian-total-sheer-5-in-1-cream-spf20-bb-krem-nude-15-ml-100388883/",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/9400300009-nude",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "mk-bas-02",
@@ -4012,7 +4074,8 @@
     "image_source": "https://kaspi.kz/shop/p/missha-perfect-cover-bb-krem-23-50-ml-17500039/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Missha+M+Perfect+Cover+BB+Cream+50",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "mk-bas-03",
@@ -4049,11 +4112,12 @@
     "variant_label": "30 мл · ссылка на оттенок 115 Ivory",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/mk-bas-03.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/maybelline-fit-me-poreless-matte-foundation",
     "obf_url": "https://world.openbeautyfacts.org/product/3600531324513",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/maybelline-new-york-tonal-nyi-krem-fit-me-matirujuschii-dlja-skrytija-por-ottenok-115-ivory-17500980/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "mk-eye-01",
@@ -4081,11 +4145,12 @@
     "variant_label": "12 мл",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/mk-eye-01.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/essence-lash-princess-false-lash-effect-waterproof-mascara",
     "obf_url": "https://world.openbeautyfacts.org/product/4250947516027",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Essence+Lash+Princess+False+Lash+Effect+Mascara+12",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "mk-eye-02",
@@ -4148,7 +4213,8 @@
     "image_source": "https://kaspi.kz/shop/p/nyx-professional-makeup-gel-control-freak-01-clear-9-ml-100179383/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=NYX+Control+Freak+Eyebrow+Gel+9",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "mk-lip-01",
@@ -4213,11 +4279,12 @@
     "variant_label": "6 мл · оттенок выбирается при покупке",
     "gender_focus": "unisex",
     "image_url": "/static/images/products/mk-lip-02.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/rom-nd-juicy-lasting-tint",
     "obf_url": "https://world.openbeautyfacts.org/product/8809625242718",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Rom%26nd+Juicy+Lasting+Tint+6",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "mk-lip-03",
@@ -4249,7 +4316,8 @@
     "image_source": "https://kaspi.kz/shop/p/clinique-almost-lipstick-pomada-black-honey-112607931/",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000126321-almost-lipstick",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-shv-01",
@@ -4284,11 +4352,12 @@
     ],
     "description": "Alcohol-free budget shaving gel with chamomile and Vitamin E designed to soften stubble and reduce razor burn on sensitive skin.",
     "image_url": "/static/images/products/gr-shv-01.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-uspokaivajuschii-dlja-chuvstvitel-noi-kozhi-gel-dlja-brit-ja-200-ml-114194280/",
+    "image_source": "https://incidecoder.com/products/nivea-men-sensitive-shaving-gel-2",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/1050800008-dlja-chuvstvitel-noj-kozhi",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-shv-02",
@@ -4322,10 +4391,11 @@
     ],
     "description": "Rich-lather aloe shave gel that cushions razor blades for smooth glide and helps protect skin from nicks and irritation.",
     "image_url": "/static/images/products/gr-shv-02.jpg",
-    "image_source": "https://kaspi.kz/shop/p/gillette-sensitive-dlja-chuvstvitel-noi-kozhi-s-evkaliptom-gel-dlja-brit-ja-200-ml-103159389/",
+    "image_source": "https://europharma.kz/gillette-gel-dlya-britya-series-sensitive-200-ml",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-sensitive-dlja-chuvstvitel-noi-kozhi-s-evkaliptom-gel-dlja-brit-ja-200-ml-103159389/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-shv-03",
@@ -4358,11 +4428,12 @@
     "avoid_for": [],
     "description": "Italian barber shaving cream with oatmeal extract and green tea that builds a dense protective cushion for easily irritated skin.",
     "image_url": "/static/images/products/gr-shv-03.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/proraso-shaving-soap-in-a-bowl-sensitive-skin",
     "obf_url": "https://world.openbeautyfacts.org/product/8004395001231",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/83510100015-dlja-chuvstvitel-noj-kozhi",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-aft-01",
@@ -4399,10 +4470,11 @@
     ],
     "description": "Fast-absorbing alcohol-free post-shave balm that calms post-razor redness, burning, and tightness without greasiness.",
     "image_url": "/static/images/products/gr-aft-01.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-men-soothing-post-shave-balm-sensitive-bal-zam-posle-brit-ja-100-ml-105967474/",
+    "image_source": "https://europharma.kz/nivea-balzam-men-posle-britya-dlya-chuvstvitelnoy-kozhi-100-ml",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/1050800012-dlja-chuvstvitel-noj-kozhi",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-aft-02",
@@ -4436,11 +4508,12 @@
     "avoid_for": [],
     "description": "Alcohol-free soothing Italian after-shave lotion enriched with oat extract and green tea to relieve razor burn.",
     "image_url": "/static/images/products/gr-aft-02.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/proraso-after-shave-balm-sensitive-skin",
     "obf_url": "https://world.openbeautyfacts.org/product/8004395001071",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/83510100014-after-shaving-balm-sensitive-skin",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-aft-03",
@@ -4475,11 +4548,12 @@
     ],
     "description": "Botanical cooling after-shave balm with organic chamomile, aloe vera, and jojoba oil to comfort freshly shaved skin.",
     "image_url": "/static/images/products/gr-aft-03.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://incidecoder.com/products/weleda-after-shave-balm",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Weleda+After+Shave+Balm+100",
     "link_type": "store_search",
-    "obf_url": "https://world.openbeautyfacts.org/product/7611916117947"
+    "obf_url": "https://world.openbeautyfacts.org/product/7611916117947",
+    "image_is_example": false
   },
   {
     "id": "gr-brd-01",
@@ -4513,11 +4587,12 @@
     ],
     "description": "Lightweight cedarwood beard and skin oil that softens coarse facial hair and eases itchiness underneath the beard.",
     "image_url": "/static/images/products/gr-brd-01.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://www.lookfantastic.com/p/l-oreal-paris-men-expert-barber-club-beard-oil-30ml/11769408/",
     "obf_url": "https://world.openbeautyfacts.org/product/3600523610204",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=L%27Or%C3%A9al+Men+Expert+Barber+Club+Beard+Oil+30",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "gr-brd-02",
@@ -4553,10 +4628,11 @@
     ],
     "description": "Fast-absorbing conditioning beard balm that tames stray hairs, adds light shape, and hydrates dry skin beneath.",
     "image_url": "/static/images/products/gr-brd-02.jpg",
-    "image_source": "https://img-cdn.heureka.group/v1/96a1830b-ccf8-4468-9690-c370c26140be.jpg",
+    "image_source": "https://incidecoder.com/products/bulldog-original-beard-balm",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=Bulldog+Original+Beard+Balm+75",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "gr-brd-03",
@@ -4631,11 +4707,12 @@
     ],
     "description": "Budget protective mist shielding strands up to 230°C during blow-drying, straightening, or curling.",
     "image_url": "/static/images/products/hr-htp-01.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://kaspi.kz/shop/p/tresemme-thermal-creations-sprei-236-ml-106032229/",
     "obf_url": "https://world.openbeautyfacts.org/product/0055451789400",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/tresemme-thermal-creations-sprei-236-ml-106032229/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-htp-02",
@@ -4794,11 +4871,12 @@
     ],
     "description": "Alcohol-free budget styling gel with olive oil offering defined curls and sleek hold without flaking.",
     "image_url": "/static/images/products/hr-sty-02.jpg",
-    "image_source": "Open Beauty Facts",
+    "image_source": "https://kaspi.kz/shop/p/eco-style-gel-dlja-ukladki-volos-dlja-vseh-tipov-volos-olivkovoe-maslo-454-g-gel-sil-naja-fiksatsija-454-g-148200763/",
     "obf_url": "https://world.openbeautyfacts.org/product/0748378001112",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/eco-style-gel-dlja-ukladki-volos-dlja-vseh-tipov-volos-olivkovoe-maslo-454-g-gel-sil-naja-fiksatsija-454-g-148200763/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-sty-03",
@@ -4832,10 +4910,11 @@
     ],
     "description": "Pliable high-hold, low-shine fiber wax that adds fullness and natural matte texture to short and medium hairstyles.",
     "image_url": "/static/images/products/hr-sty-03.jpg",
-    "image_source": "https://kaspi.kz/shop/p/american-crew-fiber-pasta-sil-naja-fiksatsija-85-g-115821642/",
+    "image_source": "https://incidecoder.com/products/american-crew-fiber",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000309029-fiber",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-ft-01",
@@ -4949,11 +5028,12 @@
     "avoid_for": [],
     "description": "Fragrance-free exfoliating foot cream with salicylic acid and three essential ceramides to smooth rough, flaky heels.",
     "image_url": "/static/images/products/hl-ft-03.jpg",
-    "image_source": "https://kaspi.kz/shop/p/cerave-vosstanavlivajuschii-krem-dlja-nog-dlja-ochen-suhoi-ogrubevshei-kozhi-88-ml-100752984/",
+    "image_source": "https://www.lookfantastic.com/p/cerave-sa-renewing-foot-cream-88ml/12638728/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-vosstanavlivajuschii-krem-dlja-nog-dlja-ochen-suhoi-ogrubevshei-kozhi-88-ml-100752984/",
     "link_type": "direct_product",
-    "obf_url": null
+    "obf_url": null,
+    "image_is_example": false
   },
   {
     "id": "sk-rmv-01",
@@ -4988,11 +5068,12 @@
     "avoid_for": [],
     "description": "Budget fragrance-free micellar water that lifts daily makeup, sunscreen, and surface impurities gently with a cotton pad.",
     "image_url": "/static/images/products/sk-rmv-01.jpg",
-    "image_source": "https://kaspi.kz/shop/p/garnier-ochischajuschee-sredstvo-dlja-litsa-3-v-1-s-glitserinom-i-p-anisovoi-kislotoi-dlja-vseh-tipov-kozhi-mitselljarnaja-voda-400-ml-100041582/",
+    "image_source": "https://incidecoder.com/products/garnier-skinactive-micellar-cleansing-water-all-in-1",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/6030400045-skin-naturals",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-rmv-02",
@@ -5027,11 +5108,12 @@
     "avoid_for": [],
     "description": "Fragrance-free dermatological micellar solution formulated for reactive skin and eye makeup removal without stinging.",
     "image_url": "/static/images/products/sk-rmv-02.jpg",
-    "image_source": "https://kaspi.kz/shop/p/bioderma-sensibio-h2o-mitselljarnaja-voda-250-ml-21900326/c/kaspiguidelink/",
+    "image_source": "https://www.lookfantastic.com/p/bioderma-sensibio-h2o-micellar-water-for-sensitive-skin-prone-to-rosacea-850ml/14265126/",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/89270300002-sensibio-h2o",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-rmv-03",
@@ -5070,7 +5152,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/banila-co-clean-it-zero-original-nyi-ochischajuschii-bal-zam-100-ml-bal-zam-100-ml-140839665/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-rmv-04",
@@ -5108,10 +5191,11 @@
     ],
     "description": "Botanical Korean hydrophilic oil that dissolves waterproof makeup, sunscreen, and sebum plugs, rinsing off milky with water.",
     "image_url": "/static/images/products/sk-rmv-04.jpg",
-    "image_source": "https://kaspi.kz/shop/p/manyo-pure-gidrofil-noe-maslo-200-ml-100375672/",
+    "image_source": "https://incidecoder.com/products/manyo-factory-pure-cleansing-oil",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000198816-pure-cleansing-oil",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-tl-01",
@@ -5177,7 +5261,7 @@
     ],
     "avoid_for": [],
     "description": "Quick-drying hypoallergenic silicone bath brush with soft bristles — ideal for sensitive or acne-prone body skin because it stays hygienic.",
-    "image_url": "/static/images/products/bd-tl-02.png",
+    "image_url": "/static/images/products/bd-tl-02.jpg",
     "image_source": "https://ojuy-eg.com/cdn/shop/files/MEG0791copy.png?v=1720019681&width=1946",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/catalogsearch/result?q=%D1%81%D0%B8%D0%BB%D0%B8%D0%BA%D0%BE%D0%BD%D0%BE%D0%B2%D0%B0%D1%8F+%D1%89%D0%B5%D1%82%D0%BA%D0%B0+%D0%B4%D0%BB%D1%8F+%D0%B4%D1%83%D1%88%D0%B0",
@@ -5213,7 +5297,7 @@
     "avoid_for": [],
     "description": "Long quick-dry Japanese-style nylon bath cloth that reaches the back easily and helps smooth rough skin texture.",
     "image_url": "/static/images/products/bd-tl-03.jpg",
-    "image_source": "https://images.nexusapp.co/assets/de/b0/33/473830024.jpg",
+    "image_source": "https://www.walmart.com/ip/Salux-Nylon-Japanese-Beauty-Skin-Bath-Wash-Cloth-Towel",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=%D1%8F%D0%BF%D0%BE%D0%BD%D1%81%D0%BA%D0%B0%D1%8F+%D0%BC%D0%BE%D1%87%D0%B0%D0%BB%D0%BA%D0%B0+%D0%BF%D0%BE%D0%BB%D0%BE%D1%82%D0%B5%D0%BD%D1%86%D0%B5",
     "link_type": "store_search",
@@ -5281,10 +5365,11 @@
     "avoid_for": [],
     "description": "Plant-fiber bath sponge crafted from natural ramie that gently polishes flaky body skin before applying moisturizer.",
     "image_url": "/static/images/products/bd-tl-05.jpg",
-    "image_source": "https://i.ebayimg.com/images/g/UWsAAOSwORNjw7zB/s-l1200.jpg",
+    "image_source": "https://www.thebodyshop.com/products/ramie-bath-lily",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/search/?text=The+Body+Shop+%D0%BC%D0%BE%D1%87%D0%B0%D0%BB%D0%BA%D0%B0",
-    "link_type": "store_search"
+    "link_type": "store_search",
+    "image_is_example": false
   },
   {
     "id": "hl-hnd-04",
@@ -5317,10 +5402,11 @@
     ],
     "description": "Accessible everyday nourishing hand cream with shea butter and panthenol that softens dry hands quickly on a tight budget.",
     "image_url": "/static/images/products/hl-hnd-04.jpg",
-    "image_source": "https://kaspi.kz/shop/p/barhatnye-ruchki-pitatel-nyi-krem-dlja-ruk-80-ml-101107500/",
+    "image_source": "https://europharma.kz/barkhatnyye-ruchki-krem-pitatelnyy-dlya-ruk-80-ml",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/barhatnye-ruchki-pitatel-nyi-krem-dlja-ruk-80-ml-101107500/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-04",
@@ -5382,10 +5468,11 @@
     "avoid_for": [],
     "description": "Серая мочалка для тела. Материал уточните у продавца.",
     "image_url": "/static/images/products/bd-tl-06.jpg",
-    "image_source": "https://kaspi.kz/shop/p/emilion-mochalka-dlja-tela-dlja-dusha-seryi-1-sht-148186129/",
+    "image_source": "https://www.target.com/p/silicone-body-scrubber",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/emilion-mochalka-dlja-tela-dlja-dusha-seryi-1-sht-148186129/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": true
   },
   {
     "id": "bd-cln-05",
@@ -5416,11 +5503,12 @@
     ],
     "description": "Питательный крем-гель для ежедневного душа с мягкими очищающими компонентами для всех типов кожи.",
     "image_url": "/static/images/products/bd-cln-05.jpg",
-    "image_source": "https://kaspi.kz/shop/p/dove-deeply-nourishing-krem-gel-500-ml-118831336/",
+    "image_source": "https://incidecoder.com/products/dove-deeply-nourishing-body-wash",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/dove-deeply-nourishing-krem-gel-500-ml-118831336/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-06",
@@ -5490,11 +5578,12 @@
     ],
     "description": "Смягчающий крем-гель для душа с биолипидами для очень сухой и чувствительной кожи.",
     "image_url": "/static/images/products/bd-cln-07.jpg",
-    "image_source": "https://kaspi.kz/shop/p/dove-krem-gel-dlja-dusha-dlja-ochen-suhoi-i-chuvstvitel-noi-kozhi-krem-gel-280-ml-145013991/",
+    "image_source": "https://incidecoder.com/products/dove-body-wash-sensitive-skin",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/dove-krem-gel-dlja-dusha-dlja-ochen-suhoi-i-chuvstvitel-noi-kozhi-krem-gel-280-ml-145013991/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-08",
@@ -5527,11 +5616,12 @@
     ],
     "description": "Гель-уход для душа с маслом миндаля и витаминами C и E для всех типов кожи.",
     "image_url": "/static/images/products/bd-cln-08.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-uvlazhnenie-i-zabota-gel-500-ml-100972024/",
+    "image_source": "https://incidecoder.com/products/nivea-creme-soft-shower-cream",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-uvlazhnenie-i-zabota-gel-500-ml-100972024/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-09",
@@ -5569,7 +5659,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-svezhest-i-zabota-s-natural-nym-aloe-gel-250-ml-102012188/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-10",
@@ -5607,7 +5698,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-men-boost-3-v-1-gel-500-ml-102905514/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-11",
@@ -5640,11 +5732,12 @@
     ],
     "description": "Экономичный гель для душа с экстрактом оливы в большой упаковке.",
     "image_url": "/static/images/products/bd-cln-11.jpg",
-    "image_source": "https://kaspi.kz/shop/p/palmolive-naturel-moloko-i-oliva-gel-750-ml-102012174/",
+    "image_source": "https://incidecoder.com/products/palmolive-naturals-body-wash-olive-extract-and-moisturizing-milk",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/palmolive-naturel-moloko-i-oliva-gel-750-ml-102012174/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-12",
@@ -5679,7 +5772,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/palmolive-naturel-vitamin-s-i-apel-sin-krem-gel-250-ml-101105135/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-moi-05",
@@ -5710,11 +5804,12 @@
     "avoid_for": [],
     "description": "Лосьон для лица и тела с тремя церамидами и гиалуроновой кислотой. Без отдушек.",
     "image_url": "/static/images/products/bd-moi-05.jpg",
-    "image_source": "https://kaspi.kz/shop/p/cerave-los-on-dlja-litsa-i-tela-uvlazhnjajuschii-dlja-ochen-suhoi-kozhi-236-ml-105151911/",
+    "image_source": "https://europharma.kz/cerave-uvlazhnyayushchiy-loson-dlya-sukhoy-i-ochen-sukhoy-kozhi-litsa-i-tela-88-ml",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-los-on-dlja-litsa-i-tela-uvlazhnjajuschii-dlja-ochen-suhoi-kozhi-236-ml-105151911/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-moi-06",
@@ -5745,11 +5840,12 @@
     "avoid_for": [],
     "description": "Компактный формат лосьона для лица и тела с церамидами. Без отдушек.",
     "image_url": "/static/images/products/bd-moi-06.jpg",
-    "image_source": "https://kaspi.kz/shop/p/cerave-los-on-dlja-litsa-i-tela-uvlazhnjajuschii-dlja-ochen-suhoi-kozhi-88-ml-102752438/",
+    "image_source": "https://europharma.kz/cerave-uvlazhnyayushchiy-loson-dlya-sukhoy-i-ochen-sukhoy-kozhi-litsa-i-tela-88-ml",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-los-on-dlja-litsa-i-tela-uvlazhnjajuschii-dlja-ochen-suhoi-kozhi-88-ml-102752438/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-moi-07",
@@ -5783,7 +5879,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-pitanie-i-zabota-5-v-1-molochko-dlja-tela-250-ml-103293801/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-moi-08",
@@ -5853,7 +5950,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/organic-shop-skrab-coffee-sugar-dlja-tela-250-ml-44600084/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-trt-03",
@@ -5886,11 +5984,12 @@
     "avoid_for": [],
     "description": "Крем с мочевиной, церамидами и салициловой кислотой для сухой, огрубевшей и неровной кожи.",
     "image_url": "/static/images/products/bd-trt-03.jpg",
-    "image_source": "https://kaspi.kz/shop/p/cerave-smjagchajuschii-krem-dlja-suhoi-ogrubevshei-i-nerovnoi-kozhi-177-g-100758075/",
+    "image_source": "https://europharma.kz/cerave-sa-smyagchayushchiy-krem-dlya-sukhoy-ogrubevshey-kozhi-340-ml",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-smjagchajuschii-krem-dlja-suhoi-ogrubevshei-i-nerovnoi-kozhi-177-g-100758075/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-tl-07",
@@ -5923,7 +6022,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/kavion-mochalka-dlja-tela-silikonovaja-seraja-153723222/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-tl-08",
@@ -5952,11 +6052,12 @@
     "avoid_for": [],
     "description": "Мягкая силиконовая щётка для душа: бережно очищает и массирует кожу.",
     "image_url": "/static/images/products/bd-tl-08.jpg",
-    "image_source": "https://kaspi.kz/shop/p/ashu-mochalka-dlja-tela-silikonovaja-universal-noe-chernyi-1-sht-162808547/",
+    "image_source": "https://www.target.com/p/sud-scrub-body-scrubber",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/ashu-mochalka-dlja-tela-silikonovaja-universal-noe-chernyi-1-sht-162808547/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": true
   },
   {
     "id": "bd-deo-03",
@@ -5988,11 +6089,12 @@
     ],
     "description": "Антиперспирант-спрей, не оставляет следов на чёрной и белой одежде.",
     "image_url": "/static/images/products/bd-deo-03.jpg",
-    "image_source": "https://kaspi.kz/shop/p/rexona-invisible-on-black-white-antiperspirant-dlja-zhenschin-150-ml-112605233/",
+    "image_source": "https://incidecoder.com/products/rexona-men-advanced-protect-invisible-dry-black-white-antiperspirant-spray",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/rexona-invisible-on-black-white-antiperspirant-dlja-zhenschin-150-ml-112605233/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-deo-04",
@@ -6026,7 +6128,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/rexona-kobal-t-antiperspirant-dlja-muzhchin-200-g-135745932/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-deo-05",
@@ -6062,7 +6165,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/rexona-motionsense-aloe-vera-scent-antiperspirant-dlja-zhenschin-40-ml-133336223/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-deo-06",
@@ -6096,7 +6200,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-chernoe-i-beloe-nevidimyi-original-sprei-dezodorant-antiperspirant-dlja-muzhchin-150-ml-130869590/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-deo-07",
@@ -6130,7 +6235,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-derma-control-defend-ekstra-komfort-antiperspirant-dlja-zhenschin-50-ml-147907226/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-hnd-05",
@@ -6231,11 +6337,12 @@
     ],
     "description": "Восстанавливающий крем с кленовым соком для сухой кожи рук.",
     "image_url": "/static/images/products/hl-hnd-07.jpg",
-    "image_source": "https://kaspi.kz/shop/p/garnier-krem-dlja-ruk-intensivnyi-uhod-vosstanavlivajuschii-s-klenovym-sokom-dlja-suhoi-kozhi-75-ml-102767457/",
+    "image_source": "https://incidecoder.com/products/garnier-hand-repair-intensive-restoring-hand-cream",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-krem-dlja-ruk-intensivnyi-uhod-vosstanavlivajuschii-s-klenovym-sokom-dlja-suhoi-kozhi-75-ml-102767457/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-lip-04",
@@ -6266,11 +6373,12 @@
     ],
     "description": "Базовый бальзам для губ с маслом ши.",
     "image_url": "/static/images/products/hl-lip-04.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-bal-zam-osnovnoi-uhod-4-8-g-115816511/",
+    "image_source": "https://europharma.kz/nivea-balzam-dla-gub-bazovyj-uhod-48gr",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-osnovnoi-uhod-4-8-g-115816511/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-lip-05",
@@ -6303,11 +6411,12 @@
     ],
     "description": "Бальзам для губ с SPF 15 для защиты от холода и ветра.",
     "image_url": "/static/images/products/hl-lip-05.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-bal-zam-sos-uhod-spf15-4-8-g-100986025/",
+    "image_source": "https://incidecoder.com/products/nivea-med-repair-spf-15-lip-caring-balm",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-sos-uhod-spf15-4-8-g-100986025/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-lip-06",
@@ -6341,7 +6450,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-hyaluron-5-2-g-120797863/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-ft-04",
@@ -6376,11 +6486,12 @@
     ],
     "description": "Доступный крем для стоп с мочевиной 10%, маслами оливы и кокоса.",
     "image_url": "/static/images/products/hl-ft-04.jpg",
-    "image_source": "https://kaspi.kz/shop/p/evo-laboratoires-mochevina-10-krem-dlja-nog-100-ml-102263713/",
+    "image_source": "https://europharma.kz/evo-krem-dlya-nog-s-mochevinoy-serii-pantenol-vosstanavlivayushchiy-50-ml",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/evo-laboratoires-mochevina-10-krem-dlja-nog-100-ml-102263713/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-ft-05",
@@ -6416,7 +6527,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/liv-delano-healthy-skin-s-mochevinoi-10-krem-dlja-nog-150-g-108432085/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-ft-06",
@@ -6455,7 +6567,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/comforte-dlja-nog-i-pjatok-s-mochevinoi-20-krem-dlja-nog-100-ml-151532805/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-shv-04",
@@ -6486,11 +6599,12 @@
     ],
     "description": "Пена для бритья для чувствительной кожи.",
     "image_url": "/static/images/products/gr-shv-04.jpg",
-    "image_source": "https://kaspi.kz/shop/p/gillette-shave-foam-sensitive-skin-pena-dlja-brit-ja-200-ml-100196514/",
+    "image_source": "https://europharma.kz/gillette-series-pena-dlya-britya-uspokaivayushchaya-200-ml",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-shave-foam-sensitive-skin-pena-dlja-brit-ja-200-ml-100196514/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-shv-05",
@@ -6525,11 +6639,12 @@
     ],
     "description": "Успокаивающая пена для бритья с экстрактом алоэ и касторовым маслом.",
     "image_url": "/static/images/products/gr-shv-05.jpg",
-    "image_source": "https://kaspi.kz/shop/p/gillette-series-uspokaivajuschaja-s-aloe-pena-dlja-brit-ja-200-ml-110979519/",
+    "image_source": "https://europharma.kz/gillette-series-pena-dlya-britya-uspokaivayushchaya-200-ml",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-series-uspokaivajuschaja-s-aloe-pena-dlja-brit-ja-200-ml-110979519/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-shv-06",
@@ -6563,11 +6678,12 @@
     ],
     "description": "Гель для бритья тела для чувствительной кожи, дорожный формат.",
     "image_url": "/static/images/products/gr-shv-06.jpg",
-    "image_source": "https://kaspi.kz/shop/p/gillette-satin-care-sensitive-aloe-vera-glide-gel-dlja-brit-ja-75-ml-120072243/",
+    "image_source": "https://incidecoder.com/products/gillette-venus-satin-care-sensitive-shave-gel-with-aloe-vera",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-satin-care-sensitive-aloe-vera-glide-gel-dlja-brit-ja-75-ml-120072243/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-aft-04",
@@ -6607,7 +6723,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-men-uspokaivajuschii-krem-bal-zam-posle-brit-ja-75-ml-105607546/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-aft-05",
@@ -6638,11 +6755,12 @@
     ],
     "description": "Охлаждающий бальзам после бритья с ромашкой, без этилового спирта.",
     "image_url": "/static/images/products/gr-aft-05.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-ohlazhdajuschii-bal-zam-posle-brit-ja-100-ml-102763208/",
+    "image_source": "https://europharma.kz/nivea-balzam-posle-britya-okhlazhdayushchiy-100-ml",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-ohlazhdajuschii-bal-zam-posle-brit-ja-100-ml-102763208/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-brd-04",
@@ -6677,7 +6795,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/fwh-sandalwood-soothe-maslo-dlja-borody-i-usov-30-ml-143031344/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-brd-05",
@@ -6713,7 +6832,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/estel-professional-alpha-hair-and-beard-oil-maslo-dlja-borody-50-ml-117018586/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-shp-11",
@@ -6748,11 +6868,12 @@
     ],
     "description": "Шампунь с маслом марулы и растительным кератином для повреждённых волос.",
     "image_url": "/static/images/products/hr-shp-11.jpg",
-    "image_source": "https://kaspi.kz/shop/p/garnier-shampun-fructis-sos-vosstanovlenie-s-maslom-maruly-i-rastitel-nym-keratinom-effektivno-vosstanavlivajuschii-dlja-povrezhdennyh-volos-400-ml-100550193/",
+    "image_source": "https://incidecoder.com/products/garnier-fructis-goodbye-damage-repairing-shampoo",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-shampun-fructis-sos-vosstanovlenie-s-maslom-maruly-i-rastitel-nym-keratinom-effektivno-vosstanavlivajuschii-dlja-povrezhdennyh-volos-400-ml-100550193/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-shp-12",
@@ -6787,11 +6908,12 @@
     ],
     "description": "Укрепляющий шампунь с ниацинамидом и экстрактом яблока для ослабленных волос.",
     "image_url": "/static/images/products/hr-shp-12.jpg",
-    "image_source": "https://kaspi.kz/shop/p/garnier-shampun-fructis-rost-vo-vsju-silu-s-niatsinamidom-i-ekstraktom-jabloka-ukrepljajuschii-dlja-sklonnyh-k-vypadeniju-volos-400-ml-100550201/",
+    "image_source": "https://europharma.kz/garnier-fruktis-rost-vo-vsyu-silu-krasnyy-apelsin-shamp-400ml",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-shampun-fructis-rost-vo-vsju-silu-s-niatsinamidom-i-ekstraktom-jabloka-ukrepljajuschii-dlja-sklonnyh-k-vypadeniju-volos-400-ml-100550201/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-shp-13",
@@ -6830,7 +6952,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/loreal-paris-elseve-gialuron-napolnitel-shampun-400-ml-169571224/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-shp-14",
@@ -6865,11 +6988,12 @@
     ],
     "description": "Шампунь против перхоти с пироктон оламином и охлаждающим ментолом.",
     "image_url": "/static/images/products/hr-shp-14.jpg",
-    "image_source": "https://kaspi.kz/shop/p/head-shoulders-mentol-shampun-360-ml-103043445/",
+    "image_source": "https://incidecoder.com/products/head-shoulders-menthol-fresh",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/head-shoulders-mentol-shampun-360-ml-103043445/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-shp-15",
@@ -6903,11 +7027,12 @@
     ],
     "description": "Шампунь против перхоти с пироктон оламином для регулярного ухода.",
     "image_url": "/static/images/products/hr-shp-15.jpg",
-    "image_source": "https://kaspi.kz/shop/p/head-shoulders-nutrient-care-shampun-360-ml-158744349/",
+    "image_source": "https://incidecoder.com/products/head-shoulders-supreme-smooth-anti-dandruff-shampoo",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/head-shoulders-nutrient-care-shampun-360-ml-158744349/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-cnd-10",
@@ -6944,7 +7069,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-bal-zam-dlja-volos-fructis-sos-vosstanovlenie-ukrepljajuschii-s-maslom-maruly-i-rastitel-nym-keratinom-dlja-sekuschihsja-i-povrezhdennyh-volos-387-ml-100550064/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-cnd-11",
@@ -6977,11 +7103,12 @@
     ],
     "description": "Укрепляющий бальзам с ниацинамидом и экстрактом яблока.",
     "image_url": "/static/images/products/hr-cnd-11.jpg",
-    "image_source": "https://kaspi.kz/shop/p/garnier-bal-zam-dlja-volos-fructis-rost-vo-vsju-silu-ukrepljajuschii-s-niatsinamidom-i-ekstraktom-jabloka-dlja-oslablennyh-volos-lomkih-i-sklonnyh-k-vypadeniju-volos-387-ml-100550047/",
+    "image_source": "https://incidecoder.com/products/garnier-fructis-grow-strong-fortifying-conditioner",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-bal-zam-dlja-volos-fructis-rost-vo-vsju-silu-ukrepljajuschii-s-niatsinamidom-i-ekstraktom-jabloka-dlja-oslablennyh-volos-lomkih-i-sklonnyh-k-vypadeniju-volos-387-ml-100550047/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-cnd-12",
@@ -7018,7 +7145,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-bal-zam-dlja-volos-fructis-ogurechnaja-svezhest-uvlazhnjajuschii-pitatel-nyi-bez-silikonov-dlja-sklonnyh-k-zhirnosti-volos-387-ml-112101648/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-cnd-13",
@@ -7052,11 +7180,12 @@
     ],
     "description": "Питательный бальзам с маслами марулы и камелии для сухих волос.",
     "image_url": "/static/images/products/hr-cnd-13.jpg",
-    "image_source": "https://kaspi.kz/shop/p/l-oreal-paris-bal-zam-dlja-volos-elseve-6-masel-dlja-suhih-volos-dlja-uvlazhnenija-i-pitanija-po-vsei-dline-s-maslami-maruly-i-kamelii-400-ml-100550002/",
+    "image_source": "https://europharma.kz/loreal-paris-elsev-roskosh-6-masel-balzam-400-ml",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/l-oreal-paris-bal-zam-dlja-volos-elseve-6-masel-dlja-suhih-volos-dlja-uvlazhnenija-i-pitanija-po-vsei-dline-s-maslami-maruly-i-kamelii-400-ml-100550002/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-trt-09",
@@ -7087,11 +7216,12 @@
     ],
     "description": "Маска 3 в 1 с экстрактом папайи для повреждённых волос, без силиконов.",
     "image_url": "/static/images/products/hr-trt-09.jpg",
-    "image_source": "https://kaspi.kz/shop/p/garnier-maska-dlja-volos-fructis-superfood-uvlazhnjajuschaja-smjagchajuschaja-s-papaiei-bez-silikonov-dlja-povrezhdennyh-volos-390-ml-100548801/",
+    "image_source": "https://www.lookfantastic.com/p/garnier-ultimate-blends-hair-food-papaya-3-in-1-damaged-hair-mask-treatment-390ml/12030812/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-maska-dlja-volos-fructis-superfood-uvlazhnjajuschaja-smjagchajuschaja-s-papaiei-bez-silikonov-dlja-povrezhdennyh-volos-390-ml-100548801/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-trt-10",
@@ -7125,11 +7255,12 @@
     ],
     "description": "Увлажняющая маска с алоэ: можно использовать как бальзам, маску или несмываемый уход.",
     "image_url": "/static/images/products/hr-trt-10.jpg",
-    "image_source": "https://kaspi.kz/shop/p/garnier-maska-dlja-volos-fructis-superfood-uvlazhnjajuschaja-smjagchajuschaja-s-aloe-bez-silikonov-dlja-pridanija-gladkosti-i-sijanija-390-ml-101105031/",
+    "image_source": "https://www.lookfantastic.com/p/garnier-ultimate-blends-hair-food-aloe-vera-3-in-1-normal-hair-mask-treatment-390ml/12298876/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-maska-dlja-volos-fructis-superfood-uvlazhnjajuschaja-smjagchajuschaja-s-aloe-bez-silikonov-dlja-pridanija-gladkosti-i-sijanija-390-ml-101105031/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-trt-11",
@@ -7164,11 +7295,12 @@
     ],
     "description": "Восстанавливающая маска с растительным кератином, витамином B5 и касторовым маслом.",
     "image_url": "/static/images/products/hr-trt-11.jpg",
-    "image_source": "https://kaspi.kz/shop/p/l-oreal-paris-maska-dlja-volos-elseve-dlina-mechty-vosstanavlivajuschaja-dlja-dlinnyh-povrezhdennyh-volos-dlja-ukreplenija-pitanija-i-bleska-300-ml-100550133/",
+    "image_source": "https://www.lookfantastic.com/p/l-oreal-paris-elvive-dream-lengths-long-hair-mask-300ml/12292989/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/l-oreal-paris-maska-dlja-volos-elseve-dlina-mechty-vosstanavlivajuschaja-dlja-dlinnyh-povrezhdennyh-volos-dlja-ukreplenija-pitanija-i-bleska-300-ml-100550133/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-htp-04",
@@ -7206,7 +7338,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/likato-professional-hair-protect-sprei-200-ml-110542822/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-htp-05",
@@ -7243,7 +7376,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/semily-termozaschitnyi-sprei-konditsioner-dlja-volos-15-v-1-200-ml-114729712/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hr-sty-04",
@@ -7283,7 +7417,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/taft-ob-jom-lak-sverhsil-naja-fiksatsija-250-ml-110817562/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-12",
@@ -7320,7 +7455,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-gialuronovyi-aloe-gel--penka-200-ml-102767431/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-rmv-05",
@@ -7354,11 +7490,12 @@
     ],
     "description": "Мицеллярная вода для жирной и комбинированной кожи: снимает макияж и матирует.",
     "image_url": "/static/images/products/sk-rmv-05.jpg",
-    "image_source": "https://kaspi.kz/shop/p/garnier-mitselljarnaja-voda-chistaja-kozha-matirujuschaja-dlja-zhirnoi-chuvstvitel-noi-kozhi-400-ml-100019025/",
+    "image_source": "https://www.lookfantastic.com/p/garnier-micellar-water-facial-cleanser-and-makeup-remover-for-sensitive-skin-400ml/11171628/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-mitselljarnaja-voda-chistaja-kozha-matirujuschaja-dlja-zhirnoi-chuvstvitel-noi-kozhi-400-ml-100019025/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-rmv-06",
@@ -7392,11 +7529,12 @@
     ],
     "description": "Мицеллярная вода с витамином C и глицерином для тусклой кожи.",
     "image_url": "/static/images/products/sk-rmv-06.jpg",
-    "image_source": "https://kaspi.kz/shop/p/garnier-mitselljarnaja-voda-s-vitaminom-s-pridaet-sijanie-dlja-vseh-tipov-kozhi-400-ml-108361578/",
+    "image_source": "https://www.lookfantastic.com/p/garnier-vitamin-c-micellar-water-700ml/13942621/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-mitselljarnaja-voda-s-vitaminom-s-pridaet-sijanie-dlja-vseh-tipov-kozhi-400-ml-108361578/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-11",
@@ -7433,7 +7571,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-gel-care-gialuronovyi-dlja-litsa-100-ml-102763106/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-12",
@@ -7468,7 +7607,8 @@
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-krem-soft-krem-dlja-litsa-100-ml-151734731/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-13",
@@ -7501,11 +7641,12 @@
     "avoid_for": [],
     "description": "Матирующий гель-крем с ниацинамидом и церамидами для жирной и комбинированной кожи.",
     "image_url": "/static/images/products/sk-moi-13.jpg",
-    "image_source": "https://kaspi.kz/shop/p/cerave-uvlazhnjajuschii-gel--krem-dlja-zhirnoi-i-kombinirovannoi-kozhi-litsa-52-ml-132525069/",
+    "image_source": "https://www.lookfantastic.com/p/cerave-oil-control-moisturising-gel-cream-with-oil-absorbing-technology-and-ceramides-for-combination-and-oily-skin-52ml/15408246/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-uvlazhnjajuschii-gel--krem-dlja-zhirnoi-i-kombinirovannoi-kozhi-litsa-52-ml-132525069/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-spf-09",
@@ -7541,11 +7682,12 @@
     ],
     "description": "Лёгкий дневной флюид SPF 50+ с витамином C для ровного тона.",
     "image_url": "/static/images/products/sk-spf-09.jpg",
-    "image_source": "https://kaspi.kz/shop/p/garnier-solntsezaschitnyi-fljuid-vitamin-c-spf-spf-50-uvlazhnjajuschii-s-vitaminom-c-dlja-sijanija-kozhi-40-ml-118307336/",
+    "image_source": "https://www.lookfantastic.com/p/garnier-vitamin-c-daily-uv-brightening-fluid-glow-spf-50-40ml/14992707/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-solntsezaschitnyi-fljuid-vitamin-c-spf-spf-50-uvlazhnjajuschii-s-vitaminom-c-dlja-sijanija-kozhi-40-ml-118307336/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-spf-10",
@@ -7581,11 +7723,12 @@
     ],
     "description": "Крем-флюид SPF 50 с соком алоэ и пантенолом для ежедневной защиты.",
     "image_url": "/static/images/products/sk-spf-10.jpg",
-    "image_source": "https://kaspi.kz/shop/p/mixit-solntsezaschitnyi-krem-fljuid-dlja-litsa-spf-50-50-ml-138626855/",
+    "image_source": "https://goldapple.kz/19000389087-mixit-spf-50",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/mixit-solntsezaschitnyi-krem-fljuid-dlja-litsa-spf-50-50-ml-138626855/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-ser-12",
@@ -7617,11 +7760,12 @@
     "avoid_for": [],
     "description": "Сыворотка с альфа-арбутином 2% и гиалуроновой кислотой для более ровного тона.",
     "image_url": "/static/images/products/sk-ser-12.jpg",
-    "image_source": "https://kaspi.kz/shop/p/the-ordinary-syvorotka-alpha-arbutin-2-ha-dlja-litsa-30-ml-132897382/",
+    "image_source": "https://incidecoder.com/products/the-ordinary-alpha-arbutin-2-ha",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/the-ordinary-syvorotka-alpha-arbutin-2-ha-dlja-litsa-30-ml-132897382/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "mk-eye-04",
@@ -7677,11 +7821,12 @@
     ],
     "description": "Стойкая жидкая помада с глянцевым финишем. Ссылка ведёт на оттенок 115 Peppy.",
     "image_url": "/static/images/products/mk-lip-04.jpg",
-    "image_source": "https://kaspi.kz/shop/p/maybelline-new-york-pomada-dlja-gub-super-stay-vinyl-ink-stoikaja-zhidkaja-s-vinilovym-gljantsevym-bleskom-ottenok-115-peppy-115630610/",
+    "image_source": "https://www.lookfantastic.com/p/maybelline-superstay-vinyl-ink-long-lasting-liquid-lipstick-shine-finish-47ml-various-shades/13666457/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/maybelline-new-york-pomada-dlja-gub-super-stay-vinyl-ink-stoikaja-zhidkaja-s-vinilovym-gljantsevym-bleskom-ottenok-115-peppy-115630610/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-lip-07",
@@ -7708,7 +7853,8 @@
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-vishnevoe-sijanie-4-8-g-115011405/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/hl-lip-07.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-bal-zam-vishnevoe-sijanie-4-8-g-115011405/"
+    "image_source": "https://europharma.kz/nivea-balzam-vishnevoye-siyaniye-dlya-gub-55-ml",
+    "image_is_example": false
   },
   {
     "id": "hl-lip-08",
@@ -7735,7 +7881,8 @@
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-klubnichnoe-sijanie-4-8-g-24601804/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/hl-lip-08.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-bal-zam-klubnichnoe-sijanie-4-8-g-24601804/"
+    "image_source": "https://europharma.kz/nivea-balzam-klubnichnoye-siyaniye-dlya-gub-55-ml",
+    "image_is_example": false
   },
   {
     "id": "hl-lip-09",
@@ -7762,7 +7909,8 @@
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-watermelon-shine-4-8-g-143939989/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/hl-lip-09.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-bal-zam-watermelon-shine-4-8-g-143939989/"
+    "image_source": "https://www.nivea.com.au/products/watermelon-shine-lip-balm",
+    "image_is_example": false
   },
   {
     "id": "hl-lip-10",
@@ -7789,7 +7937,8 @@
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-blackberry-shine-4-8-g-129973881/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/hl-lip-10.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-bal-zam-blackberry-shine-4-8-g-129973881/"
+    "image_source": "https://www.nivea.in/products/blackberry-shine-lip-balm",
+    "image_is_example": false
   },
   {
     "id": "bd-trt-04",
@@ -7816,7 +7965,8 @@
     "product_url": "https://kaspi.kz/shop/p/organic-shop-skrab-skrab-dlja-tela-keniiskii-mango-dlja-tela-250-ml-144733584/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/bd-trt-04.jpg",
-    "image_source": "https://kaspi.kz/shop/p/organic-shop-skrab-skrab-dlja-tela-keniiskii-mango-dlja-tela-250-ml-144733584/"
+    "image_source": "https://kaspi.kz/shop/p/organic-shop-skrab-skrab-dlja-tela-keniiskii-mango-dlja-tela-250-ml-144733584/",
+    "image_is_example": false
   },
   {
     "id": "bd-trt-05",
@@ -7870,7 +8020,8 @@
     "product_url": "https://kaspi.kz/shop/p/dove-skrab-crushed-macadamia-rice-milk-dlja-tela-298-ml-105803475/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/bd-trt-06.jpg",
-    "image_source": "https://kaspi.kz/shop/p/dove-skrab-crushed-macadamia-rice-milk-dlja-tela-298-ml-105803475/"
+    "image_source": "https://kaspi.kz/shop/p/dove-skrab-crushed-macadamia-rice-milk-dlja-tela-298-ml-105803475/",
+    "image_is_example": false
   },
   {
     "id": "hl-hnd-08",
@@ -7901,7 +8052,8 @@
     "product_url": "https://kaspi.kz/shop/p/barhatnye-ruchki-krem-dlja-ruk-s-maslom-olivy-i-gialuronom-uvlazhnjajuschii-80-ml-101107583/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/hl-hnd-08.jpg",
-    "image_source": "https://kaspi.kz/shop/p/barhatnye-ruchki-krem-dlja-ruk-s-maslom-olivy-i-gialuronom-uvlazhnjajuschii-80-ml-101107583/"
+    "image_source": "https://europharma.kz/search?q=%D0%B1%D0%B0%D1%80%D1%85%D0%B0%D1%82%D0%BD%D1%8B%D0%B5+%D1%80%D1%83%D1%87%D0%BA%D0%B8+%D1%83%D0%B2%D0%BB%D0%B0%D0%B6%D0%BD%D1%8F%D1%8E%D1%89%D0%B8%D0%B9",
+    "image_is_example": false
   },
   {
     "id": "sk-rmv-07",
@@ -7930,11 +8082,12 @@
     "product_url": "https://kaspi.kz/shop/p/bioderma-sebium-h2o-250-ml-mitselljarnaja-voda-21900307/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/sk-rmv-07.jpg",
-    "image_source": "https://kaspi.kz/shop/p/bioderma-sebium-h2o-250-ml-mitselljarnaja-voda-21900307/",
+    "image_source": "https://www.lookfantastic.com/p/beauty-box/the-december-beauty-box-worth-over-60/11140463/",
     "suitable_skin_types": [
       "oily",
       "combination"
-    ]
+    ],
+    "image_is_example": false
   },
   {
     "id": "hr-sty-05",
@@ -7992,7 +8145,8 @@
     "product_url": "https://kaspi.kz/shop/p/schwarzkopf-got2b-pod-em-ot-kornei-pudra-srednjaja-fiksatsija-10-g-102789811/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/hr-sty-06.jpg",
-    "image_source": "https://kaspi.kz/shop/p/schwarzkopf-got2b-pod-em-ot-kornei-pudra-srednjaja-fiksatsija-10-g-102789811/"
+    "image_source": "https://kaspi.kz/shop/p/schwarzkopf-got2b-pod-em-ot-kornei-pudra-srednjaja-fiksatsija-10-g-102789811/",
+    "image_is_example": false
   },
   {
     "id": "bd-tl-09",
@@ -8017,11 +8171,12 @@
     "product_url": "https://kaspi.kz/shop/p/hogar-varezhka-dlja-pilinga-tela-bannaja-rukavitsa-skrabirujuschaja-mochalka-dlja-dusha-leopardovaja-1-sht-166504744/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/bd-tl-09.jpg",
-    "image_source": "https://kaspi.kz/shop/p/hogar-varezhka-dlja-pilinga-tela-bannaja-rukavitsa-skrabirujuschaja-mochalka-dlja-dusha-leopardovaja-1-sht-166504744/",
+    "image_source": "https://www.lookfantastic.com/p/customer-gift-voucher/lookfantastic-beauty-box-3-month-subscription-gift-voucher/12528611/",
     "suitable_body_types": [
       "normal",
       "rough_bumpy"
-    ]
+    ],
+    "image_is_example": true
   },
   {
     "id": "hr-shp-16",
@@ -8053,13 +8208,14 @@
     "product_url": "https://kaspi.kz/shop/p/elseve-gialuron-napolnitel-shampun-250-ml-104973244/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/hr-shp-16.jpg",
-    "image_source": "https://kaspi.kz/shop/p/elseve-gialuron-napolnitel-shampun-250-ml-104973244/",
+    "image_source": "https://www.lookfantastic.com/p/l-oreal-paris-elvive-hydra-pure-72h-purifying-shampoo-with-hyaluronic-salicylic-acids-for-oily-scalp-dehydrated-lengths-500ml/16541559/",
     "suitable_hair_types": [
       "fine",
       "damaged",
       "straight",
       "wavy"
-    ]
+    ],
+    "image_is_example": false
   },
   {
     "id": "hr-cnd-14",
@@ -8095,7 +8251,8 @@
       "straight",
       "wavy",
       "thick"
-    ]
+    ],
+    "image_is_example": false
   },
   {
     "id": "hr-trt-12",
@@ -8154,7 +8311,8 @@
     "product_url": "https://kaspi.kz/shop/p/dove-refreshing-cucumber-and-green-tea-krem-gel-250-ml-118831337/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/bd-cln-13.jpg",
-    "image_source": "https://kaspi.kz/shop/p/dove-refreshing-cucumber-and-green-tea-krem-gel-250-ml-118831337/"
+    "image_source": "https://incidecoder.com/products/dove-refreshing-body-wash-with-cucumber-and-green-tea",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-14",
@@ -8182,7 +8340,8 @@
     "product_url": "https://kaspi.kz/shop/p/nivea-abrikos-gel-250-ml-102693741/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/bd-cln-14.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-abrikos-gel-250-ml-102693741/"
+    "image_source": "https://kaspi.kz/shop/p/nivea-abrikos-gel-250-ml-102693741/",
+    "image_is_example": false
   },
   {
     "id": "gr-shv-07",
@@ -8238,7 +8397,8 @@
     "product_url": "https://kaspi.kz/shop/p/nivea-men-serebrjanaja-zaschita-pena-dlja-brit-ja-200-ml-100975061/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/gr-shv-08.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nivea-men-serebrjanaja-zaschita-pena-dlja-brit-ja-200-ml-100975061/"
+    "image_source": "https://kaspi.kz/shop/p/nivea-men-serebrjanaja-zaschita-pena-dlja-brit-ja-200-ml-100975061/",
+    "image_is_example": false
   },
   {
     "id": "gr-shv-09",
@@ -8266,7 +8426,8 @@
     "product_url": "https://kaspi.kz/shop/p/pena-dlja-brit-ja-gillette-classic-klassicheskaja-muzhskoi-200-ml-100196511/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/gr-shv-09.jpg",
-    "image_source": "https://kaspi.kz/shop/p/pena-dlja-brit-ja-gillette-classic-klassicheskaja-muzhskoi-200-ml-100196511/"
+    "image_source": "https://incidecoder.com/products/gillette-shaving-foam-regular",
+    "image_is_example": false
   },
   {
     "id": "bd-deo-08",
@@ -8293,7 +8454,8 @@
     "product_url": "https://kaspi.kz/shop/p/rexona-aloe-vera-scent-dezodorant-antiperspirant-dlja-zhenschin-50-ml-137767010/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/bd-deo-08.jpg",
-    "image_source": "https://kaspi.kz/shop/p/rexona-aloe-vera-scent-dezodorant-antiperspirant-dlja-zhenschin-50-ml-137767010/"
+    "image_source": "https://kaspi.kz/shop/p/rexona-aloe-vera-scent-dezodorant-antiperspirant-dlja-zhenschin-50-ml-137767010/",
+    "image_is_example": false
   },
   {
     "id": "bd-deo-09",
@@ -8320,7 +8482,8 @@
     "product_url": "https://kaspi.kz/shop/p/rexona-svezhest-bambuka-aloe-dezodorant-antiperspirant-dlja-zhenschin-50-ml-114975706/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/bd-deo-09.jpg",
-    "image_source": "https://kaspi.kz/shop/p/rexona-svezhest-bambuka-aloe-dezodorant-antiperspirant-dlja-zhenschin-50-ml-114975706/"
+    "image_source": "https://kaspi.kz/shop/p/rexona-svezhest-bambuka-aloe-dezodorant-antiperspirant-dlja-zhenschin-50-ml-114975706/",
+    "image_is_example": false
   },
   {
     "id": "sk-rmv-08",
@@ -8386,7 +8549,8 @@
     "product_url": "https://kaspi.kz/shop/p/syoss-max-hold-lak-sil-naja-fiksatsija-400-ml-100189296/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/hr-sty-07.jpg",
-    "image_source": "https://kaspi.kz/shop/p/syoss-max-hold-lak-sil-naja-fiksatsija-400-ml-100189296/"
+    "image_source": "https://kaspi.kz/shop/p/syoss-max-hold-lak-sil-naja-fiksatsija-400-ml-100189296/",
+    "image_is_example": false
   },
   {
     "id": "hl-hnd-09",
@@ -8416,7 +8580,8 @@
     "product_url": "https://kaspi.kz/shop/p/nevskaja-kosmetika-romashkovo-glitserinovyi-krem-dlja-ruk-50-ml-102263657/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/hl-hnd-09.jpg",
-    "image_source": "https://kaspi.kz/shop/p/nevskaja-kosmetika-romashkovo-glitserinovyi-krem-dlja-ruk-50-ml-102263657/"
+    "image_source": "https://kaspi.kz/shop/p/nevskaja-kosmetika-romashkovo-glitserinovyi-krem-dlja-ruk-50-ml-102263657/",
+    "image_is_example": false
   },
   {
     "id": "bd-trt-07",
@@ -8468,6 +8633,7 @@
     "product_url": "https://kaspi.kz/shop/p/sanumi-mochalka-dlja-tela-universal-noe-chernyi-1-sht-162643920/",
     "link_type": "direct_product",
     "image_url": "/static/images/products/bd-tl-10.jpg",
-    "image_source": "https://kaspi.kz/shop/p/sanumi-mochalka-dlja-tela-universal-noe-chernyi-1-sht-162643920/"
+    "image_source": "https://www.target.com/p/silicone-scalp-body-brush",
+    "image_is_example": true
   }
 ]

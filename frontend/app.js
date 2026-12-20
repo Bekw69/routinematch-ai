@@ -272,14 +272,18 @@ function packShape(item) {
   if (category === "aftershave" && /крем/.test(name)) return "tube";
   return PACK_BY_CATEGORY[category] || "bottle";
 }
-function renderPack(item) {
+const PRODUCT_PHOTO_VERSION = "20261220";
+function renderPack(item, eager = false) {
   const product = item.product_id
     ? state.catalog.find(p => p.id === item.product_id) || item
     : item;
   if (product.image_url) {
     const label = product.image_is_example ? "Пример формы" : "";
+    const loadingAttr = eager ? 'loading="eager" decoding="sync"' : 'loading="lazy" decoding="async"';
+    const sep = product.image_url.includes("?") ? "&" : "?";
+    const imgSrc = `${product.image_url}${sep}v=${PRODUCT_PHOTO_VERSION}`;
     return `<span class="product-shot">
-      <img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(label || product.name)}" loading="lazy" decoding="async">
+      <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(label || product.name)}" ${loadingAttr}>
       ${label ? '<small>Пример формы</small>' : ""}
     </span>`;
   }
@@ -295,7 +299,7 @@ function renderPackTile(item, cls = "") {
 function renderShelfRow(items) {
   return items.map((it) => `
     <li>
-      <span class="shelf-stand">${renderPack(it)}</span>
+      <span class="shelf-stand">${renderPack(it, true)}</span>
       <span class="shelf-name">${escapeHtml(it.name)}</span>
       ${it.note ? `<span class="shelf-note">${escapeHtml(it.note)}</span>` : ""}
     </li>`).join("");
@@ -1563,12 +1567,13 @@ function renderAddCatalogList() {
   list.innerHTML = cq.items
     .map((p) => {
       const onShelf = shelfUsingIds.has(p.id);
-      const variant = renderVariantLine(p);
+      const variant = renderVariantLine(p).split(", ")[0];
+      const metaLine = [p.category_label, variant].filter(Boolean).join(" · ");
       return `
         <article class="catalog-card">
           <div class="catalog-art tone-${escapeHtml(p.domain)}">${renderPack(p)}</div>
           <div class="catalog-card-title">${p.product_url ? `<a href="${escapeHtml(p.product_url)}" target="_blank" rel="noopener noreferrer" title="Открыть в магазине">${escapeHtml(p.name)}</a>` : escapeHtml(p.name)}</div>
-          <div class="muted">${escapeHtml(variant.split(", ")[0] || p.category_label)}</div>
+          <div class="catalog-card-meta">${escapeHtml(metaLine)}</div>
           <div class="catalog-card-actions">
             <span class="item-price">${escapeHtml(p.display_price || formatMoneyFromUsd(p.price_usd))}</span>
             ${onShelf
