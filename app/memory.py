@@ -180,13 +180,15 @@ def extract_from_message(text: str) -> tuple[list[dict[str, str]], str]:
 
     def take(match: re.Match, kind: str, phrase: str, split: bool) -> None:
         nonlocal rest
+        original = phrase
+        phrase = re.split(r",\s*(?=бюджет|лимит|подбери|добавь|у меня|меня зовут)", phrase, flags=re.I)[0]
         kept = _TAIL.sub("", phrase).strip(" ,.")
         parts = re.split(r"\s*,\s*|\s+и\s+|\s+или\s+", kept) if split else [kept]
         for part in parts:
             part = " ".join(part.split())[:80]
             if len(part) > 2 and not any(e["text"].lower() == part.lower() for e in entries):
                 entries.append({"kind": kind, "text": part})
-        rest = rest.replace(match.group(0), phrase[len(_TAIL.sub("", phrase)):], 1)
+        rest = rest.replace(match.group(0), original[len(_TAIL.sub("", phrase)):], 1)
 
     for match in _ALLERGY.finditer(text):
         before = text[: match.start()].lower()

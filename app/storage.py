@@ -6,6 +6,7 @@ import json
 import secrets
 import sqlite3
 import uuid
+from threading import local
 from contextlib import closing, contextmanager
 from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
@@ -32,10 +33,26 @@ class LocalStore:
     def __init__(self, db_path: Optional[Path] = None):
         self.db_path = db_path or DEFAULT_DB_PATH
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._transaction = local()
         self._init_schema()
 
     @contextmanager
+    def apply_transaction(self):
+        """Re-use one connection for all synchronous operations in a chat confirmation."""
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            self._transaction.connection = conn
+            try:
+                yield
+            finally:
+                del self._transaction.connection
+
+    @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
+        active = getattr(self._transaction, "connection", None)
+        if active is not None:
+            yield active
+            return
         conn = sqlite3.connect(str(self.db_path), timeout=15.0)
         conn.row_factory = sqlite3.Row
         with closing(conn), conn:
@@ -194,6 +211,8 @@ class LocalStore:
                     ON sessions(user_id);
                 """
             )
+            if not any(row["name"] == "products_json" for row in conn.execute("PRAGMA table_info(chat_messages)")):
+                conn.execute("ALTER TABLE chat_messages ADD COLUMN products_json TEXT")
             # Idempotent migration for existing SQLite databases created before v0.3
             cols = {row["name"] for row in conn.execute("PRAGMA table_info(workspaces)").fetchall()}
             if "display_name" not in cols:
@@ -736,6 +755,7 @@ class LocalStore:
             "content": row["content"],
             "ai_source": row["ai_source"],
             "proposal": json.loads(row["proposal_json"]) if row["proposal_json"] else None,
+            "product_ids": json.loads(row["products_json"] or "[]"),
             "proposal_status": row["proposal_status"],
             "created_at": row["created_at"],
         }
@@ -756,6 +776,7 @@ class LocalStore:
         ai_source: str = "user",
         proposal: Optional[dict[str, Any]] = None,
         proposal_status: Optional[str] = None,
+        product_ids: Optional[list[str]] = None,
     ) -> dict[str, Any]:
         msg_id = f"msg-{uuid.uuid4().hex[:10]}"
         now = _utc_now()
@@ -765,9 +786,9 @@ class LocalStore:
                 """
                 INSERT INTO chat_messages (
                     id, workspace_id, role, content, ai_source,
-                    proposal_json, proposal_status, created_at
+                    proposal_json, proposal_status, created_at, products_json
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     msg_id,
@@ -777,7 +798,7 @@ class LocalStore:
                     ai_source,
                     json.dumps(proposal, ensure_ascii=False) if proposal else None,
                     proposal_status or ("pending" if proposal else None),
-                    now,
+                    now, json.dumps(product_ids or []),
                 ),
             )
             row = conn.execute(

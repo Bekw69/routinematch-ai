@@ -391,6 +391,11 @@ a.alt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .chat-bubble { max-width: 100%; overflow-wrap: anywhere; }
 .chat-bubble.user { max-width: 80%; padding: 12px 18px; border-radius: 22px 22px 6px 22px; background: var(--well); }
 .chat-bubble.assistant { max-width: 62ch; }
+.chat-selection { display: grid; gap: var(--gap-2); margin-top: var(--gap-3); }
+.chat-product { display: flex; gap: 12px; padding: 14px; border-radius: 16px; background: var(--well); }
+.chat-product .pack-tile { flex: none; }
+.chat-product-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
+.chat-product-actions .btn-link { font-size: 0.875rem; }
 .chat-msg-text { white-space: pre-wrap; }
 .chat-source-tag { display: block; margin-bottom: var(--gap-1); color: var(--muted); font-size: 0.875rem; }
 .chat-progress { color: var(--muted); }

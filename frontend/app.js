@@ -1871,6 +1871,25 @@ function openEditShelfModal(itemId) {
 }
 
 /* ==================== CHAT VIEW ==================== */
+function chatProducts(message) {
+  const products = (message.product_ids || []).map(id => state.catalog.find(p => p.id === id)).filter(Boolean);
+  if (!products.length) return "";
+  return `<div class="chat-selection">${products.map((p, i) => `
+    <article class="chat-product">
+      ${renderPackTile(p)}
+      <div>
+        <strong>${i + 1}. ${escapeHtml(p.name)}</strong>
+        <div class="small muted">${escapeHtml(p.variant_label || "")} · ${formatMoneyFromUsd(p.price_usd)}</div>
+        <div class="chat-product-actions">
+          <button type="button" class="btn-link" data-chat-save="${escapeHtml(p.id)}" data-list="wish">Хочу купить</button>
+          <button type="button" class="btn-link" data-chat-save="${escapeHtml(p.id)}" data-list="using">На полку</button>
+          ${renderStoreLinkHtml(p, "btn-link")}
+        </div>
+      </div>
+    </article>`).join("")}
+    <small class="muted">${catalogPriceNote()}</small></div>`;
+}
+
 function renderChatView() {
   const banner = document.getElementById("chat-status-banner");
   banner.textContent = state.llmConfigured ? "" : "ИИ-модель не подключена, отвечает помощник по каталогу.";
@@ -1881,7 +1900,8 @@ function renderChatView() {
   if (!state.chat.length && !state.chatSending) {
     box.innerHTML = `
       <div class="chat-empty">
-        <p class="lead">Опишите кожу, волосы и бюджет.</p>
+        <p class="lead">Что подберём сегодня?</p>
+        <p class="muted">Опишите уход и бюджет или попросите изменить профиль. Перед сохранением вы увидите все изменения.</p>
       </div>
     `;
     return;
@@ -1903,6 +1923,7 @@ function renderChatView() {
       if (m.proposal) {
         const p = m.proposal;
         const pStatus = m.proposal_status || "pending";
+        const navigation = p.actions?.[0]?.action_type === "navigate";
         const actionsList = (p.actions || [])
           .map((a) => {
             const headline = a.old_product_name && a.product_name
@@ -1928,11 +1949,11 @@ function renderChatView() {
           pStatus === "pending"
             ? `
               <div class="proposal-btns">
-                <button type="button" class="btn-primary btn-sm" data-apply-proposal="${m.id}" data-decision="apply">Применить</button>
+                <button type="button" class="btn-primary btn-sm" data-apply-proposal="${m.id}" data-decision="apply">${navigation ? "Открыть" : "Применить"}</button>
                 <button type="button" class="btn-secondary btn-sm" data-apply-proposal="${m.id}" data-decision="reject">Отклонить</button>
               </div>
             `
-            : `<div class="muted">${pStatus === "applied" ? "Изменения применены" : "Предложение отклонено"}</div>`;
+            : `<div class="muted">${pStatus === "applied" ? (navigation ? "Раздел открыт" : "Изменения применены") : "Предложение отклонено"}</div>`;
 
         proposalHtml = `
           <div class="proposal-card">
@@ -1950,6 +1971,7 @@ function renderChatView() {
             <div class="chat-bubble assistant">
             ${sourceLabel ? `<span class="chat-source-tag">${escapeHtml(sourceLabel)}</span>` : ""}
             <div class="chat-msg-text">${escapeHtml(m.content)}</div>
+            ${chatProducts(m)}
             ${proposalHtml}
           </div>
         </div>
@@ -1971,6 +1993,12 @@ function renderChatView() {
 
   box.innerHTML = rowsHtml + typingHtml;
 
+  box.querySelectorAll("[data-chat-save]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = state.catalog.find(item => item.id === btn.dataset.chatSave);
+      if (p && !state.chatSending) sendChatMessage(`Добавь ${p.name} ${btn.dataset.list === "wish" ? "в избранное" : "на полку"}`);
+    });
+  });
   box.querySelectorAll("[data-apply-proposal]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       btn.disabled = true;
@@ -1987,9 +2015,13 @@ function renderChatView() {
           state.wizardOpen = false;
         }
         renderAll();
-        const onlyMemory = res.message.proposal.actions.every((a) => a.action_type === "remember");
-        showToast(btn.dataset.decision !== "apply" ? "Предложение отклонено" : onlyMemory ? "Запомнили" : "Изменения применены к плану");
+        const actions = res.message.proposal.actions;
+        const target = actions.find(a => a.action_type === "navigate")?.slot;
+        if (res.message.proposal_status !== "applied") showToast("Предложение отклонено");
+        else if (target && VIEWS.includes(target)) switchView(target);
+        else showToast(actions.every(a => a.action_type === "remember") ? "Запомнили" : "Изменения сохранены");
       } catch (err) {
+        btn.disabled = false;
         showToast(err.message);
       }
     });

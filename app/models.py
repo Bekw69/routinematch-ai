@@ -378,6 +378,10 @@ class ProposalAction(BaseModel):
         "mark_disliked",
         "remove_slot",
         "add_wishlist",
+        "add_shelf",
+        "update_profile",
+        "rename",
+        "navigate",
         "build_routine",
         "remember",
     ]

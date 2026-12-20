@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.ai.agent import RoutineMatchAgent, _build_schedule, _steps_to_refs
 from app.ai.assistant import RoutineAssistant
+from app.ai.personal import personal_reply, named, safe_choices
 from app.ai.compatibility import RoutineItemRef, owned_to_ref, product_to_ref
 from app.ai.optimizer import compute_budget_diff
 from app.ai.retriever import humanize_ingredient
@@ -1924,7 +1925,8 @@ def send_chat(
 ) -> dict:
     ctx = _chat_context(req, authorization, x_workspace_id)
     store, ws_id, assistant, cfg, args = ctx
-    return _save_chat(store, ws_id, cfg, args["user_text"], assistant.respond(**args))
+    reply = personal_reply(assistant, args, cfg, store, ws_id, metadata) or assistant.respond(**args)
+    return _save_chat(store, ws_id, cfg, args["user_text"], reply)
 
 
 def _chat_context(req, authorization, x_workspace_id):
@@ -1957,8 +1959,11 @@ def _chat_context(req, authorization, x_workspace_id):
 
 def _save_chat(store, ws_id, llm_cfg, text, reply):
     user_msg = store.add_chat_message(ws_id, role="user", content=text, ai_source="user")
+    ids = reply.get("product_ids")
+    if ids is None:
+        ids = [p.id for p in named(get_catalog(), reply["content"])]
     assistant_msg = store.add_chat_message(
-        ws_id,
+        ws_id, product_ids=ids,
         role="assistant",
         content=reply["content"],
         ai_source=reply["ai_source"],
@@ -1981,7 +1986,16 @@ def stream_chat(req: ChatRequest, authorization: Optional[str] = Header(default=
 
     async def events():
         try:
-            if cfg["configured"] and cfg["provider"] == "ollama" and not assistant.wants_perfume_advice(args["user_text"]):
+            exact = assistant.exact_answer(args["user_text"], args["routine"], args["currency"])
+            reply = await run_in_threadpool(personal_reply, assistant, args, cfg, store, ws_id, metadata)
+            if reply is not None:
+                result = await run_in_threadpool(_save_chat, store, ws_id, cfg, args["user_text"], reply)
+                yield json.dumps({"done": result}) + "\n"
+                return
+            if (
+                cfg["configured"] and cfg["provider"] == "ollama"
+                and not exact and not assistant.wants_perfume_advice(args["user_text"])
+            ):
                 local, proposal = await run_in_threadpool(
                     assistant._build_local_reply_and_proposal,
                     **{k: v for k, v in args.items() if k != "history"})
@@ -2042,16 +2056,21 @@ def apply_chat_proposal(
     catalog = get_catalog()
     agent = _get_agent()
 
+    with store.apply_transaction():
+        return _apply_confirmed(req, store, ws_id, user, catalog, agent, authorization)
+
+
+def _apply_confirmed(req, store, ws_id, user, catalog, agent, authorization):
     msg = store.get_chat_message(ws_id, req.message_id)
     if not msg or not msg.get("proposal"):
         raise HTTPException(status_code=404, detail="Предложение изменений не найдено.")
 
+    if msg.get("proposal_status") != "pending":
+        return {"message": msg, "workspace": _build_workspace_payload(store, ws_id, account=user)}
+
     if req.decision == "reject":
         updated_msg = store.update_chat_proposal_status(ws_id, req.message_id, "rejected")
         return {"message": updated_msg, "workspace": _build_workspace_payload(store, ws_id, account=user)}
-
-    if msg.get("proposal_status") == "applied":
-        return {"message": msg, "workspace": _build_workspace_payload(store, ws_id, account=user)}
 
     state = store.get_workspace_state(ws_id)
     actions = msg["proposal"].get("actions", [])
@@ -2060,8 +2079,48 @@ def apply_chat_proposal(
     remembered = [a for a in actions if a.get("action_type") == "remember"]
     for act in remembered:
         store.add_memory(ws_id, act["memory_kind"], act["memory_text"])
-    if remembered and len(remembered) == len(actions):
-        _rebuild_after_memory(store, ws_id)
+    personal = {"rename", "update_profile", "add_wishlist", "add_shelf", "navigate", "remember"}
+    for action in actions:
+        kind = action["action_type"]
+        if kind == "rename":
+            store.update_identity(ws_id, display_name=action["profile_patch"]["display_name"])
+            if user:
+                user = store.get_user_by_workspace(ws_id)
+        elif kind == "update_profile":
+            base = state["profile"] or {"currency": state["currency"], "gender": (
+                GENDER_PROFILE_TO_USER_GENDER.get(user["gender_profile"], "unspecified") if user else "unspecified")}
+            updated = UserProfile(**{**base, **action["profile_patch"]})
+            if any(a["action_type"] == "rename" for a in actions):
+                updated.display_name = store.get_workspace_state(ws_id)["display_name"]
+            store.save_profile(ws_id, updated.model_dump())
+    state = store.get_workspace_state(ws_id)
+    additions = [a for a in actions if a["action_type"] in ("add_shelf", "add_wishlist")]
+    if additions:
+        current = UserProfile(**(state["profile"] or {}))
+        excluded = blocked_ids(catalog, store.list_memories(ws_id)) | set(current.disliked_product_ids)
+        allowed = {p.id for p in safe_choices(catalog, current, excluded)}
+        existing = {i["product_id"]: i for i in state["shelf"]}
+        for act in additions:
+            pid = act["product_id"]
+            previous = existing.get(pid, {})
+            status = "wishlist" if act["action_type"] == "add_wishlist" else "using"
+            if pid not in allowed or previous.get("status") == "disliked":
+                raise HTTPException(409, "Ограничения изменились. Запросите новую подборку.")
+            if previous.get("status") == "using" and status == "wishlist":
+                raise HTTPException(409, "Товар уже используется. Его статус на полке сохранён.")
+            if previous.get("status") == status:
+                continue
+            p = catalog.by_id[pid]
+            store.upsert_shelf_item(ws_id, {
+                "product_id": pid, "name": p.name, "brand": p.brand, "category": p.category, "domain": p.domain,
+                "price_usd": p.price_usd, "estimated_days_supply": p.estimated_days_supply,
+                "ingredients_known": True, "key_ingredients": list(p.key_ingredients),
+                "usage_time": localize_usage_time(p.usage_time), **previous,
+                "status": status, "in_active_routine": status == "using",
+            })
+    if all(a["action_type"] in personal for a in actions):
+        if remembered or any(a["action_type"] in ("update_profile", "add_shelf") for a in actions):
+            _rebuild_after_memory(store, ws_id)
         updated_msg = store.update_chat_proposal_status(ws_id, req.message_id, "applied")
         return {"message": updated_msg, "workspace": _build_workspace_payload(store, ws_id, account=user)}
 
@@ -2088,8 +2147,7 @@ def apply_chat_proposal(
         atype = act.get("action_type")
         if atype == "build_routine" and isinstance(act.get("profile_patch"), dict):
             merged_prof = {**profile.model_dump(), **act["profile_patch"], "currency": state["currency"]}
-            if user and not merged_prof.get("display_name"):
-                merged_prof["display_name"] = user["display_name"]
+            merged_prof["display_name"] = state["display_name"]
             profile = UserProfile(**merged_prof)
             needs_full_rebuild = True
             is_full_build = True

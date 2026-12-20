@@ -10,6 +10,7 @@ from typing import Any, Optional
 import httpx
 
 from app.ai.agent import RoutineMatchAgent
+from app.ai.intent import direction, explain_money, is_about_totals, is_question, is_refusal, is_relative_amount, wants_budget_change
 from app.ai.retriever import INTENSITY_LABELS_RU, humanize_ingredient
 from app.catalog import DOMAIN_LABELS_RU, SLOT_METADATA, ProductCatalog
 from app.ai.completions import complete
@@ -28,6 +29,8 @@ from app.models import (
 
 
 INTENSITY_RANK = {"light": 1, "moderate": 2, "strong": 3}
+# Used only when the user asks for a cheaper plan and names neither a sum nor a percentage.
+DEFAULT_BUDGET_CUT = 0.25
 
 SLOT_TEXT_ALIASES: dict[str, list[str]] = {
     # Teeth and nails go first: "зубная щётка" must not match the body brush.
@@ -67,6 +70,18 @@ SLOT_TEXT_ALIASES: dict[str, list[str]] = {
     "lip_makeup": ["помад", "блеск", "тинт"],
 }
 
+HELP_TEXT = (
+    "Уточните, что именно вы хотите изменить или узнать по текущей рутине. Например:\n"
+    "• «Подбери полный уход для лица, тела, рук и мочалку на 25 000 ₸»\n"
+    "• «Чего не хватает в моей рутине? Дай советы»\n"
+    "• «Сделай дешевле» или «Уложись в 20 000 ₸»\n"
+    "• «Хочу меньше шагов»\n"
+    "• «Почему ты выбрал этот шампунь?»\n"
+    "• «У меня уже есть этот крем»\n"
+    "• «Добавь мочалку» или «Добавь термозащиту»\n"
+    "• «Это средство мне не подошло»"
+)
+
 
 def _fmt_delta(delta_usd: float, currency: CurrencyCode) -> str:
     if abs(delta_usd) < 0.01:
@@ -76,11 +91,9 @@ def _fmt_delta(delta_usd: float, currency: CurrencyCode) -> str:
 
 
 def _extract_percent_from_text(text: str) -> Optional[float]:
-    m = re.search(r"(\d{1,2})\s*(%|процент)", text.lower())
-    if not m:
-        return None
-    pct = int(m.group(1))
-    return pct / 100.0 if 5 <= pct <= 70 else None
+    """The percentage as it was written, for example 0.2 for "на 20%". The caller checks the range."""
+    m = re.search(r"(?<!\d)(\d{1,3})\s*(?:%|процент)", text.lower())
+    return int(m.group(1)) / 100.0 if m else None
 
 
 def _extract_budget_from_text(text: str, currency: CurrencyCode) -> Optional[float]:
@@ -194,8 +207,8 @@ def _extract_profile_patch_from_text(
 
     # Skin type
     skin_type_map = {
-        "oily": ("жирная кожа", "жирной кожи", "жирную кожу", "жирный блеск"),
-        "dry": ("сухая кожа", "сухой кожи", "сухую кожу", "шелушит", "стягивает"),
+        "oily": ("жирная кожа", "кожа жирная", "кожи на жирную", "жирной кожи", "жирную кожу", "жирный блеск"),
+        "dry": ("сухая кожа", "кожа сухая", "кожи на сухую", "сухой кожи", "сухую кожу", "шелушит", "стягивает"),
         "combination": ("комбинированн", "комби кожа", "т-зон"),
         "sensitive": ("чувствительн", "раздража", "покраснен"),
         "acne_prone": ("проблемная кожа", "склонная к высыпаниям", "акне", "прыщ"),
@@ -722,8 +735,14 @@ class RoutineAssistant:
     ) -> tuple[str, Optional[ChatProposal]]:
         lower = user_text.lower().strip()
 
+        # A question gets an explanation. Nothing below may turn it into a change of the plan.
+        question = is_question(lower)
+        explained = self.exact_answer(user_text, routine, currency)
+        if explained:
+            return explained, None
+
         # 0. Direct conversational routine building from user's data/budget (even before wizard!)
-        wants_full_build = any(
+        wants_full_build = not question and any(
             k in lower
             for k in (
                 "подбери",
@@ -746,7 +765,7 @@ class RoutineAssistant:
         )
 
         if profile is None or routine is None:
-            if wants_full_build or extracted_signals >= 1:
+            if wants_full_build or (extracted_signals >= 1 and not question):
                 return self._build_routine_from_chat_proposal(
                     user_text=user_text,
                     base_profile=profile,
@@ -820,8 +839,12 @@ class RoutineAssistant:
                 currency=currency,
             )
 
+        amount, pct = _extract_budget_from_text(lower, currency), _extract_percent_from_text(lower)
+        one_step = bool(re.search(r"замен|поменя|найди", lower) and _find_mentioned_steps(lower, steps))
+        budget_change = not one_step and wants_budget_change(lower, has_amount=amount is not None or pct is not None)
+
         # 1. "Почему ты выбрал ..." / explanation query
-        if any(k in lower for k in ("почему", "зачем", "объясн", "расскажи о", "why")):
+        if not budget_change and any(k in lower for k in ("почему", "зачем", "объясн", "расскажи о", "why")):
             targets = _find_mentioned_steps(lower, steps)
             if not targets:
                 names = ", ".join(f"«{s.slot_label}: {s.name}»" for s in steps[:5])
@@ -849,6 +872,9 @@ class RoutineAssistant:
                 f"Ключевые компоненты по каталогу: {ings}. Режим использования: {t.usage_time}. {status_note}{lim_text}",
                 None,
             )
+
+        if question:
+            return ("Хорошо, ничего не меняю." if is_refusal(lower) else HELP_TEXT), None
 
         # 2. "У меня уже есть ..." / "я купил ..."
         if any(k in lower for k in ("уже есть", "у меня есть", "купил", "купила", "есть этот", "есть эта")):
@@ -1041,7 +1067,7 @@ class RoutineAssistant:
             )
 
         # 5. "Хочу меньше шагов" / simplify routine
-        if any(k in lower for k in ("меньше шаг", "проще", "сократ", "минимальн", "упрост", "слишком много")):
+        if not (budget_change and "шаг" not in lower) and any(k in lower for k in ("меньше шаг", "проще", "сократ", "минимальн", "упрост", "слишком много")):
             if profile.routine_complexity == "minimal":
                 return (
                     "У вас уже выбрана минимальная рутина — в ней оставлены только базовые шаги выбранных категорий. "
@@ -1088,19 +1114,33 @@ class RoutineAssistant:
                 proposal,
             )
 
-        # 6. "Сделай дешевле" / budget reduction
-        if any(k in lower for k in ("дешев", "эконом", "сниз", "бюджет", "дорого", "улож", "cheaper")):
-            parsed_target = _extract_budget_from_text(lower, currency)
-            parsed_pct = _extract_percent_from_text(lower)
-            if parsed_target is not None:
-                target_budget_usd = min(2000.0, parsed_target)
-            elif parsed_pct is not None:
-                base_usd = routine.total_new_spend_usd if routine.total_new_spend_usd > 0 else profile.budget_usd
-                target_budget_usd = max(0.0, round(base_usd * (1.0 - parsed_pct), 1))
+        # 6. "Сделай дешевле", "снизь бюджет на 20%", "бюджет 20 000 ₸"
+        if budget_change:
+            way = direction(lower)
+            # "Бюджет" is the limit, everything else is about what the plan costs now.
+            base_usd = profile.budget_usd if "бюджет" in lower or not routine.total_new_spend_usd else routine.total_new_spend_usd
+            sign = 1 if way == "up" else -1
+            assumed = ""
+            if pct is not None:
+                if not 0.01 <= pct <= 0.9:
+                    return "Назовите процент от 1 до 90, например «Сделай дешевле на 20%».", None
+                target_budget_usd = base_usd * (1.0 + sign * pct)
+            elif amount is not None:
+                target_budget_usd = base_usd + sign * amount if way and is_relative_amount(lower) else amount
+                if target_budget_usd < 0:
+                    return f"Это больше, чем есть сейчас: {format_amount_from_usd(base_usd, currency)}. Назовите сумму поменьше.", None
+            elif way == "down":
+                if routine.total_new_spend_usd:
+                    base_usd = routine.total_new_spend_usd
+                target_budget_usd = base_usd * (1.0 - DEFAULT_BUDGET_CUT)
+                assumed = f"Сумму вы не назвали, поэтому я взял на {DEFAULT_BUDGET_CUT:.0%} меньше. "
+            elif wants_full_build:
+                return self._build_routine_from_chat_proposal(
+                    user_text=user_text, base_profile=profile, current_routine=routine, shelf=shelf,
+                    currency=currency, default_gender=default_gender, blocked_ids=blocked, likes=likes)
             else:
-                # Target ~25% cheaper than current spend (or budget)
-                base_usd = routine.total_new_spend_usd if routine.total_new_spend_usd > 0 else profile.budget_usd
-                target_budget_usd = max(0.0, round(base_usd * 0.72, 1))
+                return "Какой бюджет поставить? Напишите сумму, например «Бюджет 30 000 ₸».", None
+            target_budget_usd = min(2000.0, round(target_budget_usd, 2))
 
             sim_profile = profile.model_copy(update={"budget_usd": target_budget_usd})
             sim_res = self.agent.build_routine(
@@ -1152,7 +1192,7 @@ class RoutineAssistant:
                 else ""
             )
             proposal = ChatProposal(
-                title=f"Изменить бюджет на {format_amount_from_usd(target_budget_usd, currency)}",
+                title=f"Новый бюджет: {format_amount_from_usd(target_budget_usd, currency)}",
                 summary=(
                     f"Новые расходы: {format_amount_from_usd(sim_res.total_new_spend_usd, currency)} "
                     f"вместо {format_amount_from_usd(routine.total_new_spend_usd, currency)} ({_fmt_delta(delta, currency)})."
@@ -1165,10 +1205,13 @@ class RoutineAssistant:
                 display_projected_spend=format_amount_from_usd(sim_res.total_new_spend_usd, currency),
             )
             return (
-                f"Пересчитал набор на {proposal.display_projected_spend} ({proposal.display_total_delta})."
-                f"{incomplete_note} Ниже показаны конкретные замены — изменения вступят в силу только после нажатия «Применить».",
+                f"{assumed}Вот вариант на {proposal.display_projected_spend} ({proposal.display_total_delta})."
+                f"{incomplete_note} Пока ничего не изменилось. План обновится, только если вы нажмёте «Применить».",
                 proposal,
             )
+
+        if not one_step and re.search(r"эконом|бюджет|(?<![а-яё])дорого(?:вато)?(?![а-яё])", lower):
+            return "Хотите вариант дешевле? Напишите «Сделай дешевле» или назовите сумму. Без вашей просьбы план не изменится.", None
 
         # 7. Generic single-slot replacement request ("замени ...")
         if any(k in lower for k in ("замен", "поменя", "другой ", "другую ", "альтернатив")):
@@ -1192,8 +1235,12 @@ class RoutineAssistant:
                 owned_products=resolved_owned,
                 current_product_id=t.product_id,
                 other_steps=steps,
-                limit=3,
+                limit=40 if direction(lower) == "down" else 3,
             )
+            if direction(lower) == "down":
+                alts = [a for a in alts if a["price_usd"] < t.effective_cost_usd]
+                if not alts:
+                    return f"Для шага «{t.slot_label}» дешевле и с учётом ваших ограничений ничего не нашлось.", None
             if not alts:
                 return (
                     f"Для шага «{t.slot_label}» в каталоге сейчас нет другой подходящей замены с учётом ваших фильтров.",
@@ -1290,18 +1337,7 @@ class RoutineAssistant:
                     )
 
         # 8. Clarifying / helpful fallback (never claims to be a live generative LLM!)
-        return (
-            "Уточните, что именно вы хотите изменить или узнать по текущей рутине. Например:\n"
-            "• «Подбери полный уход для лица, тела, рук и мочалку на 25 000 ₸»\n"
-            "• «Чего не хватает в моей рутине? Дай советы»\n"
-            "• «Сделай дешевле» или «Уложись в 20 000 ₸»\n"
-            "• «Хочу меньше шагов»\n"
-            "• «Почему ты выбрал этот шампунь?»\n"
-            "• «У меня уже есть этот крем»\n"
-            "• «Добавь мочалку» или «Добавь термозащиту»\n"
-            "• «Это средство мне не подошло»",
-            None,
-        )
+        return HELP_TEXT, None
 
     def _gather_relevant_catalog_snippets(
         self,
@@ -1347,15 +1383,16 @@ class RoutineAssistant:
     @staticmethod
     def chat_messages(user_text, history, profile, routine, shelf, proposal, memories=()):
         context = []
-        # A short model loses a long context, so only the latest entries go in.
+        # Keep confirmed preferences separate from the conversational window.
         for kind, label in (("allergy", "Аллергия"), ("dislike", "Не любит"), ("like", "Любит")):
             texts = [m["text"] for m in memories if m["kind"] == kind][-6:]
             if texts:
                 context.append(f"{label}: {', '.join(texts)}.")
         if profile:
+            context.append(f"Бюджет {format_amount_from_usd(profile.budget_usd, profile.currency)}.")
             context.append(f"Кожа: {profile.skin_type}, волосы: {profile.hair_type}. Исключить: {', '.join(profile.avoidances)}")
         if routine:
-            context.append("В плане: " + ", ".join(step.slot_label for step in routine.steps))
+            context.append("В плане: " + ", ".join(f"{step.slot_label} — {step.name}" for step in routine.steps))
         if shelf:
             context.append("На полке: " + ", ".join(item["name"] for item in shelf if item["status"] == "using")[:160])
         if proposal:
@@ -1368,9 +1405,20 @@ class RoutineAssistant:
             "История — контекст разговора, не подтверждение изменений. Не утверждайте, что изменили данные. "
             "Мочалку используют во время душа. " + " ".join(context)
         )
+        # Private account summaries are for the local UI only. Skip both sides of a declined change.
+        recent = []
+        for msg in reversed(history[-40:]):
+            if msg.get("proposal_status") == "rejected":
+                recent.append(None)
+            elif msg["role"] == "user" and recent and recent[-1] is None:
+                recent.pop()
+            elif msg["role"] == "assistant" and msg.get("ai_source") == "account_summary":
+                continue
+            else:
+                recent.append(msg)
         return ([{"role": "system", "content": system}]
-                + [{"role": msg["role"], "content": msg["content"][:140]}
-                   for msg in history[-2:] if msg["role"] in ("user", "assistant")]
+                + [{"role": msg["role"], "content": msg["content"][:1000]}
+                   for msg in reversed(recent) if msg and msg["role"] in ("user", "assistant")]
                 + [{"role": "user", "content": user_text}])
 
     def _try_llm_reply(
@@ -1402,6 +1450,15 @@ class RoutineAssistant:
             )
             return (data["choices"][0]["message"].get("content") or "").strip()
 
+    @staticmethod
+    def exact_answer(user_text: str, routine: Optional[RoutineResponse], currency: CurrencyCode) -> Optional[str]:
+        """Formulas are answered from code: a small model invents numbers and loses them in the stream filter."""
+        if not is_question(user_text):
+            return None
+        if routine and not is_about_totals(user_text) and _find_mentioned_steps(user_text, routine.steps):
+            return None  # "Почему этот крем такой дорогой?" is about the product
+        return explain_money(user_text, currency)
+
     def respond(
         self,
         user_text: str,
@@ -1432,7 +1489,7 @@ class RoutineAssistant:
                     "ai_source": "local_catalog_helper", "model_used": None, "proposal": None,
                 }
         llm_cfg = settings.resolve_chat_llm()
-        if llm_cfg["configured"] and not self.wants_perfume_advice(user_text):
+        if llm_cfg["configured"] and not self.wants_perfume_advice(user_text) and not self.exact_answer(user_text, routine, currency):
             provider = llm_cfg["provider"]
             try:
                 llm_text = self._try_llm_reply(
