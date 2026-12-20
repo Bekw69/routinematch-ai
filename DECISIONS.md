@@ -122,3 +122,7 @@ This log records key technical decisions made during the development of **Routin
 - Rename the product to Kutim, from the Kazakh "күтім" (care). The Latin spelling is used because the bundled font has no Kazakh letters. The repository, Python classes, environment variables, database file and browser storage keys keep the old name, so saved data and setup instructions still work.
 - Remove repeated and secondary elements: the currency switch, footer, badges, group totals, row lines, duplicate "Skip" button, "not specified" rows and photo insets. Currency, the exchange-rate note and diagnostics moved to the profile.
 - Keep incompatibility and budget warnings visible. Notes about conflicts that are already solved moved into a collapsed section.
+
+## 2026-12-20 · Rename to iCare
+
+- Rename the user-facing product name from Kutim to **iCare** across the interface (`index.html`, `styles.css`, `app.js`), FastAPI metadata, agent system prompt, launcher scripts (`run.py`, `start.bat`), docs (`README.md`, `DESIGN.md`), and API smoke test (`tests/test_api.py`). Internal repository/package names, database path, and browser storage keys remain unchanged to preserve existing local accounts and saved routines.

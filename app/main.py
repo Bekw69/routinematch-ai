@@ -77,7 +77,7 @@ from app.storage import LocalStore, get_store
 
 
 app = FastAPI(
-    title="Kutim",
+    title="iCare",
     description="Персональный помощник по уходу и косметике в рамках бюджета.",
     version="0.5.0",
 )

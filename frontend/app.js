@@ -1,4 +1,4 @@
-/* Kutim — Russian UI, Guided 4-Step Wizard, Persistent Shelf, Single-Slot Replace & Assistant */
+/* iCare — Russian UI, Guided 4-Step Wizard, Persistent Shelf, Single-Slot Replace & Assistant */
 
 const WORKSPACE_STORAGE_KEY = "routinematch_workspace_id";
 const AUTH_TOKEN_STORAGE_KEY = "routinematch_auth_token";
