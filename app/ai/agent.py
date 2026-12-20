@@ -12,6 +12,7 @@ from app.ai.compatibility import CompatibilityEngine, RoutineItemRef, product_to
 from app.ai.optimizer import BudgetOptimizer, OptimizationResult, compute_budget_diff
 from app.ai.retriever import HybridRetriever
 from app.catalog import DOMAIN_LABELS_RU, SLOT_METADATA, ProductCatalog
+from app.ai.completions import complete
 from app.config import settings
 from app.currency import count_ru
 from app.currency import FX_DISCLOSURE_RU, format_amount_from_usd
@@ -509,16 +510,11 @@ class RoutineMatchAgent:
         state: dict[str, Any],
         trace: list[ToolTraceEntry],
     ) -> Optional[dict[str, Any]]:
-        url = settings.llm_base_url.rstrip("/") + "/chat/completions"
-        headers = {
-            "Authorization": f"Bearer {settings.llm_api_key}",
-            "Content-Type": "application/json",
-        }
         messages: list[dict[str, Any]] = [
             {"role": "system", "content": SYSTEM_PROMPT},
             {
                 "role": "user",
-                "content": f"Подбери персональный набор для профиля:\n{profile.model_dump_json(indent=2)}",
+                "content": f"Подбери персональный набор для профиля:\n{profile.model_dump_json(exclude={'display_name'})}",
             },
         ]
 
@@ -531,9 +527,7 @@ class RoutineMatchAgent:
                     "tool_choice": "auto",
                     "temperature": 0.2,
                 }
-                resp = client.post(url, headers=headers, json=payload)
-                resp.raise_for_status()
-                data = resp.json()
+                data = complete(client, settings.llm_base_url, settings.llm_api_key.strip(), payload)
                 choice = data["choices"][0]["message"]
                 messages.append(choice)
 

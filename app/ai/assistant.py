@@ -12,6 +12,7 @@ import httpx
 from app.ai.agent import RoutineMatchAgent
 from app.ai.retriever import INTENSITY_LABELS_RU, humanize_ingredient
 from app.catalog import DOMAIN_LABELS_RU, SLOT_METADATA, ProductCatalog
+from app.ai.completions import complete
 from app.config import settings
 from app.currency import count_ru
 from app.currency import CurrencyCode, currency_to_usd, format_amount_from_usd
@@ -1321,27 +1322,13 @@ class RoutineAssistant:
         memories: Optional[list[dict[str, Any]]] = None,
     ) -> str:
         """Query the active LLM (cloud API or local Ollama) with compact, catalog-grounded context."""
-        url = llm_cfg["base_url"].rstrip("/") + "/chat/completions"
-        headers = {
-            "Authorization": f"Bearer {llm_cfg['api_key']}",
-            "Content-Type": "application/json",
-        }
-
         messages = self.chat_messages(user_text, history, profile, routine, shelf, local_proposal, memories or [])
 
         with httpx.Client(timeout=llm_cfg.get("timeout", settings.llm_timeout_seconds)) as client:
-            resp = client.post(
-                url,
-                headers=headers,
-                json={
-                    "model": llm_cfg["model"],
-                    "messages": messages,
-                    "temperature": 0.3,
-                    "max_tokens": 96,
-                },
+            data = complete(
+                client, llm_cfg["base_url"], llm_cfg["api_key"],
+                {"model": llm_cfg["model"], "messages": messages, "temperature": 0.3, "max_tokens": 96},
             )
-            resp.raise_for_status()
-            data = resp.json()
             return (data["choices"][0]["message"].get("content") or "").strip()
 
     def respond(

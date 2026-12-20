@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,7 +28,8 @@ class Settings(BaseSettings):
 
     routinematch_ai_mode: str = "auto"  # auto | llm | local
     llm_base_url: str = "https://openrouter.ai/api/v1"
-    llm_api_key: str = ""
+    llm_api_key: str = Field(default="", repr=False, exclude=True)
+    gemini_backup_keys: str = Field(default="", repr=False, exclude=True)
     llm_model: str = "openai/gpt-4o-mini"
     llm_timeout_seconds: float = 45.0
 
