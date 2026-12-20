@@ -55,6 +55,8 @@ class LocalStore:
             return
         conn = sqlite3.connect(str(self.db_path), timeout=15.0)
         conn.row_factory = sqlite3.Row
+        # Without this a deleted photo or note stays readable in the free space of the file.
+        conn.execute("PRAGMA secure_delete = ON")
         with closing(conn), conn:
             yield conn
 

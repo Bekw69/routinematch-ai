@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
+import re
 from datetime import date
-from typing import Any, Literal, Optional
-from pydantic import BaseModel, Field, model_validator
+from typing import Annotated, Any, Literal, Optional
+
+from pydantic import AfterValidator, BaseModel, Field, model_validator
 
 from app.currency import CurrencyCode
 
@@ -335,18 +339,44 @@ class PinStepRequest(BaseModel):
     pinned: bool = True
 
 
+def _check_date(value: Optional[str]) -> Optional[str]:
+    """Keep the text as it was sent, but refuse what cannot be read back as a date."""
+    if value:
+        try:
+            date.fromisoformat(value[:10])
+        except ValueError:
+            raise ValueError("Проверьте дату.") from None
+    return value
+
+
+ShelfDate = Annotated[Optional[str], AfterValidator(_check_date)]
+
+
+def check_image(data_url: str) -> None:
+    """The content has to be the picture that the prefix promises, not only to be named like one."""
+    match = re.fullmatch(r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})", data_url)
+    try:
+        head = base64.b64decode(match[2], validate=True)[:12] if match else b""
+    except binascii.Error:
+        head = b""
+    signature = {"jpeg": head[:3] == b"\xff\xd8\xff", "png": head[:8] == b"\x89PNG\r\n\x1a\n",
+                 "webp": head[:4] == b"RIFF" and head[8:12] == b"WEBP"}
+    if not match or not signature[match[1]]:
+        raise ValueError("Это не похоже на фото. Выберите JPEG, PNG или WebP.")
+
+
 class ShelfItemCreate(BaseModel):
     product_id: Optional[str] = None
-    name: Optional[str] = None
-    brand: str = ""
+    name: Optional[str] = Field(default=None, max_length=300)
+    brand: str = Field(default="", max_length=120)
     domain: Optional[DomainType] = None
     category: Optional[str] = None
     status: ShelfStatus = "using"
     in_active_routine: Optional[bool] = None
-    opened_date: Optional[str] = None
+    opened_date: ShelfDate = None
     pao_months: Optional[int] = Field(default=None, ge=1, le=60)
     estimated_days_supply: Optional[int] = Field(default=None, ge=1, le=1500)
-    notes: str = ""
+    notes: str = Field(default="", max_length=2000)
     price_usd: Optional[float] = Field(default=None, ge=0.0)
     ingredients_known: Optional[bool] = None
     key_ingredients: list[str] = Field(default_factory=list)
@@ -354,16 +384,16 @@ class ShelfItemCreate(BaseModel):
 
 
 class ShelfItemUpdate(BaseModel):
-    name: Optional[str] = None
-    brand: Optional[str] = None
+    name: Optional[str] = Field(default=None, max_length=300)
+    brand: Optional[str] = Field(default=None, max_length=120)
     domain: Optional[DomainType] = None
     category: Optional[str] = None
     status: Optional[ShelfStatus] = None
     in_active_routine: Optional[bool] = None
-    opened_date: Optional[str] = None
+    opened_date: ShelfDate = None
     pao_months: Optional[int] = Field(default=None, ge=1, le=60)
     estimated_days_supply: Optional[int] = Field(default=None, ge=1, le=1500)
-    notes: Optional[str] = None
+    notes: Optional[str] = Field(default=None, max_length=2000)
     price_usd: Optional[float] = Field(default=None, ge=0.0)
     key_ingredients: Optional[list[str]] = None
     ingredients_known: Optional[bool] = None
@@ -440,6 +470,7 @@ class WorkspaceIdentityUpdate(BaseModel):
                 raise ValueError("Поддерживаются только изображения JPEG, PNG или WebP.")
             if len(self.avatar_data_url) > 650_000:
                 raise ValueError("Размер изображения слишком велик после сжатия (лимит ~450 КБ).")
+            check_image(self.avatar_data_url)
         return self
 
 
@@ -514,6 +545,9 @@ class DiaryEntryCreate(BaseModel):
     def need_something(self) -> "DiaryEntryCreate":
         if not (self.tags or self.note.strip() or self.photo):
             raise ValueError("Добавьте отметку, заметку или фото.")
+        for picture in (self.photo, self.thumb):
+            if picture:
+                check_image(picture)
         return self
 
 

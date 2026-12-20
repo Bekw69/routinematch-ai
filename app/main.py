@@ -12,6 +12,7 @@ import re
 import httpx
 from fastapi.responses import StreamingResponse
 from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import MutableHeaders
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
 from typing import Any, Optional
@@ -125,6 +126,27 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+class NoStoreForApi:
+    """Photos, notes and plans must not stay in the browser cache of a shared computer."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or not scope["path"].startswith("/api/"):
+            return await self.app(scope, receive, send)
+
+        async def send_with_header(message):
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message).setdefault("Cache-Control", "no-store")
+            await send(message)
+
+        await self.app(scope, receive, send_with_header)
+
+
+app.add_middleware(NoStoreForApi)
 
 
 def _get_agent() -> RoutineMatchAgent:

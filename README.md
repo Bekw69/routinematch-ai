@@ -106,7 +106,7 @@ Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser.
 
 ## Tests & AI Evaluation Benchmark
 
-Run the automated test suite (36 unit & API integration tests):
+Run the automated test suite (unit & API integration tests):
 ```bash
 pytest -v
 ```
@@ -137,6 +137,7 @@ routinematch-ai/
 ├── PLAN.md              # Architecture, MVP scope, evaluation plan & team split (written before code)
 ├── AGENTS.md            # Coding-agent invariants and verification workflow
 ├── DECISIONS.md         # Engineering decisions & agent mistakes caught and fixed
+├── NEXT_STEPS.md        # Known risks, cookie session plan and feature proposals (nothing there is built yet)
 ├── REFLECTION.md        # Agentic development reflection (WIP for v1.0)
 ├── agent-logs/          # Key coding-agent session logs
 ├── data/
@@ -159,9 +160,10 @@ routinematch-ai/
 │       ├── compatibility.py   # Ingredient conflict & synergy engine
 │       ├── optimizer.py       # Exact DP MCKP budget solver & budget-diff generator
 │       ├── agent.py           # 4-tool agent orchestrator (LLM tool loop + local fallback)
+│       ├── intent.py          # Tells questions from requests; formulas for savings, cost and budget
 │       └── assistant.py       # Grounded LLM chat assistant (Ollama/cloud) with apply-before-mutate
 ├── frontend/
-│   ├── index.html, styles.css, app.js, cabinet.js, today.js, tools.js  # Dependency-free responsive SPA (HTML5, CSS3, ES6)
+│   ├── index.html, styles.css, app.js, cabinet.js, today.js, tools.js, navigation.js  # Dependency-free responsive SPA (HTML5, CSS3, ES6)
 │   └── images/products/                # Local product photographs
 ├── tests/               # pytest unit & end-to-end API tests
 ├── eval/                # 20-case benchmark dataset, runner & markdown report

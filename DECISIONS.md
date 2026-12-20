@@ -162,3 +162,21 @@ Catalog records require a local photo and source. Two legacy bath accessories us
 - Do not collect prices from stores automatically: Gold Apple answered with a device check, and scraping may break store rules. Compare the catalog price, purchases and prices the user wrote down.
 - Send only the coordinates of the chosen city to Open-Meteo. Do not ask for the location.
 - Keep diary photos in the local database, shrink them in the browser and never show them on the shared page. Suggest a dermatologist when redness or itching repeats, and make no diagnosis.
+
+## 2026-12-20 · Savings, questions to the assistant, navigation, privacy
+
+- Take the "up to" sum from the same list that the user opens. The summary used the first analogue, the most alike one, so YSL Libre promised $2.29 a month while Invictus in its list saved $12.49. The list now always contains the analogue that saves the most. 88 of 235 catalog products with analogues were affected.
+- Separate questions from requests before any branch that can propose a change (`app/ai/intent.py`). The old rule looked for "эконом" anywhere and cut the budget, so a question about the formula produced an offer. A command in the same message still wins.
+- Answer money questions from code. A 3B model invents numbers, and the stream filter removes sentences with digits.
+- Use 25% when the user asks for a cheaper plan without a sum, and say so in the answer. The code used 0.72 while its comment said 25%. "Увеличь бюджет на 20%" used to lower the budget and "снизь на 10 000 ₸" used to set it to 10 000 ₸; both are fixed. "Бюджет" refers to the limit, "дешевле" to the current cost of the plan.
+- Give sections addresses and restore the scroll position ourselves. Positions stay in `sessionStorage` of the tab.
+- Turn on `secure_delete`. A deleted diary photo stayed readable in the free space of the database file.
+- Check that an uploaded picture is a picture, limit its pixels before unpacking, and send private answers with `no-store`.
+- Reload the page after logout, so plans, notes and photos of the previous person leave the memory of the tab.
+- Do not move sessions to cookies, change CORS or add CSP yet. These change how people sign in, so they wait for a decision in `NEXT_STEPS.md`.
+
+## Personal chat actions and memory
+
+The assistant can propose changes to the current workspace. Gemini maps explicit questionnaire edits to allowed options. The backend resolves product references against the local catalog and validates the stored proposal on confirmation. SQLite serializes confirmation and rolls back partial writes. Wishlist items stay separate from owned products.
+
+The cloud chat receives up to 40 recent messages with at most 1,000 characters each, plus selected profile context. The app looks up older product references locally by workspace. Clearing chat removes those references. Confirmed preferences, shelf status and purchases have their own lifetimes.

@@ -18,6 +18,7 @@ from app.config import settings
 
 OBF_URL = "https://world.openbeautyfacts.org/api/v2/product/{code}.json"
 USER_AGENT = "MySelfCare/1.0 (https://github.com/Bekw69/routinematch-ai)"
+MAX_PIXELS = 40_000_000  # a small file can unpack into gigabytes; phone photos shrunk by the page are far below
 VISION_HINT = "ollama pull qwen2.5vl:3b"
 PROMPT = (
     "This is a photo of one cosmetic or hygiene product. Read the text on the package. "
@@ -56,8 +57,12 @@ def read_barcode(image: bytes) -> Optional[str]:
         return None
     try:
         picture = Image.open(io.BytesIO(image))
+        if picture.width * picture.height > MAX_PIXELS:
+            raise ScanError("Фото слишком большое. Уменьшите его и попробуйте снова.")
         picture.draft("RGB", (2000, 2000))
         picture = picture.convert("L")
+    except ScanError:
+        raise
     except (OSError, ValueError, Image.DecompressionBombError):
         raise ScanError("Не удалось прочитать фото.") from None
     for found in zxingcpp.read_barcodes(picture):
