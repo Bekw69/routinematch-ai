@@ -116,3 +116,9 @@ This log records key technical decisions made during the development of **Routin
 - Draw packaging as inline SVG from category, volume and name. Most catalog items have no photo we may use, and mixed user photos made lists look uneven. The drawings show the product type and do not imitate real packs.
 - Ship Onest (OFL) with the app instead of loading it from a font CDN, so the interface works offline and sends no requests to third parties.
 - Open on a start screen with a sample shelf instead of the questionnaire, so a new user sees the result first.
+
+## 2026-12-20 · New name and a quieter interface
+
+- Rename the product to Kutim, from the Kazakh "күтім" (care). The Latin spelling is used because the bundled font has no Kazakh letters. The repository, Python classes, environment variables, database file and browser storage keys keep the old name, so saved data and setup instructions still work.
+- Remove repeated and secondary elements: the currency switch, footer, badges, group totals, row lines, duplicate "Skip" button, "not specified" rows and photo insets. Currency, the exchange-rate note and diagnostics moved to the profile.
+- Keep incompatibility and budget warnings visible. Notes about conflicts that are already solved moved into a collapsed section.

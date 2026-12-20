@@ -5,7 +5,7 @@ from app.config import settings
 
 
 def main() -> None:
-    print(f"Starting RoutineMatch AI on http://{settings.host}:{settings.port}")
+    print(f"Starting Kutim on http://{settings.host}:{settings.port}")
     uvicorn.run(
         "app.main:app",
         host=settings.host,

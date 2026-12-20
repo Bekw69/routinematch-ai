@@ -13,3 +13,7 @@ Checked with pytest, the 20-case benchmark and Chromium at 1200 and 375 px. The 
 The owner reported that the first pass looked unchanged and asked for a different, minimal style. Claude rewrote the markup, the rendering code and the stylesheet. Screenshots led to several fixes: the footer bar cut through wizard cards, shelf labels overlapped on phones, and the replacement dialog squeezed its text into a narrow column.
 
 Checked with pytest, the 20-case benchmark and Chromium at 1280 and 375 px: questionnaire, plan, replacement, pinning, dislikes, budget editor, shelf, catalog, chat without a model, profile and reload. Not checked: Safari, Firefox and replies from a running Ollama model.
+
+## Third pass: less noise, new name
+
+The owner liked the design, asked to remove visual noise and to find another name. Claude chose Kutim and removed duplicated controls and captions on every screen. A short web search found no cosmetics brand with this name; it was not a trademark check. Checked with pytest, the benchmark and the same Chromium flows at 1280 and 375 px.

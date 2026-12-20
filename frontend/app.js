@@ -1,4 +1,4 @@
-/* RoutineMatch AI — Russian UI, Guided 4-Step Wizard, Persistent Shelf, Single-Slot Replace & Assistant */
+/* Kutim — Russian UI, Guided 4-Step Wizard, Persistent Shelf, Single-Slot Replace & Assistant */
 
 const WORKSPACE_STORAGE_KEY = "routinematch_workspace_id";
 const AUTH_TOKEN_STORAGE_KEY = "routinematch_auth_token";
@@ -159,7 +159,7 @@ function readBudget(id, validate = true) {
   field.max = String(max);
   const invalid = !Number.isFinite(field.valueAsNumber) || field.valueAsNumber < 0 || field.valueAsNumber > max;
   const note = document.getElementById(id + "-hint");
-  note.textContent = (invalid && validate ? "Введите сумму" : "Допустимый бюджет") + " от 0 до " + formatMoneyFromUsd(2000);
+  note.textContent = invalid && validate ? `Введите сумму от 0 до ${formatMoneyFromUsd(2000)}` : "";
   note.classList.toggle("budget-error", invalid && validate);
   field.setAttribute("aria-invalid", String(invalid && validate));
   return invalid ? null : displayNumberToUsd(field.value, state.currency);
@@ -286,7 +286,7 @@ function renderShelfRow(items) {
     <li>
       <span class="shelf-stand">${renderPack(it)}</span>
       <span class="shelf-name">${escapeHtml(it.name)}</span>
-      <span class="shelf-note">${escapeHtml(it.note || "")}</span>
+      ${it.note ? `<span class="shelf-note">${escapeHtml(it.note)}</span>` : ""}
     </li>`).join("");
 }
 
@@ -413,7 +413,7 @@ async function init() {
     const cat = await api(`/api/catalog?currency=${state.currency}`);
     state.catalog = cat.products || [];
 
-    document.getElementById("footer-fx-note").textContent = state.fxDisclosure;
+    document.getElementById("fx-note").textContent = state.fxDisclosure;
     populateCategorySelects();
     bindEvents();
 
@@ -448,11 +448,7 @@ function applyWorkspaceState(ws) {
 }
 
 function renderIdentityUI() {
-  const topAvatar = document.getElementById("topbar-user-avatar");
-  const topName = document.getElementById("topbar-user-name");
-  const shownName = state.displayName || state.account?.display_name || (state.account ? state.account.login : "Войти");
-  if (topAvatar) topAvatar.innerHTML = renderAvatarInner(state.avatarDataUrl, state.displayName || state.account?.display_name || "");
-  if (topName) topName.textContent = shownName;
+  document.getElementById("topbar-user-btn").classList.toggle("hidden", Boolean(state.account));
 
   const profAvatar = document.getElementById("profile-avatar-preview");
   const profInput = document.getElementById("profile-name-input");
@@ -494,11 +490,6 @@ function switchView(viewName) {
 }
 
 function renderAll() {
-  const usingCount = state.shelf.filter((it) => it.status === "using").length;
-  const badge = document.getElementById("nav-shelf-badge");
-  badge.textContent = String(usingCount);
-  badge.classList.toggle("hidden", usingCount === 0);
-
   renderRoutineView();
   renderShelfView();
   renderChatView();
@@ -514,11 +505,11 @@ function renderStartScreen() {
   const picked = START_SHELF_IDS.map((id) => state.catalog.find((p) => p.id === id)).filter(Boolean);
   const items = picked.length >= 5 ? picked : state.catalog.slice(0, 7);
   document.getElementById("start-shelf-items").innerHTML = renderShelfRow(
-    items.map((p) => ({ ...p, name: slotLabel(p.category), note: formatMoneyFromUsd(p.price_usd) }))
+    items.map((p) => ({ ...p, name: slotLabel(p.category) }))
   );
   const total = items.reduce((sum, p) => sum + p.price_usd, 0);
   document.getElementById("start-shelf-note").textContent =
-    `Пример: базовый набор на ${formatMoneyFromUsd(total)} по ценам каталога.`;
+    `Пример набора на ${formatMoneyFromUsd(total)}`;
 }
 
 /* ==================== 4-STEP WIZARD ==================== */
@@ -541,15 +532,16 @@ function renderWizard() {
 
   const step = state.wizardStep;
   const titles = {
-    1: ["Что подбираем?", "Выберите одно или несколько направлений."],
-    2: ["Расскажите о себе", "Чем точнее ответы, тем точнее подбор. Любой вопрос можно пропустить."],
-    3: ["Что уже есть дома?", "Эти средства войдут в план, и тратить на них бюджет не придётся."],
+    1: ["Что подбираем?", ""],
+    2: ["Расскажите о себе", "Любой вопрос можно пропустить."],
+    3: ["Что уже есть дома?", "Эти средства войдут в план бесплатно."],
     4: ["Сколько готовы потратить?", "Мы не выйдем за эту сумму."],
   };
 
   document.getElementById("wizard-step-label").textContent = `Шаг ${step} из 4`;
   document.getElementById("wizard-title").textContent = titles[step][0];
   document.getElementById("wizard-subtitle").textContent = titles[step][1];
+  document.getElementById("wizard-subtitle").classList.toggle("hidden", !titles[step][1]);
   document.getElementById("wizard-progress-bar").style.width = `${step * 25}%`;
   document.getElementById("wizard-cancel-btn").classList.toggle("hidden", !state.routine);
 
@@ -558,8 +550,6 @@ function renderWizard() {
   }
 
   document.getElementById("wizard-back-btn").classList.toggle("hidden", step === 1);
-  document.getElementById("wizard-goto-chat-btn").classList.toggle("hidden", step !== 1);
-  document.getElementById("wizard-skip-btn").classList.toggle("hidden", step !== 2 && step !== 3);
   document.getElementById("wizard-next-btn").textContent = step === 4 ? "Собрать план" : "Далее";
 
   if (step === 1) renderWizardStep1();
@@ -582,7 +572,7 @@ function renderWizardStep1() {
     btn.type = "button";
     btn.className = `domain-card tone-${dom.id} ${selected ? "selected" : ""}`;
     btn.setAttribute("aria-pressed", String(selected));
-    btn.innerHTML = `${renderPack({ domain: dom.id, category: DOMAIN_PACK[dom.id], size_ml: dom.id === "bodycare" ? 400 : 200 })}<span class="domain-card-text"><strong>${escapeHtml(dom.label)}</strong><span>${escapeHtml(dom.hint)}</span></span>`;
+    btn.innerHTML = `${renderPack({ domain: dom.id, category: DOMAIN_PACK[dom.id], size_ml: dom.id === "bodycare" ? 400 : 200 })}<span class="domain-card-text"><strong>${escapeHtml(dom.label)}</strong></span>`;
     btn.addEventListener("click", () => {
       toggleInArray(state.draft.domains, dom.id);
       if (state.draft.domains.length === 0) state.draft.domains.push(dom.id);
@@ -928,6 +918,8 @@ function pluralRu(n, one, few, many) {
   return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
 }
 
+// The selected tab already says when; only unusual schedules need a caption.
+const PLAIN_TIMES = /^(утром|вечером|утром и вечером|ежедневно)$/i;
 const openItems = new Set();
 function bindItemToggles(host) {
   host.querySelectorAll("[data-toggle-item]").forEach((btn) => {
@@ -972,22 +964,22 @@ function renderRoutineItem(s) {
     ["Почему", owned ? "Уже есть у вас" : (reason || "").replace(/^Для чего: /, "")],
     ["В составе", ingredients || (s.ingredients_known ? "" : "Не указан, совместимость не проверена")],
     ["Хватит", s.estimated_days_supply ? `Примерно на ${s.estimated_days_supply} дн.` : ""],
-    ["Магазин", s.store_name],
   ];
   const ownBtn = owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="mark-owned" data-pid="${escapeHtml(s.product_id)}">Уже есть</button>`;
   return renderItem({
     key: `step-${s.slot}`,
     item: s,
     title: s.name,
-    sub: [s.slot_label, variant, s.is_pinned ? "закреплено" : ""].filter(Boolean).join(", "),
+    sub: [s.slot_label, s.size_ml ? variant.split(", ")[0].replace(" ", "\u00a0") : "", s.is_pinned ? "закреплено" : ""].filter(Boolean).join(", "),
     price: owned ? '<span class="muted">Есть</span>' : formatMoneyFromUsd(s.effective_cost_usd),
-    quick: ownBtn + (owned ? "" : renderStoreLinkHtml(s)),
+    quick: owned ? "" : renderStoreLinkHtml(s, "btn-link"),
     body: `
       ${renderPhoto(s)}
       ${renderFacts(facts)}
       ${limits.map((text) => `<p class="limitation-note">${escapeHtml(text)}</p>`).join("")}
       <div class="item-actions">
-        <span class="only-mobile">${renderStoreLinkHtml(s, "btn-primary btn-sm")}${ownBtn}</span>
+        <span class="only-mobile">${owned ? "" : renderStoreLinkHtml(s, "btn-primary btn-sm")}</span>
+        ${ownBtn}
         <button type="button" class="btn-ghost btn-sm" data-action="replace" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}">Заменить</button>
         ${owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="pin" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-pinned="${s.is_pinned ? "1" : "0"}">${s.is_pinned ? "Открепить" : "Закрепить"}</button>`}
         <button type="button" class="btn-ghost btn-sm" data-action="dislike" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}">Не подошло</button>
@@ -1002,15 +994,15 @@ function renderRoutineView() {
 
   const r = state.routine;
 
-  document.getElementById("save-guest-plan").classList.toggle("hidden", Boolean(state.account));
   // Incomplete routine banner
   const incAlert = document.getElementById("incomplete-alert");
   if (!r.is_complete_routine) {
     incAlert.classList.remove("hidden");
     document.getElementById("incomplete-missing-text").textContent =
-      `В текущий набор не вошли базовые категории: ${(r.missing_slot_labels || []).join(", ")}.`;
+      `Не вошли: ${(r.missing_slot_labels || []).join(", ").toLowerCase().replace("spf", "SPF")}.`;
     document.getElementById("incomplete-solutions-list").innerHTML = (r.budget_solutions || [])
-      .map((s) => `<li>${escapeHtml(s)}</li>`)
+      .slice(0, 1) // the first one names the exact amount
+      .map((s) => `<p>${escapeHtml(s)}</p>`)
       .join("");
   } else {
     incAlert.classList.add("hidden");
@@ -1034,11 +1026,9 @@ function renderRoutineView() {
     ? `${formatMoneyFromUsd(r.total_new_spend_usd)} за ${buyCount}\u00a0${pluralRu(buyCount, "средство", "средства", "средств")}`
     : "Докупать ничего не нужно";
   document.getElementById("plan-remaining").textContent = [
-    `Бюджет ${formatMoneyFromUsd(r.budget_usd)}, останется ${formatMoneyFromUsd(r.remaining_budget_usd)}.`,
-    ownedCount ? `Ещё ${ownedCount}\u00a0${pluralRu(ownedCount, "средство", "средства", "средств")} уже есть у вас.` : "",
-  ].filter(Boolean).join(" ");
-  const spentShare = r.budget_usd > 0 ? Math.min(100, (r.total_new_spend_usd / r.budget_usd) * 100) : 0;
-  document.getElementById("budget-meter-fill").style.width = `${spentShare}%`;
+    `Бюджет ${formatMoneyFromUsd(r.budget_usd)}`,
+    ownedCount ? `${ownedCount}\u00a0${pluralRu(ownedCount, "средство", "средства", "средств")} уже есть` : "",
+  ].filter(Boolean).join(", ");
 
   // Budget rebalance input
   const rebInput = document.getElementById("live-budget-input");
@@ -1088,7 +1078,7 @@ function renderRoutineView() {
       <ol class="shelf-row" aria-label="${escapeHtml(heading)}">
         ${renderShelfRow(items.map((it) => {
           const step = stepBySlot.get(it.slot) || {};
-          return { slot: it.slot, domain: step.domain, size_ml: step.size_ml, name: it.product_name, note: it.usage_note };
+          return { slot: it.slot, domain: step.domain, size_ml: step.size_ml, name: it.product_name, note: PLAIN_TIMES.test(it.usage_note || "") ? "" : it.usage_note };
         }))}
       </ol>`)
     .join("");
@@ -1116,6 +1106,11 @@ function renderRoutineView() {
 
   // Shopping list grouped by area
   const grid = document.getElementById("routine-cards-grid");
+  document.getElementById("routine-filter-pills").classList.toggle("hidden", !ownedCount);
+  if (!ownedCount && state.routineFilter !== "all") {
+    state.routineFilter = "all";
+    document.querySelectorAll("#routine-filter-pills .pill").forEach((b) => b.classList.toggle("active", b.dataset.rfilter === "all"));
+  }
   const filteredSteps = r.steps.filter((s) =>
     state.routineFilter === "all" ? true : s.status === state.routineFilter
   );
@@ -1123,10 +1118,9 @@ function renderRoutineView() {
   grid.innerHTML = groups.length
     ? groups.map((domain) => {
         const steps = filteredSteps.filter((s) => s.domain === domain);
-        const cost = steps.reduce((sum, s) => sum + s.effective_cost_usd, 0);
         return `
           <div class="item-group">
-            <div class="item-group-head"><h3>${escapeHtml(domainLabel(domain))}</h3><span>${formatMoneyFromUsd(cost)}</span></div>
+            <h3>${escapeHtml(domainLabel(domain))}</h3>
             ${steps.map(renderRoutineItem).join("")}
           </div>`;
       }).join("")
@@ -1145,7 +1139,7 @@ function renderRoutineView() {
     .filter(([domain, key]) => state.profile?.domains?.includes(domain) && (!state.profile[key] || state.profile[key] === "unknown"))
     .map(([, , label]) => label);
   if (unknown.length) {
-    itemsHtml.push(`<p class="plan-note">Тип ${unknown.join(" и ")} не указан, поэтому подбор универсальный. <button type="button" class="btn-link" data-specify>Указать</button></p>`);
+    itemsHtml.push(`<p class="plan-note">Подбор универсальный. <button type="button" class="btn-link" data-specify>Указать тип ${unknown.join(" и ")}</button></p>`);
   }
   for (const c of r.conflicts || []) {
     itemsHtml.push(`
@@ -1160,16 +1154,18 @@ function renderRoutineView() {
       </div>
     `);
   }
+  const resolvedNotes = [];
   for (const w of r.warnings || []) {
     if (w.startsWith("Неполный набор")) continue; // already shown in the banner above
-    const resolved = w.startsWith("Для совместимости");
-    itemsHtml.push(`<p class="${resolved ? "plan-note" : "alert alert-warning"}">${escapeHtml(w)}</p>`);
+    if (w.startsWith("Для совместимости")) resolvedNotes.push(w); // solved already, kept in the fold
+    else itemsHtml.push(`<p class="alert alert-warning">${escapeHtml(w)}</p>`);
   }
   const notices = document.getElementById("plan-notices");
   notices.innerHTML = itemsHtml.join("");
   notices.querySelectorAll("[data-specify]").forEach(btn => btn.onclick = () => openWizard(2));
   notices.querySelectorAll("[data-fix]").forEach(btn => btn.onclick = () => openReplaceModal(btn.dataset.fix, btn.dataset.pid));
   itemsHtml.length = 0;
+  resolvedNotes.forEach((w) => itemsHtml.push(`<p class="pairing">${escapeHtml(w)}</p>`));
   for (const syn of r.synergies || []) {
     itemsHtml.push(`
       <p class="pairing"><strong>${escapeHtml(syn.title)}.</strong> ${escapeHtml(syn.explanation)}</p>
@@ -1277,14 +1273,13 @@ async function openReplaceModal(slot, currentPid) {
         <div class="alt-card">
           ${renderPackTile({ ...a, slot, domain: state.metadata.slots[slot]?.domain })}
           <div class="alt-main">
-            <strong>${escapeHtml(a.name)}</strong>
-            <span class="muted">${escapeHtml([renderVariantLine(a), ...(a.differences || []).map((d) => d.charAt(0).toLowerCase() + d.slice(1))].filter(Boolean).join(", "))}</span>
+            ${a.product_url ? `<a class="alt-name" href="${escapeHtml(a.product_url)}" target="_blank" rel="noopener noreferrer" title="Открыть в магазине">${escapeHtml(a.name)}</a>` : `<span class="alt-name">${escapeHtml(a.name)}</span>`}
+            <span class="muted">${escapeHtml([renderVariantLine(a).split(", ")[0], ...(a.differences || []).filter((d) => !/^акцент/i.test(d)).map((d) => d.charAt(0).toLowerCase() + d.slice(1))].filter(Boolean).join(", "))}</span>
             ${(a.data_limitations || []).filter((text) => !/не указан/i.test(text)).slice(0, 1).map((text) => `<span class="muted">${escapeHtml(text)}</span>`).join("")}
-            <span>${renderStoreLinkHtml(a, "btn-link").replace("Купить", "Смотреть в магазине").replace("Найти", "Найти в магазине")}</span>
           </div>
           <span class="item-price">${escapeHtml(a.display_price)}</span>
           <div class="item-quick">
-            <button type="button" class="btn-primary btn-sm" data-choose-alt="${escapeHtml(a.product_id)}">Выбрать</button>
+            <button type="button" class="btn-link" data-choose-alt="${escapeHtml(a.product_id)}">Выбрать</button>
           </div>
         </div>
       `
@@ -1332,6 +1327,18 @@ function computePaoText(item) {
 
 function renderShelfView() {
   const host = document.getElementById("shelf-items-list");
+  // Only statuses that hold something get a tab.
+  const tabs = [...document.querySelectorAll("#shelf-filter-pills .pill")];
+  const filled = tabs.filter((b) => state.shelf.some((it) => it.status === b.dataset.sfilter));
+  if (filled.length && !filled.some((b) => b.dataset.sfilter === state.shelfFilter)) {
+    state.shelfFilter = filled[0].dataset.sfilter;
+  }
+  tabs.forEach((b) => {
+    b.classList.toggle("active", b.dataset.sfilter === state.shelfFilter);
+    b.classList.toggle("hidden", !filled.includes(b));
+  });
+  const onlyOwned = filled.length === 1 && filled[0].dataset.sfilter === "using";
+  document.getElementById("shelf-filter-pills").classList.toggle("hidden", !filled.length || onlyOwned);
   const filtered = state.shelf.filter((it) =>
     state.shelfFilter === "all" ? true : it.status === state.shelfFilter
   );
@@ -1339,11 +1346,9 @@ function renderShelfView() {
   if (!filtered.length) {
     host.innerHTML = `
       <div class="empty">
-        <p class="lead">Здесь пока пусто. Добавьте средства, которыми пользуетесь, и план станет дешевле.</p>
-        <button type="button" class="btn-secondary" id="empty-shelf-add">Добавить средство</button>
+        <p class="lead">Здесь пока пусто.</p>
       </div>
     `;
-    host.querySelector("#empty-shelf-add").onclick = () => openAddProductModal();
     return;
   }
 
@@ -1357,7 +1362,6 @@ function renderShelfView() {
       const facts = [
         ["Цена", it.price_usd != null ? formatMoneyFromUsd(it.price_usd) : ""],
         ["Срок", paoStr || supplyStr],
-        ["Магазин", it.store_name],
         ["Состав", it.ingredients_known ? "" : "Не указан, совместимость не проверена"],
         ["Заметка", it.notes],
       ];
@@ -1367,19 +1371,18 @@ function renderShelfView() {
         item: it,
         title: it.name,
         sub: [slotLabel(it.category), renderVariantLine(it)].filter(Boolean).join(", "),
-        price: `<span class="muted">${escapeHtml(paused ? "Не в плане" : STATUS_LABELS_RU[it.status] || it.status)}</span>`,
-        quick: `<button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">Изменить</button>`,
+        price: paused ? '<span class="muted">Не в плане</span>' : "",
         body: `
           ${renderPhoto(it)}
           ${renderFacts(facts)}
           <div class="item-actions">
             ${it.status !== "using"
-              ? `<button type="button" class="btn-secondary btn-sm" data-shelf-status="using" data-id="${it.id}">Снова использую</button>`
-              : `<button type="button" class="btn-secondary btn-sm" data-shelf-toggle-active="${it.in_active_routine ? "0" : "1"}" data-id="${it.id}">${it.in_active_routine ? "Убрать из плана" : "Вернуть в план"}</button>`}
+              ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="using" data-id="${it.id}">Снова использую</button>`
+              : `<button type="button" class="btn-ghost btn-sm" data-shelf-toggle-active="${it.in_active_routine ? "0" : "1"}" data-id="${it.id}">${it.in_active_routine ? "Убрать из плана" : "Вернуть в план"}</button>`}
             ${it.status !== "finished" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="finished" data-id="${it.id}">Закончилось</button>` : ""}
             ${it.status !== "disliked" ? `<button type="button" class="btn-ghost btn-sm" data-shelf-status="disliked" data-id="${it.id}">Не подошло</button>` : ""}
-            <span class="only-mobile"><button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">Изменить</button></span>
-            ${renderStoreLinkHtml(it, "btn-ghost btn-sm")}
+            <button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">Изменить</button>
+            ${it.status === "using" ? "" : renderStoreLinkHtml(it, "btn-ghost btn-sm")}
             <button type="button" class="btn-ghost btn-sm danger-text" data-shelf-delete="${it.id}">Удалить</button>
           </div>`,
       });
@@ -1540,8 +1543,8 @@ function renderAddCatalogList() {
   if (countEl) {
     countEl.textContent =
       cq.totalCount > 0
-        ? `Найдено товаров: ${cq.totalCount} (показано ${cq.items.length})`
-        : "Найдено товаров: 0";
+        ? `${cq.totalCount} ${pluralRu(cq.totalCount, "товар", "товара", "товаров")}`
+        : "";
   }
 
   if (!cq.items.length) {
@@ -1559,15 +1562,14 @@ function renderAddCatalogList() {
       const variant = renderVariantLine(p);
       return `
         <article class="catalog-card">
-          <div class="catalog-art tone-${escapeHtml(p.domain)}">${renderPack(p)}${renderPhoto(p)}</div>
-          <div class="catalog-card-title">${escapeHtml(p.name)}</div>
-          <div class="muted">${escapeHtml([p.category_label, variant].filter(Boolean).join(", "))}</div>
+          <div class="catalog-art tone-${escapeHtml(p.domain)}">${renderPack(p)}</div>
+          <div class="catalog-card-title">${p.product_url ? `<a href="${escapeHtml(p.product_url)}" target="_blank" rel="noopener noreferrer" title="Открыть в магазине">${escapeHtml(p.name)}</a>` : escapeHtml(p.name)}</div>
+          <div class="muted">${escapeHtml(variant.split(", ")[0] || p.category_label)}</div>
           <div class="catalog-card-actions">
             <span class="item-price">${escapeHtml(p.display_price || formatMoneyFromUsd(p.price_usd))}</span>
-            ${renderStoreLinkHtml(p, "btn-ghost btn-sm").replace("Купить", "Смотреть").replace("Найти", "Смотреть")}
             ${onShelf
               ? '<span class="muted">На полке</span>'
-              : `<button type="button" class="btn-secondary btn-sm" data-quick-add="${escapeHtml(p.id)}">На полку</button>`}
+              : `<button type="button" class="btn-link" data-quick-add="${escapeHtml(p.id)}">На полку</button>`}
           </div>
         </article>
       `;
@@ -1581,8 +1583,7 @@ function renderAddCatalogList() {
   });
 
   if (cq.hasMore) {
-    const remaining = Math.max(0, cq.totalCount - cq.items.length);
-    loadMoreBtn.textContent = `Показать ещё (осталось ${remaining})`;
+    loadMoreBtn.textContent = "Показать ещё";
     loadMoreBtn.classList.remove("hidden");
   } else {
     loadMoreBtn.classList.add("hidden");
@@ -1740,20 +1741,15 @@ function openEditShelfModal(itemId) {
 /* ==================== CHAT VIEW ==================== */
 function renderChatView() {
   const banner = document.getElementById("chat-status-banner");
-  if (state.llmConfigured && state.llmProvider === "ollama") {
-    banner.textContent = "План изменится только после вашего подтверждения.";
-  } else if (state.llmConfigured) {
-    banner.textContent = "План изменится только после вашего подтверждения.";
-  } else {
-    banner.textContent = "ИИ-модель не подключена, отвечает помощник по каталогу.";
-  }
+  banner.textContent = state.llmConfigured ? "" : "ИИ-модель не подключена, отвечает помощник по каталогу.";
+  document.getElementById("chat-quick-prompts").classList.toggle("hidden", Boolean(state.chat.length) || state.chatSending);
 
   document.getElementById("chat-clear-btn").classList.toggle("hidden", !state.chat.length);
   const box = document.getElementById("chat-messages");
   if (!state.chat.length && !state.chatSending) {
     box.innerHTML = `
       <div class="chat-empty">
-        <p class="lead">Опишите кожу, волосы и бюджет. Например: «Сухая кожа, нужен крем, шампунь и гель для душа на 15 000 ₸».</p>
+        <p class="lead">Опишите кожу, волосы и бюджет.</p>
       </div>
     `;
     return;
@@ -1781,13 +1777,15 @@ function renderChatView() {
               ? `${a.old_product_name} → ${a.product_name}`
               : a.product_name || a.old_product_name || "";
             const product = a.action_type === "replace_slot" && state.catalog.find(item => item.id === a.product_id);
-            const showReason = a.reason && a.reason !== headline;
+            // The price is in the headline already, so drop it from the reason.
+            const reason = capitalize((a.reason || "").replace(/^[\d\s.,$₸]+\([^)]*\)\s*—\s*/, ""));
+            const showReason = reason && a.reason !== headline;
             return `
               <div class="proposal-action-item">
                 <strong>${escapeHtml(headline || a.reason)}</strong>
-                ${a.display_delta ? `<span class="muted"> (${escapeHtml(a.display_delta)})</span>` : ""}
+                ${a.display_delta ? `<span class="muted proposal-delta">${escapeHtml(a.display_delta)}</span>` : ""}
                 ${product ? renderStoreLinkHtml(product, "btn-link") : ""}
-                ${showReason && headline ? `<div class="muted small">${escapeHtml(a.reason)}</div>` : ""}
+                ${showReason && headline ? `<div class="muted small">${escapeHtml(reason)}</div>` : ""}
               </div>
             `;
           })
@@ -1956,15 +1954,13 @@ function renderAccountCard() {
       <div class="section-head">
         <div>
           <h2>Аккаунт</h2>
-          <p class="muted">Сейчас план привязан к этому браузеру.</p>
+          <p class="muted">Войдите, чтобы открыть план на другом устройстве.</p>
         </div>
         <div class="inline-actions">
-          <button type="button" id="profile-open-register-btn" class="btn-primary btn-sm">Регистрация</button>
-          <button type="button" id="profile-open-login-btn" class="btn-secondary btn-sm">Войти</button>
+          <button type="button" id="profile-open-login-btn" class="btn-link">Войти</button>
         </div>
       </div>
     `;
-    card.querySelector("#profile-open-register-btn")?.addEventListener("click", () => openAuthModal("register"));
     card.querySelector("#profile-open-login-btn")?.addEventListener("click", () => openAuthModal("login"));
     return;
   }
@@ -1991,7 +1987,7 @@ function renderAccountCard() {
         <h2>Аккаунт</h2>
         <p class="muted">${escapeHtml(acc.login)}</p>
       </div>
-      <button type="button" id="profile-logout-btn" class="btn-secondary btn-sm">Выйти</button>
+      <button type="button" id="profile-logout-btn" class="btn-link">Выйти</button>
     </div>
     <div class="field-block">
       <span class="field-label">Вариант профиля</span>
@@ -2171,24 +2167,21 @@ function renderProfileView() {
   const avLabels = (p.avoidances || [])
     .map((id) => state.metadata.avoidances.find((a) => a.id === id)?.label || id)
     .join(", ");
-  const genderLabel = lookupMetaLabel("genders", p.gender, "Не указан");
-  const shavingLabel = lookupMetaLabel("shaving_habits", p.shaving_habit, "Не указано");
-  const beardLabel = lookupMetaLabel("beard_options", p.has_beard, "Не указано");
-  const makeupLabel = lookupMetaLabel("makeup_usage_options", p.uses_makeup, "Не указано");
+  // Unanswered questions are left out instead of repeating "not specified".
+  const answer = (list, id) => (!id || id === "unknown" || id === "unspecified" ? "" : lookupMetaLabel(list, id, ""));
 
   host.innerHTML = `
     ${renderFacts([
-
         ["Категории", domLabels || "Не выбраны"],
         ["Бюджет", formatMoneyFromUsd(p.budget_usd)],
         ["Сложность", compLabel],
-        ["Тип кожи", lookupMetaLabel("skin_types", p.skin_type, "Не указан")],
-        ["Волосы", lookupMetaLabel("hair_types", p.hair_type, "Не указано")],
-        ["Пол", genderLabel],
-        ["Бритьё", shavingLabel],
-        ["Борода", beardLabel],
-        ["Макияж", makeupLabel],
-        ["Ограничения", avLabels || "Нет"],
+        ["Тип кожи", answer("skin_types", p.skin_type)],
+        ["Волосы", answer("hair_types", p.hair_type)],
+        ["Пол", answer("genders", p.gender)],
+        ["Бритьё", answer("shaving_habits", p.shaving_habit)],
+        ["Борода", answer("beard_options", p.has_beard)],
+        ["Макияж", answer("makeup_usage_options", p.uses_makeup)],
+        ["Ограничения", avLabels],
         ["Пожелания", p.concerns_text],
       ], "facts facts-wide")}
   `;
@@ -2292,6 +2285,7 @@ async function saveProfileName() {
     if (state.profile) state.profile.display_name = state.displayName;
     renderIdentityUI();
     renderChatView();
+    document.getElementById("profile-save-name-btn").classList.add("hidden");
     showToast(state.displayName ? `Имя сохранено: ${state.displayName}` : "Имя очищено");
   } catch (err) {
     showToast(err.message);
@@ -2380,7 +2374,7 @@ function openModal(id) {
   modal.classList.remove("hidden");
   modal.tabIndex = -1;
   document.body.classList.add("dialog-open");
-  (dialogControls(modal)[0] || modal).focus();
+  modal.focus(); // the dialog itself, so no button looks pressed
 }
 
 function closeModal(id) {
@@ -2423,14 +2417,7 @@ async function reloadWorkspace() {
 
 /* ==================== EVENT BINDINGS ==================== */
 function bindEvents() {
-  // Topbar user chip -> Profile or Auth modal
-  document.getElementById("topbar-user-btn")?.addEventListener("click", () => {
-    if (!state.account) {
-      openAuthModal("register");
-    } else {
-      switchView("profile");
-    }
-  });
+  document.getElementById("topbar-user-btn").addEventListener("click", () => openAuthModal("login"));
 
   // Auth modal bindings
   document.querySelectorAll(".auth-tab").forEach((btn) => {
@@ -2460,20 +2447,7 @@ function bindEvents() {
     closeModal("auth-modal");
   });
 
-  // Wizard shortcut to AI chat
-  document.getElementById("wizard-goto-chat-btn")?.addEventListener("click", () => {
-    switchView("chat");
-    document.getElementById("chat-input")?.focus();
-  });
-
-  // Open catalog button on Routine dashboard
-  document.getElementById("open-catalog-btn")?.addEventListener("click", () => openAddProductModal());
-
   document.getElementById("start-wizard-btn").addEventListener("click", () => openWizard(1));
-  document.getElementById("start-chat-btn").addEventListener("click", () => {
-    switchView("chat");
-    document.getElementById("chat-input").focus();
-  });
   document.getElementById("brand-home").addEventListener("click", () => {
     state.wizardOpen = false;
     switchView("routine");
@@ -2511,14 +2485,6 @@ function bindEvents() {
   document.getElementById("wizard-back-btn").addEventListener("click", () => {
     if (state.wizardStep > 1) {
       state.wizardStep -= 1;
-      renderWizard();
-      window.scrollTo(0, 0);
-    }
-  });
-
-  document.getElementById("wizard-skip-btn").addEventListener("click", () => {
-    if (state.wizardStep < 4) {
-      state.wizardStep += 1;
       renderWizard();
       window.scrollTo(0, 0);
     }
@@ -2627,7 +2593,11 @@ function bindEvents() {
   document.getElementById("manual-save-btn").addEventListener("click", saveManualShelfItem);
 
   // Profile Identity & Avatar Cropper bindings
-  document.getElementById("profile-save-name-btn")?.addEventListener("click", saveProfileName);
+  const nameSaveBtn = document.getElementById("profile-save-name-btn");
+  nameSaveBtn.addEventListener("click", saveProfileName);
+  document.getElementById("profile-name-input").addEventListener("input", (e) => {
+    nameSaveBtn.classList.toggle("hidden", e.target.value.trim() === state.displayName);
+  });
   document.getElementById("profile-name-input")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -2699,7 +2669,6 @@ function bindEvents() {
   });
 
   // Chat controls
-  document.getElementById("save-guest-plan").onclick = () => openAuthModal("register");
   document.getElementById("copy-shopping-list").addEventListener("click", copyShoppingList);
   document.getElementById("chat-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -2728,17 +2697,6 @@ function bindEvents() {
   });
 
   // Profile actions
-  document.getElementById("profile-rebuild-btn").addEventListener("click", async () => {
-    if (!state.profile) return;
-    await api("/api/routine/generate", {
-      method: "POST",
-      body: JSON.stringify({ ...state.profile, currency: state.currency }),
-    });
-    await reloadWorkspace();
-    switchView("routine");
-    showToast("Рутина обновлена с учётом профиля и полки");
-  });
-
   document.getElementById("profile-reset-btn").addEventListener("click", async () => {
     if (!confirm("Сбросить профиль, полку, текущую рутину и историю чата?")) return;
     await api("/api/workspace/reset", { method: "POST" });
