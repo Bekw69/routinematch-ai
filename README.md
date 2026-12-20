@@ -20,7 +20,7 @@
    - Фильтр «Только со ссылкой на страницу товара» исключает страницы поиска. Наличие, продавца и текущую цену проверяйте на сайте магазина.
    - Цены новых позиций сверены с Kaspi.kz 20 декабря 2026 года и округлены вверх до 50 ₸.
    - При нехватке бюджета подбор сначала закрывает очищение, крем, SPF, шампунь и гель для душа. Лечебные средства предлагаются, только если проблема указана в анкете.
-   - Каждая карточка показывает проверенное фото упаковки (67 строго выверенных фото из Open Beauty Facts с иконкой категории для остальных), вариант/объём, цену, магазин и кнопку **«Посмотреть товар ↗»** (113 прямых карточек `Золотое Яблоко`/`Kaspi.kz`) или **«Найти в Kaspi.kz ↗»**.
+   - Фотографии хранятся локально в `frontend/images/products/`. Источник указан в `image_source` или `obf_url`. Для двух аксессуаров с неподтверждённой упаковкой стоит пометка «Пример формы». Карточка ведёт к товару или его поиску в магазине.
    - Визуальный каталог с сеткой карточек, поиском, фильтрами по категории, бренду и максимальной цене, счётчиком найденных позиций и пагинацией **«Показать ещё»**.
 
 3. **Точное распознавание средств, «Моя полка» и профиль с аватаром (`app/catalog.py`, `app/storage.py`)**
@@ -136,7 +136,7 @@ routinematch-ai/
 │       └── assistant.py       # Grounded LLM chat assistant (Ollama/cloud) with apply-before-mutate
 ├── frontend/
 │   ├── index.html, styles.css, app.js  # Dependency-free responsive SPA (HTML5, CSS3, ES6)
-│   └── images/products/                # 67 audited real packaging photos (Open Beauty Facts)
+│   └── images/products/                # Local product photographs
 ├── tests/               # pytest unit & end-to-end API tests
 ├── eval/                # 20-case benchmark dataset, runner & markdown report
 ├── requirements.txt     # Pinned Python dependencies

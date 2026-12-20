@@ -47,8 +47,9 @@ class Product(BaseModel):
     key_ingredients: list[str] = Field(default_factory=list)
     avoid_for: list[str] = Field(default_factory=list)
     description: str
-    image_url: Optional[str] = None
-    image_source: Optional[str] = None
+    image_url: str = Field(pattern=r"^/static/images/products/[a-z0-9-]+\.(jpg|png|webp)$")
+    image_source: str = Field(min_length=1)
+    image_is_example: bool = False
     obf_url: Optional[str] = None
     store_name: str = "Kaspi.kz"
     product_url: Optional[str] = None

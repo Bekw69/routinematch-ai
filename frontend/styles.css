@@ -227,7 +227,6 @@ input[type=number] { appearance: textfield; } input::-webkit-inner-spin-button {
 .item-quick:empty, .item-price:empty { display: none; }
 .item-body { display: none; padding: var(--gap-2) 0 var(--gap-5) 88px; }
 .item.open .item-body { display: flow-root; }
-.product-photo { float: right; width: 132px; max-height: 168px; margin-left: var(--gap-5); object-fit: contain; border-radius: 10px; }
 .facts { display: grid; gap: var(--gap-2); max-width: 620px; }
 .facts > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--gap-4); }
 .facts dt { color: var(--muted); }
@@ -394,7 +393,6 @@ a.alt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   .item-actions .btn-sm { min-height: 44px; }
   .item-actions .btn-ghost { padding: 0 8px; }
   .item-actions { align-items: center; }
-  .product-photo { width: 96px; margin-left: var(--gap-4); }
   .facts > div { grid-template-columns: 84px minmax(0, 1fr); gap: var(--gap-3); }
   .facts-wide > div { grid-template-columns: 112px minmax(0, 1fr); }
 
@@ -428,3 +426,14 @@ a.alt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* A stable frame keeps both square and tall product photographs uncropped. */
+.product-shot { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: 6px; gap: 3px; }
+.product-shot img { display: block; width: 100%; min-height: 0; flex: 1; object-fit: contain; border-radius: 6px; }
+.product-shot small { font-size: 11px; line-height: 1.1; text-align: center; }
+.pack-tile:has(.product-shot), .catalog-art:has(.product-shot) { background: #fff; padding: 0; }
+.pack-tile:has(.product-shot) { display: block; border: 1px solid var(--line); }
+.catalog-art:has(.product-shot) { border: 1px solid var(--line); }
+.shelf-stand .product-shot { padding: 12px 8px; }
+.proposal-action-item:has(.pack-tile) { display: flow-root; }
+.proposal-action-item .pack-tile { float: left; margin-right: 12px; }

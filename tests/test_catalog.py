@@ -56,7 +56,13 @@ def test_catalog_loaded_across_all_seven_domains():
             assert img_file.exists() and img_file.stat().st_size > 1000, f"Missing image for {p.id}"
             photos_verified += 1
 
-    assert photos_verified >= 60
+    assert photos_verified == len(catalog.products)
+    for product in catalog.products:
+        assert product.image_source.strip()
+        image = FRONTEND_DIR / product.image_url.removeprefix("/static/")
+        data = image.read_bytes()
+        assert image.stem == product.id
+        assert data.startswith((b"\xff\xd8\xff", b"\x89PNG", b"RIFF")), product.id
     assert direct_links >= 35
 
 

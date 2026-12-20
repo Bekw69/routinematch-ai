@@ -273,6 +273,17 @@ function packShape(item) {
   return PACK_BY_CATEGORY[category] || "bottle";
 }
 function renderPack(item) {
+  const product = item.product_id
+    ? state.catalog.find(p => p.id === item.product_id) || item
+    : item;
+  if (product.image_url) {
+    const label = product.image_is_example ? "Пример формы" : "";
+    return `<span class="product-shot">
+      <img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(label || product.name)}" loading="lazy" decoding="async">
+      ${label ? '<small>Пример формы</small>' : ""}
+    </span>`;
+  }
+  // Domain choices and manually entered items have no catalog photo.
   const shape = PACK_SHAPES[packShape(item)];
   return `<svg class="pack tone-${escapeHtml(item.domain || "skincare")}" style="--scale:${packScale(item).toFixed(2)}" viewBox="0 0 100 150" aria-hidden="true">${shape}</svg>`;
 }
@@ -312,11 +323,6 @@ function renderVariantLine(item) {
   if (item.variant_label) return item.variant_label.replaceAll(" · ", ", ");
   if (item.size_ml) return `${item.size_ml} мл`;
   return "";
-}
-
-function renderPhoto(item) {
-  if (!item.image_url) return "";
-  return `<img class="product-photo" src="${escapeHtml(item.image_url)}" alt="Фото: ${escapeHtml(item.name)}" loading="lazy" onerror="this.remove()" />`;
 }
 
 function renderStoreLinkHtml(item, cls = "btn-secondary btn-sm") {
@@ -933,7 +939,7 @@ function bindItemToggles(host) {
   });
 }
 
-/* One product line: drawing, name, price, main action. Everything else opens below it. */
+/* One product line: photo, name, price, main action. Everything else opens below it. */
 function renderItem({ key, item, title, sub, price, quick = "", body }) {
   const open = openItems.has(key);
   return `
@@ -974,7 +980,6 @@ function renderRoutineItem(s) {
     price: owned ? '<span class="muted">Есть</span>' : formatMoneyFromUsd(s.effective_cost_usd),
     quick: owned ? "" : renderStoreLinkHtml(s, "btn-link"),
     body: `
-      ${renderPhoto(s)}
       ${renderFacts(facts)}
       ${limits.map((text) => `<p class="limitation-note">${escapeHtml(text)}</p>`).join("")}
       <div class="item-actions">
@@ -1078,7 +1083,7 @@ function renderRoutineView() {
       <ol class="shelf-row" aria-label="${escapeHtml(heading)}">
         ${renderShelfRow(items.map((it) => {
           const step = stepBySlot.get(it.slot) || {};
-          return { slot: it.slot, domain: step.domain, size_ml: step.size_ml, name: it.product_name, note: PLAIN_TIMES.test(it.usage_note || "") ? "" : it.usage_note };
+          return { product_id: step.product_id, slot: it.slot, domain: step.domain, size_ml: step.size_ml, name: it.product_name, note: PLAIN_TIMES.test(it.usage_note || "") ? "" : it.usage_note };
         }))}
       </ol>`)
     .join("");
@@ -1373,7 +1378,6 @@ function renderShelfView() {
         sub: [slotLabel(it.category), renderVariantLine(it)].filter(Boolean).join(", "),
         price: paused ? '<span class="muted">Не в плане</span>' : "",
         body: `
-          ${renderPhoto(it)}
           ${renderFacts(facts)}
           <div class="item-actions">
             ${it.status !== "using"
@@ -1776,12 +1780,13 @@ function renderChatView() {
             const headline = a.old_product_name && a.product_name
               ? `${a.old_product_name} → ${a.product_name}`
               : a.product_name || a.old_product_name || "";
-            const product = a.action_type === "replace_slot" && state.catalog.find(item => item.id === a.product_id);
+            const product = a.product_id && state.catalog.find(item => item.id === a.product_id);
             // The price is in the headline already, so drop it from the reason.
             const reason = capitalize((a.reason || "").replace(/^[\d\s.,$₸]+\([^)]*\)\s*—\s*/, ""));
             const showReason = reason && a.reason !== headline;
             return `
               <div class="proposal-action-item">
+                ${product ? renderPackTile(product) : ""}
                 <strong>${escapeHtml(headline || a.reason)}</strong>
                 ${a.display_delta ? `<span class="muted proposal-delta">${escapeHtml(a.display_delta)}</span>` : ""}
                 ${product ? renderStoreLinkHtml(product, "btn-link") : ""}

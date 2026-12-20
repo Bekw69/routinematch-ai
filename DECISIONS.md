@@ -126,3 +126,7 @@ This log records key technical decisions made during the development of **Routin
 ## 2026-12-20 · Rename to iCare
 
 - Rename the user-facing product name from Kutim to **iCare** across the interface (`index.html`, `styles.css`, `app.js`), FastAPI metadata, agent system prompt, launcher scripts (`run.py`, `start.bat`), docs (`README.md`, `DESIGN.md`), and API smoke test (`tests/test_api.py`). Internal repository/package names, database path, and browser storage keys remain unchanged to preserve existing local accounts and saved routines.
+
+## Local product photos
+
+Catalog records require a local photo and source. Two legacy bath accessories use explicitly labelled examples because exact photos could not be confirmed. Manual shelf items and questionnaire categories retain their drawings.
