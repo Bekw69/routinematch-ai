@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.catalog import get_catalog
 from app.main import app
-from app.models import OwnedProductInput
+from app.models import OwnedProductInput, STORE_NAMES
 from app.storage import LocalStore
 
 
@@ -126,7 +126,7 @@ def test_bath_tools_catalog_and_safe_recognition():
     for item in bath_items:
         assert item.domain == "bodycare"
         assert item.product_url and item.product_url.startswith("https://")
-        assert item.store_name in ("Kaspi.kz", "Золотое Яблоко")
+        assert item.store_name in STORE_NAMES.values()
 
     # Custom unknown sponge/loofah must suggest bath_tools without auto-guessing ingredients
     res = catalog.inspect_owned_input(OwnedProductInput(custom_name="Моя мягкая мочалка для душа XYZ"))

@@ -106,7 +106,7 @@ const state = {
     maxPrice: "",
     sort: "default",
     offset: 0,
-    limit: 12,
+    limit: 24,
     totalCount: 0,
     hasMore: false,
     items: [],
@@ -293,7 +293,7 @@ function packShape(item) {
 function shadePack(shape) {
   return (shape.match(/<[^>]+class="[bk]"[^>]*\/>/g) || []).join("").replace(/class="[bk]"/g, 'class="s"');
 }
-const PRODUCT_PHOTO_VERSION = "20261220";
+const PRODUCT_PHOTO_VERSION = "20261221";
 function renderPack(item, eager = false) {
   const product = item.product_id
     ? state.catalog.find(p => p.id === item.product_id) || item
@@ -543,7 +543,7 @@ function ownPriceLabel(it) {
 }
 
 /* ==================== START SCREEN ==================== */
-const START_SHELF_IDS = ["sk-cln-12", "sk-moi-11", "sk-spf-09", "or-brs-01", "or-pst-02", "fr-prf-06", "hr-shp-11", "hr-cnd-12", "bd-cln-08", "hl-lip-05", "hl-hnd-07", "nl-car-01"];
+const START_SHELF_IDS = ["sk-cln-12", "sk-moi-11", "sk-spf-09", "or-brs-01", "or-pst-02", "fr-prf-06", "hr-shp-11", "hr-cnd-12", "bd-cln-08", "hl-lip-05", "hl-hnd-07", "nl-car-02"];
 function renderStartScreen() {
   const visible = !state.wizardOpen && !state.routine;
   document.getElementById("start-screen").classList.toggle("hidden", !visible);
@@ -1665,7 +1665,8 @@ function renderAddCatalogList() {
   const resetBtn = document.getElementById("cat-reset-filters-btn");
   const loadMoreBtn = document.getElementById("cat-load-more-btn");
 
-  const hasFilters = Boolean(cq.q || cq.catValue || cq.brand || cq.maxPrice !== "" || cq.sort !== "default");
+  const storeVal = document.getElementById("cat-store-filter")?.value || "";
+  const hasFilters = Boolean(cq.q || cq.catValue || cq.brand || storeVal || cq.maxPrice !== "" || cq.sort !== "default");
   if (resetBtn) resetBtn.classList.toggle("hidden", !hasFilters);
 
   if (countEl) {
@@ -1683,22 +1684,39 @@ function renderAddCatalogList() {
   }
 
   const shelfUsingIds = new Set(state.shelf.filter((s) => s.status === "using" && s.product_id).map((s) => s.product_id));
+  const storeSlug = (name) => ({
+    "Kaspi.kz": "kaspi",
+    "Золотое Яблоко": "goldapple",
+    "Ozon": "ozon",
+    "Wildberries": "wildberries",
+    "Mon Amie": "monamie",
+    "MAKEUP": "makeup",
+  }[name] || "default");
 
   list.innerHTML = cq.items
     .map((p) => {
       const onShelf = shelfUsingIds.has(p.id);
       const variant = renderVariantLine(p).split(", ")[0];
       const metaLine = [slotLabel(p.category), variant, p.gender_focus === "unisex" ? "" : t(FOCUS_LABELS[p.gender_focus]).toLowerCase()].filter(Boolean).join(" · ");
+      const ratingText = p.rating ? `★ ${Number(p.rating).toFixed(1)}` : "";
+      const storeLabel = p.store_name || "";
       return `
         <article class="catalog-card">
-          <div class="catalog-art tone-${escapeHtml(p.domain)}">${renderPack(p)}</div>
-          <div class="catalog-card-title">${p.product_url ? `<a href="${escapeHtml(p.product_url)}" target="_blank" rel="noopener noreferrer" title="${t("Открыть в магазине")}">${escapeHtml(p.name)}</a>` : escapeHtml(p.name)}</div>
-          <div class="catalog-card-meta">${escapeHtml(metaLine)}${blockReason(p.id) ? `<br /><span class="danger-text">${t("Вам не подходит: {list}", { list: escapeHtml(blockReason(p.id)) })}</span>` : ""}</div>
-          <div class="catalog-card-actions">
-            <span class="item-price">${escapeHtml(p.display_price || formatMoneyFromUsd(p.price_usd))}</span>
-            ${onShelf
-              ? `<span class="muted">${t("На полке")}</span>`
-              : `<button type="button" class="btn-link" data-quick-add="${escapeHtml(p.id)}">${t("На полку")}</button>`}
+          <div class="catalog-art tone-${escapeHtml(p.domain)}">
+            ${storeLabel ? `<span class="store-badge store-${storeSlug(storeLabel)}" translate="no"><i aria-hidden="true"></i>${escapeHtml(storeLabel)}</span>` : ""}
+            ${ratingText ? `<span class="rating-badge" aria-hidden="true">${escapeHtml(ratingText)}</span>` : ""}
+            ${renderPack(p)}
+          </div>
+          <div class="catalog-card-body">
+            ${p.brand ? `<div class="catalog-card-brand" translate="no">${escapeHtml(p.brand)}</div>` : ""}
+            <div class="catalog-card-title">${p.product_url ? `<a href="${escapeHtml(p.product_url)}" target="_blank" rel="noopener noreferrer" title="${t("Открыть в магазине")}">${escapeHtml(p.name)}</a>` : escapeHtml(p.name)}</div>
+            <div class="catalog-card-meta">${escapeHtml(metaLine)}${blockReason(p.id) ? `<br /><span class="danger-text">${t("Вам не подходит: {list}", { list: escapeHtml(blockReason(p.id)) })}</span>` : ""}</div>
+            <div class="catalog-card-actions">
+              <span class="item-price">${escapeHtml(p.display_price || formatMoneyFromUsd(p.price_usd))}</span>
+              ${onShelf
+                ? `<span class="catalog-on-shelf">${t("На полке")}</span>`
+                : `<button type="button" class="btn-secondary catalog-add-btn" data-quick-add="${escapeHtml(p.id)}">${t("На полку")}</button>`}
+            </div>
           </div>
         </article>
       `;

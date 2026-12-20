@@ -6,9 +6,9 @@ Evaluated on **20 benchmark profiles** (`eval/test_cases.json`), including owned
 |---|---:|---:|---:|
 | Budget Compliance Rate | 100.0% | **100.0%** | +0.0% |
 | Catalog Grounding Rate | 100.0% | **100.0%** | +0.0% |
-| Profile & Avoidance Precision | 62.7% | **100.0%** | +37.3% |
-| Goal Coverage Recall | 70.8% | **100.0%** | +29.2% |
-| Ingredient Safety Rate (0 High Conflicts) | 85.0% | **100.0%** | +15.0% |
+| Profile & Avoidance Precision | 70.3% | **100.0%** | +29.7% |
+| Goal Coverage Recall | 60.3% | **99.0%** | +38.7% |
+| Ingredient Safety Rate (0 High Conflicts) | 95.0% | **100.0%** | +5.0% |
 | Owned-Product Integration Rate ($0 Reuse) | 0.0% | **100.0%** | +100.0% |
 | Budget-Shift Adaptation Rate | 100.0% | **100.0%** | +0.0% |
 
@@ -19,7 +19,7 @@ Evaluated on **20 benchmark profiles** (`eval/test_cases.json`), including owned
 | `case-01` Student oily acne + dandruff tight budget | PASS | 100% | 100% | PASS | — | PASS |
 | `case-02` Dry sensitive fragrance-free complete skincare | PASS | 100% | 100% | PASS | — | PASS |
 | `case-03` Owned catalog Retinol + anti-aging/brightening conflict test | PASS | 100% | 100% | PASS | 100% | PASS |
-| `case-04` Owned custom free-text Retinol + Cleanser | PASS | 100% | 100% | PASS | 100% | PASS |
+| `case-04` Owned custom free-text Retinol + Cleanser | PASS | 100% | 80% | PASS | 100% | PASS |
 | `case-05` Pregnancy-safe brightening & anti-aging (explicit flag) | PASS | 100% | 100% | PASS | — | — |
 | `case-06` Pregnancy-safe inferred purely from free-text concerns | PASS | 100% | 100% | PASS | — | — |
 | `case-07` Bleached color-treated curly hair sulfate-free | PASS | 100% | 100% | PASS | — | PASS |

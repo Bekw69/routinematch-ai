@@ -1523,8 +1523,10 @@ def explain_composition(
 PRICE_LINKS = [
     ("Kaspi.kz", "https://kaspi.kz/shop/search/?text="),
     ("Золотое Яблоко", "https://goldapple.kz/catalogsearch/result?q="),
-    ("Wildberries", "https://www.wildberries.ru/catalog/0/search.aspx?search="),
     ("Ozon", "https://ozon.kz/search/?text="),
+    ("Wildberries", "https://www.wildberries.ru/catalog/0/search.aspx?search="),
+    ("Mon Amie", "https://monamie.kz/catalog/?q="),
+    ("MAKEUP", "https://makeup.kz/search/?q="),
 ]
 
 

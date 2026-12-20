@@ -9,7 +9,7 @@ from app.ai.agent import RoutineMatchAgent
 from app.ai.assistant import _extract_profile_patch_from_text
 from app.catalog import get_catalog
 from app.main import app
-from app.models import UserProfile
+from app.models import STORE_NAMES, UserProfile
 from app.storage import LocalStore
 
 client = TestClient(app)
@@ -82,7 +82,7 @@ def test_changing_stores_rebuilds_the_saved_plan(headers):
     ws = client.put("/api/workspace/stores", json={"stores": ["goldapple"]}, headers=headers).json()
     assert ws["profile"]["stores"] == ["goldapple"]
     assert {s["store_name"] for s in ws["routine"]["steps"]} == {"Золотое Яблоко"}
-    every = client.put("/api/workspace/stores", json={"stores": ["kaspi", "goldapple"]}, headers=headers).json()
+    every = client.put("/api/workspace/stores", json={"stores": list(STORE_NAMES)}, headers=headers).json()
     assert every["profile"]["stores"] == []
     assert client.put("/api/workspace/stores", json={"stores": ["unknown"]}, headers=headers).status_code == 422
 

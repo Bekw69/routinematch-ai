@@ -523,10 +523,14 @@
 
         <!-- Visual Filterable Catalog Grid -->
         <div class="stack-sm">
-          <div class="catalog-filters-bar">
+          <div class="catalog-filters-bar catalog-filters-top">
             <div class="field-block">
               <label for="add-catalog-domain-filter" class="sr-only">Категория</label>
               <select id="add-catalog-domain-filter"></select>
+            </div>
+            <div class="field-block">
+              <label for="cat-store-filter" class="sr-only">Магазин</label>
+              <select id="cat-store-filter"><option value="">Все магазины</option></select>
             </div>
             <div class="field-block">
               <label for="cat-sort-filter" class="sr-only">Сортировка</label>
@@ -541,7 +545,7 @@
 
           <details class="more-filters">
             <summary>Ещё фильтры</summary>
-            <div class="catalog-filters-bar">
+            <div class="catalog-filters-bar catalog-filters-extra">
             <div class="field-block">
               <label for="cat-brand-filter" class="field-label">Бренд</label>
               <select id="cat-brand-filter"><option value="">Все бренды</option></select>
@@ -557,10 +561,6 @@
                 <option value="male">Мужские и унисекс</option>
                 <option value="unspecified">Все</option>
               </select>
-            </div>
-            <div class="field-block">
-              <label for="cat-store-filter" class="field-label">Магазин</label>
-              <select id="cat-store-filter"><option value="">Все магазины</option></select>
             </div>
             </div>
           <label class="checkbox-row">

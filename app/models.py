@@ -24,12 +24,19 @@ BeardOption = Literal["unknown", "no", "stubble", "beard"]
 MakeupUsageOption = Literal["unknown", "no", "sometimes", "daily"]
 GenderFocus = Literal["unisex", "feminine", "masculine"]
 LinkType = Literal["direct_product", "store_search"]
-StoreId = Literal["kaspi", "goldapple"]
+StoreId = Literal["kaspi", "goldapple", "ozon", "wildberries", "monamie", "makeup"]
 MemoryKind = Literal["allergy", "dislike", "like"]
 CarePeriod = Literal["am", "pm", "any"]
 
 # Stable ids are saved in profiles; names are what the catalog and the interface show.
-STORE_NAMES: dict[str, str] = {"kaspi": "Kaspi.kz", "goldapple": "Золотое Яблоко"}
+STORE_NAMES: dict[str, str] = {
+    "kaspi": "Kaspi.kz",
+    "goldapple": "Золотое Яблоко",
+    "ozon": "Ozon",
+    "wildberries": "Wildberries",
+    "monamie": "Mon Amie",
+    "makeup": "MAKEUP",
+}
 
 
 class Product(BaseModel):
