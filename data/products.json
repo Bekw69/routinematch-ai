@@ -3652,19 +3652,21 @@
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "target_goals": [
+      "daily_office",
       "evening",
-      "all_season",
       "woody",
-      "fresh"
+      "fresh",
+      "oriental"
     ],
     "key_ingredients": [
       "bergamot",
       "ambroxan",
-      "vanilla"
+      "vanilla",
+      "lavender"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -3699,14 +3701,14 @@
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
       "daily_office",
-      "evening",
-      "all_season"
+      "evening"
     ],
     "target_goals": [
       "daily_office",
       "evening",
       "woody",
-      "citrus"
+      "citrus",
+      "fresh"
     ],
     "key_ingredients": [
       "grapefruit",
@@ -3746,14 +3748,14 @@
     "fragrance_intensity": "light",
     "fragrance_occasions": [
       "daily_office",
-      "sport_casual",
-      "all_season"
+      "sport_casual"
     ],
     "target_goals": [
       "daily_office",
       "sport_casual",
       "fresh",
-      "woody"
+      "woody",
+      "clean_musk"
     ],
     "key_ingredients": [
       "sea_salt",
@@ -3790,13 +3792,13 @@
     ],
     "fragrance_intensity": "light",
     "fragrance_occasions": [
-      "daily_office",
-      "all_season"
+      "daily_office"
     ],
     "target_goals": [
       "daily_office",
       "floral",
-      "fresh"
+      "fresh",
+      "citrus"
     ],
     "key_ingredients": [
       "yuzu",
@@ -3835,14 +3837,14 @@
     "fragrance_intensity": "light",
     "fragrance_occasions": [
       "daily_office",
-      "sport_casual",
-      "all_season"
+      "sport_casual"
     ],
     "target_goals": [
       "daily_office",
       "sport_casual",
       "citrus",
-      "fresh"
+      "fresh",
+      "clean_musk"
     ],
     "key_ingredients": [
       "bergamot",
@@ -3918,21 +3920,19 @@
     "rating": 4.6,
     "usage_time": "День / вечер (1–2 распыления)",
     "fragrance_families": [
-      "woody",
       "gourmand",
+      "woody",
       "floral"
     ],
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "evening",
-      "daily_office",
-      "all_season"
+      "evening"
     ],
     "target_goals": [
       "evening",
-      "daily_office",
+      "gourmand",
       "woody",
-      "gourmand"
+      "floral"
     ],
     "key_ingredients": [
       "sandalwood",
@@ -3964,15 +3964,15 @@
     "usage_time": "Вечер / особые случаи (1–2 распыления)",
     "fragrance_families": [
       "floral",
-      "oriental",
-      "gourmand"
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "target_goals": [
+      "daily_office",
       "evening",
       "floral",
       "oriental"
@@ -10955,7 +10955,11 @@
       "sport_casual",
       "fresh"
     ],
-    "key_ingredients": [],
+    "key_ingredients": [
+      "bergamot",
+      "mint",
+      "amber"
+    ],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -10986,10 +10990,12 @@
     ],
     "fragrance_intensity": "light",
     "fragrance_occasions": [
-      "daily_office"
+      "daily_office",
+      "sport_casual"
     ],
     "target_goals": [
       "daily_office",
+      "sport_casual",
       "fresh"
     ],
     "key_ingredients": [],
@@ -11035,7 +11041,11 @@
       "citrus",
       "woody"
     ],
-    "key_ingredients": [],
+    "key_ingredients": [
+      "lemon",
+      "cedar",
+      "musk"
+    ],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -11068,15 +11078,19 @@
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
       "sport_casual",
-      "evening"
+      "daily_office"
     ],
     "target_goals": [
       "sport_casual",
-      "evening",
+      "daily_office",
       "fresh",
       "woody"
     ],
-    "key_ingredients": [],
+    "key_ingredients": [
+      "grapefruit",
+      "sea_salt",
+      "amber"
+    ],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -11431,8 +11445,8 @@
   },
   {
     "id": "sk-cln-28",
-    "name": "Exclusive Beauty of Joseon Green Plum Refreshing Cleanser 200ml",
-    "brand": "Exclusive",
+    "name": "Beauty of Joseon Green Plum Refreshing Cleanser 200ml",
+    "brand": "Beauty of Joseon",
     "domain": "skincare",
     "category": "cleanser",
     "variant_label": "200 мл",
@@ -11565,7 +11579,7 @@
   {
     "id": "sk-cln-31",
     "name": "Liz Earle Cleanse & Polish Hot Cloth Cleanser 100ml",
-    "brand": "Liz",
+    "brand": "Liz Earle",
     "domain": "skincare",
     "category": "cleanser",
     "variant_label": "100 мл",
@@ -11877,8 +11891,8 @@
   },
   {
     "id": "sk-cln-38",
-    "name": "Exclusive Kate Somerville ExfoliKate Cleanser Daily Foaming Wash 240ml",
-    "brand": "Exclusive",
+    "name": "Kate Somerville ExfoliKate Cleanser Daily Foaming Wash 240ml",
+    "brand": "Kate Somerville",
     "domain": "skincare",
     "category": "cleanser",
     "variant_label": "240 мл",
@@ -13203,7 +13217,7 @@
   {
     "id": "sk-rmv-20",
     "name": "Emma Hardie Moringa Cleansing Balm with Professional Cleansing Cloth 100g",
-    "brand": "Emma",
+    "brand": "Emma Hardie",
     "domain": "skincare",
     "category": "makeup_remover",
     "variant_label": "100 г",
@@ -13672,7 +13686,7 @@
   {
     "id": "sk-rmv-31",
     "name": "Liz Earle Cleanse & Glow Brightening Cleansing Balm",
-    "brand": "Liz",
+    "brand": "Liz Earle",
     "domain": "skincare",
     "category": "makeup_remover",
     "variant_label": "150 мл",
@@ -13757,7 +13771,7 @@
   {
     "id": "sk-rmv-33",
     "name": "Emma Hardie Vit C Brilliance Cleansing Balm with Dual Action Cleansing Cloth 100g",
-    "brand": "Emma",
+    "brand": "Emma Hardie",
     "domain": "skincare",
     "category": "makeup_remover",
     "variant_label": "100 г",
@@ -16975,7 +16989,7 @@
   {
     "id": "sk-ser-54",
     "name": "Liz Earle Skin Repair Serum 30ml",
-    "brand": "Liz",
+    "brand": "Liz Earle",
     "domain": "skincare",
     "category": "serum_treatment",
     "variant_label": "30 мл",
@@ -17140,7 +17154,7 @@
   {
     "id": "sk-ser-58",
     "name": "Liz Earle Restore & Glow Serum 30ml",
-    "brand": "Liz",
+    "brand": "Liz Earle",
     "domain": "skincare",
     "category": "serum_treatment",
     "variant_label": "30 мл",
@@ -17525,7 +17539,7 @@
   {
     "id": "sk-moi-20",
     "name": "Natura Bissé C+C Vitamin Cream 75ml",
-    "brand": "Natura",
+    "brand": "Natura Bissé",
     "domain": "skincare",
     "category": "moisturizer",
     "variant_label": "75 мл",
@@ -17566,7 +17580,7 @@
   {
     "id": "sk-moi-21",
     "name": "Natura Bissé Diamond Extreme Rich Texture Cream 50ml",
-    "brand": "Natura",
+    "brand": "Natura Bissé",
     "domain": "skincare",
     "category": "moisturizer",
     "variant_label": "50 мл",
@@ -18375,7 +18389,7 @@
   {
     "id": "sk-moi-40",
     "name": "Ole Henriksen Strength Peptide Barrier Boost Moisturiser with Hyaluronic Acid and Niacinamide 5",
-    "brand": "Ole",
+    "brand": "Ole Henriksen",
     "domain": "skincare",
     "category": "moisturizer",
     "variant_label": "50 мл",
@@ -20274,7 +20288,7 @@
   {
     "id": "sk-spf-36",
     "name": "Liz Earle Skin Repair SPF50 Multi-Defence Day Cream 50ml",
-    "brand": "Liz",
+    "brand": "Liz Earle",
     "domain": "skincare",
     "category": "sunscreen",
     "variant_label": "50 мл",
@@ -20405,7 +20419,7 @@
   {
     "id": "sk-spf-39",
     "name": "Sun Bum Original SPF 30 Sunscreen Spray",
-    "brand": "Sun",
+    "brand": "Sun Bum",
     "domain": "skincare",
     "category": "sunscreen",
     "variant_label": "50 мл",
@@ -20830,7 +20844,7 @@
   {
     "id": "hr-shp-26",
     "name": "Beauty Works Pearl Nourishing Argan Oil Shampoo 1 Litre",
-    "brand": "Beauty",
+    "brand": "Beauty Works",
     "domain": "haircare",
     "category": "shampoo",
     "variant_label": "250 мл",
@@ -21082,7 +21096,7 @@
   {
     "id": "hr-shp-32",
     "name": "L’Oréal Professionnel Vitamino Color Shampoo, with Resveratrol, for Coloured Hair 500ml",
-    "brand": "L’Oréal",
+    "brand": "L'Oréal Professionnel",
     "domain": "haircare",
     "category": "shampoo",
     "variant_label": "500 мл",
@@ -21253,7 +21267,7 @@
   {
     "id": "hr-shp-36",
     "name": "As I Am Curl Clarity Shampoo 237ml",
-    "brand": "As",
+    "brand": "As I Am",
     "domain": "haircare",
     "category": "shampoo",
     "variant_label": "237 мл",
@@ -21296,7 +21310,7 @@
   {
     "id": "hr-shp-37",
     "name": "Beauty Works Pearl Nourishing Shampoo Sulphate Free 250ml",
-    "brand": "Beauty",
+    "brand": "Beauty Works",
     "domain": "haircare",
     "category": "shampoo",
     "variant_label": "250 мл",
@@ -22198,7 +22212,7 @@
   {
     "id": "hr-cnd-20",
     "name": "Beauty Works Pearl Nourishing Argan Oil Conditioner 1 Litre",
-    "brand": "Beauty",
+    "brand": "Beauty Works",
     "domain": "haircare",
     "category": "conditioner",
     "variant_label": "250 мл",
@@ -23688,7 +23702,7 @@
   {
     "id": "hr-trt-23",
     "name": "Tangle Teezer The Scalp Exfoliator and Massager - Lavender Lite",
-    "brand": "Tangle",
+    "brand": "Tangle Teezer",
     "domain": "haircare",
     "category": "hair_treatment",
     "variant_label": "150 мл",
@@ -23817,7 +23831,7 @@
   {
     "id": "hr-trt-26",
     "name": "Umberto Giannini Curl Jelly Shine Leave-In Conditioner 180ml",
-    "brand": "Umberto",
+    "brand": "Umberto Giannini",
     "domain": "haircare",
     "category": "hair_treatment",
     "variant_label": "180 мл",
@@ -24866,7 +24880,7 @@
   {
     "id": "hr-htp-08",
     "name": "Beauty Works 10-in-1 Miracle Heat Protect Spray 50ml",
-    "brand": "Beauty",
+    "brand": "Beauty Works",
     "domain": "haircare",
     "category": "heat_protectant",
     "variant_label": "50 мл",
@@ -24907,7 +24921,7 @@
   {
     "id": "hr-htp-09",
     "name": "Beauty Works 10 in 1 Miracle Heat Protect Spray 250ml",
-    "brand": "Beauty",
+    "brand": "Beauty Works",
     "domain": "haircare",
     "category": "heat_protectant",
     "variant_label": "250 мл",
@@ -25074,7 +25088,7 @@
   {
     "id": "hr-htp-13",
     "name": "Beauty Works Heat Protection Spray 250ml",
-    "brand": "Beauty",
+    "brand": "Beauty Works",
     "domain": "haircare",
     "category": "heat_protectant",
     "variant_label": "250 мл",
@@ -25414,7 +25428,7 @@
   {
     "id": "hr-htp-21",
     "name": "Beauty Works Heat Protection Spray 50ml",
-    "brand": "Beauty",
+    "brand": "Beauty Works",
     "domain": "haircare",
     "category": "heat_protectant",
     "variant_label": "50 мл",
@@ -25581,7 +25595,7 @@
   {
     "id": "hr-htp-25",
     "name": "Beauty Works Dream Shine Spray On Humidity Shield 300ml",
-    "brand": "Beauty",
+    "brand": "Beauty Works",
     "domain": "haircare",
     "category": "heat_protectant",
     "variant_label": "300 мл",
@@ -25789,7 +25803,7 @@
   {
     "id": "hr-sty-12",
     "name": "Hair by Sam McKnight Modern Hairspray Multi-Task Styling Mist 250ml",
-    "brand": "Hair",
+    "brand": "Hair by Sam McKnight",
     "domain": "haircare",
     "category": "hair_styling",
     "variant_label": "250 мл",
@@ -26162,7 +26176,7 @@
   {
     "id": "hr-sty-21",
     "name": "Eco Style Olive Oil Styling Gel 236ml",
-    "brand": "Eco",
+    "brand": "Eco Style",
     "domain": "haircare",
     "category": "hair_styling",
     "variant_label": "236 мл",
@@ -26286,7 +26300,7 @@
   {
     "id": "hr-sty-24",
     "name": "Hanz de Fuko Claymation 56g",
-    "brand": "Hanz",
+    "brand": "Hanz de Fuko",
     "domain": "haircare",
     "category": "hair_styling",
     "variant_label": "56 г",
@@ -26497,7 +26511,7 @@
   {
     "id": "hr-sty-29",
     "name": "Eco Style Olive Oil Styling Gel 473ml",
-    "brand": "Eco",
+    "brand": "Eco Style",
     "domain": "haircare",
     "category": "hair_styling",
     "variant_label": "473 мл",
@@ -26538,7 +26552,7 @@
   {
     "id": "hr-sty-30",
     "name": "Umberto Giannini Slick Gel 50ml",
-    "brand": "Umberto",
+    "brand": "Umberto Giannini",
     "domain": "haircare",
     "category": "hair_styling",
     "variant_label": "50 мл",
@@ -26579,7 +26593,7 @@
   {
     "id": "hr-sty-31",
     "name": "Eco Style Argan Oil Gel 236ml",
-    "brand": "Eco",
+    "brand": "Eco Style",
     "domain": "haircare",
     "category": "hair_styling",
     "variant_label": "236 мл",
@@ -27508,7 +27522,7 @@
   {
     "id": "bd-cln-37",
     "name": "Aromatherapy Associates Muscle Shower Oil 250ml",
-    "brand": "Aromatherapy",
+    "brand": "Aromatherapy Associates",
     "domain": "bodycare",
     "category": "body_cleanser",
     "variant_label": "250 мл",
@@ -29767,7 +29781,7 @@
   {
     "id": "bd-trt-28",
     "name": "Ole Henriksen Strawberry Lemonade AHA Smoothing Scrub 90g",
-    "brand": "Ole",
+    "brand": "Ole Henriksen",
     "domain": "bodycare",
     "category": "body_treatment",
     "variant_label": "90 г",
@@ -30723,7 +30737,7 @@
   {
     "id": "bd-tl-15",
     "name": "Vita Liberata Pyramid Shaped Body Blur Brush",
-    "brand": "Vita",
+    "brand": "Vita Liberata",
     "domain": "bodycare",
     "category": "bath_tools",
     "variant_label": "1 шт",
@@ -30807,7 +30821,7 @@
   {
     "id": "bd-tl-18",
     "name": "Aromatherapy Associates Polishing Body Brush",
-    "brand": "Aromatherapy",
+    "brand": "Aromatherapy Associates",
     "domain": "bodycare",
     "category": "bath_tools",
     "variant_label": "1 шт",
@@ -30972,7 +30986,7 @@
   {
     "id": "hl-lip-14",
     "name": "Ole Henriksen Pout Preserve Peptide Lip Treatment - Strawberry Sorbet 12ml",
-    "brand": "Ole",
+    "brand": "Ole Henriksen",
     "domain": "hands_lips",
     "category": "lip_balm",
     "variant_label": "12 мл",
@@ -31130,7 +31144,7 @@
   {
     "id": "hl-lip-18",
     "name": "Ole Henriksen Crème Brulee Pout Preserve Lip Treatment 12ml",
-    "brand": "Ole",
+    "brand": "Ole Henriksen",
     "domain": "hands_lips",
     "category": "lip_balm",
     "variant_label": "12 мл",
@@ -31247,7 +31261,7 @@
   {
     "id": "hl-lip-21",
     "name": "Hello Sunday The One For Your Lips Lip Balm SPF50 15ml",
-    "brand": "Hello",
+    "brand": "Hello Sunday",
     "domain": "hands_lips",
     "category": "lip_balm",
     "variant_label": "15 мл",
@@ -34330,11 +34344,11 @@
   {
     "id": "fr-prf-13",
     "name": "Kylie Cosmic Intense Eau de Parfum 50ml",
-    "brand": "Kylie",
+    "brand": "Kylie Cosmetics",
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 43.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -34344,22 +34358,22 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
+      "floral",
       "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "floral",
+      "woody"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -34379,7 +34393,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 81.5,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -34390,21 +34404,25 @@
     "suitable_body_types": [],
     "fragrance_families": [
       "woody",
-      "fresh"
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "woody",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "bergamot",
+      "amber"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34421,11 +34439,11 @@
   {
     "id": "fr-prf-15",
     "name": "Cosmic by Kylie Jenner Eau de Parfum 50ml",
-    "brand": "Cosmic",
+    "brand": "Kylie Cosmetics",
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 42.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -34435,23 +34453,24 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral",
+      "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "woody"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -34471,7 +34490,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 100.5,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -34481,22 +34500,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "orange_blossom",
+      "amber",
+      "musk"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34528,21 +34552,26 @@
     "suitable_body_types": [],
     "fragrance_families": [
       "floral",
-      "fresh"
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "lavender",
+      "orange_blossom",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34573,22 +34602,28 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
+      "oriental",
       "floral",
-      "fresh"
+      "gourmand"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "oriental",
+      "floral",
+      "gourmand"
     ],
     "key_ingredients": [
-      "parfum"
+      "jasmine",
+      "tuberose",
+      "tonka",
+      "cocoa"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34619,21 +34654,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "amber_spicy"
+      "oriental",
+      "floral",
+      "gourmand"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "oriental",
+      "floral",
+      "gourmand"
     ],
     "key_ingredients": [
-      "parfum"
+      "patchouli",
+      "cocoa",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34654,7 +34695,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 81.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -34664,21 +34705,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
+      "oriental",
       "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "oriental",
+      "woody"
     ],
     "key_ingredients": [
-      "parfum"
+      "vanilla",
+      "lavender",
+      "vetiver"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34709,21 +34754,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody"
+      "gourmand",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "gourmand",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "vanilla",
+      "caramel",
+      "cinnamon"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34744,7 +34793,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 105.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -34754,22 +34803,28 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral",
+      "gourmand",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "gourmand",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "jasmine",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34790,7 +34845,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 50.0,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -34800,22 +34855,24 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral"
     ],
-    "fragrance_intensity": "strong",
+    "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral"
     ],
     "key_ingredients": [
-      "parfum"
+      "rose",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34836,7 +34893,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "30 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 70.5,
     "size_ml": 30,
     "estimated_days_supply": 90,
@@ -34846,22 +34903,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "orange_blossom",
+      "amber",
+      "musk"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34878,11 +34940,11 @@
   {
     "id": "fr-prf-25",
     "name": "Emporio Armani Stronger with You Powerfully Eau de Parfum 50ml",
-    "brand": "Emporio",
+    "brand": "Emporio Armani",
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 77.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -34892,22 +34954,24 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "gourmand",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "gourmand",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "vanilla",
+      "lavender"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34928,7 +34992,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "60 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 31.0,
     "size_ml": 60,
     "estimated_days_supply": 180,
@@ -34938,22 +35002,22 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral"
     ],
-    "fragrance_intensity": "strong",
+    "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "floral"
     ],
     "key_ingredients": [
-      "parfum"
+      "tuberose",
+      "jasmine"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -34974,7 +35038,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "80 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 78.0,
     "size_ml": 80,
     "estimated_days_supply": 240,
@@ -34984,22 +35048,24 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "floral",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "tuberose",
+      "sandalwood"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35030,22 +35096,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "floral",
-      "fresh"
+      "gourmand",
+      "floral"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "gourmand",
+      "floral"
     ],
     "key_ingredients": [
-      "parfum"
+      "vanilla",
+      "lavender",
+      "orange_blossom"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35062,11 +35131,11 @@
   {
     "id": "fr-prf-29",
     "name": "Kylie Cosmic Intense Eau de Parfum 100ml",
-    "brand": "Kylie",
+    "brand": "Kylie Cosmetics",
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 56.0,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -35076,22 +35145,22 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
+      "floral",
       "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "floral",
+      "woody"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -35107,11 +35176,11 @@
   {
     "id": "fr-prf-30",
     "name": "Ariana Grande Cloud Eau de Parfum 100ml",
-    "brand": "Ariana",
+    "brand": "Ariana Grande",
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 51.5,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -35121,21 +35190,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody"
+      "gourmand",
+      "floral"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "gourmand",
+      "floral"
     ],
     "key_ingredients": [
-      "parfum"
+      "lavender",
+      "praline",
+      "musk"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35152,11 +35227,11 @@
   {
     "id": "fr-prf-31",
     "name": "Cosmic by Kylie Jenner Eau de Parfum 100ml",
-    "brand": "Cosmic",
+    "brand": "Kylie Cosmetics",
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 54.5,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -35166,23 +35241,24 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral",
+      "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "woody"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -35213,21 +35289,26 @@
     "suitable_body_types": [],
     "fragrance_families": [
       "floral",
-      "fresh"
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "lavender",
+      "orange_blossom",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35258,22 +35339,24 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "woody"
     ],
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
       "daily_office",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "woody"
     ],
     "key_ingredients": [
-      "parfum"
+      "leather",
+      "cardamom"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35294,7 +35377,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "60 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 81.5,
     "size_ml": 60,
     "estimated_days_supply": 180,
@@ -35304,22 +35387,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral",
+      "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "woody"
     ],
     "key_ingredients": [
-      "parfum"
+      "orange_blossom",
+      "bergamot",
+      "patchouli"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35336,11 +35424,11 @@
   {
     "id": "fr-prf-35",
     "name": "Emporio Armani Power of You Eau de Parfum 50ml",
-    "brand": "Emporio",
+    "brand": "Emporio Armani",
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 79.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -35350,23 +35438,22 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "woody"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -35396,23 +35483,22 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "woody"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -35428,11 +35514,11 @@
   {
     "id": "fr-prf-37",
     "name": "Eilish by Billie Eilish Eau De Parfum 100ml",
-    "brand": "Eilish",
+    "brand": "Billie Eilish",
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 52.5,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -35442,22 +35528,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "gourmand",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "gourmand",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "vanilla",
+      "cocoa",
+      "musk"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35478,7 +35569,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "60 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 85.0,
     "size_ml": 60,
     "estimated_days_supply": 180,
@@ -35488,22 +35579,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "fresh",
+      "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "fresh",
+      "woody"
     ],
     "key_ingredients": [
-      "parfum"
+      "apple",
+      "sage",
+      "amber"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35535,21 +35631,24 @@
     "suitable_body_types": [],
     "fragrance_families": [
       "woody",
-      "fresh"
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "woody",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "leather",
+      "cardamom",
+      "patchouli"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35580,21 +35679,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "amber_spicy"
+      "oriental",
+      "floral",
+      "gourmand"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "oriental",
+      "floral",
+      "gourmand"
     ],
     "key_ingredients": [
-      "parfum"
+      "patchouli",
+      "cocoa",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35625,22 +35730,28 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
+      "oriental",
       "floral",
-      "fresh"
+      "gourmand"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "oriental",
+      "floral",
+      "gourmand"
     ],
     "key_ingredients": [
-      "parfum"
+      "jasmine",
+      "tuberose",
+      "tonka",
+      "cocoa"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35661,7 +35772,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 115.0,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -35671,22 +35782,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "fresh",
+      "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "fresh",
+      "woody"
     ],
     "key_ingredients": [
-      "parfum"
+      "apple",
+      "sage",
+      "amber"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35707,7 +35823,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 120.0,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -35717,22 +35833,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral",
+      "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "woody"
     ],
     "key_ingredients": [
-      "parfum"
+      "orange_blossom",
+      "bergamot",
+      "patchouli"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35749,11 +35870,11 @@
   {
     "id": "fr-prf-44",
     "name": "Cosmic by Kylie Jenner Eau de Parfum 30ml",
-    "brand": "Cosmic",
+    "brand": "Kylie Cosmetics",
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "30 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 33.0,
     "size_ml": 30,
     "estimated_days_supply": 90,
@@ -35763,23 +35884,24 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral",
+      "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "woody"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -35810,21 +35932,26 @@
     "suitable_body_types": [],
     "fragrance_families": [
       "floral",
-      "fresh"
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "lavender",
+      "orange_blossom",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35845,7 +35972,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 105.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -35855,22 +35982,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "rose",
+      "vanilla",
+      "patchouli"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35891,7 +36023,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "30 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 72.0,
     "size_ml": 30,
     "estimated_days_supply": 90,
@@ -35901,22 +36033,20 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "amber_spicy"
+      "gourmand"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "gourmand"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -35936,7 +36066,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 89.0,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -35949,19 +36079,22 @@
       "woody",
       "fresh"
     ],
-    "fragrance_intensity": "strong",
+    "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "woody",
+      "fresh"
     ],
     "key_ingredients": [
-      "parfum"
+      "bergamot",
+      "vetiver",
+      "patchouli"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -35982,7 +36115,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "30 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 67.0,
     "size_ml": 30,
     "estimated_days_supply": 90,
@@ -35992,23 +36125,22 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -36038,21 +36170,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody"
+      "floral",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "floral",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "lavender",
+      "orange_blossom",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36073,7 +36209,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 110.0,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -36083,21 +36219,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
+      "oriental",
       "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "oriental",
+      "woody"
     ],
     "key_ingredients": [
-      "parfum"
+      "vanilla",
+      "lavender",
+      "vetiver"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36118,7 +36258,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "75 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 87.0,
     "size_ml": 75,
     "estimated_days_supply": 225,
@@ -36128,21 +36268,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "amber_spicy"
+      "oriental",
+      "gourmand"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "oriental",
+      "gourmand"
     ],
     "key_ingredients": [
-      "parfum"
+      "lavender",
+      "tonka",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36163,7 +36307,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 69.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -36173,22 +36317,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "fresh",
+      "woody"
     ],
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "daily_office",
-      "all_season"
+      "sport_casual",
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "sport_casual",
+      "daily_office",
+      "fresh",
+      "woody"
     ],
     "key_ingredients": [
-      "parfum"
+      "grapefruit",
+      "sea_salt",
+      "amber"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36209,7 +36358,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 36.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -36219,22 +36368,26 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "fresh",
+      "citrus"
     ],
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
       "daily_office",
-      "all_season"
+      "sport_casual"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "sport_casual",
+      "fresh",
+      "citrus"
     ],
     "key_ingredients": [
-      "parfum"
+      "grapefruit",
+      "cedar"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36255,7 +36408,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "30 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 73.0,
     "size_ml": 30,
     "estimated_days_supply": 90,
@@ -36265,22 +36418,28 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral",
+      "gourmand",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral",
+      "gourmand",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "jasmine",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36301,7 +36460,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 75.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -36316,17 +36475,19 @@
     ],
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "daily_office",
-      "all_season"
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "woody",
+      "fresh"
     ],
     "key_ingredients": [
-      "parfum"
+      "sea_salt",
+      "vetiver"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36347,7 +36508,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "30 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 73.0,
     "size_ml": 30,
     "estimated_days_supply": 90,
@@ -36357,21 +36518,24 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "amber_spicy"
+      "gourmand",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "gourmand",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "vanilla",
+      "amber"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36403,23 +36567,21 @@
     "suitable_body_types": [],
     "fragrance_families": [
       "floral",
-      "fresh",
-      "citrus"
+      "fresh"
     ],
-    "fragrance_intensity": "strong",
+    "fragrance_intensity": "light",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "floral",
+      "fresh"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -36449,21 +36611,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "amber_spicy"
+      "oriental",
+      "floral",
+      "gourmand"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "oriental",
+      "floral",
+      "gourmand"
     ],
     "key_ingredients": [
-      "parfum"
+      "patchouli",
+      "cocoa",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36494,22 +36662,23 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "floral",
-      "fresh"
+      "woody",
+      "floral"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "woody",
+      "floral"
     ],
     "key_ingredients": [
-      "parfum"
+      "sandalwood"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36540,22 +36709,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "floral",
-      "fresh"
+      "gourmand",
+      "floral"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "gourmand",
+      "floral"
     ],
     "key_ingredients": [
-      "parfum"
+      "iris",
+      "praline",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36572,11 +36746,11 @@
   {
     "id": "fr-prf-62",
     "name": "Sabrina Carpenter Sweet Tooth Eau de Parfum 30ml",
-    "brand": "Sabrina",
+    "brand": "Sabrina Carpenter",
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "30 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 25.5,
     "size_ml": 30,
     "estimated_days_supply": 90,
@@ -36586,21 +36760,22 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "amber_spicy"
+      "gourmand"
     ],
-    "fragrance_intensity": "strong",
+    "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "gourmand"
     ],
     "key_ingredients": [
-      "parfum"
+      "caramel",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36631,21 +36806,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "amber_spicy"
+      "gourmand",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "gourmand",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "coffee",
+      "vanilla",
+      "jasmine"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36676,21 +36855,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody"
+      "floral",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "floral",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "lavender",
+      "orange_blossom",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36721,21 +36904,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody"
+      "floral",
+      "oriental"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "floral",
+      "oriental"
     ],
     "key_ingredients": [
-      "parfum"
+      "lavender",
+      "orange_blossom",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36756,7 +36943,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 71.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -36766,22 +36953,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "oriental",
+      "woody"
     ],
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "daily_office",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "oriental",
+      "woody"
     ],
     "key_ingredients": [
-      "parfum"
+      "pepper",
+      "cocoa",
+      "tonka"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36802,7 +36992,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 84.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -36812,23 +37002,22 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "woody"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "woody"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -36844,11 +37033,11 @@
   {
     "id": "fr-prf-68",
     "name": "Cosmic 2.0 by Kylie Jenner Eau de Parfum 100ml",
-    "brand": "Cosmic",
+    "brand": "Kylie Cosmetics",
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 54.5,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -36858,23 +37047,20 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "floral"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -36894,7 +37080,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "200 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 86.0,
     "size_ml": 200,
     "estimated_days_supply": 365,
@@ -36904,21 +37090,23 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "floral"
+      "floral",
+      "fresh"
     ],
-    "fragrance_intensity": "moderate",
+    "fragrance_intensity": "light",
     "fragrance_occasions": [
-      "daily_office",
-      "all_season"
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "floral",
+      "fresh"
     ],
     "key_ingredients": [
-      "parfum"
+      "jasmine"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36939,7 +37127,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 98.5,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -36951,19 +37139,20 @@
     "fragrance_families": [
       "floral"
     ],
-    "fragrance_intensity": "strong",
+    "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "floral"
     ],
     "key_ingredients": [
-      "parfum"
+      "gardenia",
+      "jasmine"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -36984,7 +37173,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "125 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 98.0,
     "size_ml": 125,
     "estimated_days_supply": 365,
@@ -36994,22 +37183,27 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
+      "oriental",
       "fresh"
     ],
-    "fragrance_intensity": "moderate",
+    "fragrance_intensity": "strong",
     "fragrance_occasions": [
       "daily_office",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "oriental",
+      "fresh"
     ],
     "key_ingredients": [
-      "parfum"
+      "lavender",
+      "mint",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -37030,7 +37224,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 65.0,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -37041,22 +37235,21 @@
     "suitable_body_types": [],
     "fragrance_families": [
       "floral",
-      "amber_spicy"
+      "gourmand"
     ],
-    "fragrance_intensity": "moderate",
+    "fragrance_intensity": "light",
     "fragrance_occasions": [
-      "daily_office",
-      "all_season"
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "floral",
+      "gourmand"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -37076,7 +37269,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 98.0,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -37091,17 +37284,19 @@
     ],
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "daily_office",
-      "all_season"
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "woody",
+      "fresh"
     ],
     "key_ingredients": [
-      "parfum"
+      "sea_salt",
+      "vetiver"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -37132,22 +37327,24 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "oriental",
+      "woody"
     ],
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "daily_office",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "oriental",
+      "woody"
     ],
     "key_ingredients": [
-      "parfum"
+      "tobacco",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -37179,21 +37376,22 @@
     "suitable_body_types": [],
     "fragrance_families": [
       "woody",
-      "fresh"
+      "gourmand"
     ],
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "daily_office",
-      "all_season"
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "evening",
+      "woody",
+      "gourmand"
     ],
     "key_ingredients": [
-      "parfum"
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -37214,7 +37412,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 85.5,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -37229,17 +37427,19 @@
     ],
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "daily_office",
-      "all_season"
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "woody",
+      "fresh"
     ],
     "key_ingredients": [
-      "parfum"
+      "apple",
+      "sandalwood"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -37260,7 +37460,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "100 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "masculine",
     "price_usd": 98.0,
     "size_ml": 100,
     "estimated_days_supply": 300,
@@ -37270,22 +37470,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
       "fresh"
     ],
     "fragrance_intensity": "moderate",
     "fragrance_occasions": [
       "daily_office",
-      "all_season"
+      "sport_casual"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "sport_casual",
+      "fresh"
     ],
     "key_ingredients": [
-      "parfum"
+      "lavender",
+      "lemon",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -37306,7 +37509,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 92.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -37316,22 +37519,22 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral"
     ],
-    "fragrance_intensity": "strong",
+    "fragrance_intensity": "moderate",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "floral"
     ],
     "key_ingredients": [
-      "parfum"
+      "rose",
+      "peony"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -37352,7 +37555,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "50 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 107.0,
     "size_ml": 50,
     "estimated_days_supply": 150,
@@ -37362,23 +37565,22 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral"
     ],
-    "key_ingredients": [
-      "parfum"
-    ],
+    "key_ingredients": [],
     "avoid_for": [
       "fragrance_sensitive"
     ],
@@ -37398,7 +37600,7 @@
     "domain": "fragrance",
     "category": "fragrance",
     "variant_label": "30 мл",
-    "gender_focus": "unisex",
+    "gender_focus": "feminine",
     "price_usd": 69.0,
     "size_ml": 30,
     "estimated_days_supply": 90,
@@ -37408,22 +37610,25 @@
     "suitable_hair_types": [],
     "suitable_body_types": [],
     "fragrance_families": [
-      "woody",
-      "fresh"
+      "floral"
     ],
     "fragrance_intensity": "strong",
     "fragrance_occasions": [
-      "evening",
-      "all_season"
+      "daily_office",
+      "evening"
     ],
     "makeup_finish": null,
     "makeup_coverage": null,
     "requires_shade_match": false,
     "target_goals": [
-      "signature_scent"
+      "daily_office",
+      "evening",
+      "floral"
     ],
     "key_ingredients": [
-      "parfum"
+      "orange_blossom",
+      "tuberose",
+      "vanilla"
     ],
     "avoid_for": [
       "fragrance_sensitive"
@@ -37518,7 +37723,7 @@
   {
     "id": "mk-bas-06",
     "name": "Natasha Denona HY-GLAM foundation 30ml",
-    "brand": "Natasha",
+    "brand": "Natasha Denona",
     "domain": "makeup",
     "category": "base_makeup",
     "variant_label": "30 мл",
@@ -37635,7 +37840,7 @@
   {
     "id": "mk-bas-09",
     "name": "Kylie Cosmetics Skin Tint Blurring Elixir Foundation 30ml",
-    "brand": "Kylie",
+    "brand": "Kylie Cosmetics",
     "domain": "makeup",
     "category": "base_makeup",
     "variant_label": "30 мл",
@@ -38650,7 +38855,7 @@
   {
     "id": "mk-bas-35",
     "name": "Natasha Denona Hy-Glam Concealer 7g",
-    "brand": "Natasha",
+    "brand": "Natasha Denona",
     "domain": "makeup",
     "category": "base_makeup",
     "variant_label": "7 г",
@@ -40756,7 +40961,7 @@
   {
     "id": "mk-lip-20",
     "name": "Kylie Cosmetics High Gloss Lip Gloss - 808 Kylie",
-    "brand": "Kylie",
+    "brand": "Kylie Cosmetics",
     "domain": "makeup",
     "category": "lip_makeup",
     "variant_label": "4 г",
@@ -40991,7 +41196,7 @@
   {
     "id": "mk-lip-26",
     "name": "Kylie Cosmetics Supple Kiss Lip Glaze Lip Gloss 3ml",
-    "brand": "Kylie",
+    "brand": "Kylie Cosmetics",
     "domain": "makeup",
     "category": "lip_makeup",
     "variant_label": "5 мл",
@@ -41225,7 +41430,7 @@
   {
     "id": "mk-lip-32",
     "name": "Glow Hub Lip Slip Glossy Lip Oil 12ml",
-    "brand": "Glow",
+    "brand": "Glow Hub",
     "domain": "makeup",
     "category": "lip_makeup",
     "variant_label": "12 мл",
@@ -41422,7 +41627,7 @@
   {
     "id": "mk-lip-37",
     "name": "Made By Mitchell Bare Lip Oil",
-    "brand": "Made",
+    "brand": "Made By Mitchell",
     "domain": "makeup",
     "category": "lip_makeup",
     "variant_label": "4 г",
@@ -42324,7 +42529,7 @@
   {
     "id": "nl-car-09",
     "name": "nails inc. Vit C Please Cuticle Oil 14ml",
-    "brand": "nails",
+    "brand": "nails inc.",
     "domain": "nails",
     "category": "nail_care",
     "variant_label": "14 мл",

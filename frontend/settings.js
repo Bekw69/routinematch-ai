@@ -112,7 +112,11 @@ function bindPreferences() {
 /* ---------- Profile head ---------- */
 function renderIdentityUI() {
   document.getElementById("topbar-user-btn").classList.toggle("hidden", Boolean(state.account));
-  document.getElementById("profile-avatar-preview").innerHTML = renderAvatarInner(state.avatarDataUrl, state.displayName);
+  const photo = state.avatarDraft !== undefined ? state.avatarDraft : state.avatarDataUrl;
+  const editing = !document.getElementById("profile-editor").classList.contains("hidden");
+  document.getElementById("profile-avatar-preview").innerHTML = renderAvatarInner(photo, state.displayName);
+  document.getElementById("profile-avatar-btn").setAttribute("aria-label", photo ? t("Заменить фото") : t("Загрузить фото"));
+  document.getElementById("avatar-delete-btn").classList.toggle("hidden", !(editing && photo));
   document.getElementById("profile-title").textContent = state.displayName || t("Профиль");
   const bio = document.getElementById("profile-bio");
   bio.textContent = state.bio;
@@ -123,8 +127,6 @@ function renderIdentityUI() {
     using.length ? t("На полке {n} {n|средство|средства|средств}", { n: using.length }) : "",
     toBuy ? t("В плане покупок {n}", { n: toBuy }) : "",
   ].filter(Boolean).join(" · ");
-  document.getElementById("avatar-upload-btn").textContent = state.avatarDataUrl ? t("Заменить фото") : t("Загрузить фото");
-  document.getElementById("avatar-delete-btn").classList.toggle("hidden", !state.avatarDataUrl);
   renderProfileShelf(using);
 }
 
@@ -149,49 +151,79 @@ function renderProfileView() {
   const audience = document.getElementById("profile-audience");
   renderSegment(audience, AUDIENCES.map(([id]) => [id, t(AUDIENCE_SHORT[id])]), currentAudience(), saveAudience);
   audience.closest(".set-row").classList.toggle("hidden", !state.profile && !state.account);
+  renderPriceTier(document.getElementById("profile-tier"), document.getElementById("set-tier-hint"), state.profile?.price_tier, savePriceTier);
+  document.getElementById("profile-tier").closest(".set-row").classList.toggle("hidden", !state.profile);
   const stores = document.getElementById("profile-stores");
   renderStoreChips(stores, state.profile?.stores, saveStores);
   stores.closest(".set-row").classList.toggle("hidden", !state.profile);
   document.getElementById("profile-edit-wizard-btn").textContent = state.profile ? t("Изменить") : t("Заполнить");
-  renderAnswers(document.getElementById("profile-summary-body"), state.profile);
+  renderAnswers(document.getElementById("profile-summary-body"), state.profile, true);
+}
+
+/* Economy, balanced, premium. The hint under it says what the choice changes. */
+function renderPriceTier(host, hint, selected = "balanced", onChange) {
+  const tiers = state.metadata?.price_tiers || [];
+  renderSegment(host, tiers.map((tier) => [tier.id, tier.label]), selected || "balanced", onChange);
+  hint.textContent = tiers.find((tier) => tier.id === (selected || "balanced"))?.hint || "";
+}
+
+async function savePriceTier(tier) {
+  try {
+    const hadPlan = Boolean(state.routine);
+    const ws = await api("/api/workspace/price-tier", { method: "PUT", body: JSON.stringify({ price_tier: tier }) });
+    applyWorkspaceState(ws);
+    renderAll();
+    const name = state.metadata.price_tiers.find((item) => item.id === tier).label.toLowerCase();
+    showToast(hadPlan ? t("План собран заново, уровень цен: {tier}", { tier: name }) : t("Сохранено"));
+  } catch (err) {
+    showToast(err.message);
+  }
 }
 
 /* Short answers are cells, lists are tags, the user's own words are a text. Unanswered questions are left out. */
-function renderAnswers(host, p) {
+/* Answers open the questionnaire on the step where they are asked. The shared page shows them as text. */
+function renderAnswers(host, p, editable = false) {
   if (!p) {
     host.innerHTML = `<p class="muted">${t("Анкета ещё не заполнена. Ответьте на несколько вопросов, и мы соберём план.")}</p>`;
     return;
   }
   const label = (list, id) => (!id || id === "unknown" || id === "unspecified" ? "" : lookupMetaLabel(list, id, ""));
   const cells = [
-    [t("Бюджет"), formatMoneyFromUsd(p.budget_usd)],
-    [t("Сложность"), label("complexities", p.routine_complexity)],
-    [t("Тип кожи"), label("skin_types", p.skin_type)],
-    [t("Волосы"), label("hair_types", p.hair_type)],
-    [t("Бритьё"), label("shaving_habits", p.shaving_habit)],
-    [t("Борода"), p.gender === "female" ? "" : label("beard_options", p.has_beard)],
-    [t("Макияж"), label("makeup_usage_options", p.uses_makeup)],
+    [t("Бюджет"), formatMoneyFromUsd(p.budget_usd), 4],
+    [t("Сложность"), label("complexities", p.routine_complexity), 4],
+    [t("Уровень цен"), label("price_tiers", p.price_tier || "balanced"), 4],
+    [t("Тип кожи"), label("skin_types", p.skin_type), 2],
+    [t("Волосы"), label("hair_types", p.hair_type), 2],
+    [t("Бритьё"), label("shaving_habits", p.shaving_habit), 2],
+    [t("Борода"), p.gender === "female" ? "" : label("beard_options", p.has_beard), 2],
+    [t("Макияж"), label("makeup_usage_options", p.uses_makeup), 2],
   ].filter(([, value]) => value);
-  const tags = (title, values) => values.length
-    ? `<div class="answer-list"><h4>${title}</h4><ul class="tags">${values.map((v) => `<li>${escapeHtml(v)}</li>`).join("")}</ul></div>` : "";
+  const change = (name, step) => (editable
+    ? `<button type="button" class="answer-edit" data-wizard-step="${step}" aria-label="${escapeHtml(t("Изменить: {name}", { name }))}">${t("Изменить")}</button>` : "");
+  const tags = (title, values, step) => values.length
+    ? `<div class="answer-list"><div class="answer-head"><h4>${title}</h4>${change(title, step)}</div><ul class="tags">${values.map((v) => `<li>${escapeHtml(v)}</li>`).join("")}</ul></div>` : "";
   const goals = ["skincare", "haircare", "bodycare", "hands_lips", "oral", "nails", "grooming", "makeup"]
     .flatMap((domain) => ((p.domains || []).includes(domain) ? p[`${domain}_goals`] || [] : []).map((id) => label(`${domain}_goals`, id)))
     .filter(Boolean);
   host.innerHTML = `
-    <dl class="answer-cells">${cells.map(([name, value]) => `<div><dt>${name}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
-    ${tags(t("Категории"), (p.domains || []).map(domainLabel))}
-    ${tags(t("Задачи"), [...new Set(goals)])}
-    ${tags(t("Чего не должно быть"), (p.avoidances || []).map((id) => label("avoidances", id)))}
-    ${renderWishes(p.concerns_text || "")}`;
+    <${editable ? "div" : "dl"} class="answer-cells">${cells.map(([name, value, step]) => editable
+      ? `<button type="button" class="answer-cell" data-wizard-step="${step}" title="${escapeHtml(t("Изменить: {name}", { name }))}"><span class="cell-name">${name}</span><span class="cell-value">${escapeHtml(value)}</span></button>`
+      : `<div><dt>${name}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</${editable ? "div" : "dl"}>
+    ${tags(t("Категории"), (p.domains || []).map(domainLabel), 1)}
+    ${tags(t("Задачи"), [...new Set(goals)], 2)}
+    ${tags(t("Чего не должно быть"), (p.avoidances || []).map((id) => label("avoidances", id)), 2)}
+    ${renderWishes(p.concerns_text || "", editable ? change(t("Пожелания"), 2) : "")}`;
+  host.querySelectorAll("[data-wizard-step]").forEach((btn) => btn.addEventListener("click",
+    () => guardProfile(() => openWizard(Number(btn.dataset.wizardStep)))));
 }
 
 // Wishes grow with every request to the assistant, so a long text is split and folded.
-function renderWishes(text) {
+function renderWishes(text, change = "") {
   const wishes = text.split(/;\s+|\n+/).map((part) => part.trim()).filter(Boolean);
   if (!wishes.length) return "";
   const list = (items) => items.map((wish) => `<p>${escapeHtml(capitalize(wish))}</p>`).join("");
   return `
-    <div class="answer-list wishes"><h4>${t("Пожелания")}</h4>
+    <div class="answer-list wishes"><div class="answer-head"><h4>${t("Пожелания")}</h4>${change}</div>
       ${list(wishes.slice(0, 2))}
       ${wishes.length > 2 ? `<details class="fold"><summary>${t("Показать ещё {n}", { n: wishes.length - 2 })}</summary>${list(wishes.slice(2))}</details>` : ""}
     </div>`;

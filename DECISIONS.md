@@ -188,3 +188,11 @@ The cloud chat receives up to 40 recent messages with at most 1,000 characters e
 - English and Kazakh chat requests are rewritten in the words of the Russian rules (`app/ai/lexicon.py`) instead of keeping three copies of the rules. The chat and the profile keep the original text.
 - A model is asked to answer in the language of the interface (`X-Language`). Its replies are stored as written and are not translated later.
 - If the cloud model is down or out of quota, the chat shows the local answer instead of an error.
+
+## Budget, price level, catalog questions
+
+- The budget is a limit, not a target. Plans take the products that suit best; price only decides between products that suit about equally. When most of the budget is left, the plan says so.
+- A price level (economy, balanced, premium) changes that tie-break only, by at most 8 points of a 0–100 match, so a better-suited product always wins.
+- A product marked for other skin or hair types is used only when nothing made for this type fits the budget.
+- Questions about what the catalog has ("men's perfumes for winter", "is there toothpaste?") are answered from the catalog with product cards (`app/ai/catalog_answers.py`). A follow-up such as "and for summer?" keeps the topic. The cloud model no longer sees the words "passed selection" in its instructions.
+- Perfume data (gender, families, main notes, strength, occasions) was checked by hand for all 80 perfumes. Notes are left empty where they were not certain.

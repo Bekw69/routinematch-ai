@@ -62,7 +62,7 @@ def test_reject_is_final_and_scoped(client):
 def test_saved_product_references_and_clear(client):
     m = ask(client, "Посоветуй духи с ванилью", True)
     second = m["product_ids"][1]
-    assert len(m["product_ids"]) == 2
+    assert len(m["product_ids"]) >= 2
     for _ in range(42):
         app.state.store.add_chat_message("guest-personal", "assistant", "Совет")
     saved = decide(client, ask(client, "Добавь второй в избранное", True))

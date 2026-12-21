@@ -94,7 +94,8 @@ const profileFields = () => [["profile-name-input", state.displayName], ["profil
 
 function profileDirty() {
   return !document.getElementById("profile-editor").classList.contains("hidden")
-    && profileFields().some(([id, saved]) => document.getElementById(id).value.trim() !== (saved || "").trim());
+    && (state.avatarDraft !== undefined
+      || profileFields().some(([id, saved]) => document.getElementById(id).value.trim() !== (saved || "").trim()));
 }
 
 function toggleProfileEditor(open) {
@@ -102,8 +103,10 @@ function toggleProfileEditor(open) {
   const button = document.getElementById("profile-edit-btn");
   const hadFocus = editor.contains(document.activeElement);
   editor.classList.toggle("hidden", !open);
+  document.getElementById("profile-who").classList.toggle("hidden", open);
   button.setAttribute("aria-expanded", String(open));
-  button.classList.toggle("hidden", open);
+  if (!open) state.avatarDraft = undefined; // a photo that was not saved is dropped with the rest
+  renderIdentityUI();
   if (open) {
     profileFields().forEach(([id, saved]) => { document.getElementById(id).value = saved || ""; });
     renderEditorNotes();
@@ -148,6 +151,12 @@ function bindNavigation() {
   });
 
   document.getElementById("profile-edit-btn").addEventListener("click", () => toggleProfileEditor(true));
+  document.getElementById("profile-avatar-btn").addEventListener("click", () => {
+    if (document.getElementById("profile-editor").classList.contains("hidden")) toggleProfileEditor(true);
+    const input = document.getElementById("avatar-file-input");
+    input.value = "";
+    input.click();
+  });
   document.getElementById("profile-cancel-btn").addEventListener("click", () => toggleProfileEditor(false));
   document.getElementById("profile-editor").addEventListener("input", renderEditorNotes);
   document.getElementById("profile-editor").addEventListener("keydown", (event) => {

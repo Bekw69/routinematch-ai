@@ -47,6 +47,7 @@ _EN: list[tuple[str, Replacement]] = [
     # Money
     (r"too expensive|expensive|pricey|costly", "дорого"),
     (rf"({_NUMBER}\s?(?:%|percent|₸|tenge|kzt|usd|dollars?|тысяч(?: tenge)?)?)\s*(?:cheaper|less)\b", r"дешевле на \1"),
+    (r"more expensive|pricier|premium|luxury|high-end|upscale", "подороже"),
     (r"cheaper|less expensive|more affordable|(?:at )?a lower price", "дешевле"),
     (r"save (?:some )?money", "сэкономь"), (r"savings?\b|save\b", "экономия"),
     (r"(?:fit|stay|keep it) (?:in|into|within|under)", "уложись в"),

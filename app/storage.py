@@ -315,12 +315,16 @@ class LocalStore:
 
     def set_stores(self, workspace_id: str, stores: list[str]) -> Optional[dict[str, Any]]:
         """Save store preferences in an existing profile. Returns the profile, or None without one."""
+        return self.update_profile(workspace_id, stores=stores)
+
+    def update_profile(self, workspace_id: str, **fields: Any) -> Optional[dict[str, Any]]:
+        """Change fields of an existing profile. Returns the profile, or None without one."""
         with self._connect() as conn:
             self._ensure_workspace(conn, workspace_id)
             row = conn.execute("SELECT profile_json FROM workspaces WHERE workspace_id = ?", (workspace_id,)).fetchone()
             if not row or not row["profile_json"]:
                 return None
-            profile = {**json.loads(row["profile_json"]), "stores": stores}
+            profile = {**json.loads(row["profile_json"]), **fields}
             conn.execute(
                 "UPDATE workspaces SET profile_json = ?, updated_at = ? WHERE workspace_id = ?",
                 (json.dumps(profile, ensure_ascii=False), _utc_now(), workspace_id),

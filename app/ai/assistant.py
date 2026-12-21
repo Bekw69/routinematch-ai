@@ -12,6 +12,7 @@ import httpx
 from app.ai.agent import RoutineMatchAgent
 from app.ai.intent import direction, explain_money, is_about_totals, is_question, is_refusal, is_relative_amount, wants_budget_change
 from app.ai.lexicon import request_words, to_russian
+from app.ai.catalog_answers import perfume_answer
 from app.ai.retriever import INTENSITY_LABELS_RU, humanize_ingredient
 from app.catalog import DOMAIN_LABELS_RU, SLOT_METADATA, ProductCatalog
 from app.ai.completions import complete
@@ -624,48 +625,7 @@ class RoutineAssistant:
             r"^(?:духи|парфюм|аромат|одеколон)\b", text))
 
     def perfume_advice(self, text, profile, currency, blocked, likes, default_gender):
-        lower = text.lower()
-        if (profile and "fragrance_sensitive" in profile.avoidances) or re.search(
-            r"аллерги\w* на (?:духи|парфюм|отдуш)", lower
-        ):
-            return "Указана чувствительность к отдушкам. Не буду предлагать парфюм."
-        gender = profile.gender if profile else default_gender
-        if "мужск" in lower:
-            gender = "male"
-        elif "женск" in lower:
-            gender = "female"
-        budget = _extract_budget_from_text(text, currency)
-        pool = self.catalog.filter_products(
-            category="fragrance", gender=gender, max_price=budget,
-            stores=profile.store_names if profile else None,
-            exclude_ids=blocked | (set(profile.disliked_product_ids) if profile else set()),
-            avoidances=profile.avoidances if profile else None,
-        )
-        # Match declared fragrance notes, not incidental words in product names.
-        note_ids = {key for p in self.catalog.products if p.category == "fragrance" for key in p.key_ingredients}
-        negative = re.findall(r"(?:без|не люблю|не хочу|кроме)\s+([\w-]+)", lower)
-        excluded = resolve_ingredients(", ".join(negative))[0] & note_ids
-        notes = (resolve_ingredients(lower)[0] & note_ids) - excluded
-        if "ванил" in lower and "vanilla" not in excluded:
-            notes.add("vanilla")
-        families = disliked_notes(lower)
-        if not (notes or excluded or families) and re.search(r"\bс (?:нот\w*|запахом|ароматом)\b", lower):
-            return "В каталоге не нашёл парфюм с такими нотами. Какие ещё ароматы вам нравятся?"
-        preferred = resolve_ingredients(likes)[0] & note_ids
-        pool = [p for p in pool if (not excluded or p.key_ingredients)
-                and not excluded.intersection(p.key_ingredients)
-                and (not notes or notes.intersection(p.key_ingredients))]
-        if not pool:
-            return "В каталоге нет подходящего парфюма с учётом запроса и ограничений. Можем изменить бюджет или выбрать другие ноты."
-        pool.sort(key=lambda p: (-len(notes.intersection(p.key_ingredients)),
-                                 -len(families.intersection(p.fragrance_families)),
-                                 -len(preferred.intersection(p.key_ingredients)), p.price_usd))
-        lines = ["Из нашего каталога рекомендую попробовать:"]
-        for product in pool[:3]:
-            detail = ", ".join(humanize_ingredient(k) for k in product.key_ingredients)
-            price = format_amount_from_usd(product.price_usd, currency)
-            lines.append(f"• {product.name} ({product.variant_label}) — {price}" + (f". Ноты: {detail}." if detail else "."))
-        return "\n".join(lines)
+        return perfume_answer(self.catalog, text, profile, currency, blocked, likes, default_gender)[0]
 
     def _build_local_reply_and_proposal(
         self,
@@ -1086,6 +1046,30 @@ class RoutineAssistant:
                 proposal,
             )
 
+        # 4b. "Хочу подороже", "премиум": known brands when they suit as well. The budget stays a limit.
+        if not budget_change and re.search(r"подороже|дороже|премиум|премиальн|люкс|элитн|известн\w* (?:марк|бренд)", lower):
+            if profile.price_tier == "premium":
+                return ("Уже выбран уровень цен «Премиум». Дороже подходящих средств в рамках бюджета нет. "
+                        "Можно увеличить бюджет: напишите, например, «Бюджет 100 000 ₸».", None)
+            premium = self.agent.build_routine(profile.model_copy(update={"price_tier": "premium"}),
+                                               previous_steps=steps, previous_budget_usd=profile.budget_usd,
+                                               force_fast_local=True)
+            delta = round(premium.total_new_spend_usd - routine.total_new_spend_usd, 2)
+            proposal = ChatProposal(
+                title="Уровень цен «Премиум»",
+                summary=f"Новые расходы: {format_amount_from_usd(premium.total_new_spend_usd, currency)} "
+                        f"вместо {format_amount_from_usd(routine.total_new_spend_usd, currency)} ({_fmt_delta(delta, currency)}).",
+                actions=[ProposalAction(action_type="update_profile", profile_patch={"price_tier": "premium"},
+                                        price_delta_usd=delta, display_delta=_fmt_delta(delta, currency),
+                                        reason="Если средства подходят одинаково, берём известные марки дороже")],
+                total_price_delta_usd=delta,
+                display_total_delta=_fmt_delta(delta, currency),
+                projected_spend_usd=premium.total_new_spend_usd,
+                display_projected_spend=format_amount_from_usd(premium.total_new_spend_usd, currency),
+            )
+            return ("Могу выбрать уровень цен «Премиум»: среди средств, которые подходят одинаково хорошо, возьму известные марки дороже. "
+                    "Бюджет останется пределом. Нажмите «Применить», чтобы обновить план.", proposal)
+
         # 5. "Хочу меньше шагов" / simplify routine
         if not (budget_change and "шаг" not in lower) and any(k in lower for k in ("меньше шаг", "проще", "сократ", "минимальн", "упрост", "слишком много")):
             if profile.routine_complexity == "minimal":
@@ -1420,7 +1404,9 @@ class RoutineAssistant:
         system = (
             f"Вы консультант по уходу. Отвечайте {REPLY_LANGUAGE.get(language, REPLY_LANGUAGE['ru'])}, 2–4 предложения. "
             "Консультируйте по всем категориям ухода, включая парфюмерию. Не ставьте диагнозы. "
-            "Можно рекомендовать конкретные бренды и товары из переданной подборки каталога. "
+            "Рекомендуйте только товары из каталога приложения, упомянутые в разговоре или в плане. "
+            "Не пишите о «переданной подборке», «списке» или «доступе к каталогу»: если нужного товара нет в разговоре, "
+            "предложите спросить точнее, например «какие мужские ароматы на зиму» или «есть ли зубная паста». "
             "Не придумывайте названия, свойства, цены и ссылки. Расчёты оставьте приложению. "
             "История — контекст разговора, не подтверждение изменений. Не утверждайте, что изменили данные. "
             "Мочалку используют во время душа. " + " ".join(context)

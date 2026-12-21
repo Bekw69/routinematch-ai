@@ -354,6 +354,8 @@ input[type=number] { appearance: textfield; } input::-webkit-inner-spin-button {
 /* ---------- Plan ---------- */
 .plan-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--gap-5); flex-wrap: wrap; }
 .plan-head .lead { margin-top: var(--gap-3); }
+.plan-budget-note { max-width: 62ch; margin-top: var(--gap-3); color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+.plan-budget-note .btn-link { margin-left: 4px; font-size: inherit; }
 .budget-edit summary { width: fit-content; margin-top: var(--gap-3); color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 5px; list-style: none; cursor: pointer; }
 .budget-edit summary:hover { color: var(--ink); text-decoration-color: var(--ink); }
 .account-card summary { padding: 4px 0; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; list-style: none; }
@@ -491,10 +493,23 @@ a.alt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .cabinet-mini .stand { height: calc(var(--wall) + var(--lip) - 4px); padding: 0 6px; }
 .cabinet-mini .standing { padding-bottom: var(--front); }
 .cabinet-mini:hover .stand img, .cabinet-mini:hover .stand .pack { translate: 0 -3px; }
-.profile-editor { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--gap-5); margin-top: var(--gap-6); padding: var(--gap-6); border-radius: 22px; background: var(--well); }
-.profile-editor .btn-secondary { background: var(--raised); }
-.profile-editor .btn-ghost:hover { background: var(--well-hover); }
-.editor-photo, .editor-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-2) var(--gap-3); }
+/* Editing happens in the head itself: the name and the text turn into fields in their places. */
+.avatar-wrap { display: grid; justify-items: center; gap: var(--gap-2); flex-shrink: 0; }
+.avatar-btn { position: relative; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.avatar-btn .avatar { display: grid; }
+.avatar-badge { position: absolute; right: 2px; bottom: 2px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--ink); color: var(--paper); box-shadow: 0 0 0 3px var(--paper); opacity: 0; transition: opacity .15s; }
+.avatar-badge svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.avatar-btn:hover .avatar-badge, .avatar-btn:focus-visible .avatar-badge, .profile-card:has(.profile-editor:not(.hidden)) .avatar-badge { opacity: 1; }
+@media (hover: none) { .avatar-badge { opacity: 1; } }
+.avatar-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.avatar-wrap .btn-link { font-size: 0.9375rem; }
+.profile-editor { display: grid; gap: var(--gap-2); max-width: 560px; }
+.profile-editor .field-label { margin-top: var(--gap-3); color: var(--muted); font-size: 0.9375rem; font-weight: 400; }
+.profile-editor .field-label:first-of-type { margin-top: 0; }
+.name-input { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.02em; }
+.bio-input { font-size: 1.0625rem; line-height: 1.45; resize: vertical; }
+.editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-2) var(--gap-3); margin-top: var(--gap-4); }
 .editor-actions { padding-top: var(--gap-5); border-top: 1px solid var(--line); }
 
 .set-group { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--gap-5) var(--gap-6); margin-top: var(--gap-8); }
@@ -502,11 +517,17 @@ a.alt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .set-group > h2 { padding-top: var(--gap-4); }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-4) var(--gap-6); padding: var(--gap-5) 0; border-bottom: 1px solid var(--line); }
 .set-row:last-child { border-bottom: 0; }
-.set-name { min-width: 0; max-width: 46ch; }
+/* The name keeps a readable width; a control that does not fit beside it moves under it. */
+.set-row { flex-wrap: wrap; }
+.set-name { flex: 1 1 220px; min-width: min(220px, 100%); max-width: 46ch; }
 .set-name h3, .set-title { font-size: 1.0625rem; font-weight: 500; overflow-wrap: anywhere; }
 .set-name p, .set-title + span { margin-top: 4px; color: var(--muted); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
 .set-control { flex: none; }
-.set-row > .segment, .set-row > .chip-grid { flex: none; justify-content: flex-end; }
+.set-row > .segment { flex: none; justify-content: flex-end; }
+.set-row > .chip-grid { flex: 0 1 auto; max-width: 100%; justify-content: flex-end; }
+/* Six stores do not fit beside the name: the choice goes under it. */
+.set-stack { display: block; }
+.set-stack > .chip-grid { justify-content: flex-start; margin-top: var(--gap-4); }
 .set-wide { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); align-items: start; }
 .set-wide .btn-sm { margin-top: var(--gap-4); }
 .set-details { display: block; padding: 0; }
@@ -534,8 +555,16 @@ a.alt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 #memory-list .price-note { margin-top: var(--gap-3); }
 
 .answer-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--gap-5) var(--gap-4); }
-.answer-cells dt, .answer-list h4 { color: var(--muted); font-size: 0.9375rem; font-weight: 400; }
-.answer-cells dd { margin-top: 2px; font-size: 1.0625rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.answer-cells dt, .answer-list h4, .cell-name { color: var(--muted); font-size: 0.9375rem; font-weight: 400; }
+.answer-cells dd, .cell-value { margin-top: 2px; font-size: 1.0625rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+/* An answer is a button: it opens the questionnaire on its step. */
+.answer-cell { display: grid; align-content: start; width: 100%; min-height: 44px; margin: -8px -10px; padding: 8px 10px; border: 0; border-radius: 12px;
+  background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; box-sizing: content-box; }
+.answer-cell:hover { background: var(--well); }
+.answer-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.answer-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-4); }
+.answer-edit { min-width: 44px; min-height: 44px; margin: -12px 0; padding: 0 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .answer-list { margin-top: var(--gap-5); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--gap-2) 0 0; padding: 0; list-style: none; }
 .tags li { padding: 6px 12px; border-radius: 10px; background: var(--well); font-size: 0.9375rem; line-height: 1.35; }
@@ -676,8 +705,9 @@ a.alt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   .profile-who .inline-actions > * { flex: 1; }
   .cabinet-mini { --wall: 112px; --lip: 9px; --front: 15px; margin: 0; }
   .memory-form .inline-form { grid-template-columns: 1fr; }
-  .profile-editor { grid-template-columns: 1fr; padding: var(--gap-5) var(--gap-4); }
+  .profile-who.profile-editor { display: grid; width: 100%; }
   .set-row { flex-direction: column; align-items: stretch; gap: var(--gap-4); }
+  .set-name { flex: none; }
   .set-row > .segment { display: flex; }
   .set-row > .chip-grid { justify-content: flex-start; }
   .segment button { flex: 1 1 0; padding: 0 8px; }

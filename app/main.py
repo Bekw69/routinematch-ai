@@ -25,6 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from app.ai.agent import RoutineMatchAgent, _build_schedule, _steps_to_refs
 from app.ai.assistant import REPLY_LANGUAGE, RoutineAssistant
 from app.ai.personal import personal_reply, named, safe_choices
+from app.ai.catalog_answers import catalog_reply
 from app.ai.compatibility import RoutineItemRef, owned_to_ref, product_to_ref
 from app.ai.optimizer import compute_budget_diff
 from app.ai.retriever import humanize_ingredient
@@ -92,6 +93,7 @@ from app.models import (
     ShareSettings,
     StoreId,
     StoresUpdate,
+    PriceTierUpdate,
     AccountProfileModeUpdate,
     ChatApplyRequest,
     ChatRequest,
@@ -506,6 +508,11 @@ def metadata() -> dict:
             {"id": "no", "label": "Не использую"},
             {"id": "sometimes", "label": "Иногда"},
             {"id": "daily", "label": "Почти каждый день"},
+        ],
+        "price_tiers": [
+            {"id": "economy", "label": "Экономно", "hint": "Если средства подходят одинаково, берём дешевле"},
+            {"id": "balanced", "label": "Оптимально", "hint": "Лучшее совпадение по разумной цене"},
+            {"id": "premium", "label": "Премиум", "hint": "Если средства подходят одинаково, берём известные марки дороже"},
         ],
         "complexities": [
             {"id": "minimal", "label": "Минимальная", "hint": "Только базовые шаги без лишних баночек"},
@@ -978,6 +985,22 @@ def update_stores(
         profile = _enrich_profile_with_workspace(UserProfile(**saved), store, ws_id, merge_shelf=True)
         routine = _get_agent().build_routine(profile)
         store.save_routine(ws_id, routine.model_dump())
+    return _build_workspace_payload(store, ws_id, account=user)
+
+
+@app.put("/api/workspace/price-tier")
+def update_price_tier(
+    payload: PriceTierUpdate,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    """Save the price level and rebuild the current plan with it. The budget stays the same."""
+    store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    saved = store.update_profile(ws_id, price_tier=payload.price_tier)
+    if saved and store.get_workspace_state(ws_id)["routine"]:
+        profile = _enrich_profile_with_workspace(UserProfile(**saved), store, ws_id, merge_shelf=True)
+        store.save_routine(ws_id, _get_agent().build_routine(profile).model_dump())
     return _build_workspace_payload(store, ws_id, account=user)
 
 
@@ -1950,7 +1973,8 @@ def send_chat(
 ) -> dict:
     ctx = _chat_context(req, authorization, x_workspace_id, x_language)
     store, ws_id, assistant, cfg, args = ctx
-    reply = personal_reply(assistant, args, cfg, store, ws_id, metadata) or assistant.respond(**args)
+    reply = (personal_reply(assistant, args, cfg, store, ws_id, metadata) or catalog_reply(assistant, args)
+             or assistant.respond(**args))
     return _save_chat(store, ws_id, cfg, args["user_text"], reply)
 
 
@@ -2016,6 +2040,8 @@ def stream_chat(req: ChatRequest, authorization: Optional[str] = Header(default=
         try:
             exact = assistant.exact_answer(args["user_text"], args["routine"], args["currency"])
             reply = await run_in_threadpool(personal_reply, assistant, args, cfg, store, ws_id, metadata)
+            if reply is None:
+                reply = await run_in_threadpool(catalog_reply, assistant, args)
             if reply is not None:
                 result = await run_in_threadpool(_save_chat, store, ws_id, cfg, args["user_text"], reply)
                 yield json.dumps({"done": result}) + "\n"

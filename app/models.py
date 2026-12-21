@@ -16,6 +16,8 @@ from app.currency import CurrencyCode
 DomainType = Literal["skincare", "haircare", "bodycare", "hands_lips", "grooming", "fragrance", "makeup", "oral", "nails"]
 AIModeOption = Literal["auto", "local", "llm"]
 RoutineComplexity = Literal["minimal", "standard", "extended"]
+# How price counts when two products suit about equally well. The budget is only a limit.
+PriceTier = Literal["economy", "balanced", "premium"]
 ShelfStatus = Literal["using", "wishlist", "finished", "disliked"]
 GenderOption = Literal["unspecified", "female", "male", "other"]
 AccountGenderProfile = Literal["male", "female", "individual"]
@@ -142,6 +144,7 @@ class UserProfile(BaseModel):
     gender: GenderOption = "unspecified"
     domains: list[DomainType] = Field(default_factory=lambda: ["skincare", "haircare"])
     routine_complexity: RoutineComplexity = "standard"
+    price_tier: PriceTier = "balanced"
     currency: CurrencyCode = "KZT"
 
     # Skincare (face)
@@ -483,6 +486,10 @@ class WorkspaceIdentityUpdate(BaseModel):
 
 class StoresUpdate(BaseModel):
     stores: list[StoreId] = Field(default_factory=list)
+
+
+class PriceTierUpdate(BaseModel):
+    price_tier: PriceTier
 
 
 class CareMarkRequest(BaseModel):

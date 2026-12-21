@@ -160,6 +160,7 @@ routinematch-ai/
 │       ├── compatibility.py   # Ingredient conflict & synergy engine
 │       ├── optimizer.py       # Exact DP MCKP budget solver & budget-diff generator
 │       ├── agent.py           # 4-tool agent orchestrator (LLM tool loop + local fallback)
+│       ├── catalog_answers.py # "What perfumes for winter?", "is there toothpaste?": answers from the catalog
 │       ├── lexicon.py         # English and Kazakh chat requests in the words of the Russian rules
 │       ├── completions.py     # Cloud model transport with Gemini fallback keys
 │       ├── personal.py        # Personal chat: name, questionnaire, shelf and earlier picks

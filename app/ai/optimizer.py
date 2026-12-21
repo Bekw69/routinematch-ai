@@ -105,6 +105,37 @@ SALICYLIC_ACID_NEEDS: dict[str, set[str]] = {
 BODY_SALICYLIC_ACID_NEEDS = {"rough_texture", "rough_bumpy", "body_acne", "foot_care"}
 
 
+PREMIUM_CLOSE_POINTS = 8.0
+CURL_TYPES = {"straight", "wavy", "curly", "coily"}
+
+
+def fits_type(product: Product, profile: UserProfile) -> bool:
+    """False when the catalog says the product is for other skin or hair types than the person has."""
+    def known(value):
+        return value if value and value != "unknown" else None
+
+    if product.domain == "skincare" and known(profile.skin_type) and product.suitable_skin_types:
+        return profile.skin_type in product.suitable_skin_types
+    if product.domain == "haircare" and known(profile.hair_type) in CURL_TYPES and CURL_TYPES & set(product.suitable_hair_types):
+        return profile.hair_type in product.suitable_hair_types
+    if product.domain == "bodycare" and known(profile.body_skin_type) and product.suitable_body_types:
+        return profile.body_skin_type in product.suitable_body_types
+    return True
+
+
+def price_preference(price_usd: float, tier: str) -> float:
+    """Points added for the price, on top of a match score of 0–100.
+
+    Small enough that a better-suited product always wins; it decides between products that suit about equally.
+    "economy" and "balanced" prefer cheaper ones, "premium" prefers pricier ones of known brands.
+    """
+    if tier == "premium":
+        return min(6.0, 0.06 * price_usd)
+    if tier == "economy":
+        return max(0.0, 8.0 - 0.12 * price_usd)
+    return max(0.0, 4.0 - 0.06 * price_usd)
+
+
 def needs_stated_concern(product: Product, stated_needs: set[str]) -> bool:
     """True when a product treats a specific problem that the user has not mentioned."""
     if "dandruff_control" in product.target_goals and "dandruff_control" not in stated_needs:
@@ -363,6 +394,8 @@ class BudgetOptimizer:
                 top_k=len(self.catalog.products),
             )
             ranked = [c for c in ranked if not needs_stated_concern(c.product, stated_needs)] or ranked
+            # A product made for another skin or hair type is used only when nothing made for this one fits the budget.
+            ranked = [c for c in ranked if fits_type(c.product, profile)] or ranked
             if slot == "shampoo" and profile.hair_type in (None, "", "unknown"):
                 ranked = [c for c in ranked if "clarifying" not in c.product.name.lower()]
             if restricted_ids is not None:
@@ -379,7 +412,12 @@ class BudgetOptimizer:
             pool = safe_ranked or ranked
             # Keep the cheapest options too, so a small budget can still cover the step.
             cheapest = sorted(pool[8:], key=lambda c: c.product.price_usd)[:3]
-            candidates_by_slot[slot] = pool[:8] + cheapest
+            extra = []
+            if profile.price_tier == "premium" and pool:
+                # Pricier products that suit almost as well as the best one.
+                close = [c for c in pool[8:30] if c.match_score >= pool[0].match_score - PREMIUM_CLOSE_POINTS]
+                extra = sorted(close, key=lambda c: -c.product.price_usd)[:3]
+            candidates_by_slot[slot] = list({c.product.id: c for c in pool[:8] + cheapest + extra}.values())
 
         return candidates_by_slot
 
@@ -417,8 +455,7 @@ class BudgetOptimizer:
                 c_units = round(cand.product.price_usd * PRICE_UNITS_PER_DOLLAR)
                 if c_units > max_units:
                     continue
-                # Gentle cost-efficiency preference so optimizer doesn't waste budget on pricier near-ties
-                value_tiebreak = max(0.0, 4.0 - 0.06 * cand.product.price_usd)
+                value_tiebreak = price_preference(cand.product.price_usd, profile.price_tier)
                 item_utility = slot_bonus + cand.match_score + value_tiebreak
 
                 for prev_cost, (prev_util, prev_map) in dp.items():

@@ -69,6 +69,7 @@ async function api(path, options = {}) {
 }
 
 const state = {
+  avatarDraft: undefined, // a new photo in the open profile editor: a picture, null to remove it, undefined for no change
   metadata: null,
   catalog: [],
   currency: "KZT",
@@ -127,6 +128,7 @@ function defaultDraft() {
     gender: mappedGender,
     domains: starterDomains(mappedGender),
     routine_complexity: "standard",
+    price_tier: "balanced",
     currency: state.currency,
     skin_type: "unknown",
     skincare_goals: [],
@@ -886,6 +888,11 @@ function renderWizardStep4() {
     grid.appendChild(btn);
   }
 
+  renderPriceTier(document.getElementById("wiz-tier"), document.getElementById("wiz-tier-hint"), state.draft.price_tier, (tier) => {
+    state.draft.price_tier = tier;
+    renderWizardStep4();
+  });
+
   renderStoreChips(document.getElementById("wiz-stores"), state.draft.stores, (stores) => {
     state.draft.stores = stores;
     renderWizardStep4();
@@ -1083,6 +1090,18 @@ function openItemSheet({ item, title, sub, price, body }, bind) {
   openModal("item-modal");
 }
 
+/* The budget is a limit. When most of it is left, say why and offer pricier products of known brands. */
+function renderBudgetNote(r) {
+  const note = document.getElementById("plan-budget-note");
+  const left = r.budget_usd - r.total_new_spend_usd;
+  const show = r.total_new_spend_usd > 0 && left > r.budget_usd * 0.4 && (state.profile?.price_tier || "balanced") !== "premium";
+  note.classList.toggle("hidden", !show);
+  if (!show) return;
+  note.innerHTML = `${escapeHtml(t("Бюджет — это предел, а не сумма, которую нужно потратить. Подходящие средства стоят меньше, остальные {left} остаются у вас.", { left: formatMoneyFromUsd(left) }))}
+    <button type="button" class="btn-link" id="plan-premium-btn">${t("Подобрать премиальные марки")}</button>`;
+  document.getElementById("plan-premium-btn").addEventListener("click", () => savePriceTier("premium"));
+}
+
 function renderRoutineView() {
   renderWizard();
   renderStartScreen();
@@ -1130,6 +1149,7 @@ function renderRoutineView() {
     t("Бюджет {budget}", { budget: formatMoneyFromUsd(r.budget_usd) }),
     ownedCount ? t("{ownedCount} {ownedCount|средство|средства|средств} уже есть", { ownedCount }) : "",
   ].filter(Boolean).join(", ");
+  renderBudgetNote(r);
 
   // Budget rebalance input
   const rebInput = document.getElementById("live-budget-input");
@@ -2314,24 +2334,12 @@ async function saveCroppedAvatar() {
   const canvas = document.getElementById("avatar-crop-canvas");
   if (!canvas || !cropper.img) return;
   drawCropCanvas();
-  const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
-  const btn = document.getElementById("avatar-crop-save-btn");
-  btn.disabled = true;
-  try {
-    const res = await api("/api/workspace/identity", {
-      method: "PUT",
-      body: JSON.stringify({ avatar_data_url: dataUrl }),
-    });
-    state.avatarDataUrl = res.avatar_data_url;
-    closeModal("avatar-crop-modal");
-    renderIdentityUI();
-    renderChatView();
-    showToast(t("Фотография профиля сохранена"));
-  } catch (err) {
-    showToast(err.message);
-  } finally {
-    btn.disabled = false;
-  }
+  // The photo waits in the form and is saved with the name, or dropped with "Cancel".
+  state.avatarDraft = canvas.toDataURL("image/jpeg", 0.86);
+  closeModal("avatar-crop-modal");
+  renderIdentityUI();
+  renderEditorNotes();
+  document.getElementById("profile-avatar-btn").focus();
 }
 
 async function saveProfileIdentity(event) {
@@ -2342,10 +2350,14 @@ async function saveProfileIdentity(event) {
       body: JSON.stringify({
         display_name: document.getElementById("profile-name-input").value.trim(),
         bio: document.getElementById("profile-bio-input").value.trim(),
+        ...(typeof state.avatarDraft === "string" ? { avatar_data_url: state.avatarDraft } : {}),
+        ...(state.avatarDraft === null ? { remove_avatar: true } : {}),
       }),
     });
     state.displayName = res.display_name || "";
     state.bio = res.bio || "";
+    state.avatarDataUrl = res.avatar_data_url || null;
+    state.avatarDraft = undefined;
     if (state.profile) state.profile.display_name = state.displayName;
     renderIdentityUI();
     renderChatView();
@@ -2497,19 +2509,11 @@ function drawSharedProfile() {
     ${!shared.shelf?.length && !shared.plan?.length ? `<p class="lead plan-section">${t("Здесь пока пусто.")}</p>` : ""}`;
 }
 
-async function deleteProfileAvatar() {
-  try {
-    await api("/api/workspace/identity", {
-      method: "PUT",
-      body: JSON.stringify({ remove_avatar: true }),
-    });
-    state.avatarDataUrl = null;
-    renderIdentityUI();
-    renderChatView();
-    showToast(t("Фотография удалена — показаны инициалы"));
-  } catch (err) {
-    showToast(err.message);
-  }
+function deleteProfileAvatar() {
+  state.avatarDraft = null;
+  renderIdentityUI();
+  renderEditorNotes();
+  document.getElementById("profile-avatar-btn").focus();
 }
 
 /* ==================== DEMO & DIAGNOSTICS MODAL ==================== */
@@ -2820,11 +2824,6 @@ function bindEvents() {
   document.getElementById("share-picture-btn").addEventListener("click", saveSharePicture);
   document.querySelectorAll("[data-share]").forEach((el) => el.addEventListener("change", () => { if (state.share) saveShare(); }));
   phoneWidth.addEventListener("change", () => { renderRoutineView(); renderShelfView(); renderTodayView(); });
-  document.getElementById("avatar-upload-btn")?.addEventListener("click", () => {
-    const fileInput = document.getElementById("avatar-file-input");
-    fileInput.value = "";
-    fileInput.click();
-  });
   document.getElementById("avatar-file-input")?.addEventListener("change", (e) => {
     const file = e.target.files?.[0];
     if (file) openAvatarCropper(file);

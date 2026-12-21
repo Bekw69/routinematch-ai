@@ -300,6 +300,23 @@ INGREDIENT_LABELS_RU: dict[str, str] = {
     "lemon": "лимон",
     "mint": "мята",
     "orange_blossom": "флёрдоранж",
+    "amber": "амбра",
+    "tonka": "бобы тонка",
+    "cocoa": "какао",
+    "caramel": "карамель",
+    "coffee": "кофе",
+    "tobacco": "табак",
+    "leather": "кожаные ноты",
+    "patchouli": "пачули",
+    "cinnamon": "корица",
+    "cardamom": "кардамон",
+    "pepper": "перец",
+    "rose": "роза",
+    "iris": "ирис",
+    "tuberose": "тубероза",
+    "gardenia": "гардения",
+    "apple": "яблоко",
+    "vetiver": "ветивер",
 }
 
 
