@@ -293,7 +293,7 @@ function packShape(item) {
 function shadePack(shape) {
   return (shape.match(/<[^>]+class="[bk]"[^>]*\/>/g) || []).join("").replace(/class="[bk]"/g, 'class="s"');
 }
-const PRODUCT_PHOTO_VERSION = "20261221";
+const PRODUCT_PHOTO_VERSION = "20261221c";
 function renderPack(item, eager = false) {
   const product = item.product_id
     ? state.catalog.find(p => p.id === item.product_id) || item

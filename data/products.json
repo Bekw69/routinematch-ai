@@ -3521,8 +3521,8 @@
     "description": "Convenient daily moisturizing lip stick with shea butter for soft, non-sticky comfort.",
     "variant_label": "4 г",
     "gender_focus": "unisex",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hl-lip-03.jpg",
+    "image_source": "https://www.lookfantastic.com/p/bioderma-atoderm-lipbalm-15ml/17660626/",
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/89270100010-atoderm-lip-moisturising-stick",
     "link_type": "direct_product",
@@ -4390,8 +4390,8 @@
       "fragrance_sensitive"
     ],
     "description": "Rich-lather aloe shave gel that cushions razor blades for smooth glide and helps protect skin from nicks and irritation.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/gr-shv-02.jpg",
+    "image_source": "https://kaspi.kz/shop/p/gillette-sensitive-dlja-chuvstvitel-noi-kozhi-s-evkaliptom-gel-dlja-brit-ja-200-ml-103159389/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-sensitive-dlja-chuvstvitel-noi-kozhi-s-evkaliptom-gel-dlja-brit-ja-200-ml-103159389/",
     "link_type": "direct_product",
@@ -5401,8 +5401,8 @@
       "fragrance_sensitive"
     ],
     "description": "Accessible everyday nourishing hand cream with shea butter and panthenol that softens dry hands quickly on a tight budget.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hl-hnd-04.jpg",
+    "image_source": "https://kaspi.kz/shop/p/barhatnye-ruchki-pitatel-nyi-krem-dlja-ruk-80-ml-101107500/",
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/barhatnye-ruchki-pitatel-nyi-krem-dlja-ruk-80-ml-101107500/",
     "link_type": "direct_product",
@@ -5803,8 +5803,8 @@
     ],
     "avoid_for": [],
     "description": "Лосьон для лица и тела с тремя церамидами и гиалуроновой кислотой. Без отдушек.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/bd-moi-05.jpg",
+    "image_source": "https://www.lookfantastic.com/p/cerave-moisturising-lotion-with-ceramides-for-dry-to-very-dry-skin-236ml/11798696/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-los-on-dlja-litsa-i-tela-uvlazhnjajuschii-dlja-ochen-suhoi-kozhi-236-ml-105151911/",
@@ -5839,8 +5839,8 @@
     ],
     "avoid_for": [],
     "description": "Компактный формат лосьона для лица и тела с церамидами. Без отдушек.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/bd-moi-06.jpg",
+    "image_source": "https://www.lookfantastic.com/p/cerave-moisturising-lotion-with-ceramides-for-dry-to-very-dry-skin-236ml/11798696/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-los-on-dlja-litsa-i-tela-uvlazhnjajuschii-dlja-ochen-suhoi-kozhi-88-ml-102752438/",
@@ -5983,8 +5983,8 @@
     ],
     "avoid_for": [],
     "description": "Крем с мочевиной, церамидами и салициловой кислотой для сухой, огрубевшей и неровной кожи.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/bd-trt-03.jpg",
+    "image_source": "https://www.lookfantastic.com/p/cerave-sa-smoothing-cream-with-salicylic-acid-for-dry-rough-bumpy-skin-340g/12207664/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/cerave-smjagchajuschii-krem-dlja-suhoi-ogrubevshei-i-nerovnoi-kozhi-177-g-100758075/",
@@ -6088,8 +6088,8 @@
       "fragrance_sensitive"
     ],
     "description": "Антиперспирант-спрей, не оставляет следов на чёрной и белой одежде.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/bd-deo-03.jpg",
+    "image_source": "https://incidecoder.com/products/rexona-rexona-deodorant-stick-invisible-black-white",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/rexona-invisible-on-black-white-antiperspirant-dlja-zhenschin-150-ml-112605233/",
@@ -6372,8 +6372,8 @@
       "fragrance_sensitive"
     ],
     "description": "Базовый бальзам для губ с маслом ши.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hl-lip-04.jpg",
+    "image_source": "https://incidecoder.com/products/nivea-original-care-caring-lip-balm",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-osnovnoi-uhod-4-8-g-115816511/",
@@ -6485,8 +6485,8 @@
       "fragrance_sensitive"
     ],
     "description": "Доступный крем для стоп с мочевиной 10%, маслами оливы и кокоса.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hl-ft-04.jpg",
+    "image_source": "https://kaspi.kz/shop/p/evo-laboratoires-mochevina-10-krem-dlja-nog-100-ml-102263713/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/evo-laboratoires-mochevina-10-krem-dlja-nog-100-ml-102263713/",
@@ -6598,8 +6598,8 @@
       "fragrance_sensitive"
     ],
     "description": "Пена для бритья для чувствительной кожи.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/gr-shv-04.jpg",
+    "image_source": "https://incidecoder.com/products/gillette-shaving-foam-regular",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-shave-foam-sensitive-skin-pena-dlja-brit-ja-200-ml-100196514/",
@@ -6638,8 +6638,8 @@
       "fragrance_sensitive"
     ],
     "description": "Успокаивающая пена для бритья с экстрактом алоэ и касторовым маслом.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/gr-shv-05.jpg",
+    "image_source": "https://kaspi.kz/shop/p/gillette-series-uspokaivajuschaja-s-aloe-pena-dlja-brit-ja-200-ml-110979519/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-series-uspokaivajuschaja-s-aloe-pena-dlja-brit-ja-200-ml-110979519/",
@@ -6754,8 +6754,8 @@
       "fragrance_sensitive"
     ],
     "description": "Охлаждающий бальзам после бритья с ромашкой, без этилового спирта.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/gr-aft-05.jpg",
+    "image_source": "https://kaspi.kz/shop/p/nivea-ohlazhdajuschii-bal-zam-posle-brit-ja-100-ml-102763208/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-ohlazhdajuschii-bal-zam-posle-brit-ja-100-ml-102763208/",
@@ -6907,8 +6907,8 @@
       "sulfate_sensitive"
     ],
     "description": "Укрепляющий шампунь с ниацинамидом и экстрактом яблока для ослабленных волос.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hr-shp-12.jpg",
+    "image_source": "https://incidecoder.com/products/garnier-fructis-grow-strong-fortifying-shampoo",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/garnier-shampun-fructis-rost-vo-vsju-silu-s-niatsinamidom-i-ekstraktom-jabloka-ukrepljajuschii-dlja-sklonnyh-k-vypadeniju-volos-400-ml-100550201/",
@@ -7179,8 +7179,8 @@
       "silicone_free"
     ],
     "description": "Питательный бальзам с маслами марулы и камелии для сухих волос.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hr-cnd-13.jpg",
+    "image_source": "https://incidecoder.com/products/loreal-paris-elvive-extraordinary-oil-conditioner-2",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/l-oreal-paris-bal-zam-dlja-volos-elseve-6-masel-dlja-suhih-volos-dlja-uvlazhnenija-i-pitanija-po-vsei-dline-s-maslami-maruly-i-kamelii-400-ml-100550002/",
@@ -7852,8 +7852,8 @@
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-vishnevoe-sijanie-4-8-g-115011405/",
     "link_type": "direct_product",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hl-lip-07.jpg",
+    "image_source": "https://incidecoder.com/products/nivea-cherry-shine-lip-balm",
     "image_is_example": false
   },
   {
@@ -7880,8 +7880,8 @@
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/nivea-bal-zam-klubnichnoe-sijanie-4-8-g-24601804/",
     "link_type": "direct_product",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hl-lip-08.jpg",
+    "image_source": "https://incidecoder.com/products/nivea-strawberry-shine-caring-lip-balm",
     "image_is_example": false
   },
   {
@@ -8051,8 +8051,8 @@
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/barhatnye-ruchki-krem-dlja-ruk-s-maslom-olivy-i-gialuronom-uvlazhnjajuschii-80-ml-101107583/",
     "link_type": "direct_product",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hl-hnd-08.jpg",
+    "image_source": "https://kaspi.kz/shop/p/barhatnye-ruchki-krem-dlja-ruk-s-maslom-olivy-i-gialuronom-uvlazhnjajuschii-80-ml-101107583/",
     "image_is_example": false
   },
   {
@@ -8766,12 +8766,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Зубная паста для защиты эмали.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-pst-05.jpg",
+    "image_source": "https://kaspi.kz/shop/p/zubnaja-pasta-biorepair-advanced-active-shield-aktivnaja-zaschita-emali-zubov-75-ml-104878405/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/zubnaja-pasta-biorepair-advanced-active-shield-aktivnaja-zaschita-emali-zubov-75-ml-104878405/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "or-pst-06",
@@ -8792,12 +8793,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Зубная паста для защиты зубов ночью.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-pst-06.jpg",
+    "image_source": "https://goldapple.kz/90060100005-intensive-night-repair",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/90060100005-intensive-night-repair",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "or-brs-01",
@@ -8846,12 +8848,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Две зубные щётки средней жёсткости.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-brs-02.jpg",
+    "image_source": "https://cdn-01.goldapple.ru/p/p/19000002644/web/696d674d61696e566572746963616c8df4fb64ccbe442fullhd.webp",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/colgate-360-zubnaja-schetka-srednjaja-2-sht-110151553/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "or-brs-03",
@@ -8873,12 +8876,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Две мягкие зубные щётки с тонкими щетинками.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-brs-03.jpg",
+    "image_source": "https://kaspi.kz/shop/p/colgate-shelkovye-niti-s-drevesnym-uglem-zubnaja-schetka-mjagkaja-2-sht-112543874/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/colgate-shelkovye-niti-s-drevesnym-uglem-zubnaja-schetka-mjagkaja-2-sht-112543874/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "or-brs-04",
@@ -8899,12 +8903,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Зубная щётка средней жёсткости. Цвет в ассортименте.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-brs-04.jpg",
+    "image_source": "https://splatglobal.com/splat-whitening-toothbrush",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/14710600002-whitening-medium",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "or-brs-05",
@@ -8926,12 +8931,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Мягкая зубная щётка. Цвет в ассортименте.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-brs-05.jpg",
+    "image_source": "https://goldapple.kz/14710600010-ultra-sensitive",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/14710600010-ultra-sensitive",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "or-brs-06",
@@ -8953,12 +8959,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Очень мягкая зубная щётка с густой щетиной.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-brs-06.jpg",
+    "image_source": "https://www.nahdionline.com/curaprox-cs-5460",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000005113-ultrasoft-d-0-10mm",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "or-rns-01",
@@ -9006,8 +9013,8 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Мятный ополаскиватель на каждый день.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-rns-02.jpg",
+    "image_source": "https://kaspi.kz/shop/p/family-cosmetics-3-v-1-dlja-polosti-rta-opolaskivatel-mjatnyi-500-ml-120695343/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/family-cosmetics-3-v-1-dlja-polosti-rta-opolaskivatel-mjatnyi-500-ml-120695343/",
@@ -9033,12 +9040,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Ополаскиватель для ухода за эмалью.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-rns-03.jpg",
+    "image_source": "https://rocs.ru/active-calcium-mouthwash",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19760316183-aktivnyj-kal-cij",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "or-rns-04",
@@ -9060,12 +9068,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Ополаскиватель на каждый день.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-rns-04.jpg",
+    "image_source": "https://goldapple.kz/19000397362-multi-zasita",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000397362-multi-zasita",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "or-fls-01",
@@ -9087,12 +9096,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Зубная нить для ежедневной чистки между зубами.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-fls-01.jpg",
+    "image_source": "https://www.oralb.com/essential-floss",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/oral-b-essential-floss-lentochnaja-50-m-101348446/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "or-fls-02",
@@ -9114,8 +9124,8 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Плоская зубная нить с цитрусовым вкусом.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-fls-02.jpg",
+    "image_source": "https://kaspi.kz/shop/p/splat-dental-floss-bergamot-i-laim-ploskaja-30-m-100943237/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/splat-dental-floss-bergamot-i-laim-ploskaja-30-m-100943237/",
@@ -9142,12 +9152,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Мятная зубная нить.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-fls-03.jpg",
+    "image_source": "https://www.oralb.com/essential-floss-mint",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/1730200005-essential-floss-mint",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "or-fls-04",
@@ -9169,12 +9180,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Вощёная мятная нить.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/or-fls-04.jpg",
+    "image_source": "https://goldapple.kz/19000420081-waxd-mint-50m",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000420081-waxd-mint-50m",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "nl-car-01",
@@ -9197,8 +9209,8 @@
       "fragrance_sensitive"
     ],
     "description": "Масло для смягчения кутикулы.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/nl-car-01.jpg",
+    "image_source": "https://kaspi.kz/shop/p/livsi-maslo-dlja-kutikuly-s-aromatom-vinograda-50-ml-104921085/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/livsi-maslo-dlja-kutikuly-s-aromatom-vinograda-50-ml-104921085/",
@@ -9258,12 +9270,13 @@
       "fragrance_sensitive"
     ],
     "description": "Масло с авокадо, жожоба и миндалём для ногтей и кутикулы.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/nl-car-03.jpg",
+    "image_source": "https://kaspi.kz/shop/p/aravia-maslo-dlja-smjagchenija-kutikuly-i-ukreplenija-nogtei-avokado-zhozhoba-i-mindal-ot-treschin-suhosti-i-lomkosti-rich-cuticle-oil-50-ml-122722818/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/aravia-maslo-dlja-smjagchenija-kutikuly-i-ukreplenija-nogtei-avokado-zhozhoba-i-mindal-ot-treschin-suhosti-i-lomkosti-rich-cuticle-oil-50-ml-122722818/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "nl-car-04",
@@ -9284,8 +9297,8 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Покрытие для укрепления ногтей.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/nl-car-04.jpg",
+    "image_source": "https://cdn-01.goldapple.ru/p/p/13530100036/imgmainvertical_2c5b90e2d2a8480590f9ae117c0277dd.jpeg",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/frenchi-lak-sredstva-dlja-uhoda-za-nogtjami-noveishii-ukrepitel-11-ml-102692034/",
@@ -9453,12 +9466,13 @@
       "fragrance_sensitive"
     ],
     "description": "Средство для снятия лака.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/nl-rem-01.jpg",
+    "image_source": "https://kaspi.kz/shop/p/ja-samaja-ja-samaja-sredstvo-d-snjatija-laka-aloe-i-roza-100-ml-sredstvo-dlja-snjatija-laka-100-ml-122708011/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/ja-samaja-ja-samaja-sredstvo-d-snjatija-laka-aloe-i-roza-100-ml-sredstvo-dlja-snjatija-laka-100-ml-122708011/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "nl-rem-02",
@@ -9481,8 +9495,8 @@
       "fragrance_sensitive"
     ],
     "description": "Жидкость для снятия лака.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/nl-rem-02.jpg",
+    "image_source": "https://kaspi.kz/shop/p/the-virgin-beauty-zhidkost-dlja-snjatija-laka-s-nogtei-200-ml-137347501/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/the-virgin-beauty-zhidkost-dlja-snjatija-laka-s-nogtei-200-ml-137347501/",
@@ -9547,12 +9561,13 @@
       "fragrance_sensitive"
     ],
     "description": "Гель для умывания с гиалуроновой кислотой.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/sk-cln-13.jpg",
+    "image_source": "https://goldapple.kz/19000179139-lab-biome-gialuronovyj",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000179139-lab-biome-gialuronovyj",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-14",
@@ -9581,12 +9596,13 @@
       "fragrance_sensitive"
     ],
     "description": "Фито-гель для умывания лица.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/sk-cln-14.jpg",
+    "image_source": "https://goldapple.kz/19000092808-phyto-active-cleansing-gel",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000092808-phyto-active-cleansing-gel",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-cln-15",
@@ -9620,12 +9636,13 @@
       "fragrance_sensitive"
     ],
     "description": "Гель для умывания с церамидами и пантенолом.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/sk-cln-15.jpg",
+    "image_source": "https://goldapple.kz/19000380323-ceramidy-i-pantenol",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000380323-ceramidy-i-pantenol",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-14",
@@ -9656,12 +9673,13 @@
       "fragrance_sensitive"
     ],
     "description": "Увлажняющий крем с гиалуроновой кислотой.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/sk-moi-14.jpg",
+    "image_source": "https://goldapple.kz/19000092809-hyaluron-filler-hydrating-cream",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000092809-hyaluron-filler-hydrating-cream",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-15",
@@ -9692,12 +9710,13 @@
       "fragrance_sensitive"
     ],
     "description": "Интенсивно увлажняющий крем для лица с мочевиной.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/sk-moi-15.jpg",
+    "image_source": "https://aravia.ru/intensive-moisture",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000028594-intensive-moisture",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-16",
@@ -9726,12 +9745,13 @@
       "fragrance_sensitive"
     ],
     "description": "Универсальный крем для лица и тела.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/sk-moi-16.jpg",
+    "image_source": "https://incidecoder.com/products/bioderma-atoderm-creme-ultra",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/89270100004-atoderm",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-spf-11",
@@ -9762,12 +9782,13 @@
       "fragrance_sensitive"
     ],
     "description": "Солнцезащитный крем SPF 50+ с гиалуроновой кислотой.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/sk-spf-11.jpg",
+    "image_source": "https://hwahae.co.kr/nextbeau-hyaluronic-sun-cream",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000266169-hyaluronic-spf50",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-spf-12",
@@ -9868,12 +9889,13 @@
       "fragrance_sensitive"
     ],
     "description": "Увлажняющий лосьон для тела.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/bd-moi-09.jpg",
+    "image_source": "https://goldapple.kz/19000324316-coco-splash",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000324316-coco-splash",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-moi-10",
@@ -9938,8 +9960,8 @@
     ],
     "avoid_for": [],
     "description": "Увлажняющий лосьон для сухой и очень сухой кожи лица и тела.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/bd-moi-11.jpg",
+    "image_source": "https://www.lookfantastic.com/p/cerave-moisturising-lotion-for-dry-to-very-dry-skin-473ml/11798695/",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000237070-with-hyaluronic-acid",
@@ -9973,12 +9995,13 @@
       "fragrance_sensitive"
     ],
     "description": "Очищающий гель для очень сухой кожи.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/bd-cln-15.jpg",
+    "image_source": "https://incidecoder.com/products/avene-xeracalm-nutrition-cleansing-gel",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000203014-xeracalm-nutrition",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-lip-11",
@@ -10007,12 +10030,13 @@
       "fragrance_sensitive"
     ],
     "description": "Бальзам для губ на каждый день.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hl-lip-11.jpg",
+    "image_source": "https://goldapple.kz/19000129878-rose-champagne",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000129878-rose-champagne",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-lip-12",
@@ -10042,12 +10066,13 @@
       "fragrance_sensitive"
     ],
     "description": "Увлажняющий бальзам для губ с аргановым маслом.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hl-lip-12.jpg",
+    "image_source": "https://shop.cosmeta.kz/eveline-argan-coconut-lip-balm",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000007142-100-organic-argan-oil-coconut-dream",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-hnd-10",
@@ -10076,12 +10101,13 @@
       "fragrance_sensitive"
     ],
     "description": "Крем для рук на каждый день.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/hl-hnd-10.jpg",
+    "image_source": "https://podrygka.ru/cafe-mimi-sweet-joy",
     "obf_url": null,
     "store_name": "Золотое Яблоко",
     "product_url": "https://goldapple.kz/19000324304-sweet-joy",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "hl-hnd-11",
@@ -10174,12 +10200,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Многоразовый женский станок со сменными кассетами.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/gr-rzr-01.jpg",
+    "image_source": "https://kaspi.kz/shop/p/gillette-venus-smooth-britvennyi-stanok-1-sht-101002038/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-venus-smooth-britvennyi-stanok-1-sht-101002038/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-rzr-02",
@@ -10227,12 +10254,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Женский станок с полосками геля и двумя запасными кассетами.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/gr-rzr-03.jpg",
+    "image_source": "https://kaspi.kz/shop/p/gillette-venus-comfortglide-breeze-britvennyi-stanok-1-sht-smennye-kassety-2-sht-101593011/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-venus-comfortglide-breeze-britvennyi-stanok-1-sht-smennye-kassety-2-sht-101593011/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-rzr-04",
@@ -10280,12 +10308,13 @@
     "key_ingredients": [],
     "avoid_for": [],
     "description": "Мужской станок с тремя лезвиями и двумя запасными кассетами.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/gr-rzr-05.jpg",
+    "image_source": "https://kaspi.kz/shop/p/gillette-mach3-britvennyi-stanok-1-sht-smennye-kassety-2-sht-105283684/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-mach3-britvennyi-stanok-1-sht-smennye-kassety-2-sht-105283684/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "gr-shv-10",
@@ -10355,8 +10384,8 @@
       "fragrance_sensitive"
     ],
     "description": "Женский гель для бритья тела с маслом ши.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/gr-shv-11.jpg",
+    "image_source": "https://kaspi.kz/shop/p/gillette-satin-care-shea-butter-silk-gel-dlja-brit-ja-200-ml-120878292/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/gillette-satin-care-shea-butter-silk-gel-dlja-brit-ja-200-ml-120878292/",
@@ -10644,12 +10673,13 @@
       "fragrance_sensitive"
     ],
     "description": "Гель после депиляции для всех зон.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/gr-aft-08.jpg",
+    "image_source": "https://kaspi.kz/shop/p/sugarlife-gel-posle-depiljatsii-dlja-vseh-zon-200-ml-100985359/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/sugarlife-gel-posle-depiljatsii-dlja-vseh-zon-200-ml-100985359/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "sk-moi-17",
@@ -10821,12 +10851,13 @@
       "fragrance_sensitive"
     ],
     "description": "Мужской гель для умывания.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/sk-cln-19.jpg",
+    "image_source": "https://kaspi.kz/shop/p/muzhskoi-gel-dlja-umyvanija-litsa-mixit-men-energy-boost-150-ml-170628779/",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/muzhskoi-gel-dlja-umyvanija-litsa-mixit-men-energy-boost-150-ml-170628779/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-16",
@@ -10855,12 +10886,13 @@
       "sulfate_sensitive"
     ],
     "description": "Мужской гель-шампунь для тела, лица и волос.",
-    "image_url": null,
-    "image_source": null,
+    "image_url": "/static/images/products/bd-cln-16.jpg",
+    "image_source": "https://incidecoder.com/products/old-spice-aftershave-captain",
     "obf_url": null,
     "store_name": "Kaspi.kz",
     "product_url": "https://kaspi.kz/shop/p/old-spice-3-in-1-captain-gel--shampun-400-ml-100638374/",
-    "link_type": "direct_product"
+    "link_type": "direct_product",
+    "image_is_example": false
   },
   {
     "id": "bd-cln-17",
