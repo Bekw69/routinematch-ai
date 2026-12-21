@@ -77,6 +77,12 @@ function toggleLanguageMenu(open) {
 function bindPreferences() {
   const button = document.getElementById("lang-btn"), menu = document.getElementById("lang-menu");
   renderPreferences();
+  bindSelfie();
+  document.querySelectorAll("[data-pick]").forEach((btn) => btn.addEventListener("click", () => document.getElementById(btn.dataset.pick).click()));
+  document.getElementById("phototype-btn").addEventListener("click", () => openSelfie(savePhototype));
+  document.getElementById("phototype-clear-btn").addEventListener("click", () => savePhototype({
+    skin_tone: null, sun_reaction: null, phototype: null, phototype_source: null,
+  }));
   document.getElementById("profile-shelf").addEventListener("click", () => guardProfile(() => switchView("shelf")));
   document.getElementById("theme-btn").addEventListener("click", () => setTheme(isDark() ? "light" : "dark"));
   document.addEventListener("themechange", renderPreferences);
@@ -151,6 +157,13 @@ function renderProfileView() {
   const audience = document.getElementById("profile-audience");
   renderSegment(audience, AUDIENCES.map(([id]) => [id, t(AUDIENCE_SHORT[id])]), currentAudience(), saveAudience);
   audience.closest(".set-row").classList.toggle("hidden", !state.profile && !state.account);
+  const known = state.profile?.phototype;
+  document.getElementById("phototype-row").classList.toggle("hidden", !state.profile);
+  document.getElementById("set-phototype-hint").textContent = known
+    ? phototypeText(state.profile) + (state.profile.phototype_source === "photo" ? ` · ${t("по фото, без ответа")}` : "")
+    : t("По селфи и одному вопросу. Фото не покидает это устройство.");
+  document.getElementById("phototype-btn").textContent = known ? t("Изменить") : t("Определить по селфи");
+  document.getElementById("phototype-clear-btn").classList.toggle("hidden", !known);
   renderPriceTier(document.getElementById("profile-tier"), document.getElementById("set-tier-hint"), state.profile?.price_tier, savePriceTier);
   document.getElementById("profile-tier").closest(".set-row").classList.toggle("hidden", !state.profile);
   const stores = document.getElementById("profile-stores");
@@ -165,6 +178,17 @@ function renderPriceTier(host, hint, selected = "balanced", onChange) {
   const tiers = state.metadata?.price_tiers || [];
   renderSegment(host, tiers.map((tier) => [tier.id, tier.label]), selected || "balanced", onChange);
   hint.textContent = tiers.find((tier) => tier.id === (selected || "balanced"))?.hint || "";
+}
+
+async function savePhototype(fields) {
+  try {
+    const ws = await api("/api/workspace/phototype", { method: "PUT", body: JSON.stringify(fields) });
+    applyWorkspaceState(ws);
+    renderAll();
+    showToast(fields.phototype ? t("Сохранено: {text}", { text: phototypeText(fields) }) : t("Фототип удалён"));
+  } catch (err) {
+    showToast(err.message);
+  }
 }
 
 async function savePriceTier(tier) {

@@ -3,6 +3,8 @@ single-slot alternatives, and unified currency formatting."""
 
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -109,11 +111,27 @@ PREMIUM_CLOSE_POINTS = 8.0
 CURL_TYPES = {"straight", "wavy", "curly", "coily"}
 
 
+def spf(product: Product) -> int:
+    """The SPF number from the name, 0 when there is none."""
+    found = re.search(r"spf\s*-?(\d+)", f"{product.name} {product.variant_label or ''}", re.I)
+    return int(found.group(1)) if found else 0
+
+
+def owned_spf_note(slot: str, name: str, profile: UserProfile) -> list[str]:
+    """A note when the person's own sunscreen is weaker than their phototype needs."""
+    found = re.search(r"spf\s*-?(\d+)", name or "", re.I)
+    if slot != "sunscreen" or not profile.phototype or profile.phototype > 2 or not found or int(found.group(1)) >= 50:
+        return []
+    return [f"Для фототипа I–II нужен SPF 50, а у этого крема SPF {found.group(1)}. Когда он закончится, возьмите SPF 50"]
+
+
 def fits_type(product: Product, profile: UserProfile) -> bool:
     """False when the catalog says the product is for other skin or hair types than the person has."""
     def known(value):
         return value if value and value != "unknown" else None
 
+    if product.category == "sunscreen" and profile.phototype and profile.phototype <= 2 and spf(product) < 50:
+        return False  # skin that burns fast gets SPF 50 when the budget allows
     if product.domain == "skincare" and known(profile.skin_type) and product.suitable_skin_types:
         return profile.skin_type in product.suitable_skin_types
     if product.domain == "haircare" and known(profile.hair_type) in CURL_TYPES and CURL_TYPES & set(product.suitable_hair_types):
@@ -868,7 +886,7 @@ class BudgetOptimizer:
                         requires_shade_match=False,
                         is_pinned=(slot in profile.pinned_slots),
                         match_score=100.0,
-                        match_reasons=["Уже есть у вас — исключено из новых расходов"],
+                        match_reasons=["Уже есть у вас — исключено из новых расходов"] + owned_spf_note(slot, o.name, profile),
                         data_limitations=limitations,
                         rationale=f"Уже на вашей полке — используется в этом шаге без повторной покупки. {o.notes}".strip(),
                         description=o.notes,

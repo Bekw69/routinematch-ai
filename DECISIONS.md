@@ -196,3 +196,11 @@ The cloud chat receives up to 40 recent messages with at most 1,000 characters e
 - A product marked for other skin or hair types is used only when nothing made for this type fits the budget.
 - Questions about what the catalog has ("men's perfumes for winter", "is there toothpaste?") are answered from the catalog with product cards (`app/ai/catalog_answers.py`). A follow-up such as "and for summer?" keeps the topic. The cloud model no longer sees the words "passed selection" in its instructions.
 - Perfume data (gender, families, main notes, strength, occasions) was checked by hand for all 80 perfumes. Notes are left empty where they were not certain.
+
+## Skin tone and phototype from a selfie
+
+- The selfie is read in the browser (`frontend/selfie.js`). The picture is never sent or stored: only the tone, the answer, the phototype and where it came from reach the server (`PUT /api/workspace/phototype`).
+- The tone comes from the colour of the central oval of the photo (skin mask in YCbCr, median CIELAB, ITA° bands). There is no face detection: the photo must show the face close up in the middle. Photos without skin there, too dark or too bright are refused with a hint.
+- A photo shows the tone, not how skin reacts to the sun, so one tap answers that. The phototype is a table of tone and answer. Without the answer the photo type is used and leans to more protection.
+- Phototype I–II gets only sunscreens with SPF 50 or more, and a reason that says to reapply. If the person's own sunscreen is weaker, the plan says so. Darker phototypes get a reason about marks after breakouts.
+- Accuracy is not measured. Camera white balance, light and makeup change the colour, so the result is a starting point that the person can change or delete in the profile. We do not infer skin type, conditions, ethnicity or age from the photo.

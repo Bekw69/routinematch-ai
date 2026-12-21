@@ -94,6 +94,7 @@ from app.models import (
     StoreId,
     StoresUpdate,
     PriceTierUpdate,
+    PhototypeUpdate,
     AccountProfileModeUpdate,
     ChatApplyRequest,
     ChatRequest,
@@ -998,6 +999,22 @@ def update_price_tier(
     store = _get_store()
     ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
     saved = store.update_profile(ws_id, price_tier=payload.price_tier)
+    if saved and store.get_workspace_state(ws_id)["routine"]:
+        profile = _enrich_profile_with_workspace(UserProfile(**saved), store, ws_id, merge_shelf=True)
+        store.save_routine(ws_id, _get_agent().build_routine(profile).model_dump())
+    return _build_workspace_payload(store, ws_id, account=user)
+
+
+@app.put("/api/workspace/phototype")
+def update_phototype(
+    payload: PhototypeUpdate,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    """Save the skin tone and phototype and rebuild the plan: the SPF may change."""
+    store = _get_store()
+    ws_id, user, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    saved = store.update_profile(ws_id, **payload.model_dump())
     if saved and store.get_workspace_state(ws_id)["routine"]:
         profile = _enrich_profile_with_workspace(UserProfile(**saved), store, ws_id, merge_shelf=True)
         store.save_routine(ws_id, _get_agent().build_routine(profile).model_dump())

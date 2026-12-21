@@ -724,6 +724,17 @@ function renderWizardStep2() {
     box.innerHTML = `<h2>${t("Лицо")}</h2>`;
     box.appendChild(buildChipSection(t("Тип кожи лица"), m.skin_types, (id) => d.skin_type === id, (id) => { d.skin_type = id; }));
     box.appendChild(buildChipSection(t("Задачи ухода за лицом"), m.skincare_goals, (id) => d.skincare_goals.includes(id), (id) => toggleInArray(d.skincare_goals, id)));
+    // Optional: the phototype from a selfie and one answer. It sets how strong the SPF is.
+    const photo = document.createElement("div");
+    photo.className = "field-block phototype-block";
+    photo.innerHTML = `<span class="field-label">${t("Тон кожи и фототип")}</span>
+      <p class="helper-note">${escapeHtml(d.phototype ? phototypeText(d) : t("По селфи и одному вопросу. Фото не покидает это устройство."))}</p>
+      <button type="button" class="btn-secondary btn-sm">${d.phototype ? t("Изменить") : t("Определить по селфи")}</button>`;
+    photo.querySelector("button").addEventListener("click", () => openSelfie((result) => {
+      Object.assign(d, result);
+      renderWizardStep2();
+    }));
+    box.appendChild(photo);
     host.appendChild(box);
   }
 

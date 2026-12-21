@@ -18,6 +18,9 @@ AIModeOption = Literal["auto", "local", "llm"]
 RoutineComplexity = Literal["minimal", "standard", "extended"]
 # How price counts when two products suit about equally well. The budget is only a limit.
 PriceTier = Literal["economy", "balanced", "premium"]
+# Skin tone from a selfie (by the ITA angle of skin colour) and the answer about sunburn.
+SkinTone = Literal["very_light", "light", "intermediate", "tan", "brown", "dark"]
+SunReaction = Literal["burns", "burns_then_tans", "rarely_burns"]
 ShelfStatus = Literal["using", "wishlist", "finished", "disliked"]
 GenderOption = Literal["unspecified", "female", "male", "other"]
 AccountGenderProfile = Literal["male", "female", "individual"]
@@ -183,6 +186,12 @@ class UserProfile(BaseModel):
     makeup_finish: Optional[str] = None
     makeup_coverage: Optional[str] = None
     makeup_shade_note: str = ""
+
+    # Phototype: 1–6. "photo" when the answer about the sun was skipped: then it is shifted towards protection.
+    skin_tone: Optional[SkinTone] = None
+    sun_reaction: Optional[SunReaction] = None
+    phototype: Optional[int] = Field(default=None, ge=1, le=6)
+    phototype_source: Optional[Literal["photo", "photo_and_answer"]] = None
 
     # General preferences
     avoidances: list[str] = Field(default_factory=list)
@@ -490,6 +499,14 @@ class StoresUpdate(BaseModel):
 
 class PriceTierUpdate(BaseModel):
     price_tier: PriceTier
+
+
+class PhototypeUpdate(BaseModel):
+    """What the selfie dialog found. All empty removes the phototype. The photo itself never reaches the server."""
+    skin_tone: Optional[SkinTone] = None
+    sun_reaction: Optional[SunReaction] = None
+    phototype: Optional[int] = Field(default=None, ge=1, le=6)
+    phototype_source: Optional[Literal["photo", "photo_and_answer"]] = None
 
 
 class CareMarkRequest(BaseModel):

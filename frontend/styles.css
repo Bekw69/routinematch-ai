@@ -797,3 +797,20 @@ a.alt-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .proposal-action-item:has(.pack-tile) { display: flow-root; }
 .proposal-action-item .pack-tile { float: left; margin-right: 12px; }
+
+/* Skin tone from a selfie */
+.selfie-tips { display: grid; gap: var(--gap-2); margin: 0; padding-left: 1.2em; }
+.selfie-actions { display: flex; flex-wrap: wrap; gap: var(--gap-3); }
+.selfie-error:empty { display: none; }
+.selfie-tone-row { display: flex; align-items: center; gap: var(--gap-3); font-size: 1.0625rem; }
+.tone-swatch { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); flex-shrink: 0; }
+.sun-question { margin: 0; padding: 0; border: 0; }
+.sun-question legend { margin-bottom: var(--gap-3); font-weight: 500; }
+.sun-options { display: grid; gap: var(--gap-2); }
+.sun-option { min-height: 48px; padding: 10px 16px; border: 1px solid var(--edge); border-radius: 14px; background: var(--raised);
+  color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.sun-option:hover { background: var(--well); }
+.sun-option[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 500; }
+.sun-option:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.phototype-block { margin-top: var(--gap-4); }
+.phototype-block .btn-sm { justify-self: start; margin-top: var(--gap-2); }

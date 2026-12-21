@@ -324,6 +324,14 @@ def humanize_ingredient(key: str) -> str:
     return INGREDIENT_LABELS_RU.get(key, key.replace("_", " "))
 
 
+# Types I–II burn fast, V–VI keep marks after spots and irritation.
+PHOTOTYPE_REASONS = {
+    1: "Фототип I–II: кожа быстро обгорает, нужна защита SPF 50. На солнце обновляйте каждые 2 часа",
+    2: "Фототип III–IV: SPF нужен каждый день, особенно летом и в горах",
+    3: "Фототип V–VI: после высыпаний и раздражения легко остаются пятна, поэтому SPF нужен каждый день, даже зимой",
+}
+
+
 def _wishes_in_russian(profile: UserProfile) -> str:
     """The wish as written. Kazakh wishes also get the Russian words that the search index and the map above know."""
     text = profile.concerns_text or ""
@@ -541,6 +549,8 @@ class HybridRetriever:
             reasons: list[str] = []
             limitations: list[str] = []
 
+            if p.category == "sunscreen" and profile.phototype:
+                reasons.append(PHOTOTYPE_REASONS[min(3, (profile.phototype + 1) // 2)])
             if p.domain == "skincare":
                 skin_type = profile.skin_type if profile.skin_type and profile.skin_type != "unknown" else None
                 if skin_type and skin_type in p.suitable_skin_types:

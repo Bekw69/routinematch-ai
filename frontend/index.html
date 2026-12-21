@@ -374,6 +374,13 @@
               <div class="set-name"><h3 id="set-audience">Какие средства показывать</h3><p>Унисекс показываем всегда.</p></div>
               <div id="profile-audience" class="segment" role="group" aria-labelledby="set-audience"></div>
             </div>
+            <div class="set-row" id="phototype-row">
+              <div class="set-name"><h3 id="set-phototype">Тон кожи и фототип</h3><p id="set-phototype-hint">По селфи и одному вопросу. Фото не покидает это устройство.</p></div>
+              <div class="inline-actions">
+                <button type="button" id="phototype-btn" class="btn-secondary">Определить по селфи</button>
+                <button type="button" id="phototype-clear-btn" class="btn-link hidden">Удалить</button>
+              </div>
+            </div>
             <div class="set-row">
               <div class="set-name"><h3 id="set-tier">Уровень цен</h3><p id="set-tier-hint"></p></div>
               <div id="profile-tier" class="segment" role="group" aria-labelledby="set-tier"></div>
@@ -726,11 +733,53 @@
     <div class="modal-backdrop" data-close-modal="leave-modal"></div>
     <div class="modal-panel modal-panel-sm">
       <div class="modal-head"><h2 id="leave-title">Сохранить изменения?</h2></div>
-      <p>Вы изменили имя или «О себе» и ещё не сохранили.</p>
+      <p>Вы изменили профиль и ещё не сохранили.</p>
       <div class="leave-actions">
         <button type="button" id="leave-save-btn" class="btn-primary">Сохранить</button>
         <button type="button" id="leave-drop-btn" class="btn-secondary">Не сохранять</button>
         <button type="button" class="btn-ghost" data-close-modal="leave-modal">Остаться</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SKIN TONE FROM A SELFIE ==================== -->
+  <div id="selfie-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="selfie-title">
+    <div class="modal-backdrop" data-close-modal="selfie-modal"></div>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-head">
+        <h2 id="selfie-title">Тон кожи по селфи</h2>
+        <button type="button" class="icon-close" data-close-modal="selfie-modal" aria-label="Закрыть">&times;</button>
+      </div>
+      <div id="selfie-intro" class="modal-body stack-md">
+        <ul class="selfie-tips">
+          <li>Дневной свет, лицом к окну</li>
+          <li>Без макияжа, фильтров и вспышки</li>
+          <li>Лицо крупно и по центру</li>
+        </ul>
+        <p class="muted">Фото обрабатывается на этом устройстве. Оно никуда не отправляется и не сохраняется.</p>
+        <div class="selfie-actions">
+          <button type="button" class="btn-primary" data-pick="selfie-camera">Сделать селфи</button>
+          <button type="button" class="btn-secondary" data-pick="selfie-file">Выбрать фото</button>
+          <input type="file" id="selfie-camera" class="hidden" accept="image/*" capture="user" />
+          <input type="file" id="selfie-file" class="hidden" accept="image/png,image/jpeg,image/webp" />
+        </div>
+        <p id="selfie-error" class="selfie-error" role="alert"></p>
+      </div>
+      <div id="selfie-result" class="modal-body stack-md hidden">
+        <div class="selfie-tone-row"><span id="selfie-swatch" class="tone-swatch" aria-hidden="true"></span><strong id="selfie-tone"></strong></div>
+        <canvas id="selfie-canvas" hidden></canvas>
+        <fieldset class="sun-question">
+          <legend>Что бывает с кожей через час на солнце без крема?</legend>
+          <div id="selfie-sun" class="sun-options"></div>
+        </fieldset>
+        <div>
+          <p><strong id="selfie-type"></strong></p>
+          <p id="selfie-effect" class="muted"></p>
+        </div>
+        <div class="leave-actions">
+          <button type="button" id="selfie-save-btn" class="btn-primary">Сохранить</button>
+          <button type="button" id="selfie-retake-btn" class="btn-ghost">Другое фото</button>
+        </div>
       </div>
     </div>
   </div>
@@ -986,6 +1035,7 @@
   <script src="/static/tools.js"></script>
   <script src="/static/navigation.js"></script>
   <script src="/static/settings.js"></script>
+  <script src="/static/selfie.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>
