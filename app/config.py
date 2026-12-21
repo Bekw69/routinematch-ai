@@ -42,8 +42,24 @@ class Settings(BaseSettings):
     ollama_vision_model: str = ""
     ollama_vision_timeout_seconds: float = 90.0
 
+    # Optional Jira Cloud integration (REST API v3). Empty = offline local SQLite queue.
+    jira_base_url: str = ""
+    jira_email: str = Field(default="", repr=False, exclude=True)
+    jira_api_token: str = Field(default="", repr=False, exclude=True)
+    jira_project_key: str = "MSC"
+    jira_timeout_seconds: float = 15.0
+
     host: str = "127.0.0.1"
     port: int = 8000
+
+    @property
+    def jira_configured(self) -> bool:
+        return bool(
+            self.jira_base_url.strip()
+            and self.jira_email.strip()
+            and self.jira_api_token.strip()
+            and self.jira_project_key.strip()
+        )
 
     @property
     def cloud_llm_configured(self) -> bool:

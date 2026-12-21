@@ -24,7 +24,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16V20H4zM4 10.500h16M8 4v4M16 4v4M9 15l2.200 2.200L15.500 13"/></svg>
           <span>Сегодня</span>
         </button>
-        <button type="button" class="nav-tab active" data-view="routine">
+        <button type="button" class="nav-tab" data-view="routine">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20v-8h4v8M7 12V9h2v3M13 20v-5.500h6V20"/></svg>
           <span>План</span>
         </button>
@@ -32,32 +32,83 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M4 11h16M4 19h16M8 11V7h3v4M14 19v-4h3v4"/></svg>
           <span>Полка</span>
         </button>
-        <button type="button" class="nav-tab" data-view="chat">
+        <button type="button" class="nav-tab nav-mobile-only" data-view="chat">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 17h-7l-4.500 3.500V17H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 5Z"/></svg>
           <span>Ассистент</span>
         </button>
-        <button type="button" class="nav-tab" data-view="profile">
+        <button type="button" class="nav-tab nav-mobile-only" data-view="profile">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg>
           <span>Профиль</span>
         </button>
       </nav>
 
       <div class="topbar-right">
-        <div class="lang-switch">
-          <button type="button" id="lang-btn" class="top-tool" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" translate="no"><span>Рус</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
-          <div id="lang-menu" class="lang-menu hidden" role="menu" translate="no"></div>
+        <div class="topbar-tools">
+          <button type="button" id="header-search-btn" class="top-tool topbar-search-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-dropdown" aria-label="Поиск">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <span class="topbar-search-label">Поиск</span>
+          </button>
+          <div class="lang-switch">
+            <button type="button" id="lang-btn" class="top-tool" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" translate="no"><span>Рус</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+            <div id="lang-menu" class="lang-menu hidden" role="menu" translate="no"></div>
+          </div>
+          <button type="button" id="theme-btn" class="top-tool top-icon">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.200 10.200Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>
+          </button>
         </div>
-        <button type="button" id="theme-btn" class="top-tool top-icon">
-          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.200 10.200Z"/></svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>
-        </button>
-        <button type="button" id="topbar-user-btn" class="topbar-login">Войти</button>
+
+        <div class="topbar-actions">
+          <button type="button" class="nav-tab nav-desktop-only topbar-assistant" data-view="chat" aria-expanded="false" aria-controls="view-chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 17h-7l-4.500 3.500V17H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 5Z"/></svg>
+            <span>Ассистент</span>
+          </button>
+          <button type="button" class="nav-tab nav-desktop-only topbar-profile" data-view="profile">
+            <svg id="topbar-profile-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg>
+            <span id="topbar-profile-avatar" class="avatar avatar-xs hidden" aria-hidden="true" translate="no"></span>
+            <span>Профиль</span>
+          </button>
+          <button type="button" id="topbar-user-btn" class="topbar-login">Войти</button>
+        </div>
       </div>
     </div>
   </header>
 
+  <!-- ==================== ANIMATED SEARCH DROPDOWN ==================== -->
+  <div id="search-dropdown-backdrop" class="search-dropdown-backdrop" aria-hidden="true"></div>
+  <section id="search-dropdown" class="search-dropdown" aria-label="Поиск средств" aria-hidden="true">
+    <div class="search-dropdown-inner">
+      <form id="header-search-form" class="search-dropdown-bar">
+        <span class="search-dd-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+        <label for="header-search-input" class="sr-only">Поиск средств</label>
+        <input type="search" id="header-search-input" placeholder="Название, бренд, категория или компонент…" autocomplete="off" />
+        <button type="button" id="header-search-clear" class="icon-close search-dd-clear hidden" aria-label="Очистить поиск">&times;</button>
+        <button type="submit" class="btn-primary btn-sm">Найти</button>
+        <button type="button" id="header-search-close" class="icon-close" aria-label="Закрыть поиск">&times;</button>
+      </form>
+      <div id="search-dropdown-categories" class="chip-grid search-dd-cats"></div>
+      <div id="search-dropdown-results" class="search-dd-results" aria-live="polite"></div>
+      <div id="search-dropdown-footer" class="search-dd-footer"></div>
+    </div>
+  </section>
+
   <main id="main" class="container">
     <div id="global-toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- ==================== VIEW HOME: ГЛАВНАЯ (ЛЕНДИНГ) ==================== -->
+    <section id="view-home" class="view active" aria-label="Главная">
+      <div id="start-screen" class="start">
+        <h1>Уход, который помещается в&nbsp;бюджет</h1>
+        <p class="start-lead">Ответьте на несколько вопросов, и мы соберём набор из товаров, которые продаются в Казахстане.</p>
+        <div class="inline-actions">
+          <button type="button" id="start-wizard-btn" class="btn-primary btn-lg">Подобрать уход</button>
+        </div>
+        <figure class="start-shelf">
+          <div id="start-shelf-items"></div>
+          <figcaption id="start-shelf-note"></figcaption>
+        </figure>
+      </div>
+    </section>
 
     <!-- ==================== VIEW 0: СЕГОДНЯ ==================== -->
     <section id="view-today" class="view hidden" aria-label="Сегодня">
@@ -108,18 +159,16 @@
     </section>
 
     <!-- ==================== VIEW 1: МОЯ РУТИНА ==================== -->
-    <section id="view-routine" class="view active" aria-label="План">
-      <!-- First visit -->
-      <div id="start-screen" class="start hidden">
-        <h1>Уход, который помещается в&nbsp;бюджет</h1>
-        <p class="start-lead">Ответьте на несколько вопросов, и мы соберём набор из товаров, которые продаются в Казахстане.</p>
-        <div class="inline-actions">
-          <button type="button" id="start-wizard-btn" class="btn-primary btn-lg">Подобрать уход</button>
-        </div>
-        <figure class="start-shelf">
-          <div id="start-shelf-items"></div>
-          <figcaption id="start-shelf-note"></figcaption>
-        </figure>
+    <section id="view-routine" class="view hidden" aria-label="План">
+      <!-- Empty plan state -->
+      <div id="routine-empty" class="empty hidden">
+        <header class="plan-head">
+          <div>
+            <h1>План</h1>
+            <p class="lead">Ответьте на несколько вопросов, и мы соберём набор из товаров, которые продаются в Казахстане.</p>
+          </div>
+        </header>
+        <button type="button" id="routine-empty-btn" class="btn-primary">Подобрать уход</button>
       </div>
 
       <!-- 4-step questionnaire -->
@@ -290,42 +339,86 @@
       <div id="shelf-items-list"></div>
     </section>
 
-    <!-- ==================== VIEW 3: АССИСТЕНТ ==================== -->
-    <section id="view-chat" class="view hidden" aria-label="Ассистент">
-      <div class="chat-shell">
-        <header class="chat-header">
-          <div>
-            <h1>Ассистент</h1>
-            <p id="chat-status-banner" class="muted"></p>
+    <!-- ==================== VIEW 3: ПОИСК СРЕДСТВ ==================== -->
+    <section id="view-search" class="view hidden" aria-label="Поиск средств">
+      <header class="plan-head search-page-head">
+        <div>
+          <h1>Поиск средств</h1>
+          <p id="search-db-status" class="muted small search-db-sync"></p>
+        </div>
+      </header>
+
+      <form id="search-page-form" class="search-page-bar">
+        <label for="search-page-input" class="sr-only">Поиск средств</label>
+        <input type="search" id="search-page-input" placeholder="Название, бренд, категория или компонент…" autocomplete="off" />
+        <button type="submit" class="btn-primary">Найти</button>
+      </form>
+
+      <div id="search-domain-chips" class="chip-grid search-domain-chips" role="group" aria-label="Категории"></div>
+
+      <div class="search-filters-wrap">
+        <div class="catalog-filters-bar catalog-filters-top">
+          <div class="field-block">
+            <label for="search-category-filter" class="sr-only">Категория</label>
+            <select id="search-category-filter"></select>
           </div>
-          <button type="button" id="chat-clear-btn" class="btn-link">Очистить</button>
-        </header>
-
-        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
-
-        <div id="chat-error-bar" class="alert alert-danger hidden" role="alert">
-          <span id="chat-error-text"></span>
-          <button type="button" id="chat-retry-btn" class="btn-secondary">Повторить</button>
+          <div class="field-block">
+            <label for="search-store-filter" class="sr-only">Магазин</label>
+            <select id="search-store-filter"><option value="">Все магазины</option></select>
+          </div>
+          <div class="field-block">
+            <label for="search-sort-filter" class="sr-only">Сортировка</label>
+            <select id="search-sort-filter">
+              <option value="default">Обычный порядок</option>
+              <option value="price_asc">Сначала дешевле</option>
+              <option value="price_desc">Сначала дороже</option>
+              <option value="name">По алфавиту</option>
+            </select>
+          </div>
         </div>
 
-        <div id="chat-quick-prompts" class="chip-grid chat-prompts">
-          <button type="button" class="chip" data-prompt="Подбери базовый уход для лица, тела, рук и мочалку на 25 000 ₸">Набор на 25 000 ₸</button>
-          <button type="button" class="chip" data-prompt="Что ты помнишь обо мне?">Мои данные</button>
-          <button type="button" class="chip" data-prompt="Посоветуй духи с ванилью">Духи с ванилью</button>
-          <button type="button" class="chip" data-prompt="Чего не хватает в моей рутине? Дай советы по уходу">Чего не хватает?</button>
-          <button type="button" class="chip" data-prompt="Сделай дешевле">Сделай дешевле</button>
-          <button type="button" class="chip" data-prompt="Добавь мочалку для душа">Добавь мочалку</button>
-          <button type="button" class="chip" data-prompt="Хочу меньше шагов">Меньше шагов</button>
+        <details class="more-filters">
+          <summary>Ещё фильтры</summary>
+          <div class="catalog-filters-bar catalog-filters-extra">
+            <div class="field-block">
+              <label for="search-brand-filter" class="field-label">Бренд</label>
+              <select id="search-brand-filter"><option value="">Все бренды</option></select>
+            </div>
+            <div class="field-block">
+              <label for="search-price-filter" class="field-label">Цена до (<span class="currency-unit-text">₸</span>)</label>
+              <input type="number" id="search-price-filter" min="0" step="any" placeholder="Любая" />
+            </div>
+            <div class="field-block">
+              <label for="search-audience-filter" class="field-label">Для кого</label>
+              <select id="search-audience-filter">
+                <option value="female">Женские и унисекс</option>
+                <option value="male">Мужские и унисекс</option>
+                <option value="unspecified">Все</option>
+              </select>
+            </div>
+          </div>
+          <div class="search-extra-checks">
+            <label class="checkbox-row">
+              <input type="checkbox" id="search-direct-only">
+              Только со ссылкой на страницу товара
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="search-shelf-only">
+              Только мои средства
+            </label>
+          </div>
+        </details>
+
+        <div class="catalog-meta-bar">
+          <span id="search-results-count" class="small muted"></span>
+          <button type="button" id="search-reset-btn" class="btn-link hidden">Сбросить фильтры</button>
         </div>
-        <form id="chat-form" class="chat-composer">
-          <label for="chat-input" class="sr-only">Сообщение ассистенту</label>
-          <textarea
-            id="chat-input"
-            rows="1"
-            placeholder="Ваш вопрос…"
-          ></textarea>
-          <button type="submit" id="chat-send-btn" class="btn-primary" aria-label="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-        </form>
+      </div>
+
+      <p class="small muted" data-price-note></p>
+      <div id="search-results-grid" class="catalog-visual-grid search-results-grid"></div>
+      <div class="catalog-more-wrap">
+        <button type="button" id="search-load-more-btn" class="btn-secondary hidden">Показать ещё</button>
       </div>
     </section>
 
@@ -441,6 +534,10 @@
           <h2 id="set-data">Данные</h2>
           <div class="set-rows">
             <div class="set-row">
+              <div class="set-name"><h3>Обратная связь и задачи (Jira)</h3><p>Сообщить об ошибке, неверной цене или идее в Jira команды и посмотреть статус задач.</p></div>
+              <div class="set-control"><button type="button" id="open-feedback-modal-btn" class="btn-secondary">Открыть</button></div>
+            </div>
+            <div class="set-row">
               <div class="set-name"><h3>Демо и диагностика</h3><p>Готовые примеры и технические сведения о последнем подборе.</p></div>
               <div class="set-control"><button type="button" id="open-demo-modal-btn" class="btn-secondary">Открыть</button></div>
             </div>
@@ -456,6 +553,49 @@
     <!-- ==================== SHARED PROFILE (read-only, opened by link) ==================== -->
     <section id="view-shared" class="view hidden" aria-label="Профиль по ссылке"></section>
   </main>
+
+  <!-- ==================== RIGHT SLIDE-OVER DRAWER: АССИСТЕНТ ==================== -->
+  <div id="chat-drawer-backdrop" class="chat-drawer-backdrop" aria-hidden="true"></div>
+  <aside id="view-chat" class="chat-drawer" role="dialog" aria-label="Ассистент" aria-hidden="true">
+    <div class="chat-shell">
+      <header class="chat-header">
+        <div>
+          <h2>Ассистент</h2>
+          <p id="chat-status-banner" class="muted"></p>
+        </div>
+        <div class="chat-header-actions">
+          <button type="button" id="chat-clear-btn" class="btn-link">Очистить</button>
+          <button type="button" id="chat-close-btn" class="icon-close" aria-label="Закрыть ассистента">&times;</button>
+        </div>
+      </header>
+
+      <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+      <div id="chat-error-bar" class="alert alert-danger hidden" role="alert">
+        <span id="chat-error-text"></span>
+        <button type="button" id="chat-retry-btn" class="btn-secondary">Повторить</button>
+      </div>
+
+      <div id="chat-quick-prompts" class="chip-grid chat-prompts">
+        <button type="button" class="chip" data-prompt="Подбери базовый уход для лица, тела, рук и мочалку на 25 000 ₸">Набор на 25 000 ₸</button>
+        <button type="button" class="chip" data-prompt="Что ты помнишь обо мне?">Мои данные</button>
+        <button type="button" class="chip" data-prompt="Посоветуй духи с ванилью">Духи с ванилью</button>
+        <button type="button" class="chip" data-prompt="Чего не хватает в моей рутине? Дай советы по уходу">Чего не хватает?</button>
+        <button type="button" class="chip" data-prompt="Сделай дешевле">Сделай дешевле</button>
+        <button type="button" class="chip" data-prompt="Добавь мочалку для душа">Добавь мочалку</button>
+        <button type="button" class="chip" data-prompt="Хочу меньше шагов">Меньше шагов</button>
+      </div>
+      <form id="chat-form" class="chat-composer">
+        <label for="chat-input" class="sr-only">Сообщение ассистенту</label>
+        <textarea
+          id="chat-input"
+          rows="1"
+          placeholder="Ваш вопрос…"
+        ></textarea>
+        <button type="submit" id="chat-send-btn" class="btn-primary" aria-label="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </form>
+    </div>
+  </aside>
 
 
   <!-- ==================== MODAL: CATALOG & ADD / RECOGNIZE PRODUCT ==================== -->
@@ -988,6 +1128,55 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: FEEDBACK & JIRA BOARD ==================== -->
+  <div id="feedback-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
+    <div class="modal-backdrop" data-close-modal="feedback-modal"></div>
+    <div class="modal-panel modal-panel-jira">
+      <div class="modal-head">
+        <h2 id="feedback-modal-title">Обратная связь и задачи (Jira)</h2>
+        <button type="button" class="icon-close" data-close-modal="feedback-modal" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Разделы Jira">
+        <button type="button" class="auth-tab active" data-fb-tab="report" role="tab" aria-selected="true">Сообщить</button>
+        <button type="button" class="auth-tab" data-fb-tab="board" role="tab" aria-selected="false" tabindex="-1">Доска Jira</button>
+      </div>
+
+      <div id="fb-panel-report" class="modal-body stack-md jira-tab-body">
+        <p id="fb-jira-status" class="muted small jira-status-line"></p>
+        <div id="fb-error-box" class="alert alert-danger hidden" role="alert"></div>
+        <div id="fb-product-context" class="fb-product-context hidden"></div>
+
+        <form id="feedback-form" class="stack-md">
+          <div class="field-block">
+            <span class="field-label">Тип обращения</span>
+            <div id="fb-category-segment" class="segment" role="group" aria-label="Тип обращения"></div>
+          </div>
+          <div class="field-block">
+            <label for="fb-summary-input" class="field-label">Короткий заголовок *</label>
+            <input type="text" id="fb-summary-input" maxlength="140" placeholder="Например, неверная цена или ошибка при фильтре" required />
+          </div>
+          <div class="field-block">
+            <label for="fb-desc-input" class="field-label">Подробности</label>
+            <textarea id="fb-desc-input" rows="3" maxlength="2000" placeholder="Что произошло и что вы ожидали увидеть"></textarea>
+          </div>
+          <p class="helper-note">В Jira отправляется только текст обращения и выбранный товар — дневник, фото и пароли никогда не передаются.</p>
+          <button type="submit" id="fb-submit-btn" class="btn-primary">Отправить обращение</button>
+        </form>
+
+        <div class="stack-sm fb-history-block">
+          <h3>Ваши обращения</h3>
+          <div id="fb-issues-list" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <div id="fb-panel-board" class="modal-body stack-md jira-tab-body hidden">
+        <p id="jira-board-banner" class="muted small jira-status-line"></p>
+        <div id="jira-board-columns" class="jira-board-grid"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: DEMO & DEVELOPER DIAGNOSTICS ==================== -->
   <div id="demo-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
     <div class="modal-backdrop" data-close-modal="demo-modal"></div>
@@ -1031,10 +1220,12 @@
   <script src="/static/i18n.js"></script>
   <script src="/static/shopping-list.js"></script>
   <script src="/static/cabinet.js"></script>
+  <script src="/static/search.js"></script>
   <script src="/static/today.js"></script>
   <script src="/static/tools.js"></script>
   <script src="/static/navigation.js"></script>
   <script src="/static/settings.js"></script>
+  <script src="/static/jira.js"></script>
   <script src="/static/selfie.js"></script>
   <script src="/static/app.js"></script>
 </body>

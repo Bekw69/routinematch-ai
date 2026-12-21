@@ -61,5 +61,69 @@ def test_interface_files_are_revalidated_by_the_browser():
     from app.main import app
 
     client = TestClient(app)
-    for path in ("/", "/static/app.js", "/static/styles.css"):
+    for path in ("/", "/static/app.js", "/static/styles.css", "/static/search.js"):
         assert client.get(path).headers["cache-control"] == "no-cache"
+
+
+def test_db_synced_product_search_endpoint(tmp_path, monkeypatch):
+    from app.storage import LocalStore
+
+    monkeypatch.setattr(app.state, "store", LocalStore(tmp_path / "search.db"), raising=False)
+    ws_headers = {"X-Workspace-Id": "ws-search-sync-test"}
+
+    # Generate a routine + add a catalog item and a custom product to the SQLite shelf
+    r_gen = client.post(
+        "/api/routine/generate",
+        headers=ws_headers,
+        json={"domains": ["skincare"], "budget_usd": 60, "currency": "KZT", "ai_mode": "local"},
+    )
+    assert r_gen.status_code == 200
+    steps = r_gen.json()["steps"]
+    planned_pid = next(s["product_id"] for s in steps if s.get("product_id"))
+
+    r_add = client.post(
+        "/api/shelf",
+        headers=ws_headers,
+        json={"product_id": planned_pid, "status": "using", "in_active_routine": True},
+    )
+    assert r_add.status_code == 200
+
+    r_custom = client.post(
+        "/api/shelf",
+        headers=ws_headers,
+        json={
+            "name": "My Special Custom Serum 999",
+            "domain": "skincare",
+            "category": "serum_treatment",
+            "status": "using",
+            "in_active_routine": True,
+            "confirmed_manual": True,
+        },
+    )
+    assert r_custom.status_code == 200
+
+    # 1. Domain-filtered search synced with SQLite DB
+    r_search = client.get("/api/products/search?domain=skincare&limit=100", headers=ws_headers)
+    assert r_search.status_code == 200
+    body = r_search.json()
+    assert body["synced_with_db"] is True
+    assert body["domain_counts"]["skincare"] >= 1
+    matched_planned = next((p for p in body["products"] if p["id"] == planned_pid), None)
+    assert matched_planned is not None
+    assert matched_planned["shelf_status"] == "using"
+    assert matched_planned["in_routine"] is True
+
+    # 2. Custom user product stored only in SQLite appears in query search
+    r_custom_q = client.get("/api/products/search?q=Special+Custom+Serum+999", headers=ws_headers)
+    assert r_custom_q.status_code == 200
+    custom_hits = r_custom_q.json()["products"]
+    assert len(custom_hits) == 1
+    assert custom_hits[0]["source"] == "custom_shelf"
+    assert custom_hits[0]["shelf_status"] == "using"
+
+    # 3. shelf_only filter returns only items persisted in user's SQLite shelf
+    r_shelf = client.get("/api/products/search?shelf_only=true", headers=ws_headers)
+    assert r_shelf.status_code == 200
+    shelf_ids = {p["id"] for p in r_shelf.json()["products"]}
+    assert planned_pid in shelf_ids
+    assert all(p["shelf_status"] in ("using", "wishlist") for p in r_shelf.json()["products"])

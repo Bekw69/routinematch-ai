@@ -17,7 +17,7 @@ const blockReason = (productId) =>
   (state.memories || []).find((m) => m.kind !== "like" && m.product_ids.includes(productId))?.text || "";
 
 function homeView() {
-  return state.shelf.some((it) => it.status === "using" && it.in_active_routine) ? "today" : "routine";
+  return "home";
 }
 
 let todayRequest = 0;
@@ -135,25 +135,29 @@ function endText(end) {
   return t(phrase, { n: end.days_left, day: dayText(end.ends_on) });
 }
 
-function renderEndRow(end) {
+function renderEndCard(end) {
   const it = shelfItem(end.item_id);
   const ask = end.missing === "opened_date"
-    ? `<label class="end-ask"><span>${t("Когда открыли?")}</span><input type="date" max="${localDay()}" data-opened="${it.id}" /></label>`
+    ? `<label class="end-card-ask"><span>${t("Когда открыли?")}</span><input type="date" max="${localDay()}" data-opened="${it.id}" /></label>`
     : end.missing === "supply"
-    ? `<button type="button" class="btn-ghost btn-sm" data-shelf-edit="${it.id}">${t("Указать, на сколько хватает")}</button>` : "";
+    ? `<button type="button" class="btn-secondary btn-sm" data-shelf-edit="${it.id}">${t("Указать, на сколько хватает")}</button>` : "";
   const actions = ask || (end.days_left <= state.today.soon_days ? `
-      ${end.analog_saving_usd ? `<button type="button" class="btn-secondary btn-sm" data-analogs="${it.id}">${t("Найти дешевле")}</button>` : ""}
-      <button type="button" class="btn-ghost btn-sm" data-bought="${it.id}">${t("Куплено снова")}</button>` : "");
+      <div class="end-card-btns">
+        ${end.analog_saving_usd ? `<button type="button" class="btn-secondary btn-sm" data-analogs="${it.id}">${t("Найти дешевле")}</button>` : ""}
+        <button type="button" class="btn-ghost btn-sm" data-bought="${it.id}">${t("Куплено снова")}</button>
+      </div>` : "");
   return `
-    <div class="end-row">
-      ${renderPackTile(it)}
-      <div class="end-main">
-        <strong>${escapeHtml(it.name)}</strong>
-        <span class="muted">${escapeHtml(endText(end) || slotLabel(it.category))}</span>
+    <article class="end-card">
+      <div class="end-card-art tone-${escapeHtml(it.domain || "skincare")}">
+        ${renderPack(it)}
+      </div>
+      <div class="end-card-body">
+        <strong class="end-card-title" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</strong>
+        <span class="end-card-meta">${escapeHtml(endText(end) || slotLabel(it.category))}</span>
         ${end.missing ? "" : `<span class="end-bar" aria-hidden="true"><i class="${end.days_left <= 7 ? "low" : ""}" style="width:${Math.max(2, end.share_left * 100)}%"></i></span>`}
       </div>
-      <div class="end-actions">${actions}</div>
-    </div>`;
+      ${actions ? `<div class="end-card-foot">${actions}</div>` : ""}
+    </article>`;
 }
 
 function renderEnds() {
@@ -165,10 +169,13 @@ function renderEnds() {
   const wasOpen = host.querySelector("details")?.open;
   document.getElementById("today-ends-section").classList.toggle("hidden", !ends.length);
   host.innerHTML = `
-    ${soon.map(renderEndRow).join("") || `<p class="muted">${unknown === ends.length ? t("Укажите, когда открыли средства, и приложение подскажет, когда они закончатся.") : t("В ближайшие три недели ничего не закончится.")}</p>`}
+    ${soon.length
+      ? renderHorizontalSlider(soon.map(renderEndCard).join(""), t("Скоро закончится"))
+      : `<p class="muted">${unknown === ends.length ? t("Укажите, когда открыли средства, и приложение подскажет, когда они закончатся.") : t("В ближайшие три недели ничего не закончится.")}</p>`}
     ${later.length ? `<details class="fold" ${wasOpen || unknown === ends.length ? "open" : ""}>
       <summary>${unknown && unknown < later.length ? t("Остальные средства, без даты {unknown}", { unknown }) : unknown ? t("Указать дату открытия") : t("Остальные средства")}</summary>
-      ${later.map(renderEndRow).join("")}</details>` : ""}`;
+      ${renderHorizontalSlider(later.map(renderEndCard).join(""), t("Остальные средства"))}
+    </details>` : ""}`;
   host.querySelectorAll("[data-opened]").forEach((field) => field.addEventListener("change", async () => {
     if (!field.value || field.value > localDay()) return;
     try {
@@ -177,6 +184,7 @@ function renderEnds() {
     } catch (err) { showToast(err.message); }
   }));
   bindShelfActions(host);
+  bindHorizontalSliders(host);
 }
 
 /* ---------- Spending ---------- */

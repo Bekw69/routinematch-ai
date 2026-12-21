@@ -17,11 +17,11 @@ FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 
 def run_js(code):
     script = f"""
-      const fs=require('fs'),vm=require('vm'),c={{prefs:{{lang:'ru'}},document:{{}},console}};vm.createContext(c);
-      vm.runInContext(fs.readFileSync('{FRONTEND}/i18n.js','utf8')+fs.readFileSync('{FRONTEND}/selfie.js','utf8')
+      const fs=require('fs'),vm=require('vm'),dir=process.argv[1],c={{prefs:{{lang:'ru'}},document:{{}},console}};vm.createContext(c);
+      vm.runInContext(fs.readFileSync(dir+'/i18n.js','utf8')+fs.readFileSync(dir+'/selfie.js','utf8')
         +';globalThis.T={{skinToneFromPixels,phototypeFrom}}',c);
       console.log(JSON.stringify(c.T.run=(function(T){{ {code} }})(c.T)));"""
-    return json.loads(subprocess.run(["node", "-e", script], capture_output=True, encoding="utf-8", check=True).stdout)
+    return json.loads(subprocess.run(["node", "-e", script, str(FRONTEND)], capture_output=True, encoding="utf-8", check=True).stdout)
 
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="Node is needed to run the browser code")

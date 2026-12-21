@@ -28,7 +28,7 @@ class LocalStore:
     """Thread-safe SQLite store isolated per workspace_id (zero external DB dependencies)."""
 
     # Cleared on reset and moved to the account when a guest registers.
-    WORKSPACE_TABLES = ("shares", "care_marks", "care_days", "purchases", "memories", "price_notes", "diary")
+    WORKSPACE_TABLES = ("shares", "care_marks", "care_days", "purchases", "memories", "price_notes", "diary", "feedback_issues")
 
     def __init__(self, db_path: Optional[Path] = None):
         self.db_path = db_path or DEFAULT_DB_PATH
@@ -190,6 +190,27 @@ class LocalStore:
 
                 CREATE INDEX IF NOT EXISTS idx_memories_workspace
                     ON memories(workspace_id);
+
+                CREATE TABLE IF NOT EXISTS feedback_issues (
+                    id TEXT PRIMARY KEY,
+                    workspace_id TEXT NOT NULL,
+                    local_key TEXT NOT NULL,
+                    category TEXT NOT NULL DEFAULT 'bug',
+                    summary TEXT NOT NULL,
+                    description TEXT NOT NULL DEFAULT '',
+                    product_id TEXT,
+                    product_name TEXT NOT NULL DEFAULT '',
+                    page_view TEXT NOT NULL DEFAULT '',
+                    jira_key TEXT,
+                    jira_url TEXT,
+                    sync_status TEXT NOT NULL DEFAULT 'local_only',
+                    sync_error TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_feedback_workspace
+                    ON feedback_issues(workspace_id, created_at);
 
                 CREATE TABLE IF NOT EXISTS users (
                     id TEXT PRIMARY KEY,
@@ -980,6 +1001,126 @@ class LocalStore:
     def delete_session(self, token_hash: str) -> None:
         with self._connect() as conn:
             conn.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
+
+    # --- Feedback / Jira Issues ---
+
+    @staticmethod
+    def _row_to_feedback(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "id": row["id"],
+            "workspace_id": row["workspace_id"],
+            "local_key": row["local_key"],
+            "category": row["category"],
+            "summary": row["summary"],
+            "description": row["description"],
+            "product_id": row["product_id"],
+            "product_name": row["product_name"],
+            "page_view": row["page_view"],
+            "jira_key": row["jira_key"],
+            "jira_url": row["jira_url"],
+            "sync_status": row["sync_status"],
+            "sync_error": row["sync_error"],
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+        }
+
+    def list_feedback_issues(self, workspace_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM feedback_issues WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 50",
+                (workspace_id,),
+            ).fetchall()
+            return [self._row_to_feedback(r) for r in rows]
+
+    def get_feedback_issue(self, workspace_id: str, issue_id: str) -> Optional[dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM feedback_issues WHERE workspace_id = ? AND id = ?",
+                (workspace_id, issue_id),
+            ).fetchone()
+            return self._row_to_feedback(row) if row else None
+
+    def list_unsynced_feedback_issues(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM feedback_issues WHERE sync_status != 'synced' ORDER BY created_at ASC"
+            ).fetchall()
+            return [self._row_to_feedback(r) for r in rows]
+
+    def create_feedback_issue(self, workspace_id: str, data: dict[str, Any]) -> dict[str, Any]:
+        now = _utc_now()
+        issue_id = f"fb-{uuid.uuid4().hex[:10]}"
+        with self._connect() as conn:
+            self._ensure_workspace(conn, workspace_id)
+            count = conn.execute(
+                "SELECT COUNT(*) FROM feedback_issues WHERE workspace_id = ?",
+                (workspace_id,),
+            ).fetchone()[0]
+            local_key = f"LOCAL-{count + 1}"
+            conn.execute(
+                """
+                INSERT INTO feedback_issues (
+                    id, workspace_id, local_key, category, summary, description,
+                    product_id, product_name, page_view, jira_key, jira_url,
+                    sync_status, sync_error, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, 'local_only', '', ?, ?)
+                """,
+                (
+                    issue_id,
+                    workspace_id,
+                    local_key,
+                    data.get("category", "bug"),
+                    data["summary"].strip(),
+                    (data.get("description") or "").strip(),
+                    data.get("product_id"),
+                    (data.get("product_name") or "").strip(),
+                    (data.get("page_view") or "").strip(),
+                    now,
+                    now,
+                ),
+            )
+            row = conn.execute("SELECT * FROM feedback_issues WHERE id = ?", (issue_id,)).fetchone()
+            return self._row_to_feedback(row)
+
+    def update_feedback_sync(
+        self,
+        workspace_id: str,
+        issue_id: str,
+        *,
+        jira_key: Optional[str],
+        jira_url: Optional[str],
+        sync_status: str,
+        sync_error: str = "",
+    ) -> Optional[dict[str, Any]]:
+        now = _utc_now()
+        with self._connect() as conn:
+            cur = conn.execute(
+                """
+                UPDATE feedback_issues
+                SET jira_key = COALESCE(?, jira_key),
+                    jira_url = COALESCE(?, jira_url),
+                    sync_status = ?,
+                    sync_error = ?,
+                    updated_at = ?
+                WHERE workspace_id = ? AND id = ?
+                """,
+                (jira_key, jira_url, sync_status, sync_error[:240], now, workspace_id, issue_id),
+            )
+            if not cur.rowcount:
+                return None
+            row = conn.execute(
+                "SELECT * FROM feedback_issues WHERE workspace_id = ? AND id = ?",
+                (workspace_id, issue_id),
+            ).fetchone()
+            return self._row_to_feedback(row) if row else None
+
+    def delete_feedback_issue(self, workspace_id: str, issue_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM feedback_issues WHERE workspace_id = ? AND id = ?",
+                (workspace_id, issue_id),
+            )
+            return cur.rowcount > 0
 
 
 _store_instance: Optional[LocalStore] = None

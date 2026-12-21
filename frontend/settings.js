@@ -60,6 +60,7 @@ function redrawInLanguage() {
   document.getElementById("fx-note").textContent = catalogPriceNote();
   document.querySelectorAll("[data-price-note]").forEach((el) => { el.textContent = catalogPriceNote(); });
   populateCategorySelects();
+  populateSearchFilterSelects();
   updateCurrencyUI();
   renderEditorNotes();
   document.title = sectionTitle(state.activeView);
@@ -119,6 +120,14 @@ function bindPreferences() {
 function renderIdentityUI() {
   document.getElementById("topbar-user-btn").classList.toggle("hidden", Boolean(state.account));
   const photo = state.avatarDraft !== undefined ? state.avatarDraft : state.avatarDataUrl;
+  const topAvatar = document.getElementById("topbar-profile-avatar");
+  const topIcon = document.getElementById("topbar-profile-icon");
+  if (topAvatar && topIcon) {
+    const showAvatar = Boolean(state.account);
+    topAvatar.classList.toggle("hidden", !showAvatar);
+    topIcon.classList.toggle("hidden", showAvatar);
+    if (showAvatar) topAvatar.innerHTML = renderAvatarInner(photo, state.displayName);
+  }
   const editing = !document.getElementById("profile-editor").classList.contains("hidden");
   document.getElementById("profile-avatar-preview").innerHTML = renderAvatarInner(photo, state.displayName);
   document.getElementById("profile-avatar-btn").setAttribute("aria-label", photo ? t("Заменить фото") : t("Загрузить фото"));

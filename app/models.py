@@ -619,3 +619,15 @@ class UserPublic(BaseModel):
     gender_profile_label: str
     workspace_id: str
     created_at: str
+
+
+FeedbackCategory = Literal["bug", "catalog", "idea"]
+
+
+class FeedbackCreate(BaseModel):
+    category: FeedbackCategory = "bug"
+    summary: str = Field(min_length=3, max_length=140)
+    description: str = Field(default="", max_length=2000)
+    product_id: Optional[str] = Field(default=None, max_length=64)
+    product_name: str = Field(default="", max_length=180)
+    page_view: str = Field(default="", max_length=40)

@@ -197,6 +197,16 @@ The cloud chat receives up to 40 recent messages with at most 1,000 characters e
 - Questions about what the catalog has ("men's perfumes for winter", "is there toothpaste?") are answered from the catalog with product cards (`app/ai/catalog_answers.py`). A follow-up such as "and for summer?" keeps the topic. The cloud model no longer sees the words "passed selection" in its instructions.
 - Perfume data (gender, families, main notes, strength, occasions) was checked by hand for all 80 perfumes. Notes are left empty where they were not certain.
 
+## 2026-12-21 · Permanent bookmarkable landing page & right-aligned header focus
+
+- Separate the start landing screen (`#view-home` at `/`) from the routine dashboard (`#view-routine` at `#routine`) and keep `homeView()` returning `"home"`. Registration and login no longer replace the landing page or redirect away from it, so users can bookmark `/` and always return to the original landing UI.
+- Add a clean empty state (`#routine-empty`) in `#view-routine` when the user opens «План» before completing the questionnaire.
+- Reorganize the desktop header so `Ассистент`, `Профиль` (with compact user avatar when signed in), and `Войти` sit grouped on the right side next to each other, keeping user focus near the login/profile area while preserving the 5-tab thumb navigation bar on mobile (`<= 768px`).
+- Convert «Скоро закончится» (`#today-ends`) and «Список средств» (`#routine-cards-grid`) into horizontal card sliders with snap scrolling and arrow controls, while keeping «Моя полка» and all wooden shelf cabinets untouched. Cap each category block in «Список средств» to 3 visible cards followed by a «Больше» card that opens Search pre-filtered to that category.
+- Convert «Ассистент» into a right-side slide-over drawer (`max-width: 25vw` on desktop) so users can chat alongside their plan/shelf without leaving the page.
+- Add a header product Search button with a top-down animated dropdown panel and a dedicated animated `#search` web page backed by `GET /api/products/search`, synchronized live with the user's SQLite shelf, wishlist, custom products, routine plan, and memory/allergy entries.
+- Integrate Jira Cloud REST API v3 (`app/jira.py`, `scripts/sync_jira.py`, `jira/backlog.csv`, `JIRA_SETUP.md`) for both team sprint tracking and in-app bug/catalog reporting (`POST /api/feedback`, `GET /api/jira/board`). All tickets persist first in SQLite (`feedback_issues`) so tests and clean-machine demos stay 100% offline-compatible when `JIRA_*` env vars are unset.
+
 ## Skin tone and phototype from a selfie
 
 - The selfie is read in the browser (`frontend/selfie.js`). The picture is never sent or stored: only the tone, the answer, the phototype and where it came from reach the server (`PUT /api/workspace/phototype`).

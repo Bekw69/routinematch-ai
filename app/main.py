@@ -77,12 +77,13 @@ from app.care import (
     weekly_uses,
 )
 from app.memory import blocked_ids, describe, liked_text, own_item_hits
-from app import composition, scan, weather
+from app import composition, jira, scan, weather
 from app.models import (
     AudienceUpdate,
     CityUpdate,
     CompositionRequest,
     DiaryEntryCreate,
+    FeedbackCreate,
     GenderOption,
     PriceNoteCreate,
     ScanRequest,
@@ -751,6 +752,214 @@ def list_catalog(
             }
             for p in sliced
         ],
+    }
+
+
+@app.get("/api/products/search")
+def search_products(
+    q: Optional[str] = Query(default=None),
+    domain: Optional[str] = Query(default=None),
+    category: Optional[str] = Query(default=None),
+    brand: Optional[str] = Query(default=None),
+    max_price_display: Optional[float] = Query(default=None, ge=0.0),
+    direct_only: bool = Query(default=False),
+    shelf_only: bool = Query(default=False),
+    store: Optional[StoreId] = Query(default=None),
+    gender: Optional[GenderOption] = Query(default=None),
+    sort: Optional[str] = Query(default="default"),
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=24, ge=1, le=200),
+    currency: Optional[CurrencyCode] = Query(default=None),
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    """Search products synchronized live with the user's SQLite workspace (shelf, routine, memories)."""
+    catalog = get_catalog()
+    local_store = _get_store()
+    ws_id, _, persisted = _resolve_workspace(authorization, x_workspace_id, local_store)
+
+    shelf_by_pid: dict[str, dict[str, Any]] = {}
+    custom_shelf_items: list[dict[str, Any]] = []
+    routine_pids: set[str] = set()
+    routine_names: set[str] = set()
+    blocked_map: dict[str, str] = {}
+    active_currency: CurrencyCode = currency or "KZT"
+
+    if persisted and ws_id:
+        ws_state = local_store.get_workspace_state(ws_id)
+        if currency is None and ws_state.get("currency") in ("KZT", "USD"):
+            active_currency = ws_state["currency"]
+        for it in ws_state.get("shelf") or []:
+            pid = it.get("product_id")
+            if pid:
+                # Prefer active "using" or "wishlist" record if duplicates exist
+                prev = shelf_by_pid.get(pid)
+                if prev is None or (prev.get("status") != "using" and it.get("status") == "using"):
+                    shelf_by_pid[pid] = it
+            else:
+                custom_shelf_items.append(it)
+        routine_obj = ws_state.get("routine") or {}
+        for step in routine_obj.get("steps") or []:
+            if step.get("product_id"):
+                routine_pids.add(step["product_id"])
+            if step.get("name"):
+                routine_names.add(step["name"].lower())
+        memories = local_store.list_memories(ws_id)
+        for mem in describe(catalog, memories):
+            if mem["kind"] == "like":
+                continue
+            for pid in mem.get("product_ids", []):
+                blocked_map.setdefault(pid, mem["text"])
+
+    effective_max_usd = currency_to_usd(max_price_display, active_currency) if max_price_display is not None else None
+    stores_set = {STORE_NAMES[store]} if store else None
+
+    # First filter without domain/category so category chips reflect accurate live totals
+    base_items = catalog.filter_products(
+        brand=brand,
+        max_price=effective_max_usd,
+        query=q,
+        stores=stores_set,
+        gender=gender,
+    )
+    if direct_only:
+        base_items = [p for p in base_items if p.link_type == "direct_product" and p.product_url]
+
+    def _custom_matches(it: dict[str, Any], check_domain: bool = True) -> bool:
+        if direct_only or stores_set:
+            return False
+        if check_domain and domain and it.get("domain") != domain:
+            return False
+        if check_domain and category and it.get("category") != category:
+            return False
+        if brand and (it.get("brand") or "").lower() != brand.lower():
+            return False
+        if effective_max_usd is not None and it.get("price_usd") is not None and it["price_usd"] > effective_max_usd:
+            return False
+        if q:
+            haystack = (
+                f"{it.get('brand', '')} {it.get('name', '')} {it.get('domain', '')} {it.get('category', '')} "
+                f"{DOMAIN_LABELS_RU.get(it.get('domain', ''), '')} "
+                f"{SLOT_METADATA.get(it.get('category', ''), {}).get('label', '')} "
+                f"{' '.join(it.get('key_ingredients') or [])} {it.get('notes', '')}"
+            ).lower()
+            q_tokens = [tok for tok in re.findall(r"[a-zа-яё0-9]+", q.strip().lower()) if len(tok) >= 2]
+            if q_tokens and not all(tok in haystack for tok in q_tokens):
+                return False
+        return True
+
+    if shelf_only:
+        base_items = [p for p in base_items if p.id in shelf_by_pid and shelf_by_pid[p.id].get("status") in ("using", "wishlist")]
+
+    matching_custom_base = [it for it in custom_shelf_items if _custom_matches(it, check_domain=False)]
+    domain_counts: dict[str, int] = {}
+    for p in base_items:
+        domain_counts[p.domain] = domain_counts.get(p.domain, 0) + 1
+    for it in matching_custom_base:
+        dom = it.get("domain")
+        if dom:
+            domain_counts[dom] = domain_counts.get(dom, 0) + 1
+
+    filtered_catalog = [
+        p for p in base_items
+        if (not domain or p.domain == domain) and (not category or p.category == category)
+    ]
+    filtered_custom = [it for it in matching_custom_base if _custom_matches(it, check_domain=True)]
+
+    q_norm = (q or "").strip().lower()
+
+    def _relevance(name: str, item_brand: str, pid: Optional[str]) -> tuple:
+        nl = name.lower()
+        bl = item_brand.lower()
+        exact = 0 if (q_norm and (nl.startswith(q_norm) or bl.startswith(q_norm))) else (
+            1 if (q_norm and (q_norm in nl or q_norm in bl)) else 2
+        )
+        in_user_db = 0 if (pid is None or pid in shelf_by_pid or pid in routine_pids) else 1
+        return (exact, in_user_db)
+
+    combined: list[dict[str, Any]] = []
+    for it in filtered_custom:
+        price_val = float(it["price_usd"]) if it.get("price_usd") is not None else 0.0
+        cat_id = it.get("category") or "cleanser"
+        dom_id = it.get("domain") or "skincare"
+        combined.append({
+            "id": it["id"],
+            "name": it["name"],
+            "brand": it.get("brand") or "",
+            "domain": dom_id,
+            "category": cat_id,
+            "price_usd": price_val,
+            "size_ml": None,
+            "variant_label": "",
+            "store_name": "",
+            "product_url": "",
+            "link_type": "custom",
+            "image_url": "",
+            "rating": None,
+            "gender_focus": "unisex",
+            "domain_label": DOMAIN_LABELS_RU.get(dom_id, dom_id),
+            "category_label": SLOT_METADATA.get(cat_id, {}).get("label", cat_id),
+            "display_price": format_amount_from_usd(price_val, active_currency) if it.get("price_usd") is not None else "",
+            "usage_time_ru": localize_usage_time(it.get("usage_time") or ""),
+            "key_ingredients_ru": [humanize_ingredient(i) for i in (it.get("key_ingredients") or [])],
+            "shelf_status": it.get("status"),
+            "shelf_item_id": it["id"],
+            "in_routine": it["name"].lower() in routine_names,
+            "blocked_reason": None,
+            "source": "custom_shelf",
+            "_sort_rel": _relevance(it["name"], it.get("brand") or "", None),
+            "_has_img": 1,
+            "_slot_order": SLOT_METADATA.get(cat_id, {"order": 99})["order"],
+        })
+
+    for p in filtered_catalog:
+        sh = shelf_by_pid.get(p.id)
+        combined.append({
+            **p.model_dump(),
+            "domain_label": DOMAIN_LABELS_RU[p.domain],
+            "category_label": SLOT_METADATA[p.category]["label"],
+            "display_price": format_amount_from_usd(p.price_usd, active_currency),
+            "usage_time_ru": localize_usage_time(p.usage_time),
+            "key_ingredients_ru": [humanize_ingredient(i) for i in p.key_ingredients],
+            "shelf_status": sh.get("status") if sh else None,
+            "shelf_item_id": sh.get("id") if sh else None,
+            "in_routine": p.id in routine_pids,
+            "blocked_reason": blocked_map.get(p.id),
+            "source": "catalog",
+            "_sort_rel": _relevance(p.name, p.brand, p.id),
+            "_has_img": 0 if p.image_url else 1,
+            "_slot_order": SLOT_METADATA.get(p.category, {"order": 99})["order"],
+        })
+
+    if sort == "price_asc":
+        combined.sort(key=lambda item: (item["price_usd"], item["name"].lower()))
+    elif sort == "price_desc":
+        combined.sort(key=lambda item: (-item["price_usd"], item["name"].lower()))
+    elif sort == "name":
+        combined.sort(key=lambda item: item["name"].lower())
+    else:
+        combined.sort(key=lambda item: (item["_sort_rel"], item["_has_img"], item["_slot_order"], item["price_usd"]))
+
+    total_count = len(combined)
+    sliced = combined[offset : offset + limit]
+    for item in sliced:
+        item.pop("_sort_rel", None)
+        item.pop("_has_img", None)
+        item.pop("_slot_order", None)
+
+    brands = catalog.list_brands(domain=domain, category=category)
+    return {
+        "count": len(sliced),
+        "total_count": total_count,
+        "offset": offset,
+        "limit": limit,
+        "has_more": (offset + len(sliced)) < total_count,
+        "brands": brands,
+        "domain_counts": domain_counts,
+        "all_domains_total": sum(domain_counts.values()),
+        "synced_with_db": bool(persisted and ws_id),
+        "currency": active_currency,
+        "products": sliced,
     }
 
 
@@ -2316,6 +2525,147 @@ def clear_chat(
     ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
     store.clear_chat(ws_id)
     return {"cleared": True}
+
+
+# --- Feedback & Jira Cloud Integration ---
+
+def _jira_meta() -> dict[str, Any]:
+    base = settings.jira_base_url.strip().rstrip("/")
+    key = settings.jira_project_key.strip().upper()
+    return {
+        "jira_configured": settings.jira_configured,
+        "jira_project_key": key,
+        "jira_board_url": f"{base}/jira/software/projects/{key}/boards" if settings.jira_configured else "",
+    }
+
+
+@app.get("/api/feedback")
+def list_feedback(
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    return {
+        **_jira_meta(),
+        "issues": store.list_feedback_issues(ws_id),
+    }
+
+
+@app.post("/api/feedback")
+def create_feedback(
+    payload: FeedbackCreate,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    summary = payload.summary.strip()
+    if len(summary) < 3:
+        raise HTTPException(status_code=400, detail="Напишите короткий заголовок (от 3 символов).")
+
+    issue = store.create_feedback_issue(ws_id, payload.model_dump())
+    if settings.jira_configured:
+        try:
+            synced = jira.create_issue(
+                summary=issue["summary"],
+                description=issue["description"],
+                category=issue["category"],
+                product_id=issue["product_id"],
+                product_name=issue["product_name"],
+                page_view=issue["page_view"],
+            )
+            issue = store.update_feedback_sync(
+                ws_id,
+                issue["id"],
+                jira_key=synced["issue_key"],
+                jira_url=synced["issue_url"],
+                sync_status="synced",
+            ) or issue
+        except jira.JiraError as exc:
+            issue = store.update_feedback_sync(
+                ws_id,
+                issue["id"],
+                jira_key=None,
+                jira_url=None,
+                sync_status="failed",
+                sync_error=str(exc),
+            ) or issue
+    return {**_jira_meta(), "issue": issue}
+
+
+@app.post("/api/feedback/{issue_id}/sync")
+def sync_feedback_to_jira(
+    issue_id: str,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    issue = store.get_feedback_issue(ws_id, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Обращение не найдено.")
+    if issue["sync_status"] == "synced" and issue["jira_key"]:
+        return {**_jira_meta(), "issue": issue}
+    if not settings.jira_configured:
+        raise HTTPException(status_code=400, detail="Jira не настроена. Укажите JIRA_BASE_URL, JIRA_EMAIL и JIRA_API_TOKEN в .env.")
+    try:
+        synced = jira.create_issue(
+            summary=issue["summary"],
+            description=issue["description"],
+            category=issue["category"],
+            product_id=issue["product_id"],
+            product_name=issue["product_name"],
+            page_view=issue["page_view"],
+        )
+        updated = store.update_feedback_sync(
+            ws_id,
+            issue["id"],
+            jira_key=synced["issue_key"],
+            jira_url=synced["issue_url"],
+            sync_status="synced",
+        )
+        return {**_jira_meta(), "issue": updated or issue}
+    except jira.JiraError as exc:
+        updated = store.update_feedback_sync(
+            ws_id,
+            issue["id"],
+            jira_key=None,
+            jira_url=None,
+            sync_status="failed",
+            sync_error=str(exc),
+        )
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.delete("/api/feedback/{issue_id}")
+def delete_feedback(
+    issue_id: str,
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    ws_id, _, _ = _resolve_workspace(authorization, x_workspace_id, store)
+    if not store.delete_feedback_issue(ws_id, issue_id):
+        raise HTTPException(status_code=404, detail="Обращение не найдено.")
+    return {"deleted": True}
+
+
+@app.get("/api/jira/board")
+def get_jira_board(
+    authorization: Optional[str] = Header(default=None),
+    x_workspace_id: Optional[str] = Header(default=None),
+) -> dict:
+    store = _get_store()
+    _resolve_workspace(authorization, x_workspace_id, store)
+    meta = _jira_meta()
+    if settings.jira_configured:
+        try:
+            issues = jira.list_project_issues(max_results=30)
+            return {**meta, "source": "jira_live", "issues": issues, "error": ""}
+        except jira.JiraError as exc:
+            return {**meta, "source": "local_backlog", "issues": jira.load_local_backlog(), "error": str(exc)}
+    return {**meta, "source": "local_backlog", "issues": jira.load_local_backlog(), "error": ""}
 
 
 class RevalidatedStaticFiles(StaticFiles):

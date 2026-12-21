@@ -79,7 +79,8 @@ const state = {
   llmProvider: "none",
   llmModel: null,
 
-  activeView: "routine",
+  activeView: "home",
+  chatOpen: false,
   wizardOpen: false,
   wizardStep: 1,
   routineFilter: "all",
@@ -461,7 +462,10 @@ async function init() {
 
     document.getElementById("fx-note").textContent = catalogPriceNote();
     populateCategorySelects();
+    populateSearchFilterSelects();
     bindEvents();
+    bindSearchEvents();
+    bindJiraEvents();
     bindNavigation();
     bindTodayEvents();
     bindToolEvents();
@@ -529,10 +533,12 @@ function proposalName(a) {
 }
 
 function renderAll() {
+  renderStartScreen();
   renderRoutineView();
   renderShelfView();
   renderChatView();
   renderProfileView();
+  refreshSearchIfActive();
   return Promise.all([loadToday(), loadDiary()]);
 }
 
@@ -544,12 +550,9 @@ function ownPriceLabel(it) {
   return `${formatMoneyFromUsd(it.price_usd)}, ${listed != null && Math.abs(listed - it.price_usd) < 0.005 ? t("ориентир каталога") : t("ваша цена")}`;
 }
 
-/* ==================== START SCREEN ==================== */
+/* ==================== START SCREEN (PERMANENT LANDING) ==================== */
 const START_SHELF_IDS = ["sk-cln-12", "sk-moi-11", "sk-spf-09", "or-brs-01", "or-pst-02", "fr-prf-06", "hr-shp-11", "hr-cnd-12", "bd-cln-08", "hl-lip-05", "hl-hnd-07", "nl-car-02"];
 function renderStartScreen() {
-  const visible = !state.wizardOpen && !state.routine;
-  document.getElementById("start-screen").classList.toggle("hidden", !visible);
-  if (!visible) return;
   const items = START_SHELF_IDS.map((id) => state.catalog.find((p) => p.id === id)).filter(Boolean);
   document.getElementById("start-shelf-items").innerHTML = renderCabinet(
     groupByZone(items.map((p) => ({ ...p, tag: tagLabel(p.category), tagNote: formatMoneyFromUsd(p.price_usd) })))
@@ -1080,6 +1083,7 @@ function describeRoutineItem(s) {
         ${owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="prices" data-pid="${escapeHtml(s.product_id)}">${t("Сравнить цены")}</button>`}
         ${owned ? "" : `<button type="button" class="btn-ghost btn-sm" data-action="pin" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-pinned="${s.is_pinned ? "1" : "0"}">${s.is_pinned ? t("Открепить") : t("Закрепить")}</button>`}
         <button type="button" class="btn-ghost btn-sm" data-action="dislike" data-slot="${escapeHtml(s.slot)}" data-pid="${escapeHtml(s.product_id)}" data-name="${escapeHtml(s.name)}">${t("Не подошло")}</button>
+        <button type="button" class="btn-ghost btn-sm" data-action="report" data-pid="${escapeHtml(s.product_id || "")}" data-name="${escapeHtml(s.name)}">${t("Сообщить об ошибке")}</button>
       </div>`,
   };
 }
@@ -1115,7 +1119,7 @@ function renderBudgetNote(r) {
 
 function renderRoutineView() {
   renderWizard();
-  renderStartScreen();
+  document.getElementById("routine-empty")?.classList.toggle("hidden", state.wizardOpen || Boolean(state.routine));
   if (state.wizardOpen || !state.routine) return;
 
   const r = state.routine;
@@ -1232,7 +1236,8 @@ function renderRoutineView() {
     });
   });
 
-  // Shopping list grouped by area
+  // Shopping list grouped by area — horizontal carousel up to 8 products + "More" card to category search
+  const ROUTINE_GROUP_CARD_LIMIT = 8;
   const grid = document.getElementById("routine-cards-grid");
   document.getElementById("routine-filter-pills").classList.toggle("hidden", !ownedCount);
   if (!ownedCount && state.routineFilter !== "all") {
@@ -1243,20 +1248,143 @@ function renderRoutineView() {
     state.routineFilter === "all" ? true : s.status === state.routineFilter
   );
   const groups = ZONE_ORDER.filter((domain) => filteredSteps.some((s) => s.domain === domain));
+  const storeSlug = (name) => ({
+    "Kaspi.kz": "kaspi",
+    "Золотое Яблоко": "goldapple",
+    "Ozon": "ozon",
+    "Wildberries": "wildberries",
+    "Mon Amie": "monamie",
+    "MAKEUP": "makeup",
+  }[name] || "default");
+
+  const audience = currentAudience();
+  const hiddenGender = audience === "female" ? "masculine" : audience === "male" ? "feminine" : "";
+  const avoidances = new Set(state.profile?.avoidances || []);
+  const chosenStores = new Set((state.profile?.stores || []).map((id) => state.metadata?.stores?.find((st) => st.id === id)?.label).filter(Boolean));
+  const dislikedIds = new Set(state.shelf.filter((it) => it.status === "disliked" && it.product_id).map((it) => it.product_id));
+  const shelfUsingIds = new Set(state.shelf.filter((it) => it.status === "using" && it.product_id).map((it) => it.product_id));
+
+  const pickCategoryExtras = (domain, excludeIds, need) => {
+    if (need <= 0 || state.routineFilter === "owned") return [];
+    const candidates = (state.catalog || []).filter((p) => {
+      if (p.domain !== domain || excludeIds.has(p.id) || dislikedIds.has(p.id)) return false;
+      if (hiddenGender && p.gender_focus === hiddenGender) return false;
+      if (blockReason(p.id)) return false;
+      if (avoidances.size && (p.avoid_for || []).some((flag) => flag !== "fragrance_sensitive" || domain !== "fragrance" ? avoidances.has(flag) : false)) return false;
+      if (chosenStores.size && p.store_name && !chosenStores.has(p.store_name)) return false;
+      return true;
+    });
+    candidates.sort((a, b) => (a.image_url ? 0 : 1) - (b.image_url ? 0 : 1) || (b.rating || 0) - (a.rating || 0) || a.price_usd - b.price_usd);
+    return candidates.slice(0, need);
+  };
+
+  const renderRoutineCard = (s) => {
+    const owned = s.status === "owned";
+    const variant = renderVariantLine(s).split(", ")[0];
+    const sub = [slotLabel(s.slot), s.size_ml ? variant.replace(" ", "\u00a0") : ""].filter(Boolean).join(" · ");
+    const priceHtml = owned ? `<span class="muted">${t("Уже есть")}</span>` : formatMoneyFromUsd(s.effective_cost_usd);
+    const known = state.catalog.find((p) => p.id === s.product_id);
+    const brand = s.brand || known?.brand || "";
+    const badgeHtml = owned
+      ? `<span class="routine-card-badge">${t("Уже есть")}</span>`
+      : s.store_name
+      ? `<span class="store-badge store-${storeSlug(s.store_name)}" translate="no"><i aria-hidden="true"></i>${escapeHtml(s.store_name)}</span>`
+      : "";
+    return `
+      <article class="catalog-card routine-card">
+        <button type="button" class="catalog-art routine-card-trigger tone-${escapeHtml(s.domain)}" data-open-routine-slot="${escapeHtml(s.slot)}" aria-label="${escapeHtml(s.name)}">
+          ${badgeHtml}
+          ${s.is_pinned ? `<span class="rating-badge">${t("закреплено")}</span>` : ""}
+          ${renderPack(s)}
+        </button>
+        <div class="catalog-card-body">
+          ${brand ? `<div class="catalog-card-brand" translate="no">${escapeHtml(brand)}</div>` : ""}
+          <button type="button" class="catalog-card-title routine-card-title-btn" data-open-routine-slot="${escapeHtml(s.slot)}">${escapeHtml(s.name)}</button>
+          <div class="catalog-card-meta">${escapeHtml(sub)}</div>
+          <span class="routine-card-tag routine-card-tag-plan">${t("В плане")}</span>
+          <div class="catalog-card-actions">
+            <span class="item-price">${priceHtml}</span>
+            ${owned
+              ? `<button type="button" class="btn-link" data-open-routine-slot="${escapeHtml(s.slot)}">${t("Подробнее")}</button>`
+              : renderStoreLinkHtml(s, "btn-link")}
+          </div>
+        </div>
+      </article>`;
+  };
+
+  const renderExtraCatalogCard = (p) => {
+    const onShelf = shelfUsingIds.has(p.id);
+    const variant = renderVariantLine(p).split(", ")[0];
+    const sub = [slotLabel(p.category), variant].filter(Boolean).join(" · ");
+    return `
+      <article class="catalog-card routine-card routine-card-extra">
+        <div class="catalog-art tone-${escapeHtml(p.domain)}">
+          ${p.store_name ? `<span class="store-badge store-${storeSlug(p.store_name)}" translate="no"><i aria-hidden="true"></i>${escapeHtml(p.store_name)}</span>` : ""}
+          ${p.rating ? `<span class="rating-badge" aria-hidden="true">★ ${Number(p.rating).toFixed(1)}</span>` : ""}
+          ${renderPack(p)}
+        </div>
+        <div class="catalog-card-body">
+          ${p.brand ? `<div class="catalog-card-brand" translate="no">${escapeHtml(p.brand)}</div>` : ""}
+          <div class="catalog-card-title">${p.product_url
+            ? `<a href="${escapeHtml(p.product_url)}" target="_blank" rel="noopener noreferrer" title="${t("Открыть в магазине")}">${escapeHtml(p.name)}</a>`
+            : escapeHtml(p.name)}</div>
+          <div class="catalog-card-meta">${escapeHtml(sub)}</div>
+          <span class="routine-card-tag">${t("Из каталога")}</span>
+          <div class="catalog-card-actions">
+            <span class="item-price">${formatMoneyFromUsd(p.price_usd)}</span>
+            ${onShelf
+              ? `<span class="catalog-on-shelf">${t("На полке")}</span>`
+              : `<button type="button" class="btn-secondary catalog-add-btn" data-carousel-add="${escapeHtml(p.id)}">${t("На полку")}</button>`}
+          </div>
+        </div>
+      </article>`;
+  };
+
   grid.innerHTML = groups.length
     ? groups.map((domain) => {
         const steps = filteredSteps.filter((s) => s.domain === domain);
+        const visibleSteps = steps.slice(0, ROUTINE_GROUP_CARD_LIMIT);
+        const usedIds = new Set(steps.map((s) => s.product_id).filter(Boolean));
+        const extras = pickCategoryExtras(domain, usedIds, ROUTINE_GROUP_CARD_LIMIT - visibleSteps.length);
+        const domTitle = domainLabel(domain);
+        const moreCard = `
+          <button type="button" class="more-search-card" data-search-domain="${escapeHtml(domain)}">
+            <span class="more-search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg>
+            </span>
+            <strong>${t("Больше")}</strong>
+            <span>${t("Все товары категории в поиске")}</span>
+          </button>`;
+        const cardsHtml = visibleSteps.map(renderRoutineCard).join("") + extras.map(renderExtraCatalogCard).join("") + moreCard;
         return `
           <div class="item-group">
-            <h3>${escapeHtml(domainLabel(domain))}</h3>
-            ${steps.map(renderRoutineItem).join("")}
+            <div class="item-group-head">
+              <h3>${escapeHtml(domTitle)}</h3>
+              <span class="muted small">${t("В плане: {n}", { n: steps.length })}</span>
+            </div>
+            ${renderHorizontalSlider(cardsHtml, domTitle)}
           </div>`;
       }).join("")
     : `<p class="muted">${t("В этом фильтре средств нет.")}</p>`;
-  bindItemToggles(grid);
-  grid.querySelectorAll("[data-action]").forEach((btn) => {
-    btn.addEventListener("click", () => handleCardAction(btn));
+
+  grid.querySelectorAll("[data-open-routine-slot]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const step = r.steps.find((s) => s.slot === btn.dataset.openRoutineSlot);
+      if (!step) return;
+      openItemSheet(describeRoutineItem(step), (host) =>
+        host.querySelectorAll("[data-action]").forEach((b) => b.addEventListener("click", () => handleCardAction(b))));
+    });
   });
+  grid.querySelectorAll("[data-carousel-add]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      await addSearchProductToShelf(btn.dataset.carouselAdd, "using");
+    });
+  });
+  grid.querySelectorAll("[data-search-domain]").forEach((btn) => {
+    btn.addEventListener("click", () => openSearchPage({ domain: btn.dataset.searchDomain }));
+  });
+  bindHorizontalSliders(grid);
 
   // Compatibility & Notices
   const compatCard = document.getElementById("compatibility-card");
@@ -1314,6 +1442,10 @@ function renderRoutineView() {
 async function handleCardAction(btn) {
   const action = btn.dataset.action;
   if (action === "prices") return openPrices({ product_id: btn.dataset.pid });
+  if (action === "report") {
+    openFeedbackModal({ category: "catalog", productId: btn.dataset.pid || null, productName: btn.dataset.name || "" });
+    return;
+  }
   if (action === "bought") {
     openPurchase({ productId: btn.dataset.pid, name: btn.dataset.name, priceUsd: Number(btn.dataset.price) });
     return;
@@ -2241,13 +2373,8 @@ async function submitLogin(e) {
     setAuthToken(res.token);
     applyWorkspaceState(res.workspace);
     closeModal("auth-modal");
-    if (!state.routine) {
-      openWizard(1);
-    } else {
-      state.wizardOpen = false;
-      switchView("routine");
-      renderAll();
-    }
+    state.wizardOpen = false;
+    renderAll();
     showToast(t("С возвращением, {displayName}!", { displayName: res.user.display_name }));
   } catch (err) {
     showAuthError(err.message);
@@ -2690,6 +2817,7 @@ function bindEvents() {
   });
 
   document.getElementById("start-wizard-btn").addEventListener("click", () => openWizard(1));
+  document.getElementById("routine-empty-btn")?.addEventListener("click", () => openWizard(1));
 
   // Currency toggle (unified across entire app & persisted)
   document.querySelectorAll(".currency-btn").forEach((btn) => {
@@ -2834,7 +2962,7 @@ function bindEvents() {
   document.getElementById("profile-share-btn").addEventListener("click", openShareModal);
   document.getElementById("share-picture-btn").addEventListener("click", saveSharePicture);
   document.querySelectorAll("[data-share]").forEach((el) => el.addEventListener("change", () => { if (state.share) saveShare(); }));
-  phoneWidth.addEventListener("change", () => { renderRoutineView(); renderShelfView(); renderTodayView(); });
+  phoneWidth.addEventListener("change", () => { renderStartScreen(); renderRoutineView(); renderShelfView(); renderTodayView(); });
   document.getElementById("avatar-file-input")?.addEventListener("change", (e) => {
     const file = e.target.files?.[0];
     if (file) openAvatarCropper(file);
@@ -2932,7 +3060,7 @@ function bindEvents() {
     toggleProfileEditor(false);
     state.wizardOpen = false;
     await reloadWorkspace();
-    switchView("routine");
+    switchView("home");
     showToast(t("Данные сброшены"));
   });
 
@@ -2948,7 +3076,18 @@ function bindEvents() {
   });
   document.addEventListener("keydown", (e) => {
     const modal = [...dialogs.keys()].at(-1);
-    if (!modal) return;
+    if (!modal) {
+      if (e.key === "Escape") {
+        if (typeof searchState !== "undefined" && searchState.dropdownOpen) {
+          e.preventDefault();
+          toggleSearchDropdown(false);
+        } else if (state.chatOpen) {
+          e.preventDefault();
+          toggleChatDrawer(false);
+        }
+      }
+      return;
+    }
     if (e.key === "Escape") {
       e.preventDefault();
       closeModal(modal.id);
